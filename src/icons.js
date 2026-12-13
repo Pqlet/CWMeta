@@ -47,5 +47,23 @@ const CWArt = (() => {
     // A small inset prevents atlas seams while the cards scale.
     return '<span class="tile atlas'+Math.floor(n/16)+'" style="--tx:'+((n%4+.026)/3.052*100)+'%;--ty:'+((Math.floor(n/4)%4+.026)/3.052*100)+'%"></span>';
   }
-  return {icon,crest,ornament,corners,portrait,tile};
+  // Center the visible shape of a number instead of the font's line box.
+  // Measuring once at a large size keeps rounding below one screen pixel.
+  const numerals=new Map();
+  const measure=document.createElement('canvas').getContext('2d');
+  const font='700 512px Cambria, Georgia, serif';
+  function number(value){
+    if(numerals.has(value)) return numerals.get(value);
+    if(!measure) return String(value);
+    measure.font=font;
+    measure.textAlign='left';
+    const m=measure.measureText(String(value));
+    const box=[-m.actualBoundingBoxLeft,-m.actualBoundingBoxAscent,
+      m.actualBoundingBoxLeft+m.actualBoundingBoxRight,
+      m.actualBoundingBoxAscent+m.actualBoundingBoxDescent].join(' ');
+    const html=`<svg class="badge-value" viewBox="${box}" preserveAspectRatio="xMidYMid meet"><text x="0" y="0" text-rendering="geometricPrecision" style="font:${font}">${value}</text></svg>`;
+    numerals.set(value,html);
+    return html;
+  }
+  return {icon,crest,ornament,corners,portrait,tile,number};
 })();

@@ -1,6 +1,6 @@
 (() => {
   const {decks,cards}=CWData, R=CWRules;
-  const {icon,crest,ornament,corners,portrait,tile}=CWArt;
+  const {icon,crest,ornament,corners,portrait,tile,number}=CWArt;
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
@@ -102,12 +102,12 @@
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and First Light for temporary mana.</p>
       <h3>Play the glowing cards</h3>
-      <p>The blue number is the mana cost. Gold is attack. Red is health. Click a glowing card to play it. If targets light up, choose one. Click the card again or press Escape to cancel.</p>
-      <p>Hover or right-click to inspect a card. On a phone, swipe across your hand to see more cards. Tap one to read it before you play.</p>
+      <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted enemy. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
+      <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
       <h3>Attack with your units</h3>
-      <p>Pick a ready ally, then click an enemy unit or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
+      <p>Drag a ready ally to an enemy or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
       <p><b>Guard</b> units must be attacked first. Spells ignore them. <b>Swift</b> units can attack right away. The others wait one turn. <b>Traps</b> stay hidden until triggered.</p>
       <h3>Think ahead</h3>
       <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. The Warrior’s Sun Citadel permanently doubles Fortify and refreshes it immediately.</p>
@@ -123,7 +123,7 @@
       <div class="list-grid">${items.map(key=>{
         const c=cards[key];
         return `<button data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}">
-          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${c.cost}</b><span>${c.name}<small>${c.type}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
+          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${number(c.cost)}</b><span>${c.name}<small>${c.type}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
       }).join('') || '<p>Your next draw causes fatigue.</p>'}</div>
       ${!g?`<button class="primary small" data-action="choose" data-key="${k}">${picked===k?'Done':'Select deck'}</button>`:''}
     </div>`,'wide');
@@ -132,10 +132,10 @@
     const d=cards[key];
     return `<span class="card-face" style="${setTheme(d.deck||'shaman')}">
       <span class="card-image">${tile(d.art)}</span>
-      <span class="cost ${price<d.cost?'less':''}">${price}</span>
+      <span class="cost ${price<d.cost?'less':''}">${number(price)}</span>
       <strong>${d.name}</strong><span class="effect">${d.text||' '}</span>
       <span class="kind">${d.type}</span>
-      ${d.type==='Unit'?`<b class="stat atk" title="Attack">${d.atk}</b><b class="stat life" title="Health">${d.hp}</b>`:''}
+      ${d.type==='Unit'?`<b class="stat atk" title="Attack">${number(d.atk)}</b><b class="stat life" title="Health">${number(d.hp)}</b>`:''}
     </span>`;
   }
   function detail(key,back,left){
@@ -183,21 +183,21 @@
     const glow=!them && moves.some(a=>a.type==='power');
     return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''}" style="${setTheme(p.k)}">
       <div class="fighter-left">
-      ${them?`<div class="backs" title="${p.hand.length} cards in hand">${p.hand.map(()=>'<i></i>').join('')}<small>${p.hand.length}</small></div>`:''}
+      ${them?`<div class="backs" title="${p.hand.length} cards in hand">${p.hand.map(()=>'<i></i>').join('')}<small>${number(p.hand.length)}</small></div>`:''}
       ${deckCount(p)}
       <div class="who"><small>${them?'Opponent':'You'}</small><strong>${d.name}</strong></div>
       </div>
       <div class="hero-anchor">
         <button class="hero ${valid(p.id)}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${d.name}, ${p.hp} health, ${p.armor} armor">
           ${portrait(p.k)}
-          <span class="health">${icon('heart')}<strong>${Math.max(0,p.hp)}</strong></span>
-          ${p.armor?`<span class="armor">${icon('shield')}<strong>${p.armor}</strong></span>`:''}
+          <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
+          ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
         </button>
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Hidden trap':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
         <button class="power ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
-          <span class="power-medal">${icon(d.icon)}<b class="cost">2</b></span>
+          <span class="power-medal">${icon(d.icon)}<b class="cost">${number(2)}</b></span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small></span>
         </button>
         ${manaDisplay(p)}
@@ -213,7 +213,7 @@
         return `<button class="unit ${ready?'ready':''} ${c.guard?'guard':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${u.atk} attack, ${u.hp} health. ${c.text}">
           <span class="unit-frame">${tile(c.art)}</span>
           <span class="unit-tag">${c.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':''}</span>
-          <b class="stat atk ${u.atk>c.atk?'buffed':''}">${u.atk}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${u.hp}</b>
+          <b class="stat atk ${u.atk>c.atk?'buffed':''}">${number(u.atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
         </button>`;
       }).join('')}
     </div>`;
@@ -233,8 +233,8 @@
     if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a Guard first':'Choose a unit or the enemy hero';
     if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy unit';
     if(moves.length===1) return 'No moves left';
-    if(moves.some(a=>a.type==='hit')) return 'Choose a glowing ally to attack';
-    if(g.turn<=4) return moves.some(a=>a.type==='play')?'Play a glowing card':'Use your hero power';
+    if(moves.some(a=>a.type==='hit')) return 'Drag a glowing ally to attack';
+    if(g.turn<=4) return moves.some(a=>a.type==='play')?'Drag a glowing card to play':'Use your hero power';
     return 'Your turn';
   }
   function board(){
@@ -366,7 +366,7 @@
     }
   }
   function showPreview(button) {
-    if(modal.open || busy || selected || compact() || !button) return;
+    if(modal.open || busy || selected || drag?.live || compact() || !button) return;
     if(button.dataset.look) {
       const key=button.dataset.look;
       peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost);
@@ -471,13 +471,137 @@
       }
     }
   }
+  // Use one gesture for mouse, touch and pen. The same legal move is used by
+  // dragging, click targeting and the bot. A preview never changes match state.
+  let drag=null, ignoreClick=false;
+  const pointTarget=(x,y)=>document.elementFromPoint(x,y);
+  function armDrag(e){
+    if(!e.isPrimary || e.button!==0) return;
+    ignoreClick=false;
+    if(drag || busy || modal.open || g?.phase!=='play' || g.active!==0) return;
+    const source=e.target.closest('.hand-card,.lower .unit,.self .power');
+    if(!source) return;
+    const type=source.classList.contains('unit')?'hit':source.dataset.action;
+    const id=type==='power'?undefined:Number(source.dataset.id);
+    const options=moves.filter(m=>m.type===type && m.id===id);
+    const origin=source.getBoundingClientRect();
+    drag={source,type,options,match:g,pointer:e.pointerId,x:e.clientX,y:e.clientY,
+      fromX:origin.left+origin.width/2,fromY:origin.top+origin.height/2,
+      aimed:options[0]?.target!==undefined,live:false};
+    source.setPointerCapture(e.pointerId);
+  }
+  function startDrag(d){
+    d.live=true;
+    ignoreClick=true;
+    selected=null;
+    clearTimeout(previewTimer);hovering=null;peek.hidden=true;
+    $('#notice').classList.remove('on');
+    document.body.classList.add('carrying');
+    stage.querySelectorAll('.armed,.target').forEach(el=>el.classList.remove('armed','target'));
+    d.source.classList.add('drag-origin');
+    d.field=$('.field');
+    d.prompt=$('.divider span');
+    $('.cancel')?.remove();
+    d.overlay=document.createElement('div');
+    d.overlay.className='drag-layer';
+    d.overlay.setAttribute('aria-hidden','true');
+    document.body.append(d.overlay);
+    if(!d.options.length){
+      d.prompt.textContent=d.type==='play'?R.blocked(g.players[0],g.players[1],d.source.dataset.key):
+        d.type==='hit'?'This ally is resting.':g.players[0].powerUsed?'Power already used.':
+        g.players[0].mana<2?'You need 2 mana.':'Your field is full.';
+      return;
+    }
+    if(d.type==='play'){
+      const key=d.source.dataset.key;
+      d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,R.cost(g.players[0],key))}</div>`;
+    }
+    if(d.aimed){
+      for(const m of d.options) $('[data-entity="'+m.target+'"]').classList.add('target');
+      d.prompt.textContent=d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted unit';
+    }else{
+      d.field.classList.add('drop-zone');
+      d.prompt.textContent='Drop on the field';
+    }
+    if(d.aimed || d.type==='power'){
+      d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');
+    }
+  }
+  function dropAt(d,x,y){
+    if(!d.options.length) return;
+    const el=pointTarget(x,y);
+    if(d.aimed){
+      const entity=el?.closest('[data-entity]');
+      if(entity) return d.options.find(m=>m.target===Number(entity.dataset.entity));
+    }else if(el && d.field.contains(el) && !el.closest('.end-area,.side-log')){
+      return d.options[0];
+    }
+  }
+  function dragMove(e){
+    const d=drag;
+    if(!d || d.pointer!==e.pointerId) return;
+    const x=e.clientX,y=e.clientY;
+    if(!d.live){
+      const dx=x-d.x,dy=y-d.y;
+      if(Math.hypot(dx,dy)<(e.pointerType==='touch'?10:6)) return;
+      if(e.pointerType==='touch' && d.type==='play' && Math.abs(dx)>Math.abs(dy)*1.25) return;
+      startDrag(d);
+    }
+    if(e.cancelable) e.preventDefault();
+    if(!d.options.length) return;
+    const pick=dropAt(d,x,y);
+    d.overlay.classList.toggle('legal-drop',!!pick);
+    d.field.classList.toggle('drop-ready',!!pick && !d.aimed);
+    d.over?.classList.remove('under-pointer');
+    d.over=pick && d.aimed?$('[data-entity="'+pick.target+'"]'):null;
+    d.over?.classList.add('under-pointer');
+    const face=d.overlay.querySelector('.flying-card');
+    if(face) {
+      const offset=d.aimed?(x>innerWidth/2?-1:1)*(face.offsetWidth*.56+18):0;
+      face.style.left=x+offset+'px';
+      face.style.top=y-(e.pointerType==='touch'?36:0)+'px';
+    }
+    const guide=d.overlay.querySelector('.aim-guide');
+    if(guide){
+      guide.querySelector('path').setAttribute('d',`M${d.fromX} ${d.fromY} Q${(d.fromX+x)/2} ${(d.fromY+y)/2-36}, ${x} ${y}`);
+      guide.querySelector('circle').setAttribute('cx',x);
+      guide.querySelector('circle').setAttribute('cy',y);
+    }
+  }
+  function endDrag(e,drop=false){
+    const d=drag;
+    if(!d || (e?.pointerId!=null && e.pointerId!==d.pointer)) return;
+    drag=null;
+    if(d.source.hasPointerCapture(d.pointer)) d.source.releasePointerCapture(d.pointer);
+    if(!d.live) return;
+    const pick=drop && d.match===g && !busy && !modal.open && g?.active===0
+      ? dropAt(d,e.clientX,e.clientY) : null;
+    document.body.classList.remove('carrying');
+    d.overlay.remove();
+    d.source.classList.remove('drag-origin');
+    d.field.classList.remove('drop-zone','drop-ready');
+    stage.querySelectorAll('.target,.under-pointer').forEach(el=>el.classList.remove('target','under-pointer'));
+    if(g?.phase==='play') d.prompt.textContent=instruction();
+    if(pick) doMove(pick);
+  }
+  document.addEventListener('pointerdown',armDrag);
+  document.addEventListener('pointermove',dragMove,{passive:false});
+  document.addEventListener('pointerup',e=>endDrag(e,true));
+  document.addEventListener('pointercancel',e=>endDrag(e));
+  document.addEventListener('lostpointercapture',e=>endDrag(e));
+  window.addEventListener('blur',()=>endDrag());
+  window.addEventListener('resize',()=>endDrag());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) endDrag();});
   document.addEventListener('click',e=>{
+    if(ignoreClick && e.detail!==0){ignoreClick=false;e.preventDefault();return;}
+    if(drag?.live) return;
     const b=e.target.closest('button');
     if(b && !b.disabled) route(b);
     else if(e.target===modal && modalKind!=='finish') dismiss();
     else if(selected && !busy && !modal.open) { selected=null;board(); }
   });
   document.addEventListener('contextmenu',e=>{
+    if(drag?.live){e.preventDefault();return;}
     const el=e.target.closest('[data-look]');
     if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look);}
   });
@@ -495,6 +619,7 @@
     }
   });
   document.addEventListener('keydown',e=>{
+    if(drag?.live){if(e.key==='Escape') endDrag();return;}
     if(modal.open || busy) return;
     if(e.key==='Escape' && selected) {selected=null;board();}
     if(e.key==='Escape') peek.hidden=true;

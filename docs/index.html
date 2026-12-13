@@ -223,7 +223,9 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .health{right:-10%}.armor{left:-12%;border-radius:30% 30% 48% 48%;background:linear-gradient(120deg,#a8dae8,#497396 45%,#294460 79%);border:2px solid #d5ecff}
 .health .icon{position:absolute;z-index:-1;height:100%;width:100%;color:#ba261e;stroke:#ffb87c;stroke-width:1.05;transform:scale(1.19)}
 .armor .icon{display:none}
-.health strong,.armor strong{letter-spacing:-1px;text-shadow:0 1px 3px black,0 -1px 2px #2c1309}
+.badge-value{display:block;position:absolute;inset:0;margin:auto;width:84%;height:55%;pointer-events:none;overflow:visible;fill:currentColor;letter-spacing:normal;text-shadow:none;filter:drop-shadow(0 1px 1px #200d08)}
+.stat .badge-value{height:58%}
+.health .badge-value,.armor .badge-value{height:48%;width:79%}
 .traps{position:absolute;top:-3%;right:75%;gap:3px;flex-direction:row-reverse}
 .traps button{background:radial-gradient(ellipse at 50% 10%,#73df57,#1d5e25 70%);width:calc(var(--avatar)*.3);aspect-ratio:1;border-radius:50%;border:2px solid #d5b661;box-shadow:0 0 7px #37b559;font-size:calc(var(--avatar)*.17)}
 .power{gap:11px;text-align:left;width:max-content}
@@ -250,7 +252,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .backs{position:relative;height:calc(.65 * var(--avatar));padding-left:calc(.27 * var(--avatar))}
 .backs i{height:100%;border:2px solid #d2aa68;border-radius:5px;aspect-ratio:.68;margin-left:calc(var(--avatar) * -.27);box-shadow:0 1px 3px 1px #000a,inset 0 0 0 2px #122234,inset 0 0 0 3px #b1814cb5;background:repeating-linear-gradient(45deg,#58b6ef16 0 2px,transparent 2px 7px),linear-gradient(120deg,#244869,#0c1a2e);display:grid;place-items:center}
 .backs i:after{content:'';width:30%;aspect-ratio:1;transform:rotate(45deg);background:#2b7d9e;border:1px solid #fbd48c;box-shadow:0 0 0 2px #112638,0 0 0 3px #bc9e6d}
-.backs small{position:absolute;bottom:-6px;right:-5px;background:#102334;color:#fce5b5;border:1px solid #d0ac68;border-radius:50%;width:1.6em;line-height:1.5;font-weight:bold}
+.backs small{position:absolute;bottom:-6px;right:-5px;background:#102334;color:#fce5b5;border:1px solid #d0ac68;border-radius:50%;width:1.6em;aspect-ratio:1;font-weight:bold}
 
 .field{position:relative;margin:0 4vw;isolation:isolate;border-radius:22px;border:6px solid transparent;background:radial-gradient(ellipse at 50% 50%,#225058,#14333a 72%,#0a1a1e) padding-box,linear-gradient(100deg,#664026,#b68244 27%,#573620 63%,#926439 90%,#412817) border-box;box-shadow:0 0 0 1px #ebc287,0 0 0 4px #281606,0 8px 24px #020508a0,inset 0 0 0 3px #392217,inset 0 0 0 4px #cea461, inset 0 0 26px 13px #0007}
 .field:before{content:'';position:absolute;inset:5px;border-radius:14px;opacity:.19;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E")}
@@ -379,6 +381,28 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .playing{--head:42px;--cw:95px;--avatar:61px;--uw:min(9vw,10vh)}
  .battle{min-height:475px}.playing .brand{font-size:18px}.playing nav .round{width:30px;height:30px}.unit .stat{font-size:15px}.record{height:28px}
 }
+/* Swipe sideways to browse a hand. A vertical gesture belongs to the board. */
+.hand-card{touch-action:pan-x pinch-zoom;-webkit-touch-callout:none}
+.lower .unit,.self .power{touch-action:none;-webkit-touch-callout:none}
+.hand-card.playable,.lower .unit.ready,.self .power.ready{cursor:grab}
+.carrying,.carrying *{cursor:grabbing!important}
+.carrying .hand-card.drag-origin{opacity:.34;transform:none}
+.carrying .target:hover,.carrying .unit{transform:none}
+.carrying .target{transition:none}
+.drag-layer,.drag-layer *{pointer-events:none}
+.drag-layer{position:fixed;inset:0;z-index:25;overflow:hidden}
+.flying-card{width:clamp(100px,14vh,165px);container-type:inline-size;position:absolute;transform:translate(-50%,-50%) rotate(-5deg);filter:drop-shadow(0 10px 12px #020607aa);opacity:.91}
+.flying-card .card-face{outline:2px solid #ffdc8d}
+.legal-drop .flying-card .card-face{outline-color:#a1ffdb;box-shadow:0 0 24px #48ffc0b0}
+.aim-guide{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffdd82;stroke-linecap:round;stroke-width:3px;filter:drop-shadow(0 2px 3px #000b)}
+.aim-guide path{stroke-dasharray:6 9}
+.aim-guide circle{fill:#fff0aa22}
+.legal-drop .aim-guide{stroke:#8cffd7}
+.field.drop-zone:after{border:2px dashed #ffe19c;inset:8px}
+.field.drop-ready:after{border:2px solid #88ffdd;box-shadow:inset 0 0 42px #47fdcd52}
+.unit.under-pointer .unit-frame,.hero.under-pointer{box-shadow:0 0 0 4px #a5ffe9,0 0 18px 7px #36ffaf88}
+.carrying .divider span{background:#07141af0;color:#ffdf92}
+@media(max-width:760px){.flying-card{width:82px}}
 </style>
 </head>
 <body>
@@ -934,12 +958,30 @@ const CWArt = (() => {
     // A small inset prevents atlas seams while the cards scale.
     return '<span class="tile atlas'+Math.floor(n/16)+'" style="--tx:'+((n%4+.026)/3.052*100)+'%;--ty:'+((Math.floor(n/4)%4+.026)/3.052*100)+'%"></span>';
   }
-  return {icon,crest,ornament,corners,portrait,tile};
+  // Center the visible shape of a number instead of the font's line box.
+  // Measuring once at a large size keeps rounding below one screen pixel.
+  const numerals=new Map();
+  const measure=document.createElement('canvas').getContext('2d');
+  const font='700 512px Cambria, Georgia, serif';
+  function number(value){
+    if(numerals.has(value)) return numerals.get(value);
+    if(!measure) return String(value);
+    measure.font=font;
+    measure.textAlign='left';
+    const m=measure.measureText(String(value));
+    const box=[-m.actualBoundingBoxLeft,-m.actualBoundingBoxAscent,
+      m.actualBoundingBoxLeft+m.actualBoundingBoxRight,
+      m.actualBoundingBoxAscent+m.actualBoundingBoxDescent].join(' ');
+    const html=`<svg class="badge-value" viewBox="${box}" preserveAspectRatio="xMidYMid meet"><text x="0" y="0" text-rendering="geometricPrecision" style="font:${font}">${value}</text></svg>`;
+    numerals.set(value,html);
+    return html;
+  }
+  return {icon,crest,ornament,corners,portrait,tile,number};
 })();
 
 (() => {
   const {decks,cards}=CWData, R=CWRules;
-  const {icon,crest,ornament,corners,portrait,tile}=CWArt;
+  const {icon,crest,ornament,corners,portrait,tile,number}=CWArt;
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
@@ -1041,12 +1083,12 @@ const CWArt = (() => {
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and First Light for temporary mana.</p>
       <h3>Play the glowing cards</h3>
-      <p>The blue number is the mana cost. Gold is attack. Red is health. Click a glowing card to play it. If targets light up, choose one. Click the card again or press Escape to cancel.</p>
-      <p>Hover or right-click to inspect a card. On a phone, swipe across your hand to see more cards. Tap one to read it before you play.</p>
+      <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted enemy. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
+      <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
       <h3>Attack with your units</h3>
-      <p>Pick a ready ally, then click an enemy unit or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
+      <p>Drag a ready ally to an enemy or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
       <p><b>Guard</b> units must be attacked first. Spells ignore them. <b>Swift</b> units can attack right away. The others wait one turn. <b>Traps</b> stay hidden until triggered.</p>
       <h3>Think ahead</h3>
       <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. The Warrior’s Sun Citadel permanently doubles Fortify and refreshes it immediately.</p>
@@ -1062,7 +1104,7 @@ const CWArt = (() => {
       <div class="list-grid">${items.map(key=>{
         const c=cards[key];
         return `<button data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}">
-          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${c.cost}</b><span>${c.name}<small>${c.type}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
+          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${number(c.cost)}</b><span>${c.name}<small>${c.type}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
       }).join('') || '<p>Your next draw causes fatigue.</p>'}</div>
       ${!g?`<button class="primary small" data-action="choose" data-key="${k}">${picked===k?'Done':'Select deck'}</button>`:''}
     </div>`,'wide');
@@ -1071,10 +1113,10 @@ const CWArt = (() => {
     const d=cards[key];
     return `<span class="card-face" style="${setTheme(d.deck||'shaman')}">
       <span class="card-image">${tile(d.art)}</span>
-      <span class="cost ${price<d.cost?'less':''}">${price}</span>
+      <span class="cost ${price<d.cost?'less':''}">${number(price)}</span>
       <strong>${d.name}</strong><span class="effect">${d.text||' '}</span>
       <span class="kind">${d.type}</span>
-      ${d.type==='Unit'?`<b class="stat atk" title="Attack">${d.atk}</b><b class="stat life" title="Health">${d.hp}</b>`:''}
+      ${d.type==='Unit'?`<b class="stat atk" title="Attack">${number(d.atk)}</b><b class="stat life" title="Health">${number(d.hp)}</b>`:''}
     </span>`;
   }
   function detail(key,back,left){
@@ -1122,21 +1164,21 @@ const CWArt = (() => {
     const glow=!them && moves.some(a=>a.type==='power');
     return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''}" style="${setTheme(p.k)}">
       <div class="fighter-left">
-      ${them?`<div class="backs" title="${p.hand.length} cards in hand">${p.hand.map(()=>'<i></i>').join('')}<small>${p.hand.length}</small></div>`:''}
+      ${them?`<div class="backs" title="${p.hand.length} cards in hand">${p.hand.map(()=>'<i></i>').join('')}<small>${number(p.hand.length)}</small></div>`:''}
       ${deckCount(p)}
       <div class="who"><small>${them?'Opponent':'You'}</small><strong>${d.name}</strong></div>
       </div>
       <div class="hero-anchor">
         <button class="hero ${valid(p.id)}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${d.name}, ${p.hp} health, ${p.armor} armor">
           ${portrait(p.k)}
-          <span class="health">${icon('heart')}<strong>${Math.max(0,p.hp)}</strong></span>
-          ${p.armor?`<span class="armor">${icon('shield')}<strong>${p.armor}</strong></span>`:''}
+          <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
+          ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
         </button>
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Hidden trap':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
         <button class="power ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
-          <span class="power-medal">${icon(d.icon)}<b class="cost">2</b></span>
+          <span class="power-medal">${icon(d.icon)}<b class="cost">${number(2)}</b></span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small></span>
         </button>
         ${manaDisplay(p)}
@@ -1152,7 +1194,7 @@ const CWArt = (() => {
         return `<button class="unit ${ready?'ready':''} ${c.guard?'guard':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${u.atk} attack, ${u.hp} health. ${c.text}">
           <span class="unit-frame">${tile(c.art)}</span>
           <span class="unit-tag">${c.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':''}</span>
-          <b class="stat atk ${u.atk>c.atk?'buffed':''}">${u.atk}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${u.hp}</b>
+          <b class="stat atk ${u.atk>c.atk?'buffed':''}">${number(u.atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
         </button>`;
       }).join('')}
     </div>`;
@@ -1172,8 +1214,8 @@ const CWArt = (() => {
     if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a Guard first':'Choose a unit or the enemy hero';
     if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy unit';
     if(moves.length===1) return 'No moves left';
-    if(moves.some(a=>a.type==='hit')) return 'Choose a glowing ally to attack';
-    if(g.turn<=4) return moves.some(a=>a.type==='play')?'Play a glowing card':'Use your hero power';
+    if(moves.some(a=>a.type==='hit')) return 'Drag a glowing ally to attack';
+    if(g.turn<=4) return moves.some(a=>a.type==='play')?'Drag a glowing card to play':'Use your hero power';
     return 'Your turn';
   }
   function board(){
@@ -1305,7 +1347,7 @@ const CWArt = (() => {
     }
   }
   function showPreview(button) {
-    if(modal.open || busy || selected || compact() || !button) return;
+    if(modal.open || busy || selected || drag?.live || compact() || !button) return;
     if(button.dataset.look) {
       const key=button.dataset.look;
       peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost);
@@ -1410,13 +1452,137 @@ const CWArt = (() => {
       }
     }
   }
+  // Use one gesture for mouse, touch and pen. The same legal move is used by
+  // dragging, click targeting and the bot. A preview never changes match state.
+  let drag=null, ignoreClick=false;
+  const pointTarget=(x,y)=>document.elementFromPoint(x,y);
+  function armDrag(e){
+    if(!e.isPrimary || e.button!==0) return;
+    ignoreClick=false;
+    if(drag || busy || modal.open || g?.phase!=='play' || g.active!==0) return;
+    const source=e.target.closest('.hand-card,.lower .unit,.self .power');
+    if(!source) return;
+    const type=source.classList.contains('unit')?'hit':source.dataset.action;
+    const id=type==='power'?undefined:Number(source.dataset.id);
+    const options=moves.filter(m=>m.type===type && m.id===id);
+    const origin=source.getBoundingClientRect();
+    drag={source,type,options,match:g,pointer:e.pointerId,x:e.clientX,y:e.clientY,
+      fromX:origin.left+origin.width/2,fromY:origin.top+origin.height/2,
+      aimed:options[0]?.target!==undefined,live:false};
+    source.setPointerCapture(e.pointerId);
+  }
+  function startDrag(d){
+    d.live=true;
+    ignoreClick=true;
+    selected=null;
+    clearTimeout(previewTimer);hovering=null;peek.hidden=true;
+    $('#notice').classList.remove('on');
+    document.body.classList.add('carrying');
+    stage.querySelectorAll('.armed,.target').forEach(el=>el.classList.remove('armed','target'));
+    d.source.classList.add('drag-origin');
+    d.field=$('.field');
+    d.prompt=$('.divider span');
+    $('.cancel')?.remove();
+    d.overlay=document.createElement('div');
+    d.overlay.className='drag-layer';
+    d.overlay.setAttribute('aria-hidden','true');
+    document.body.append(d.overlay);
+    if(!d.options.length){
+      d.prompt.textContent=d.type==='play'?R.blocked(g.players[0],g.players[1],d.source.dataset.key):
+        d.type==='hit'?'This ally is resting.':g.players[0].powerUsed?'Power already used.':
+        g.players[0].mana<2?'You need 2 mana.':'Your field is full.';
+      return;
+    }
+    if(d.type==='play'){
+      const key=d.source.dataset.key;
+      d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,R.cost(g.players[0],key))}</div>`;
+    }
+    if(d.aimed){
+      for(const m of d.options) $('[data-entity="'+m.target+'"]').classList.add('target');
+      d.prompt.textContent=d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted unit';
+    }else{
+      d.field.classList.add('drop-zone');
+      d.prompt.textContent='Drop on the field';
+    }
+    if(d.aimed || d.type==='power'){
+      d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');
+    }
+  }
+  function dropAt(d,x,y){
+    if(!d.options.length) return;
+    const el=pointTarget(x,y);
+    if(d.aimed){
+      const entity=el?.closest('[data-entity]');
+      if(entity) return d.options.find(m=>m.target===Number(entity.dataset.entity));
+    }else if(el && d.field.contains(el) && !el.closest('.end-area,.side-log')){
+      return d.options[0];
+    }
+  }
+  function dragMove(e){
+    const d=drag;
+    if(!d || d.pointer!==e.pointerId) return;
+    const x=e.clientX,y=e.clientY;
+    if(!d.live){
+      const dx=x-d.x,dy=y-d.y;
+      if(Math.hypot(dx,dy)<(e.pointerType==='touch'?10:6)) return;
+      if(e.pointerType==='touch' && d.type==='play' && Math.abs(dx)>Math.abs(dy)*1.25) return;
+      startDrag(d);
+    }
+    if(e.cancelable) e.preventDefault();
+    if(!d.options.length) return;
+    const pick=dropAt(d,x,y);
+    d.overlay.classList.toggle('legal-drop',!!pick);
+    d.field.classList.toggle('drop-ready',!!pick && !d.aimed);
+    d.over?.classList.remove('under-pointer');
+    d.over=pick && d.aimed?$('[data-entity="'+pick.target+'"]'):null;
+    d.over?.classList.add('under-pointer');
+    const face=d.overlay.querySelector('.flying-card');
+    if(face) {
+      const offset=d.aimed?(x>innerWidth/2?-1:1)*(face.offsetWidth*.56+18):0;
+      face.style.left=x+offset+'px';
+      face.style.top=y-(e.pointerType==='touch'?36:0)+'px';
+    }
+    const guide=d.overlay.querySelector('.aim-guide');
+    if(guide){
+      guide.querySelector('path').setAttribute('d',`M${d.fromX} ${d.fromY} Q${(d.fromX+x)/2} ${(d.fromY+y)/2-36}, ${x} ${y}`);
+      guide.querySelector('circle').setAttribute('cx',x);
+      guide.querySelector('circle').setAttribute('cy',y);
+    }
+  }
+  function endDrag(e,drop=false){
+    const d=drag;
+    if(!d || (e?.pointerId!=null && e.pointerId!==d.pointer)) return;
+    drag=null;
+    if(d.source.hasPointerCapture(d.pointer)) d.source.releasePointerCapture(d.pointer);
+    if(!d.live) return;
+    const pick=drop && d.match===g && !busy && !modal.open && g?.active===0
+      ? dropAt(d,e.clientX,e.clientY) : null;
+    document.body.classList.remove('carrying');
+    d.overlay.remove();
+    d.source.classList.remove('drag-origin');
+    d.field.classList.remove('drop-zone','drop-ready');
+    stage.querySelectorAll('.target,.under-pointer').forEach(el=>el.classList.remove('target','under-pointer'));
+    if(g?.phase==='play') d.prompt.textContent=instruction();
+    if(pick) doMove(pick);
+  }
+  document.addEventListener('pointerdown',armDrag);
+  document.addEventListener('pointermove',dragMove,{passive:false});
+  document.addEventListener('pointerup',e=>endDrag(e,true));
+  document.addEventListener('pointercancel',e=>endDrag(e));
+  document.addEventListener('lostpointercapture',e=>endDrag(e));
+  window.addEventListener('blur',()=>endDrag());
+  window.addEventListener('resize',()=>endDrag());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) endDrag();});
   document.addEventListener('click',e=>{
+    if(ignoreClick && e.detail!==0){ignoreClick=false;e.preventDefault();return;}
+    if(drag?.live) return;
     const b=e.target.closest('button');
     if(b && !b.disabled) route(b);
     else if(e.target===modal && modalKind!=='finish') dismiss();
     else if(selected && !busy && !modal.open) { selected=null;board(); }
   });
   document.addEventListener('contextmenu',e=>{
+    if(drag?.live){e.preventDefault();return;}
     const el=e.target.closest('[data-look]');
     if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look);}
   });
@@ -1434,6 +1600,7 @@ const CWArt = (() => {
     }
   });
   document.addEventListener('keydown',e=>{
+    if(drag?.live){if(e.key==='Escape') endDrag();return;}
     if(modal.open || busy) return;
     if(e.key==='Escape' && selected) {selected=null;board();}
     if(e.key==='Escape') peek.hidden=true;
