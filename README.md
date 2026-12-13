@@ -9,14 +9,23 @@ CWMeta is a single-player tactics game played across three lanes. The deck galle
 1. Choose **Control Warrior**. Pick a rival or keep **Random**. Press **Battle**.
 2. Select the cards you want to exchange. Press **Swap** or **Keep all**.
 3. Drag a glowing card to a lane or a highlighted target. Each lane holds two allies. A click chooses a lane automatically.
-4. Drag a ready ally to attack. Clear its lane to reach the rival hero. Taunt protects allies in that lane. Gear strikes automatically in its lane at the end of the turn.
-5. Spend 2 mana on **Armor Up!** for 2 armor. Play [Justicar Trueheart](https://pqlet.github.io/CWMeta/?list=warrior&card=AT_132) for 6 mana to refresh the power and upgrade it to **Tank Up!** for the rest of the match. Each use now grants 4 armor.
+4. Drag a ready ally to attack. Clear its lane to reach the rival hero. Taunt protects that lane.
+5. Equip a weapon on the field or on your own portrait. Drag your glowing **hero portrait** to the target. You can also click your portrait and then an enemy. Heroes can reach across the three lanes. An enemy Taunt must be attacked first.
+6. Spend 2 mana on **Armor Up!** for 2 armor. Play [Justicar Trueheart](https://pqlet.github.io/CWMeta/?list=warrior&card=AT_132) for 6 mana to refresh the power and upgrade it to **Tank Up!** for the rest of the match. Each use now grants 4 armor.
 
 Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
+## Combat and keywords
+
+- You can attack immediately after equipping [Fiery War Axe](https://pqlet.github.io/CWMeta/?list=warrior&card=CS2_106). Its two charges last until used or replaced. End your turn without attacking to save a charge. An enemy minion hits back. The rival hero does not.
+- A hero normally attacks once per turn, even after changing equipment. [Fool’s Bane](https://hearthstone.wiki.gg/wiki/Fool%27s_Bane) allows repeated attacks on minions only. [Gorehowl](https://hearthstone.wiki.gg/wiki/Gorehowl) spends attack instead of durability against a minion. [Shapeshift](https://hearthstone.blizzard.com/en-gb/cards/1123-shapeshift/) grants temporary attack and armor.
+- **Battlecry** activates when you play the card from your hand. [Ravaging Ghoul](https://pqlet.github.io/CWMeta/?list=warrior&card=OG_149) hits every other minion for 1, including allies, across the three lanes. Damage numbers appear before defeated minions leave. Brann doubles the effect. A copy summoned by Barnes skips it.
+- **Deathrattle** activates when the minion dies. [Infested Wolf](https://pqlet.github.io/CWMeta/?list=hunter&card=OG_216) summons two [1/1 Spiders](https://pqlet.github.io/CWMeta/?list=hunter&card=OG_216a) if there is space. Select a related card to inspect the summoned creature. These additional portraits are separate from the 30 cards in each deck.
+- **Choose One** lets you choose an effect. Fandral grants both effects. Use Tracking to pick one of the top three cards. Raven Idol offers a Discover choice.
+
 ## October 2016 decks
 
-Use **View deck** to see illustrations, costs and copy counts. Type a name to filter the cards. Select a card to enlarge it. Use the arrows to browse. During a match, select your draw pile to see the cards left in it.
+Use **View deck** to see illustrations, costs and copy counts. Type a name to filter the cards. Select a card to enlarge it and read the keyword explanations. Use the arrows to browse. During a match, select your draw pile to see the cards left in it.
 
 | Deck gallery | HearthPwn list | Players who brought the archetype |
 | --- | --- | --- |
@@ -29,7 +38,7 @@ The counts group similar decks among the 80 submissions from 16 players at the [
 
 **Oct 2016** shows historical effect summaries and numerical values from [HearthstoneJSON build 15181](https://api.hearthstonejson.com/v1/15181/enUS/cards.collectible.json). The enlarged view includes the archive ID. The [full archive](https://api.hearthstonejson.com/v1/15181/enUS/cards.json) includes the pieces summoned during play.
 
-**CWMeta** shows how cards work on this board. Lanes change combat and equipment targeting. Some choices resolve automatically. For example, Tracking keeps the cheapest of three cards. Random portal draws use the minions in these four lists. The game uses independent rules, original illustrations and its own effect summaries. This project is unaffiliated with Blizzard Entertainment.
+**CWMeta** shows how cards work on this board. The three lanes shape minion combat. The [hero attack rules](https://hearthstone.wiki.gg/wiki/Attack), [Battlecry damage](https://hearthstone.wiki.gg/wiki/Ravaging_Ghoul) and [Wolf summons](https://www.hearthpwn.com/cards/35215) follow the historical examples. Random portal and Discover results use the four historical lists. The game uses independent rules, original illustrations and its own effect summaries. This project is unaffiliated with Blizzard Entertainment.
 
 ## Run locally
 
@@ -44,4 +53,5 @@ Open `CWMeta.html` or `docs/index.html` in a browser. All art and game logic are
 - `node tests/matches.mjs 64` runs 64 seeded games for each of the 16 pairings on Node.js 24.
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
+- `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift and Discover on mouse and touch.
 - [Illustrations and prompts](assets/ART.md) document the art sheets.

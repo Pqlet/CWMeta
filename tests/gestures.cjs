@@ -12,32 +12,9 @@ async function check(browser,deck,mobile){
   const page=await ctx.newPage(),errors=[];
   page.setDefaultTimeout(4000);
   page.on('pageerror',e=>errors.push(e.message));
-  const touch=mobile?await ctx.newCDPSession(page):null;
   const name=deck+(mobile?'-phone':'-desk');
   const capture=async(tag)=>{if(shots)await page.screenshot({path:path.join(shots,name+'-'+tag+'.jpg'),quality:95});};
-  async function point(sel){
-    const b=await page.locator(sel).first().boundingBox();assert.ok(b,sel);
-    return {x:b.x+b.width/2,y:b.y+b.height/2};
-  }
-  async function gesture(from,to,cancel=false) {
-    const a=await point(from),b=typeof to==='string'?await point(to):to;
-    const finger=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y,id:1}]});
-    if(mobile) await finger('touchStart',a.x,a.y);
-    else {await page.mouse.move(a.x,a.y);await page.mouse.down();}
-    for(let i=1;i<=8;i++){
-      const x=a.x+(b.x-a.x)*i/8,y=a.y+(b.y-a.y)*i/8;
-      if(mobile) await finger('touchMove',x,y);
-      else await page.mouse.move(x,y);
-    }
-    await page.waitForSelector('.drag-layer');
-    if(!cancel && typeof to==='string') {
-      await page.waitForSelector('.legal-drop');await capture('drop');
-    }
-    if(mobile) await finger(cancel?'touchCancel':'touchEnd');
-    else {if(cancel) await page.keyboard.press('Escape');await page.mouse.up();}
-    await page.waitForSelector('.drag-layer',{state:'detached'});
-    assert.equal(await page.locator('dialog[open]').count(),0);
-  }
+  const {point,gesture,touch}=await require('./pointer.cjs')(page,mobile,capture);
   const action=name=>page.locator('[data-action="'+name+'"]').first().click();
   try{
     await page.addInitScript(seed=>{Math.random=()=>seed/4294967296;},{hunter:9,druid:16,warrior:54}[deck]);

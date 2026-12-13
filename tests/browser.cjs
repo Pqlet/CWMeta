@@ -45,6 +45,7 @@ async function play(browser,k,opp,width,height){
     let before=await pg.locator('.battle').elementHandle();
     let command=await pg.evaluate(()=>{
       if(document.querySelector('.playable[data-key=justicar]'))return '.playable[data-key=justicar]';
+      if(document.querySelector('.self .hero.ready'))return '.self .hero.ready';
       if(document.querySelector('.lower .unit.ready'))return '.lower .unit.ready';
       const playable=[...document.querySelectorAll('.playable')].sort((a,b)=>Number(b.dataset.price)-Number(a.dataset.price));
       if(playable.length)return '.playable[data-id="'+playable[0].dataset.id+'"]';
@@ -53,13 +54,15 @@ async function play(browser,k,opp,width,height){
     });
     if(command==='.end-turn') turns++;
     if(command.includes('justicar'))upgrade=true;
-    if(command.includes('unit'))attacks++;
+    if(command.includes('unit')||command.includes('hero'))attacks++;
     await click(command);
     if(await available('dialog[open] [data-confirm]')) await click('dialog[open] [data-confirm]');
+    if(await available('dialog[open] [data-action=branch]'))await action('branch');
     if(await available('.target')){
       await before.dispose();before=await pg.locator('.battle').elementHandle();
       await click((await available('.hero.target'))?'.hero.target':'.unit.target');
     }
+    while(await available('dialog[open] [data-action=take]'))await action('take');
     await pg.waitForFunction(el=>!el.isConnected,before,{timeout:3500});
     await before.dispose();steps++;
   }

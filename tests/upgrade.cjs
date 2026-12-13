@@ -47,12 +47,13 @@ const assert=require('node:assert/strict');
     await act('close');
     await next();
     await playToLane('axe',2);
-    const gear=pg.locator('.lower [data-lane="2"] .gear');
-    assert.match(await gear.textContent(),/3 \/ 2/);
+    const gear=pg.locator('.self .gear');
+    assert.deepEqual(await gear.locator('.badge-value').allTextContents(),['3','2']);
     const image=await gear.locator('.tile').boundingBox(), box=await gear.boundingBox();
     assert.ok(image.width<box.width && image.height<box.height);
     await capture('warrior-gear');
     await next();
+    assert.deepEqual(await gear.locator('.badge-value').allTextContents(),['3','2']);
     for(let turn=3;turn<10;turn++){
       if(await pg.locator('.hand-card.playable[data-key=block]').count())await click('.hand-card.playable[data-key=block]');
       if(await pg.locator('.self .power.ready').count())await click('.self .power.ready');

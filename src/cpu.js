@@ -28,6 +28,14 @@ const CWBot=(()=>{
   function choose(g){
     if(g.phase!=='play')return null;
     const i=g.active,j=1-i,p=g.players[i],q=g.players[j],s=plans[p.k];
+    if(g.offers.length){
+      const quality=c=>{
+        const d=cards[c.key],wait=Math.max(0,d.cost-p.maxMana-1);
+        return (d.atk||0)+(d.hp||0)*.62+d.cost*.48+(d.type==='Spell'?2:0)-wait*2.7;
+      };
+      const best=[...g.offers[0].cards].sort((a,b)=>quality(b)-quality(a))[0];
+      return {type:'take',id:best.id};
+    }
     const risk=life(p)<=threat(q)+5,race=life(q)<=threat(p)+3;
     let best={type:'end'},top=0;
     for(const move of R.legal(g)){
@@ -44,15 +52,20 @@ const CWBot=(()=>{
         score+=(me.hand.length-p.hand.length)*(p.deck.length>3?1.6:.25);
         if(a.type==='hit'){
           if(a.target!==q.id&&me.board.some(u=>u.id===a.id)&&!foe.board.some(u=>u.id===a.target))score+=2;
-          if(a.target===q.id&&q.traps.length)score+=1.4-.5*p.board.find(u=>u.id===a.id).atk;
+          if(a.id===p.id){
+            // Preserve a charge for removal when playing a slow fatigue game.
+            if(a.target===q.id && !race && p.k==='warrior' && p.gear?.key!=='reaper')score-=2.2;
+            if(a.target!==q.id && !foe.board.some(u=>u.id===a.target))score+=1.3;
+          }else if(a.target===q.id&&q.traps.length)score+=1.4-.5*p.board.find(u=>u.id===a.id).atk;
         }else if(a.type==='play'){
           const card=p.hand.find(c=>c.id===a.id),{key}=card,d=cards[key];
           score+=R.cost(p,card)*.18;
           if(d.type==='Trap')score+=4.4+(me.mana===p.mana?1:0);
           if(d.type==='Weapon'){
-            const defenders=R.line(q,lane).filter(u=>!u.hidden);
+            const defenders=q.board.filter(u=>!u.hidden);
             if(key==='bane'&&!defenders.length)continue;
-            if(p.gear && p.gear.uses>1 && p.gear.atk>=d.atk && R.line(q,p.gear.lane).length && key!=='bane')continue;
+            if(p.gear && !p.heroHits && R.heroAttack(p)>0 && key!=='bane')continue;
+            if(p.gear && p.gear.uses>1 && p.gear.atk>=d.atk && key!=='bane')continue;
             score+=R.gearAttack(me)*1.3+Math.min(d.hp,3)+
              (defenders.length?(defenders.some(u=>u.hp<=R.gearAttack(me))?3:1.8):(race?4:0));
             if(key==='bane')score+=Math.min(4,defenders.reduce((n,u)=>n+Math.ceil(u.hp/3),0))*2;
@@ -64,6 +77,8 @@ const CWBot=(()=>{
             score=Math.max(...unlock.map(c=>R.cost(me,c)))+2;
           }
           if(key==='justicar')score+=12;
+          if(key==='rage' && me.tempAttack>p.tempAttack && !p.heroHits)score+=race?14:5;
+          if(key==='violet' && p.gear && !p.heroHits && q.board.length)score+=5;
           if(['growth','mire','nourish'].includes(key))score+=(me.maxMana-p.maxMana)*6.5;
           if(['idol','tracking'].includes(key)&&p.deck.length>5)score+=2.1;
           if(key==='moonfire'&&R.magic(p)<2&&a.target===q.id&&!race)score-=4;
@@ -77,6 +92,7 @@ const CWBot=(()=>{
           if(['revenge','storm'].includes(key)&&q.board.length<2&&!risk)score-=3;
           if(key==='oracle'&&p.deck.length<q.deck.length&&p.deck.length<6)score-=5;
         }else if(a.type==='power'){
+          if(p.k==='druid'&&!p.heroHits)score+=1.8;
           if(p.k==='warrior'&&p.mana===10&&!p.upgraded&&p.hand.some(c=>c.key==='justicar'))score+=40;
           else score-=.5;
         }

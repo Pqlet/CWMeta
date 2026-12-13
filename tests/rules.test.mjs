@@ -158,13 +158,13 @@ test('attack rules enforce lane Taunt, rest, retaliation and no second hit',()=>
   assert.ok(!R.legal(g).some(a=>a.type==='hit'));
 });
 
-test('one Brawl survivor across all lanes, then equipment strikes its lane',()=>{
+test('one Brawl survivor across all lanes, then two manual attacks on the survivor',()=>{
   const {g,p,q}=setup('warrior','shaman');
   end(g);q.mana=10;
   for(let lane=0;lane<3;lane++)cast(g,'golem',undefined,lane);
   end(g);
   cast(g,'brawl');assert.equal(q.board.length,1);
-  cast(g,'bane',undefined,q.board[0].lane);end(g);
+  cast(g,'bane');hit(g,0,q.board[0].id);hit(g,0,q.board[0].id);end(g);
   assert.equal(q.board.length,0);assert.equal(p.gear.uses,2);
   assert.equal(q.hp,30);
 });
@@ -179,7 +179,7 @@ test('armor fuels Shield Slam, damage opens Execute, and a hero hit spends durab
   assert.ok(R.act(g,{type:'play',id,target:q.board[0].id}));
   cast(g,'slam',q.board[0].id);assert.equal(q.board[0].hp,1);
   assert.equal(p.armor,3);
-  cast(g,'axe',undefined,2);end(g);
+  cast(g,'axe');hit(g,0,1);end(g);
   assert.equal(q.hp,27);assert.equal(p.gear.uses,1);
 });
 
@@ -221,6 +221,164 @@ test('invalid moves and previews leave state intact and the bot cannot see secre
   q.traps=['snipe'];const a=bot.choose(g);
   q.traps=['cat'];q.hand=[{key:'freezing'}];q.deck.reverse();
   assert.deepEqual(bot.choose(g),a);
+});
+
+function hit(g,id,target){
+  assert.ok(R.act(g,{type:'hit',id,target}));
+}
+test('all 47 minions have distinct portraits, including the two Spider tokens',()=>{
+  const units=Object.values(cards).filter(c=>c.type==='Unit');
+  assert.equal(units.length,47);
+  assert.equal(new Set(units.map(c=>c.art)).size,47);
+  assert.ok(units.every(c=>c.art>=96 && c.art<143));
+  assert.equal(cards.spider.art,127);assert.equal(cards.infested.art,123);
+  const {g,p,q}=setup('hunter','warrior');
+  cast(g,'infested');end(g);q.mana=10;
+  cast(g,'bash',p.board[0].id);
+  assert.deepEqual(Array.from(p.board,u=>[cards[u.key].name,u.atk,u.hp]),[['Spider',1,1],['Spider',1,1]]);
+  assert.ok(g.history.some(m=>m.msg.includes('Infested Wolf · Deathrattle')));
+});
+
+test('the hero chooses a target, can pass, and can attack once even after replacing gear',()=>{
+  const {g,p,q}=setup();
+  cast(g,'axe');
+  assert.ok(R.legal(g).some(a=>a.type==='hit' && a.id===0 && a.target===1));
+  assert.equal(p.mana,8);assert.equal(p.gear.uses,2);assert.equal(q.hp,30);
+  end(g);assert.equal(q.hp,30);assert.equal(p.gear.uses,2);
+  assert.ok(!R.act(g,{type:'hit',id:p.id,target:q.id}));
+  end(g);hit(g,p.id,q.id);
+  assert.equal(q.hp,27);assert.equal(p.gear.uses,1);assert.equal(p.mana,10);
+  cast(g,'reaper');
+  const snapshot=JSON.stringify(g);
+  assert.equal(R.act(g,{type:'hit',id:p.id,target:q.id}),false);
+  assert.equal(JSON.stringify(g),snapshot);
+  end(g);end(g);hit(g,0,1);assert.equal(q.hp,22);
+  end(g);end(g);hit(g,0,1);assert.equal(p.gear,null);
+  assert.equal(R.heroAttack(p),0);
+});
+
+test('visible Taunt protects against hero attacks. Armor absorbs counter damage',()=>{
+  const {g,p,q}=setup('warrior','shaman');
+  end(g);q.mana=10;
+  cast(g,'trogg',undefined,0);cast(g,'wolves',undefined,2);end(g);
+  cast(g,'axe');p.armor=1;
+  assert.ok(!R.act(g,{type:'hit',id:0,target:1}));
+  assert.ok(!R.act(g,{type:'hit',id:0,target:q.board[0].id}));
+  assert.ok(!R.act(g,{type:'hit',id:0,target:0}));
+  assert.equal(p.gear.uses,2);
+  hit(g,0,q.board[1].id);
+  assert.equal(p.hp,29);assert.equal(p.armor,0);
+  assert.equal(q.board.length,2);assert.equal(p.gear.uses,1);
+});
+
+test('Fool’s Bane can follow another attack but cannot hit heroes. Violet prevents counters',()=>{
+  const {g,p,q}=setup('warrior','shaman');
+  end(g);q.mana=10;
+  cast(g,'golem');cast(g,'trogg');end(g);
+  cast(g,'axe');hit(g,0,1);
+  cast(g,'violet');cast(g,'bane');
+  assert.equal(R.act(g,{type:'hit',id:0,target:1}),false);
+  hit(g,0,q.board[0].id);hit(g,0,q.board[0].id);hit(g,0,q.board[0].id);
+  assert.equal(p.gear.uses,1);assert.equal(p.hp,30);assert.equal(q.hp,27);
+  assert.ok(!R.legal(g).some(a=>a.type==='hit' && a.id===0));
+});
+
+test('Gorehowl loses attack on a minion and durability on a hero',()=>{
+  const {g,p,q}=setup();
+  end(g);q.mana=10;cast(g,'keeper');end(g);
+  cast(g,'gorehowl');hit(g,0,q.board[0].id);
+  assert.equal(p.gear.atk,6);assert.equal(p.gear.uses,1);assert.equal(p.hp,29);
+  end(g);end(g);hit(g,0,1);assert.equal(p.gear,null);assert.equal(q.hp,24);
+});
+
+test('an attacking hero can trigger Snake Trap but never Freezing Trap. Bow benefits on reveal',()=>{
+  const {g,p,q}=setup();
+  end(g);q.mana=10;
+  cast(g,'keeper');cast(g,'freezing');cast(g,'snake');cast(g,'bow');end(g);
+  cast(g,'axe');hit(g,p.id,q.board[0].id);
+  assert.deepEqual([...q.traps],['freezing']);
+  assert.equal(q.board.filter(v=>v.key==='snakeToken').length,3);
+  assert.equal(q.gear.uses,3);
+  assert.equal(p.hp,27);
+  end(g);hit(g,q.id,p.id);assert.equal(p.hp,24);assert.equal(q.hp,30);
+});
+
+test('weapon attack bonuses and hero damage use a common attack action',()=>{
+  const {g,p,q}=setup('shaman','warrior');
+  cast(g,'claws');assert.equal(R.heroAttack(p),1);
+  cast(g,'kobold');assert.equal(R.heroAttack(p),3);
+  hit(g,0,1);assert.equal(q.hp,27);
+  end(g);q.mana=10;cast(g,'bash',p.board[0].id);end(g);
+  assert.equal(R.heroAttack(p),1);
+});
+
+test('hero attacks can win, and attacking a minion can lose the match',()=>{
+  for(const face of [true,false]){
+    const {g,p,q}=setup();
+    end(g);q.mana=10;cast(g,'keeper');end(g);
+    p.hp=1;q.hp=3;cast(g,'axe');
+    hit(g,p.id,face?q.id:q.board[0].id);
+    assert.equal(g.phase,'over');assert.equal(g.winner,face?0:1);
+  }
+});
+
+test('Ravaging Ghoul emits Battlecry and hits all other minions across lanes, never heroes',()=>{
+  const {g,p,q}=setup('warrior','shaman');
+  cast(g,'violet',undefined,0);end(g);q.mana=10;
+  cast(g,'horserider',undefined,1);cast(g,'trogg',undefined,2);end(g);
+  cast(g,'ghoul',undefined,2);
+  assert.equal(p.board[0].hp,2);assert.equal(p.board[1].hp,3);
+  assert.ok(!q.board[0].shield);assert.equal(q.board[0].hp,1);assert.equal(q.board[1].hp,2);
+  assert.equal(p.hp,30);assert.equal(q.hp,30);
+  const cry=g.events.find(ev=>ev.type==='battlecry');
+  assert.equal(cry.count,3);assert.equal(cry.key,'ghoul');
+  assert.equal(g.events.filter(e=>e.type==='hp').length,2);
+  assert.ok(g.history.at(-1).msg.includes('Battlecry'));
+});
+
+test('Brann doubles Ghoul. Summoning a Barnes copy never triggers Battlecry',()=>{
+  const {g,p,q}=setup('warrior','hunter');
+  cast(g,'brann');end(g);q.mana=10;
+  q.deck=[{key:'ghoul',id:g.nextId++}];
+  cast(g,'barnes');
+  assert.equal(q.board[1].key,'ghoul');assert.equal(p.board[0].hp,4);
+  assert.ok(!g.events.some(e=>e.type==='battlecry' && e.key==='ghoul'));
+  end(g);cast(g,'ghoul');
+  assert.equal(g.events.find(e=>e.type==='battlecry').n,2);
+  assert.equal(p.board[0].hp,2);assert.equal(p.board[1].hp,3);
+  assert.equal(q.board.length,1);assert.equal(q.board[0].hp,2);
+  assert.ok(g.events.some(e=>e.type==='exit'));
+});
+
+test('Choose One, Fandral and Shapeshift grant attack until the end of the turn',()=>{
+  const {g,p,q}=setup('druid','warrior');
+  const id=give(g,p,'rage');
+  assert.ok(!R.act(g,{type:'play',id,mode:'invented'}));
+  assert.ok(R.act(g,{type:'play',id,mode:'attack'}));
+  assert.ok(R.act(g,{type:'power'}));assert.equal(p.armor,1);
+  assert.equal(R.heroAttack(p),5);assert.equal(q.hp,30);
+  hit(g,0,1);assert.equal(q.hp,25);
+  end(g);assert.equal(R.heroAttack(p),0);end(g);
+  cast(g,'fandral');cast(g,'rage');cast(g,'roots',q.id);
+  assert.equal(p.armor,9);assert.equal(R.heroAttack(p),4);
+  assert.equal(p.board.filter(u=>u.key==='sapling').length,2);
+  assert.equal(q.hp,23);
+});
+
+test('Tracking and Discover require a real selection, without previewing hidden cards',()=>{
+  for(const key of ['tracking','idol']){
+    const {g,p}=setup(key==='tracking'?'hunter':'druid');
+    const before=p.deck.length,id=give(g,p,key);
+    assert.ok(R.act(g,{type:'play',id,mode:key==='idol'?'spell':undefined}));
+    const offered=g.offers[0].cards;
+    assert.equal(offered.length,3);assert.equal(p.deck.length,before-(key==='idol'?0:3));
+    assert.ok(offered.every(c=>!!cards[c.key] && !cards[c.key].token));
+    assert.ok(R.legal(g).every(a=>a.type==='take'));
+    assert.equal(R.act(g,{type:'end'}),false);
+    assert.ok(R.act(g,{type:'take',id:offered[2].id}));
+    assert.equal(p.hand[0].id,offered[2].id);
+    assert.equal(g.offers.length,0);
+  }
 });
 
 test('all 16 matchups finish with legal actions from either starting seat',()=>{

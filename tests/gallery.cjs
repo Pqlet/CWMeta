@@ -35,6 +35,14 @@ async function check(browser,width,height){
       }
     }
     assert.equal(seen.size,66);
+    await pg.locator('.archive-tabs [data-key=hunter]').click();
+    await pg.locator('.gallery-card[data-key=infested]').click();
+    await pg.locator('dialog .linked-card[data-key=spider]').click();
+    assert.equal(await pg.locator('#modal-heading').textContent(),'Spider');
+    assert.match(await pg.locator('.card-caption').textContent(),/OG_216a/);
+    await action('close');
+    assert.equal(await pg.locator('#modal-heading').textContent(),'Infested Wolf');
+    await action('close');
     await pg.locator('.archive-tabs [data-key=warrior]').click();
     await pg.fill('#find-card','Justicar');
     assert.equal(await pg.locator('.gallery-card:visible').count(),1);

@@ -61,7 +61,7 @@
  .card-inspector{gap:13px}.focus-card .window{padding:20px 9px}.card-inspector .round{width:32px;height:32px}
 }
 @media(max-width:360px){.gallery-grid{gap:20px 14px}.gallery-info span:last-child{display:none}.select-list .icon{display:none}.mode-switch button{padding:0 6px}}
-/* Three contested lanes. Equipment remains visible at its home edge. */
+/* Three contested lanes. */
 .battle .row{gap:0;min-height:0}
 .front{display:flex;justify-content:center;align-items:center;isolation:isolate;width:33.333%;height:100%;position:relative;gap:min(1.2vw,18px)}
 .front+.front{border-left:1px solid #c9c39948}
@@ -71,15 +71,70 @@
 .front .unit.shielded .unit-frame{outline:2px solid #ffe582;outline-offset:3px}
 .unit.veiled .unit-frame{opacity:.64}
 .tile-wrap{display:block;position:relative;overflow:hidden;border-radius:4px}
-.front:has(.gear){padding-left:50px}
-.gear{position:absolute;left:2%;bottom:3%;z-index:3;display:flex;flex-direction:column;gap:2px;align-items:center;background:linear-gradient(120deg,#162838,#08131d);font:700 clamp(11px,1vw,17px) Georgia,serif;padding:4px 5px;border-radius:6px;color:#feeabb;box-shadow:0 0 0 1px #d5b16b,0 2px 4px #0008}
-.upper .gear{top:3%;bottom:auto}
-.gear .tile-wrap{width:clamp(22px,2.1vw,32px);height:auto;aspect-ratio:1}
-@media(max-width:1150px){
-  .front:has(.gear){padding:0 0 20px}
-  .upper .front:has(.gear){padding:20px 0 0}
-  .front:has(.gear) .unit{max-height:92%;width:auto;height:auto;flex-basis:var(--uw)}
-  .gear{flex-direction:row;left:50%;transform:translateX(-50%);bottom:-7%;gap:3px;font:700 11px Georgia,serif;padding:1px 4px 1px 1px}
-  .upper .gear{top:-7%}.gear .tile-wrap{width:17px}
+@media(max-width:760px){.front{gap:5%}.front .unit{max-width:43%}}
+.atlas6{background-image:ASSET(8)}
+.atlas7{background-image:ASSET(9)}
+.atlas8{background-image:ASSET(10)}
+.card-face .effect b{font-weight:750;color:#50250c}
+.card-face .effect.long-effect,.hand-card .card-face .effect.long-effect{font-size:7.05cqw;line-height:1.12}
+.window p.definition{line-height:1.36;font-size:14px;text-align:left;padding:0 6px}
+.definition b{color:#f5cf80}
+.branches{display:grid;gap:12px}
+.branches button{padding:15px 10px;background:linear-gradient(#315268,#122639);border:1px solid #bc964f;border-radius:8px;font-size:17px;font-weight:600}
+.branches button:hover,.branches button:focus-visible{background:linear-gradient(#397d77,#173635)}
+.pick-offer{width:min(810px,96vw)}
+.pick-offer .window .close{display:none}
+.offers{display:flex;align-items:center;justify-content:center;gap:4%;padding:12px 0}
+.offers button{width:29%;container-type:inline-size}
+.offers button:hover,.offers button:focus-visible{transform:translateY(-5px);filter:brightness(1.13)}
+
+/* The hero portrait is the attack control. The small equipped card opens details. */
+.self .hero{touch-action:none;-webkit-touch-callout:none}
+.self .hero.ready{cursor:grab;box-shadow:0 0 0 3px #8dfadb,0 0 13px 4px #1cebb2a3,0 5px 16px #000b}
+.self .hero.armed,.self .hero.drag-origin{box-shadow:0 0 0 3px #fff3b7,0 0 21px 5px #ffbd2c8a}
+.self .hero.drag-origin .portrait{opacity:.55}
+.hero-atk{position:absolute;width:37%;aspect-ratio:1;border-radius:50%;border:2px solid #ffe7a7;background:radial-gradient(circle at 34% 20%,#ffc755,#d6791f 48%,#773605);right:-10%;top:-1%;color:#fff;box-shadow:0 1px 5px #000d;pointer-events:none}
+.gear{width:calc(var(--avatar)*.64);aspect-ratio:1;flex:none;border-radius:20%;background:var(--metal);box-shadow:0 2px 6px #000,0 0 0 2px #241909}
+.gear .tile-wrap{position:absolute;inset:5%;border-radius:16%}
+.gear .stat{width:46%;bottom:-12%;border-width:1.5px}
+.gear .atk{left:-7%}.gear .uses{right:-7%}
+.equipped .fighter-left{margin-right:calc(var(--avatar)*.35)}
+.equipped .traps{top:-10%;right:38%;transform:translateX(25%)}
+.flying-hero{position:fixed;transform:translate(-50%,-50%);width:clamp(47px,7vh,81px);aspect-ratio:1;border:3px solid #ffe2a0;border-radius:50%;box-shadow:0 2px 11px #000;opacity:.86;z-index:2}
+.flying-hero .portrait{border-radius:50%}
+.legal-drop .flying-hero{border-color:#9fffde;transform:translate(-50%,-88%) scale(.78)}
+@media(max-width:1190px){.equipped .backs{display:none}}
+@media(max-width:760px){
+  .equipped .who{display:none}.equipped .fighter-left{gap:16px;margin-right:calc(var(--avatar)*.4)}
+  .gear{width:calc(var(--avatar)*.72)}.gear .stat{width:49%}
+  .hero-atk{width:42%;right:-12%;top:-4%}
+  .pick-offer .window{padding:18px 10px}
+  .offers{flex-wrap:wrap;row-gap:22px;column-gap:7%}
+  .offers button{width:40%;max-width:155px}
 }
-@media(max-width:760px){.front{gap:5%}.front .unit{max-width:43%}.gear{bottom:1%}.upper .gear{top:1%}}
+
+/* Battlecry animation plays before removing defeated units. */
+.cry-active .divider{z-index:5}
+.cry-active .end-area small{visibility:hidden}
+.cry-label{display:flex;align-items:center;justify-content:center;gap:9px;min-width:195px;background:linear-gradient(110deg,#3b2113,#151619 70%);border:1px solid #f9c867;box-shadow:0 3px 15px #0007,0 0 16px #d7751655;padding:3px 15px 3px 5px;border-radius:24px;text-align:left}
+.cry-label .tile-wrap{width:35px;height:35px;border-radius:50%;padding:0;flex-shrink:0}
+.cry-label b,.cry-label small{display:block}
+.cry-label b{color:#ffdc91;font:700 16px/1.1 var(--serif)}
+.cry-label small{font-size:12px;color:#fff4d7}
+.field .cry-label .tile{padding:0;background-color:transparent;border-radius:0}
+.pulse-damage{position:absolute;left:50%;top:44%;font:700 clamp(17px,4vh,39px)/1 var(--serif);color:#fff6da;text-shadow:0 2px 3px #451406,0 0 8px #d4200a;z-index:10;pointer-events:none;animation:cry-pop 1s both;animation-delay:calc(var(--step)*.20s);transform:translate(-50%,-50%)}
+.pulse-damage:before{content:'';position:absolute;inset:-23% -45%;z-index:-1;background:radial-gradient(#b43812 45%,#fc9e34);clip-path:polygon(50% 0,64% 21%,88% 10%,84% 38%,100% 51%,83% 63%,88% 91%,63% 82%,49% 100%,37% 81%,12% 93%,17% 63%,0 50%,17% 38%,8% 9%,37% 20%)}
+.pulse-damage+.pulse-damage{left:72%;top:64%}
+.pulse-shield:before{background:#356eac}
+.struck .unit-frame{animation:cry-hit .5s ease-out}
+@keyframes cry-hit{0%,100%{transform:none}30%{filter:brightness(2);transform:scale(.88) rotate(-5deg)}60%{transform:rotate(4deg)}}
+@keyframes cry-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}28%,81%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-95%)}}
+@media(max-width:760px){.cry-label{min-width:0;gap:6px;padding-right:10px}.cry-label b{font-size:14px}.cry-label small{font-size:10px;white-space:nowrap}.cry-label .tile-wrap{width:27px;height:27px}.pulse-damage{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.struck .unit-frame,.pulse-damage{animation:none}}
+.cry-source .unit-frame{box-shadow:0 0 0 2px #ffc063,0 0 20px 4px #f288258f}
+.related-cards{display:grid;gap:6px;max-width:320px;margin:12px auto}
+.linked-card{display:flex;align-items:center;gap:12px;border:1px solid #926f40;background:#091924;border-radius:8px;padding:5px 12px 5px 6px;font-weight:600}
+.linked-card b{color:#f2c77f}
+.linked-card .tile-wrap{width:38px;aspect-ratio:1;border-radius:6px;box-shadow:0 0 0 1px #ddb573}
+.linked-card .icon{margin-left:auto;color:#f3d09a}
+.linked-card:hover{background:#1b3341}

@@ -1,5 +1,5 @@
 (() => {
-  const {decks,cards}=CWData, R=CWRules;
+  const {decks,cards,glossary}=CWData, R=CWRules;
   const {icon,crest,ornament,corners,portrait,tile,number}=CWArt;
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
@@ -109,8 +109,12 @@
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
       <h3>Choose a lane</h3>
-      <p>Each of the three lanes holds two allies. Drag a card to pick its lane. A click places it automatically. Clear the opposite lane to reach the enemy hero. If it is clear, you may also help a neighboring lane.</p>
-      <p>One weapon at a time supports your chosen lane. It strikes automatically at turn end. The grey number shows its remaining durability.</p>
+      <p>Each of the three lanes holds two allies. Drag a card to pick its lane. A click places it automatically. A minion must clear its lane to reach the enemy hero. If it is clear, you may also help a neighboring lane.</p>
+      <h3>Attack with your hero</h3>
+      <p>Play a weapon, then drag your glowing portrait onto a highlighted enemy. You can also click your portrait and then a target. A visible Taunt must be attacked first. Minions hit back. Armor absorbs this damage.</p>
+      <p>Normally your hero can attack once per turn, even if you change weapons. The grey number shows durability. You may save it by ending your turn without attacking.</p>
+      <h3>Read the keywords</h3>
+      <p><b>Battlecry</b> triggers when a minion is played from hand. <b>Deathrattle</b> triggers when it dies. Open the card to read its keyword definitions.</p>
       <h3>Attack with your minions</h3>
       <p>Drag a ready ally to an enemy or the enemy portrait. Both minions deal damage at once. Each side has six spaces.</p>
       <p>Minions with <b>Taunt</b> protect their own lane. Spells ignore them. Minions with <b>Charge</b> can attack right away. The others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
@@ -121,14 +125,21 @@
   let gallery=null;
   function showArchive(k){showList(k);}
   const byPrice=(a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name);
+  const termPattern=new RegExp('\\b('+Object.keys(glossary).join('|')+')\\b','g');
+  const keywordText=value=>value.replace(termPattern,'<b>$1</b>');
+  function definitions(card){
+    const words=new Set((card.text+' '+(card.reference||'')).match(termPattern)||[]);
+    if(card.key==='brann')words.add('Battlecry');
+    return [...words].map(term=>`<p class="definition"><b>${term}</b> ${glossary[term]}</p>`).join('');
+  }
   function cardFace(key,price=cards[key].cost,historical=false){
     const c=cards[key],weapon=c.type==='Weapon', value=historical && c.reference?c.reference:c.text;
     return `<span class="card-face ${c.rarity==='Legendary'?'legendary':''}" style="${setTheme(c.deck)}">
       <span class="card-image">${tile(c.art)}</span>
       <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
       <strong class="${c.name.length>14?'long-title':''}">${c.name}</strong>
-      <span class="effect ${value.length>48?'dense':''}">${value}</span>
-      <span class="kind">${cardType(c)}</span>
+      <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''}"><span>${keywordText(value)}</span></span>
+      <span class="kind">${c.race?c.race:cardType(c)}</span>
       ${c.atk!=null?`<b class="stat atk" title="Attack">${number(c.atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(c.hp)}</b>`:''}
     </span>`;
   }
@@ -182,16 +193,23 @@
       if(gallery.focus)modal.querySelector('.gallery-card[data-key="'+gallery.focus+'"]')?.focus({preventScroll:true});
     }
   }
-  function detail(key,back,left){
+  function detail(key,back,left,parent=null){
     const c=cards[key];
     const inside=!!back && gallery?.k===back;
     if(inside){
       if(modalKind==='archive')gallery.y=modal.scrollTop;
-      gallery.focus=key;
+      gallery.focus=parent||key;
     }
     const ref=inside && gallery.historical;
-    const group=inside?gallery.filtered:[key],index=group.indexOf(key);
+    const group=inside && !parent?gallery.filtered:[key],index=group.indexOf(key);
     const other=ref?c.text:c.reference;
+    const nav=`data-return="${back||''}" data-left="${left||0}"`;
+    const links=(c.related||[]).map(k=>{
+      const token=cards[k];
+      return `<button class="linked-card" data-action="detail" data-key="${k}" data-parent="${key}" ${nav}>
+        <span class="tile-wrap">${tile(token.art)}</span><span>${token.name}</span>
+        ${token.atk!=null?`<b>${token.atk}/${token.hp}</b>`:''}${icon('next')}</button>`;
+    }).join('');
     const extras=[c.cls,c.rarity,c.race,c.set,c.id].filter(Boolean).join(' · ');
     openPanel('detail',c.name,`
       <div class="card-inspector">
@@ -200,7 +218,9 @@
       ${group.length>1?utility('next-card','next','Next card'):''}</div>
       <p class="card-caption">${ref?'October 2016':'CWMeta'}${extras?' · '+extras:''}</p>
       ${other && other!==(ref?c.reference:c.text)?`<p class="also"><b>${ref?'CWMeta battle':'October 2016'}</b> ${other}</p>`:''}
-      ${inside?`<button class="text-btn" data-action="list" data-key="${back}" data-left="${left}" data-restore="yes">${icon('back')} Back to deck · ${index+1}/${group.length}</button>`:''}`,inside?'focus-card browsing':'focus-card');
+      ${links?`<div class="related-cards">${links}</div>`:''}
+      ${definitions(c)}
+      ${parent?`<button class="text-btn to-parent" data-action="detail" data-key="${parent}" ${nav}>${icon('back')} ${cards[parent].name}</button>`:inside?`<button class="text-btn" data-action="list" data-key="${back}" data-left="${left}" data-restore="yes">${icon('back')} Back to deck · ${index+1}/${group.length}</button>`:''}`,inside && !parent?'focus-card browsing':'focus-card');
   }
   function flipCard(step){
     if(modalKind!=='detail'||!modal.classList.contains('browsing'))return;
@@ -208,6 +228,11 @@
     detail(group[(i+step+group.length)%group.length],gallery.k,gallery.remaining?'1':'0');
   }
   function closePanel(){
+    if(modalKind==='offer')return;
+    if(modalKind==='detail' && modal.querySelector('.to-parent')){
+      const {key,return:back,left}=modal.querySelector('.to-parent').dataset;
+      return detail(key,back,left);
+    }
     if(modalKind==='detail'&&modal.classList.contains('browsing'))showList(gallery.k,gallery.remaining,true);
     else dismiss();
   }
@@ -247,18 +272,32 @@
     return `<button data-action="${p.id?'enemy-deck':'remaining'}" class="pile" title="${p.deck.length} cards left${p.id?'':' · View remaining cards'}">${icon('cards')}${p.deck.length}${p.fatigue?`<small>−${p.fatigue+1}</small>`:''}</button>`;
   }
   function valid(id){return selected?.options.some(a=>a.target===id)?'target':'';}
+  function equipment(p){
+    const item=p.gear;
+    if(!item)return '';
+    const c=cards[item.key],caption=c.name+' · '+R.gearAttack(p)+' attack · '+item.uses+' durability';
+    return `<button class="gear" data-action="detail" data-key="${item.key}" data-look="${item.key}" aria-label="${caption}" title="${caption}">
+      <span class="tile-wrap">${tile(c.art)}</span>
+      <b class="stat atk">${number(R.gearAttack(p))}</b><b class="stat uses">${number(item.uses)}</b>
+    </button>`;
+  }
+  const heroReady=()=>moves.some(a=>a.type==='hit' && a.id===0);
   function portraitRow(p){
     const d=decks[p.k], power=R.power(p), them=p.id===1;
+    const atk=p.id===g.active?R.heroAttack(p):0;
+    const ready=!them && heroReady();
     const glow=!them && moves.some(a=>a.type==='power');
-    return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''}" style="${setTheme(p.k)}">
+    return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.k)}">
       <div class="fighter-left">
       ${them?`<div class="backs" title="${p.hand.length} cards in hand">${p.hand.map(()=>'<i></i>').join('')}<small>${number(p.hand.length)}</small></div>`:''}
       ${deckCount(p)}
       <div class="who"><small>${them?'Opponent':'You'}</small><strong>${d.name}</strong></div>
+      ${equipment(p)}
       </div>
       <div class="hero-anchor">
-        <button class="hero ${valid(p.id)}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${d.name}, ${p.hp} health, ${p.armor} armor">
+        <button class="hero ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${d.name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
           ${portrait(p.k)}
+          ${atk?`<span class="hero-atk">${number(atk)}</span>`:''}
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
         </button>
@@ -277,12 +316,8 @@
     const them=!!p.id;
     return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} minions">
       ${[0,1,2].map(lane=>{
-        const gear=p.gear?.lane===lane?p.gear:null;
         return `<div class="front" data-lane="${lane}">
         <span class="front-label">${['I','II','III'][lane]}</span>
-        ${gear?`<button class="gear" data-action="detail" data-key="${gear.key}" data-look="${gear.key}" title="${cards[gear.key].name} · ${R.gearAttack(p)} attack · ${gear.uses} durability">
-          <span class="tile-wrap">${tile(cards[gear.key].art)}</span>${R.gearAttack(p)} / ${gear.uses}
-        </button>`:''}
         ${R.line(p,lane).map(u=>{
           const c=cards[u.key],atk=R.attack(p,u);
           const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
@@ -308,10 +343,12 @@
   function instruction(){
     if(g.phase==='over') return 'Battle ended';
     if(g.active===1) return 'Opponent’s turn';
+    if(selected?.type==='hit' && selected.id===0)return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose a highlighted minion';
     if(selected?.type==='hit') return selected.options.some(a=>a.target===1)?'Choose an enemy':'Clear the highlighted lane';
     if(selected?.options.some(a=>g.players[0].board.some(u=>u.id===a.target)))return 'Choose a friendly Beast';
     if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy minion';
     if(moves.length===1) return 'No moves left';
+    if(heroReady())return 'Drag your hero to attack';
     if(moves.some(a=>a.type==='hit')) return 'Drag a glowing ally to attack';
     if(g.turn<=4) return moves.some(a=>a.type==='play')?'Drag a glowing card to play':'Use your hero power';
     return 'Your turn';
@@ -339,7 +376,7 @@
           </button>`).join('')}
         </div>
         <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
-          ${canEnd && p.board.some(u=>u.ready)?'<small>Minions ready</small>':''}
+          ${canEnd && heroReady()?'<small>Hero ready</small>':canEnd && moves.some(a=>a.type==='hit')?'<small>Minions ready</small>':''}
         </div>
       </div>
       ${portraitRow(p)}
@@ -349,11 +386,55 @@
     if(scroll) $('#hand').scrollLeft=scroll;
     $('#announce').textContent='Turn '+g.turn+'. '+instruction()+(latest?' · '+latest:'');
   }
-  function effects() {
+  // Show the pulse on the original positions, including any minions that
+  // have just died. Only then replace them with their Deathrattle summons.
+  function ghoulPulse(cry){
+    const field=$('.field');
+    moves=[]; // The hand is updated immediately. Nothing is playable during the pulse.
+    // Keep the original defenders in position until the pulse finishes.
+    const actor=g.players[g.active],side=actor.id?'enemy':'self',row=actor.id?'upper':'lower';
+    const preview=document.createElement('template');
+    preview.innerHTML=fieldRow(actor);
+    const ghoul=preview.content.querySelector('[data-entity="'+cry.id+'"]');
+    if(ghoul){
+      const lane=ghoul.closest('.front').dataset.lane;
+      ghoul.classList.add('summoned','cry-source');
+      $('.'+row+' [data-lane="'+lane+'"]').append(ghoul);
+    }
+    $('.'+side+' .mana').outerHTML=manaDisplay(actor);
+    if(!actor.id){
+      const scroll=$('#hand').scrollLeft;
+      $('#hand').outerHTML=hand(actor);
+      $('#hand').scrollLeft=scroll;
+    }
+    field.classList.add('cry-active');
+    const end=$('.end-turn');end.disabled=true;
+    const label='Battlecry'+(cry.n>1?' ×'+cry.n:'');
+    const summary=cry.count?'1 damage to '+cry.count+' other minion'+(cry.count===1?'':'s'):'No other minions';
+    $('.divider').innerHTML=`<div class="cry-label" role="status">
+      <div class="tile-wrap">${tile(cards.ghoul.art)}</div><div><b>${label}</b><small>${summary}</small></div>
+    </div>`;
+    $('#announce').textContent='Ravaging Ghoul. '+label+'. '+summary;
+    const hits=new Map();
+    for(const ev of g.events){
+      if(!['hp','shield'].includes(ev.type))continue;
+      const slot=$('.unit[data-entity="'+ev.id+'"]');
+      if(!slot)continue;
+      const count=hits.get(ev.id)||0;
+      const tag=document.createElement('span');
+      tag.className='pulse-damage'+(ev.type==='shield'?' pulse-shield':'');
+      tag.textContent=ev.type==='shield'?'◇':String(ev.n);
+      tag.style.setProperty('--step',count);
+      slot.append(tag);slot.classList.add('struck');
+      hits.set(ev.id,count+1);
+    }
+    return new Set(hits.keys());
+  }
+  function effects(skip=null) {
     const seen=new Set();
     for(const ev of g.events) {
       const el=$('[data-entity="'+ev.id+'"]');
-      if(!el) continue;
+      if(!el || skip?.has(ev.id)) continue;
       if(ev.type==='enter' || ev.type==='upgrade') el.classList.add('summoned');
       if(ev.type==='hp' || ev.type==='armor') {
         const tag=document.createElement('span');
@@ -383,13 +464,34 @@
       <button class="primary small" data-action="rematch">${icon('replay')}${rematchText}</button>
       <button class="text-btn" data-action="menu">Choose deck</button>`,'narrow outcome');
   }
-  function afterMove(){
-    busy=false;selected=null;board();effects();
-    if(g.phase==='over') finishScreen();else planBot();
+  // A Choose One decision precedes the play. Discover and Tracking choices
+  // follow a committed play, so cancelling can never reveal future draws.
+  let pendingChoice=null;
+  function chooseBranch(options,drop=null){
+    const id=options[0].id;
+    const c=cards[g.players[0].hand.find(card=>card.id===id).key];
+    pendingChoice={id,options,drop};
+    const modes=[...new Set(options.map(a=>a.mode))];
+    openPanel('branch',c.name,`<p>Choose One</p><div class="branches">
+      ${modes.map(mode=>`<button data-action="branch" data-key="${mode}">${c.choices[mode]}</button>`).join('')}
+    </div>`,'narrow');
+  }
+  function showOffer(){
+    const offer=g.offers[0];
+    const hint=offer.key==='tracking'?'Keep one card. The others are discarded.':'Discover a card to add to your hand.';
+    openPanel('offer',cards[offer.key].name,`<p>${hint}</p><div class="offers">
+      ${offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}">${cardFace(c.key)}</button>`).join('')}
+    </div>`,'pick-offer');
+  }
+  function afterMove(skip=null){
+    busy=false;selected=null;board();effects(skip);
+    if(g.phase==='over')finishScreen();
+    else if(g.active===0 && g.offers.length)showOffer();
+    else planBot();
   }
   function doMove(a){
     if(busy || modal.open || g?.phase!=='play') return;
-    if(!a || !R.legal(g).some(m=>m.id===a.id && m.type===a.type && m.target===a.target)) return;
+    if(!a || !R.legal(g).some(m=>m.id===a.id && m.type===a.type && m.target===a.target && m.mode===a.mode)) return;
     peek.hidden=true;
     const actor=g.active;
     busy=true;
@@ -402,6 +504,12 @@
         const row=g.history.at(-1);
         previousCard=label(row.side)+' · '+row.msg;
       } else if(a.type==='end') previousCard=null;
+      const cry=g.events.find(ev=>ev.type==='battlecry' && ev.key==='ghoul');
+      if(cry){
+        const flashed=ghoulPulse(cry);
+        setTimeout(()=>afterMove(flashed),(fast?730:1190)+(cry.n-1)*180);
+        return;
+      }
       afterMove();
       if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over' && !fast){
         const popup=document.createElement('div');popup.className='cpu-card';
@@ -426,8 +534,10 @@
     if(!options.length){
       if(card) return showNotice(R.blocked(p,q,card));
       if(type==='power') return showNotice(p.powerUsed?'Power already used.':p.mana<2?'You need 2 mana.':'Your field is full.');
+      if(type==='hit' && id===0)return showNotice(R.heroBlocked(p,q));
       return showNotice('This minion must wait until your next turn.');
     }
+    if(options[0].mode)return chooseBranch(options);
     if(options[0].target===undefined) return doMove(options[0]);
     selected={type,id,options};board();
   }
@@ -492,7 +602,7 @@
       case 'choose': dismiss();activate(key);break;
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
-      case 'detail':detail(key,b.dataset.return,left);break;
+      case 'detail':detail(key,b.dataset.return,left,b.dataset.parent);break;
       case 'start':begin();break;
       case 'swap':toggleSwap(b,id);break;
       case 'confirm':
@@ -504,6 +614,16 @@
       case 'rematch':{
         const saved=rival;rival=g.players[1].k;dismiss();begin();rival=saved;break;
       }
+      case 'branch':{
+        const {id,options,drop}=pendingChoice;
+        const chosen=options.filter(a=>a.mode===key);
+        pendingChoice=null;dismiss();
+        const aimed=chosen.find(a=>a.target===drop?.target);
+        if(aimed)doMove(drop?.lane===undefined?aimed:{...aimed,lane:drop.lane});
+        else{selected={type:'play',id,options:chosen};board();}
+        break;
+      }
+      case 'take':dismiss();doMove({type:'take',id});break;
       case 'remaining':showList(picked,true);break;
       case 'enemy-deck':showNotice(g.players[1].deck.length+' cards left in the enemy deck.');break;
       case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
@@ -524,7 +644,7 @@
         if(action==='play'){
           const instance=g.players[0].hand.find(c=>c.id===id);
           const options=moves.filter(m=>m.id===id && m.type==='play');
-          if(compact() && !b.dataset.confirm){
+          if(compact() && !b.dataset.confirm && !options[0]?.mode){
             openPanel('tap',cards[key].name,`<div class="detail">${cardFace(key,R.cost(g.players[0],instance))}</div>
             ${options.length?`<button class="primary small" data-action="play" data-confirm="yes" data-id="${id}" data-key="${key}">${options[0].target===undefined?'Play card':'Choose target'}</button>`:`<p>${R.blocked(g.players[0],g.players[1],instance)}</p>`}`,'narrow');
           } else {
@@ -545,7 +665,7 @@
         }
         if(action==='hero'){
           if(id===1) target(id);
-          else showNotice('Your hero has '+g.players[0].hp+' health and '+g.players[0].armor+' armor.');
+          else prepare('hit',id);
         }
         if(action==='unit'){
           if(selected?.options.some(a=>a.target===id)) target(id);
@@ -564,9 +684,9 @@
     if(!e.isPrimary || e.button!==0) return;
     ignoreClick=false;
     if(drag || busy || modal.open || g?.phase!=='play' || g.active!==0) return;
-    const source=e.target.closest('.hand-card,.lower .unit,.self .power');
+    const source=e.target.closest('.hand-card,.lower .unit,.self .hero,.self .power');
     if(!source) return;
-    const type=source.classList.contains('unit')?'hit':source.dataset.action;
+    const type=source.matches('.unit,.hero')?'hit':source.dataset.action;
     const id=type==='power'?undefined:Number(source.dataset.id);
     const options=moves.filter(m=>m.type===type && m.id===id);
     const origin=source.getBoundingClientRect();
@@ -593,7 +713,7 @@
     document.body.append(d.overlay);
     if(!d.options.length){
       d.prompt.textContent=d.type==='play'?R.blocked(g.players[0],g.players[1],g.players[0].hand.find(c=>c.id===Number(d.source.dataset.id))):
-        d.type==='hit'?'This ally is resting.':g.players[0].powerUsed?'Power already used.':
+        d.type==='hit'?(d.source.matches('.hero')?R.heroBlocked(...g.players):'This ally is resting.'):g.players[0].powerUsed?'Power already used.':
         g.players[0].mana<2?'You need 2 mana.':'Your field is full.';
       return;
     }
@@ -601,13 +721,19 @@
       const key=d.source.dataset.key;
       d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,Number(d.source.dataset.price))}</div>`;
     }
+    if(d.source.matches('.hero')){
+      d.overlay.innerHTML=`<div class="flying-hero">${portrait(g.players[0].k)}<span class="hero-atk">${number(R.heroAttack(g.players[0]))}</span></div>`;
+    }
     if(d.aimed){
-      for(const m of d.options) $('[data-entity="'+m.target+'"]').classList.add('target');
-      d.prompt.textContent=d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
+      d.saplings=d.options.find(a=>a.mode==='saplings');
+      for(const m of d.options) if(m.target!==undefined)$('[data-entity="'+m.target+'"]').classList.add('target');
+      d.prompt.textContent=d.saplings?'Enemy for damage or lane for Saplings':d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
     }else{
       d.lanes=R.laneOptions(g,d.options[0]);
       d.field.classList.add('drop-zone');
-      d.prompt.textContent=d.lanes.length?'Drop in a lane':'Drop on the field';
+      d.equip=d.type==='play' && cards[d.source.dataset.key].type==='Weapon';
+      if(d.equip) $('.self .hero').classList.add('target');
+      d.prompt.textContent=d.equip?'Drop to equip your hero':d.lanes.length?'Drop in a lane':'Drop on the field';
     }
     if(d.aimed || d.type==='power'){
       d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');
@@ -618,8 +744,17 @@
     const el=pointTarget(x,y);
     if(d.aimed){
       const entity=el?.closest('[data-entity]');
-      if(entity) return d.options.find(m=>m.target===Number(entity.dataset.entity));
-    }else if(el && d.field.contains(el) && !el.closest('.end-area,.side-log')){
+      if(entity){
+        const target=d.options.find(m=>m.target===Number(entity.dataset.entity));
+        if(target)return target;
+      }
+      if(d.saplings){
+        const front=el?.closest('.lower .front');
+        if(front && R.laneOptions(g,d.saplings).includes(Number(front.dataset.lane)))
+          return {...d.saplings,lane:Number(front.dataset.lane)};
+      }
+    }else if(d.equip && el?.closest('.self .hero'))return d.options[0];
+    else if(el && d.field.contains(el) && !el.closest('.end-area,.side-log')){
       if(d.lanes?.length){
         const rect=$('.lower').getBoundingClientRect();
         const lane=Math.max(0,Math.min(2,Math.floor((x-rect.x)*3/rect.width)));
@@ -645,7 +780,7 @@
     d.overlay.classList.toggle('legal-drop',!!pick);
     d.field.classList.toggle('drop-ready',!!pick && !d.aimed);
     d.over?.classList.remove('under-pointer');
-    d.over=pick && d.aimed?$('[data-entity="'+pick.target+'"]'):pick?.lane!==undefined?$('.lower [data-lane="'+pick.lane+'"]'):null;
+    d.over=pick && d.aimed && pick.target!==undefined?$('[data-entity="'+pick.target+'"]'):pick?.lane!==undefined?$('.lower [data-lane="'+pick.lane+'"]'):null;
     d.over?.classList.add('under-pointer');
     const face=d.overlay.querySelector('.flying-card');
     if(face) {
@@ -653,6 +788,10 @@
       const offset=d.aimed?(x>innerWidth/2?-1:1)*(rx+42):0;
       face.style.left=Math.max(rx,Math.min(innerWidth-rx,x+offset))+'px';
       face.style.top=Math.max(ry,Math.min(innerHeight-ry,y-(e.pointerType==='touch'?36:0)))+'px';
+    }
+    const hero=d.overlay.querySelector('.flying-hero');
+    if(hero){
+      hero.style.left=x+'px';hero.style.top=y+'px';
     }
     const guide=d.overlay.querySelector('.aim-guide');
     if(guide){
@@ -675,7 +814,8 @@
     d.field.classList.remove('drop-zone','drop-ready');
     stage.querySelectorAll('.target,.under-pointer').forEach(el=>el.classList.remove('target','under-pointer'));
     if(g?.phase==='play') d.prompt.textContent=instruction();
-    if(pick) doMove(pick);
+    if(pick?.mode && !d.saplings)chooseBranch(d.options,pick);
+    else if(pick)doMove(pick);
   }
   document.addEventListener('pointerdown',armDrag);
   document.addEventListener('pointermove',dragMove,{passive:false});
@@ -729,6 +869,12 @@
     const k=query.get('list');showArchive(k);
     const key=gallery.filtered.find(n=>cards[n].id===query.get('card'));
     if(key)detail(key,k,'0');
+    else if(query.has('card')){
+      for(const parent of gallery.filtered){
+        const token=cards[parent].related?.find(n=>cards[n].id===query.get('card'));
+        if(token){detail(token,k,'0',parent);break;}
+      }
+    }
   }
   if(location.protocol.startsWith('http') && query.has('download')) download();
 })();
