@@ -1115,6 +1115,8 @@ const CWData = (() => {
   };
   for(const [key,choices] of Object.entries(options))cards[key].choices=choices;
   assign('wolves maelstrom companion ironforge',{requiresSpace:true});
+  assign('ironforge',{portalCost:4});
+  assign('maelstrom',{portalCost:1});
   // Summaries on the table describe the CWMeta resolution of each record.
   const adaptations={
     reaper:'Equip your hero. Drag the portrait to attack.',
@@ -1122,8 +1124,8 @@ const CWData = (() => {
     flameTotem:'Give each adjacent ally +2 attack.',
     justicar:'Battlecry: Refresh your power. It now gives 4 armor.',
     idol:'Choose One: Discover a spell or minion from these lists.',
-    ironforge:'Get 4 armor. Call a 4-cost minion from these lists.',
-    maelstrom:'Hit all enemy minions for 1. Call a 1-cost minion.'
+    ironforge:'Gain 4 armor. Summon a random 4-cost minion on the right.',
+    maelstrom:'Hit all enemy minions for 1. Summon a random 1-cost minion on the right.'
   };
   for(const [key,text] of Object.entries(adaptations)) cards[key].text=text;
   // Generated minions and spells are linked from their parent, never counted in a deck.
@@ -1455,7 +1457,12 @@ const CWRules=(()=>{
     // Minions summon beside themselves. Spells and powers add to the right.
     const start=body?p.board.indexOf(body)+1:p.board.length;
     const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,start+i);};
-    const pool=cost=>Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.cost===cost);
+    const openPortal=()=>{
+      const pool=Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.cost===cards[key].portalCost);
+      const minion=pick(g,pool);
+      // A Portal never accepts a drop position. Summon at the current right edge.
+      if(summon(g,p,minion.key))row.msg+=' → '+minion.name;
+    };
     const both=has(p,'fandral'),use=option=>both || mode===option;
     switch(key){
       case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+(key==='coin'?1:2));break;
@@ -1503,7 +1510,7 @@ const CWRules=(()=>{
         break;
       case 'revenge':all.forEach(u=>hit(u,p.hp<=12?3:1));break;
       case 'oracle':draw(g,p,2);draw(g,q,2);break;
-      case 'ironforge':armor(g,row,p,4);spawn(pick(g,pool(4)).key);break;
+      case 'ironforge':armor(g,row,p,4);openPortal();break;
       case 'justicar':
         if(p.heroClass==='warrior'&&!p.upgraded){p.upgraded=true;p.powerUsed=false;event(g,'upgrade',p.id,4);}
         break;
@@ -1511,7 +1518,7 @@ const CWRules=(()=>{
       case 'golem':lock(p,1);break;
       case 'wolves':spawn('wolfToken',2);lock(p,2);break;
       case 'storm':q.board.forEach(v=>hit(v,2+roll(g,2)));lock(p,2);break;
-      case 'maelstrom':q.board.forEach(v=>hit(v,1));spawn(pick(g,pool(1)).key);break;
+      case 'maelstrom':q.board.forEach(v=>hit(v,1));openPortal();break;
       case 'hex':Object.assign(t,{key:'frog',atk:0,hp:1,maxHp:1,guard:true,shield:false,hidden:false,ready:false});break;
       case 'azure':draw(g,p);break;
       case 'moonfire':hit(t,1);break;
@@ -2822,7 +2829,9 @@ const CWArt = (() => {
       d.field.classList.add('drop-zone');
       d.equip=d.type==='play' && cards[d.source.dataset.key].type==='Weapon';
       if(d.equip) $('.self .hero').classList.add('target');
-      d.prompt.textContent=d.equip?'Drop to equip your hero':d.ghost?'Choose a spot in your row':'Drop on the field';
+      const portal=d.type==='play' && cards[d.source.dataset.key].portalCost;
+      d.prompt.textContent=portal?'Summons on the right':d.equip?'Drop to equip your hero':
+        d.ghost?'Choose a spot in your row':'Drop on the field';
     }
     if(d.aimed || d.type==='power'){
       d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');

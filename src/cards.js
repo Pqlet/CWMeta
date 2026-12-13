@@ -109,6 +109,8 @@ const CWData = (() => {
   };
   for(const [key,choices] of Object.entries(options))cards[key].choices=choices;
   assign('wolves maelstrom companion ironforge',{requiresSpace:true});
+  assign('ironforge',{portalCost:4});
+  assign('maelstrom',{portalCost:1});
   // Summaries on the table describe the CWMeta resolution of each record.
   const adaptations={
     reaper:'Equip your hero. Drag the portrait to attack.',
@@ -116,8 +118,8 @@ const CWData = (() => {
     flameTotem:'Give each adjacent ally +2 attack.',
     justicar:'Battlecry: Refresh your power. It now gives 4 armor.',
     idol:'Choose One: Discover a spell or minion from these lists.',
-    ironforge:'Get 4 armor. Call a 4-cost minion from these lists.',
-    maelstrom:'Hit all enemy minions for 1. Call a 1-cost minion.'
+    ironforge:'Gain 4 armor. Summon a random 4-cost minion on the right.',
+    maelstrom:'Hit all enemy minions for 1. Summon a random 1-cost minion on the right.'
   };
   for(const [key,text] of Object.entries(adaptations)) cards[key].text=text;
   // Generated minions and spells are linked from their parent, never counted in a deck.

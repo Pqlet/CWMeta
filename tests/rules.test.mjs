@@ -649,6 +649,28 @@ test('insertions preserve order and Flametongue buffs only its current neighbors
   assert.deepEqual(Array.from(p.board,u=>R.attack(p,u)),[3,0,4]);
 });
 
+test('Portals reject a chosen position and always append their minion after existing allies',()=>{
+  for(const [key,deck,cost] of [['ironforge','warrior',4],['maelstrom','shaman',1]]){
+    const {g,p,q}=setup(deck);
+    cast(g,'keeper');cast(g,'trogg');
+    const allies=p.board.map(u=>u.id);
+    const move={type:'play',id:give(g,p,key)};
+    assert.equal(R.positions(g,move).length,0);
+    const before=JSON.stringify(g);
+    for(const position of [0,1,2])assert.equal(R.act(g,{...move,position}),false);
+    assert.equal(JSON.stringify(g),before);
+    const preview=R.preview(g,move).players[0];
+    assert.ok(R.act(g,move));
+    for(const owner of [p,preview]){
+      assert.deepEqual(owner.board.slice(0,-1).map(u=>u.id),allies);
+      assert.equal(cards[owner.board.at(-1).key].cost,cost);
+    }
+    assert.equal(p.armor,key==='ironforge'?4:0);
+    assert.equal(q.hp,30);
+    assert.ok(g.history.at(-1).msg.includes(cards[p.board.at(-1).key].name));
+  }
+});
+
 test('Battlecries summon beside the source, spells and powers add on the right',()=>{
   const {g,p}=setup('shaman','hunter');
   cast(g,'keeper');cast(g,'trogg');const mire=give(g,p,'mire');assert.ok(R.act(g,{type:'play',id:mire,mode:'slime',position:0}));

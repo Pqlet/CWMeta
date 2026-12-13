@@ -884,7 +884,9 @@
       d.field.classList.add('drop-zone');
       d.equip=d.type==='play' && cards[d.source.dataset.key].type==='Weapon';
       if(d.equip) $('.self .hero').classList.add('target');
-      d.prompt.textContent=d.equip?'Drop to equip your hero':d.ghost?'Choose a spot in your row':'Drop on the field';
+      const portal=d.type==='play' && cards[d.source.dataset.key].portalCost;
+      d.prompt.textContent=portal?'Summons on the right':d.equip?'Drop to equip your hero':
+        d.ghost?'Choose a spot in your row':'Drop on the field';
     }
     if(d.aimed || d.type==='power'){
       d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');

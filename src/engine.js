@@ -300,7 +300,12 @@ const CWRules=(()=>{
     // Minions summon beside themselves. Spells and powers add to the right.
     const start=body?p.board.indexOf(body)+1:p.board.length;
     const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,start+i);};
-    const pool=cost=>Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.cost===cost);
+    const openPortal=()=>{
+      const pool=Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.cost===cards[key].portalCost);
+      const minion=pick(g,pool);
+      // A Portal never accepts a drop position. Summon at the current right edge.
+      if(summon(g,p,minion.key))row.msg+=' → '+minion.name;
+    };
     const both=has(p,'fandral'),use=option=>both || mode===option;
     switch(key){
       case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+(key==='coin'?1:2));break;
@@ -348,7 +353,7 @@ const CWRules=(()=>{
         break;
       case 'revenge':all.forEach(u=>hit(u,p.hp<=12?3:1));break;
       case 'oracle':draw(g,p,2);draw(g,q,2);break;
-      case 'ironforge':armor(g,row,p,4);spawn(pick(g,pool(4)).key);break;
+      case 'ironforge':armor(g,row,p,4);openPortal();break;
       case 'justicar':
         if(p.heroClass==='warrior'&&!p.upgraded){p.upgraded=true;p.powerUsed=false;event(g,'upgrade',p.id,4);}
         break;
@@ -356,7 +361,7 @@ const CWRules=(()=>{
       case 'golem':lock(p,1);break;
       case 'wolves':spawn('wolfToken',2);lock(p,2);break;
       case 'storm':q.board.forEach(v=>hit(v,2+roll(g,2)));lock(p,2);break;
-      case 'maelstrom':q.board.forEach(v=>hit(v,1));spawn(pick(g,pool(1)).key);break;
+      case 'maelstrom':q.board.forEach(v=>hit(v,1));openPortal();break;
       case 'hex':Object.assign(t,{key:'frog',atk:0,hp:1,maxHp:1,guard:true,shield:false,hidden:false,ready:false});break;
       case 'azure':draw(g,p);break;
       case 'moonfire':hit(t,1);break;

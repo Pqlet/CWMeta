@@ -12,15 +12,17 @@ const hands={
   hyenas:['warrior','hunter',1988],
   placement:['shaman','warrior',324],
   targeted:['cthun','warrior',28],
-  full:['shaman','warrior',106]
+  full:['shaman','warrior',106],
+  ironforge:['warrior','warrior',10156],
+  maelstrom:['shaman','warrior',110]
 };
-async function run(browser,scenario,mobile){
+async function run(browser,scenario,mobile,side=''){
   const [deck,rival,seed]=hands[scenario];
   const viewport=mobile?{width:390,height:844}:{width:1366,height:768};
   const ctx=await browser.newContext({viewport,offline:url.startsWith('file:'),hasTouch:mobile,isMobile:mobile});
   const page=await ctx.newPage(),errors=[];
   page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));
-  const tag=scenario+(mobile?'-phone':'-desk');
+  const tag=scenario+(mobile?'-phone':'-desk')+(side?'-'+side:'');
   const capture=async name=>{if(shots)await page.screenshot({path:path.join(shots,tag+'-'+name+'.jpg'),quality:94});};
   const {gesture}=await pointer(page,mobile,async()=>{});
   const click=selector=>page.locator(selector).first().click();
@@ -63,7 +65,25 @@ async function run(browser,scenario,mobile){
     await click('[data-action=pick][data-key='+deck+']');
     await act('rivals');await click('[data-action=set-rival][data-key='+rival+']');
     await act('start');await act('speed');await act('confirm');
-    if(scenario==='hyenas'){
+    if(scenario==='ironforge'||scenario==='maelstrom'){
+      const iron=scenario==='ironforge';
+      if(iron){await next();await next();}
+      await drop(iron?'brann':'trogg','middle');await next();
+      await drop(iron?'oracle':'kobold','right');await next();
+      const before=await order();
+      assert.equal(before.length,2);
+      await drop(scenario,side,false,async()=>{
+        assert.equal(await page.locator('.placement,.gap-guide,.target').count(),0);
+        assert.deepEqual(await order(),before);
+        assert.equal(await page.locator('.divider').innerText(),'Summons on the right');
+        if(side==='left')await capture('cast');
+      });
+      assert.deepEqual(await order(),[...before,iron?'infested':'trogg']);
+      assert.equal(await page.locator('.lower .unit:last-child.summoned').count(),1);
+      if(iron)assert.equal(await page.locator('.self .armor').textContent(),'4');
+      await centered();
+      if(side==='left')await capture('result');
+    }else if(scenario==='hyenas'){
       for(let turn=1;turn<=5;turn++){if(turn>1)await power();await next();}
       await drop('emperor','middle');await next();
       await drop('bash','.upper .unit[data-look=lion]');
@@ -126,9 +146,15 @@ async function run(browser,scenario,mobile){
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
     for(const mobile of [false,true]){
-      const outcomes=await Promise.allSettled(Object.keys(hands).map(k=>run(browser,k,mobile)));
-      const fails=outcomes.filter(t=>t.status==='rejected');
-      if(fails.length)throw new AggregateError(fails.map(t=>t.reason),'Attack and placement checks');
+      const groups=[
+        [['hyenas'],['placement'],['targeted'],['full']],
+        [['ironforge','left'],['ironforge','middle'],['ironforge','right'],['maelstrom','left']]
+      ];
+      for(const group of groups){
+        const outcomes=await Promise.allSettled(group.map(([k,side])=>run(browser,k,mobile,side)));
+        const fails=outcomes.filter(t=>t.status==='rejected');
+        if(fails.length)throw new AggregateError(fails.map(t=>t.reason),'Attack and placement checks');
+      }
     }
   }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
