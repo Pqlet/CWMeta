@@ -3,6 +3,15 @@ const CWArt = (() => {
   const paths = {
     cards:'<path d="M8 3H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h1M9 5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="m14 9 3 4-3 4-3-4Z" fill="currentColor" stroke="none"/>',
     shield:'<path d="M12 1 3 5v6c0 5 5 10 9 12 4-2 9-7 9-12V5L12 1Zm0 3 6.5 3v4c0 3-3.5 7-6.5 9V4Z" fill="currentColor" stroke="none"/>',
+    tankUp:`<g stroke="none">
+      <path fill="#ffe997" d="M1 3.8 7 6v10l-4.3-4 3.1.5L2 8.7l3.8 1.1L1 6.5ZM23 3.8 17 6v10l4.3-4-3.1.5L22 8.7l-3.8 1.1L23 6.5Z"/>
+      <path fill="#ce7821" d="M12 .6 20 4v7q0 7-8 12.5Q4 18 4 11V4Z"/>
+      <path fill="#fff3a7" d="M12 .6 20 4l-1.6 1.6L12 3 5.6 5.6 4 4Z"/>
+      <path fill="#ffce55" d="M12 2.4 19 5v6q0 6-7 11Q5 17 5 11V5Z"/>
+      <path fill="#163462" d="M12 4 17.5 6v5q0 5-5.5 9.1Q6.5 16 6.5 11V6Z"/>
+      <path fill="#36739b" d="M12 4v16.1Q6.5 16 6.5 11V6Z"/>
+      <path fill="#fff9dc" fill-rule="evenodd" d="M12.1 6.7h2.7v5.5h1.3v2h-1.3v2.5h-2.2v-2.5H8v-2Zm.5 2.6-2.2 2.9h2.2Z"/>
+    </g>`,
     bolt:'<path fill="currentColor" stroke="none" d="M14 1 3 14h7L7 24 22 9h-8l5-8Z"/>',
     moon:'<path d="M18 18A9 9 0 0 1 9 3a10 10 0 1 0 12 12 9 9 0 0 1-3 3Z" fill="currentColor" stroke="none"/><path d="m16 2 1.5 5L22 9l-4.5 1L16 15l-1.6-5L10 9l4.4-2Z" fill="currentColor" stroke="none"/>',
     leaf:'<path d="M4 19C0 7 13 5 22 2c-2 12-4 19-16 18L18 7Z" stroke="none" fill="currentColor"/><path d="M2 22 16 9"/>',

@@ -59,6 +59,14 @@
 .power-medal{width:calc(var(--avatar)*.63);display:grid;place-items:center;position:relative;color:#ffe7a9;font-size:calc(.26 * var(--avatar));background:radial-gradient(ellipse at 45% 28%,var(--ink),#0b1720 86%) padding-box,var(--metal) border-box;border:3px solid transparent;box-shadow:inset 0 0 0 2px #16110e,0 2px 5px #0009}
 .power-medal .cost{width:46%;top:auto;bottom:-9%;left:64%;font-size:calc(var(--avatar)*.17);border-width:1px}
 .power.used .power-medal{filter:grayscale(.95) brightness(.7)}
+.power.upgraded .power-medal{background:radial-gradient(ellipse at 50% 32%,#893810,#441917 54%,#0a1422 88%) padding-box,linear-gradient(145deg,#fffad0,#e39823 45%,#fff5b4 74%,#af6215) border-box}
+.power.upgraded .power-medal .icon{width:93%;height:93%;position:absolute;top:3%;left:3.5%;filter:drop-shadow(0 1px 1px #230902)}
+.power.upgraded.used .power-medal{filter:saturate(.6) brightness(.77)}
+.power.upgraded.used .cost{filter:grayscale(1)}
+@media(prefers-reduced-motion:no-preference){
+ .power-flash{animation:power-up .62s ease-out}
+ @keyframes power-up{0%{transform:scale(.8)}42%{transform:scale(1.16);filter:brightness(1.55);box-shadow:0 0 25px 6px #ffbd42}100%{transform:scale(1)}}
+}
 .p-text{width:clamp(104px,9vw,156px);display:block;text-shadow:0 1px 3px black}
 .p-text strong{font:700 clamp(16px,2vh,23px) var(--serif)}
 .p-text small{display:block;color:#d2d7cf;font-size:clamp(12px,1.5vh,16px);line-height:1.2;margin-top:3px}

@@ -304,8 +304,8 @@
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
-        <button class="power ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
-          <span class="power-medal">${icon(d.icon)}<b class="cost">${number(2)}</b></span>
+        <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
+          <span class="power-medal">${icon(p.upgraded?'tankUp':d.icon)}<b class="cost">${number(2)}</b></span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small></span>
         </button>
         ${manaDisplay(p)}
@@ -436,6 +436,7 @@
       const el=$('[data-entity="'+ev.id+'"]');
       if(!el || skip?.has(ev.id)) continue;
       if(ev.type==='enter' || ev.type==='upgrade') el.classList.add('summoned');
+      if(ev.type==='upgrade')$('.power[data-id="'+ev.id+'"] .power-medal').classList.add('power-flash');
       if(ev.type==='hp' || ev.type==='armor') {
         const tag=document.createElement('span');
         tag.className='float '+(ev.type==='armor'?'blue':ev.n<0?'negative':'positive')+(seen.has(ev.id)?' alt':'');
