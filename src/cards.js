@@ -32,7 +32,7 @@ const CWData = (() => {
   spell('ingot','Gold Reserve',3,17,'Gain 5 armor. Draw a card.');
   spell('rock','Molten Stone',3,18,'Deal 3 damage to an enemy. Gain 3 armor.','enemy');
   spell('collapse','Caldera',5,19,'Destroy all units except one random survivor.');
-  unit('brass','Brass Keeper',4,32,3,5,'Guard. Gain 2 armor.',{guard:true});
+  unit('brass','Brass Keeper',4,32,3,4,'Guard. Gain 2 armor.',{guard:true});
   spell('fracture','Fracture',2,33,'Destroy a damaged enemy unit.','hurt');
   unit('captain','Keep Captain',5,34,4,5,'Give your other units +2 health.');
   unit('titan','Crag Titan',8,35,7,9,'Guard. Gain 5 armor.',{guard:true});
@@ -62,14 +62,14 @@ const CWData = (() => {
   // Starfall
   spell('sprout','Quickening',2,8,'Gain an empty mana crystal. At 10 mana, draw instead.');
   spell('comet','Falling Star',0,9,'Deal 1 damage to an enemy.','enemy');
-  unit('stag','Prism Stag',4,10,3,5,'Gain an empty mana crystal.');
+  unit('stag','Prism Stag',4,10,4,5,'Gain an empty mana crystal.');
   unit('wyrm','Starwyrm',8,11,5,7,'Your spells deal 4 extra damage.',{magic:4});
   spell('prism','Bloom',0,24,'Gain 2 mana this turn, up to 10.');
   spell('chart','Chart the Sky',3,25,'Draw 2 cards.');
   spell('shower','Star Shower',4,26,'Deal 4 damage to an enemy and 1 to all other enemies.','enemy');
   unit('unicorn','Moon Runner',5,27,4,5,'Restore 5 health to your hero.');
   unit('moth','Stardust Moth',2,40,2,2,'Your spells deal 1 extra damage.',{magic:1});
-  unit('giant','Grove Giant',10,41,7,7,'Costs 1 less for each spell you have cast.');
+  unit('giant','Grove Giant',10,41,8,8,'Costs 1 less for each spell you have cast.');
   unit('serpent','Sky Serpent',6,42,5,6,'Guard. Draw a card.',{guard:true});
   spell('orchard','Wild Orchard',3,43,'Summon two 2/2 Saplings.');
   unit('dryad','Rose Dryad',4,56,2,6,'Guard. Your spells deal 1 extra damage.',{guard:true,magic:1});
@@ -78,28 +78,28 @@ const CWData = (() => {
   spell('orbit','Night Orbit',2,59,'Deal 3 damage to an enemy unit. Draw a card.','foe');
 
   // Greenwood
-  trap('ward','Still Circle',12,'When your hero is attacked, stop the hit and deal 4 to the attacker.');
-  trap('ambush','Lynx Ambush',13,'After an enemy spell, summon a 4/2 Lynx.');
-  unit('hawk','Glade Hawk',1,14,2,1,'');
+  trap('ward','Still Circle',12,'When your hero is attacked, stop the hit. Deal 3 to all enemies.');
+  trap('ambush','Lynx Ambush',13,'After an enemy spell, summon a 4/3 Lynx.');
+  unit('hawk','Glade Hawk',1,14,2,2,'');
   unit('bear','Honey Bear',4,15,3,6,'Guard.',{guard:true});
-  unit('fox','Fleet Fox',2,28,2,2,'Swift. Can attack immediately.',{swift:true});
+  unit('fox','Fleet Fox',2,28,3,2,'Swift. Can attack immediately.',{swift:true});
   trap('briar','Briar Patch',29,'After an enemy unit is played, deal 4 to it.');
   unit('ranger','Veil Stalker',3,30,3,3,'Your traps cost 0 while this is in play.');
   spell('swarm','Bee Swarm',3,31,'Deal 3 damage to an enemy, or 5 if you have a unit.','enemy');
-  unit('boar','Bristle Boar',3,44,4,3,'');
+  unit('boar','Bristle Boar',3,44,4,4,'');
   unit('wolf','Pale Wolf',2,45,2,3,'');
   spell('ray','Sun Flash',2,46,'Deal 3 damage to an enemy. Draw if your hand is empty.','enemy');
   unit('panther','Shadow Prowler',5,47,5,4,'Swift. Can attack immediately.',{swift:true});
-  unit('falconer','Falconer',3,60,2,3,'Summon a 2/1 Hawk.');
-  spell('camp','Campfire',2,61,'Draw a card and one trap from your deck.');
-  spell('stampede','Stampede',4,62,'Summon a 1/1 Swift wolf for each enemy unit. At least one.');
+  unit('falconer','Falconer',3,60,2,3,'Summon a 2/2 Hawk.');
+  spell('camp','Campfire',1,61,'Draw a card and one trap from your deck.');
+  spell('stampede','Stampede',3,62,'Summon a 2/1 Swift wolf per enemy unit. At least one.');
   unit('oak','Old Heartroot',6,63,5,6,'On death, summon two 2/2 Saplings.');
 
   unit('spark','Spark',1,52,1,1);
   unit('guard','Mist Wolf',2,6,2,3,'Guard.',{guard:true});
   unit('bud','Sapling',2,43,2,2);
-  unit('lynx','Lynx',3,13,4,2);
-  unit('pup','Running Wolf',1,45,1,1,'Swift.',{swift:true});
+  unit('lynx','Lynx',3,13,4,3);
+  unit('pup','Running Wolf',1,45,2,1,'Swift.',{swift:true});
   spell('gift','First Light',0,38,'Gain 1 mana this turn, up to 10.');
 
   // Fourteen pairs and two singletons per deck. The last two entries are singletons.

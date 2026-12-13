@@ -1,0 +1,4 @@
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+const code = ['cards','engine','cpu'].map(name=>readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8')).join('\n');
+export const {data, rules, bot}=vm.runInNewContext(code+'\n;({data:CWData,rules:CWRules,bot:CWBot})');
