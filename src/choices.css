@@ -1,0 +1,138 @@
+/* Cards float over the live battlefield. The dialog keeps the hand inert. */
+dialog.choices {
+  --space: min(4.4dvh,7vw);
+  width: 100%; max-width: 100%; max-height: 100dvh;
+  overflow: visible; text-align: center;
+  padding: 0; border-radius: 0; background: none; box-shadow: none;
+}
+dialog.choices::backdrop {
+  background: radial-gradient(ellipse at 50% 46%,#10192782,#030b16b8 72%,#01060dcb);
+  backdrop-filter: blur(1.7px);
+}
+.choice-heading {
+  position: relative; margin: 0 auto; width: min(520px,68dvh,94vw);
+  aspect-ratio: 600/124; container-type: inline-size;
+  filter: drop-shadow(0 5px 3px #000b) drop-shadow(0 0 15px #0008);
+}
+.choice-standard {width: 100%}
+.choice-heading span {
+  position: absolute; inset: 0 0 13%; display: grid; place-items: center;
+  color: #fff3ce; letter-spacing: -.22cqw; font-size: 8.7cqw;
+  text-shadow: 0 2px #53371e,0 3px 1px #151010,0 0 8px #000a;
+}
+.choice-caption {
+  font: 600 clamp(14px,2.3dvh,22px)/1.2 'Segoe UI',sans-serif;
+  color: #fff3d4; text-shadow: 0 1px 3px #000,0 0 7px #000;
+}
+.branches,.offers {
+  display: flex; align-items: center; justify-content: center;
+  gap: min(9vw,13dvh,112px); margin-top: var(--space);
+  pointer-events: none;
+}
+.branches button,.offers button {
+  container-type: inline-size; pointer-events: auto;
+  width: min(41.5vw,35dvh,300px); border-radius: 8%;
+  animation: deal-choice .26s cubic-bezier(.15,.83,.3,1.14) backwards;
+}
+@keyframes deal-choice {
+  from {opacity:0;translate:0 6dvh;scale:.77}
+}
+.choice-face {
+  display: block; position: relative; aspect-ratio: .69;
+  background:
+    radial-gradient(ellipse at 50% 75%,#fff5cf,#f2d89e 44%,#af7739 78%) padding-box,
+    var(--metal) border-box;
+  border: 2.45cqw solid transparent;
+  border-radius: 28% 28% 10% 10% / 16% 16% 7% 7%;
+  box-shadow: inset 0 0 0 1.4cqw #4b2c14, inset 0 0 0 2cqw #dfb475,
+    inset 0 0 8cqw 2cqw #743708b0,0 0 0 .85cqw #211206,0 2.4cqw 1cqw #1c120d;
+}
+.choice-face:before {
+  content: ''; position: absolute; inset: 4% 4.5% 3%;
+  border-radius: inherit; border: .5cqw solid #ad773d9e;
+  box-shadow: 0 0 0 .38cqw #fff0bf66;
+}
+.choice-image {
+  position: absolute; inset: 2% 3% auto; height: 54%; overflow: hidden;
+  border-radius: 27% 27% 0 0 / 29% 29% 0 0;
+  box-shadow: 0 0 0 .8cqw #45220e;
+}
+.choice-image .tile {top: 50%; transform: translateY(-48%)}
+.choice-image:after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 1cqw .8cqw #271405, inset 0 0 8cqw #3f1e0a;
+  background: linear-gradient(transparent 65%,#0d07117d);
+}
+.choice-face strong {
+  position: absolute; inset: 48% -4.5% auto; height: 14.5%;
+  display: grid; place-items: center; white-space: nowrap;
+  font: 700 10cqw/1 var(--serif); color: #ffefc6; letter-spacing: -.27cqw;
+  text-shadow: 0 .7cqw #1c0c13,0 1cqw 1.5cqw #1b0711;
+  background: radial-gradient(ellipse at 50% 8%,#854b9d,#48245b 62%,#211129) padding-box,var(--metal) border-box;
+  border: 1.25cqw solid transparent; border-radius: 5% / 25%;
+  box-shadow: 0 0 0 .72cqw #45260f,0 1.8cqw 2cqw #42200a9c,inset 0 0 0 .85cqw #301221;
+}
+.choice-face strong.long-title {font-size: 8.25cqw}
+.choice-face strong:before,.choice-face strong:after {
+  content: ''; position: absolute; top: 50%; left: 2.5%;
+  width: 3.2cqw; height: 3.2cqw; transform: translateY(-50%) rotate(45deg);
+  background: var(--metal); box-shadow: .2cqw .2cqw .5cqw #13080b;
+}
+.choice-face strong:after {left: auto; right: 2.5%}
+.choice-effect {
+  position: absolute; inset: 63% 8% 10%;
+  display: grid; place-items: center; color: #2f1e12;
+  font: 500 9cqw/1.08 var(--serif); text-wrap: balance;
+  text-shadow: 0 .4cqw .25cqw #fffae7;
+}
+.choice-effect b {color:#61260b}
+@media(max-width:500px),(max-height:460px){
+  .choice-effect {font-size: 9.65cqw}
+}
+.choice-seal {
+  position: absolute; bottom: 3.5%; left: 15%; right: 15%;
+  display: flex; align-items: center; justify-content: center; gap: 2.3cqw;
+  color: #80522d;
+}
+.choice-seal .icon {width: 10cqw; height: 10cqw; filter: drop-shadow(0 1px #fff3c1)}
+.choice-seal i {
+  height: 1cqw; flex: 1; background: linear-gradient(90deg,transparent,#9b622f);
+  border-radius: 100%; position: relative;
+}
+.choice-seal i:last-child {transform: rotate(180deg)}
+.choice-seal i:after {
+  content: ''; position: absolute; right: 0; width: 2.6cqw; height: 2.6cqw;
+  background: #9b622f; transform: translateY(-32%) rotate(45deg);
+}
+.choices :is(.choice-face,.card-face) {
+  filter: drop-shadow(0 0 3px #93f6b6) drop-shadow(0 0 12px #2cdd8f91) drop-shadow(0 12px 12px #000b);
+  transition: filter .16s,transform .16s;
+}
+.choices :is(.branches,.offers) button:is(:hover,:focus-visible) {outline: none;z-index: 1}
+.choices :is(.branches,.offers) button:is(:hover,:focus-visible) > span {
+  transform: translateY(-2.5%) scale(1.055);
+  filter: brightness(1.09) drop-shadow(0 0 3px white) drop-shadow(0 0 9px #67ffac) drop-shadow(0 0 23px #39e489ca);
+}
+.choices :is(.branches,.offers) button:active > span {transform: scale(.97)}
+.choice-cancel {
+  margin-top: calc(var(--space) * 1.3);
+  padding: .48em 1.85em .54em; color: #fff1cd;
+  font: 700 clamp(16px,2.7dvh,24px)/1 var(--serif); text-shadow: 0 2px 3px black;
+  border: 3px solid transparent; border-radius: .65em;
+  background: linear-gradient(#365269,#101d30) padding-box,var(--metal) border-box;
+  box-shadow: inset 0 0 0 2px #171411,0 0 0 2px #110c07,0 4px 8px #000b;
+}
+.choice-cancel:hover {filter: brightness(1.3)}
+.offers {gap: min(5.5vw,7.8dvh,74px);margin-top: min(6dvh,6vw)}
+.offers button {width: min(26.5vw,31dvh,265px)}
+@media(max-width:580px) and (orientation:portrait){
+  .offers {flex-wrap: wrap;gap: min(6.5dvh,10vw) 8vw}
+  .offers button {width: min(40vw,20.5dvh)}
+  .choice-caption {padding: 0 8px}
+}
+@media(max-height:460px){
+  dialog.choices {--space: 3.8dvh}
+  .choice-heading {width: min(62dvh,89vw)}
+  .branches button {width: min(37vw,36dvh)}
+  .choice-cancel {margin-top: 5dvh; padding: .4em 1.4em}
+}

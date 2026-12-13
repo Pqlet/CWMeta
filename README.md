@@ -29,7 +29,9 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 - A hero normally attacks once per turn, even after changing equipment. [Fool’s Bane](https://hearthstone.wiki.gg/wiki/Fool%27s_Bane) allows repeated attacks on minions only. [Gorehowl](https://hearthstone.wiki.gg/wiki/Gorehowl) spends attack instead of durability against a minion. [Shapeshift](https://hearthstone.blizzard.com/en-gb/cards/1123-shapeshift/) grants temporary attack and armor.
 - **Battlecry** activates when you play the card from your hand. [Ravaging Ghoul](https://pqlet.github.io/CWMeta/?list=warrior&card=OG_149) hits every other minion for 1, including allies. Damage numbers appear before defeated minions leave. Brann doubles the effect. A copy summoned by Barnes skips it.
 - **Deathrattle** activates when the minion dies. [Infested Wolf](https://pqlet.github.io/CWMeta/?list=hunter&card=OG_216) summons two [1/1 Spiders](https://pqlet.github.io/CWMeta/?list=hunter&card=OG_216a) if there is space. Select a related card to inspect the summoned creature. These additional portraits are separate from the 30 cards in each deck.
-- **Choose One** lets you choose an effect. Fandral grants both effects. Use Tracking to pick one of the top three cards. Raven Idol offers a Discover choice.
+- **Choose One** shows the two effects as illustrated cards. Click or tap one, or use the arrow keys and Enter. Cancel, right-click or press Escape to return to your hand before spending mana. Fandral grants both effects.
+- Drag **Wrath** onto an enemy minion to choose its effect for that target. You can also click Wrath, choose an effect, then select the minion. Both options show your current spell damage bonus.
+- **Discover** adds one offered card to your hand. **Tracking** keeps one of the top three cards and discards the others. Once you see these cards, you must choose one.
 
 ## Three more Control Warrior decks
 
@@ -75,6 +77,7 @@ Open `CWMeta.html` or `docs/index.html` in a browser. All art and game logic are
 - `node tests/warriors.cjs` plays the Acolyte, Golden Monkey and C’Thun sequences from seeded starting hands on desktop and phone.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
 - `node tests/position.cjs` checks a hero attack past two Hyenas, insertion previews, targeted Battlecries and centered rows of up to seven minions on desktop and phone.
+- `node tests/choices.cjs` checks all seven Druid choices, cancellation, both Wrath effects, Discover and Tracking on desktop and phone.
 - `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift, Discover and the battle history on mouse and touch.
 - `node tests/opponent.cjs` checks hidden hand counts, deck totals and hero power use on nine screen sizes.
 - [Illustrations and prompts](assets/ART.md) document the art sheets.

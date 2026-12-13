@@ -98,15 +98,19 @@
     </section>
     ${location.protocol.startsWith('http')?`<button class="savegame text-btn" data-action="download">${icon('download')}<span>Offline game</span></button>`:''}`;
   }
-  function openPanel(kind,title,html,cl=''){
+  function showModal(kind,cl,html){
     peek.hidden=true;modalKind=kind;
     modal.className=cl;
-    modal.innerHTML=`<div class="window">${corners}${utility('close','close','Close','close')}
-      <h2 id="modal-heading">${title}</h2>${html}</div>`;
+    modal.innerHTML=html;
     if(!modal.open) modal.showModal();
     modal.scrollTop=0;
   }
+  function openPanel(kind,title,html,cl=''){
+    showModal(kind,cl,`<div class="window">${corners}${utility('close','close','Close','close')}
+      <h2 id="modal-heading">${title}</h2>${html}</div>`);
+  }
   function dismiss(){
+    pendingChoice=null;
     modal.close();modalKind='';
     if(g?.phase==='play' && g.active===1 && !busy) planBot();
   }
@@ -602,21 +606,50 @@
   // A Choose One decision precedes the play. Discover and Tracking choices
   // follow a committed play, so cancelling can never reveal future draws.
   let pendingChoice=null;
+  // Display the 2016 option names with art from our existing sheets. These
+  // are presentations of legal moves, never extra cards in a hand or deck.
+  const branchArt={
+    wrath:   {damage:[65],cycle:[73]},
+    roots:   {damage:[38],saplings:[cards.sapling.art]},
+    rage:    {attack:[35,'Evolve Spines'],armor:[79,'Evolve Scales']},
+    mire:    {grow:[86,"Yogg-Saron’s Magic"],slime:[cards.slime.art,"Y’Shaarj’s Strength"]},
+    ancient: {attack:[32,'Uproot'],guard:[113,'Rooted']},
+    nourish: {grow:[37],draw:[42]},
+    idol:    {spell:[34],minion:[74]}
+  };
+  function branchCard(c,mode){
+    const [art,name=c.name]=branchArt[c.key][mode];
+    const text=c.choices[mode].replace(/(\d+) damage/,(_,n)=>(Number(n)+R.magic(g.players[0]))+' damage')+'.';
+    const effect=keywordText(text).replace(/\+?\d+(?:\/\d+)?/g,'<b>$&</b>').replace('. ','.<br>');
+    return `<button data-action="branch" data-key="${mode}" aria-label="${name}. ${text}">
+      <span class="choice-face">
+        <span class="choice-image">${tile(art)}</span>
+        <strong class="${name.length>14?'long-title':''}">${name}</strong>
+        <span class="choice-effect"><span>${effect}</span></span>
+        <span class="choice-seal" aria-hidden="true"><i></i>${icon('moon')}<i></i></span>
+      </span>
+    </button>`;
+  }
+  function showChoices(kind,heading,content,caption=''){
+    const branch=kind==='branch';
+    showModal(kind,'choices',`
+      <h2 id="modal-heading" class="choice-heading">${CWArt.choiceBanner}<span>${heading}</span></h2>
+      ${caption?`<p class="choice-caption">${caption}</p>`:''}
+      <div class="${branch?'branches':'offers'}">${content}</div>
+      ${branch?'<button class="choice-cancel" data-action="close">Cancel</button>':''}`);
+  }
   function chooseBranch(options,drop=null){
     const id=options[0].id;
     const c=cards[g.players[0].hand.find(card=>card.id===id).key];
     pendingChoice={id,options,drop};
     const modes=[...new Set(options.map(a=>a.mode))];
-    openPanel('branch',c.name,`<p>Choose One</p><div class="branches">
-      ${modes.map(mode=>`<button data-action="branch" data-key="${mode}">${c.choices[mode]}</button>`).join('')}
-    </div>`,'narrow');
+    showChoices('branch','Choose One',modes.map(mode=>branchCard(c,mode)).join(''));
   }
   function showOffer(){
-    const offer=g.offers[0];
-    const hint=offer.key==='tracking'?'Keep one card. The others are discarded.':'Discover a card to add to your hand.';
-    openPanel('offer',cards[offer.key].name,`<p>${hint}</p><div class="offers">
-      ${offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}">${cardFace(c.key)}</button>`).join('')}
-    </div>`,'pick-offer');
+    const offer=g.offers[0],tracking=offer.key==='tracking';
+    const hint=tracking?'Keep one card. The others are discarded.':'Choose a card to add to your hand.';
+    const content=offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}">${cardFace(c.key)}</button>`).join('');
+    showChoices('offer',tracking?'Tracking':'Discover',content,hint);
   }
   function afterMove(skip=null){
     busy=false;selected=null;board();effects(skip);
@@ -754,7 +787,7 @@
       case 'branch':{
         const {id,options,drop}=pendingChoice;
         const chosen=options.filter(a=>a.mode===key);
-        pendingChoice=null;dismiss();
+        dismiss();
         const aimed=chosen.find(a=>a.target===drop?.target);
         if(aimed)doMove(drop?.position===undefined?aimed:{...aimed,position:drop.position});
         else{selected={type:'play',id,options:chosen};board();}
@@ -1025,6 +1058,7 @@
   });
   document.addEventListener('contextmenu',e=>{
     if(drag?.live){e.preventDefault();return;}
+    if(modal.open && modalKind==='branch'){e.preventDefault();closePanel();return;}
     const el=e.target.closest('[data-look]');
     if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look,null,null,null,g.players[el.closest('.enemy,.upper,.record.foe')?1:0]);}
   });
@@ -1043,6 +1077,15 @@
   });
   document.addEventListener('keydown',e=>{
     if(drag?.live){if(e.key==='Escape') endDrag();return;}
+    if(modal.open && modal.classList.contains('choices') && ['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();
+      const items=[...modal.querySelectorAll('[data-action=branch],[data-action=take]')];
+      const index=items.indexOf(document.activeElement);
+      const step=e.key==='ArrowRight'?1:-1;
+      const next=index<0?(step===1?0:items.length-1):(index+step+items.length)%items.length;
+      items[next].focus();
+      return;
+    }
     if(modal.open && modalKind==='detail' && ['ArrowLeft','ArrowRight'].includes(e.key)) flipCard(e.key==='ArrowRight'?1:-1);
     if(modal.open || busy) return;
     if(e.key==='Escape' && selected) {selected=null;board();}

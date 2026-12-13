@@ -648,14 +648,6 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .card-face .effect.long-effect,.hand-card .card-face .effect.long-effect{font-size:7.05cqw;line-height:1.12}
 .window p.definition{line-height:1.36;font-size:14px;text-align:left;padding:0 6px}
 .definition b{color:#f5cf80}
-.branches{display:grid;gap:12px}
-.branches button{padding:15px 10px;background:linear-gradient(#315268,#122639);border:1px solid #bc964f;border-radius:8px;font-size:17px;font-weight:600}
-.branches button:hover,.branches button:focus-visible{background:linear-gradient(#397d77,#173635)}
-.pick-offer{width:min(810px,96vw)}
-.pick-offer .window .close{display:none}
-.offers{display:flex;align-items:center;justify-content:center;gap:4%;padding:12px 0}
-.offers button{width:29%;container-type:inline-size}
-.offers button:hover,.offers button:focus-visible{transform:translateY(-5px);filter:brightness(1.13)}
 
 /* The hero portrait is the attack control. The small equipped card opens details. */
 .self .hero{touch-action:none;-webkit-touch-callout:none}
@@ -676,9 +668,6 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
   .equipped .who{display:none}.equipped .fighter-left{gap:16px;margin-right:calc(var(--avatar)*.4)}
   .gear{width:calc(var(--avatar)*.72)}.gear .stat{width:49%}
   .hero-atk{width:42%;right:-12%;top:-4%}
-  .pick-offer .window{padding:18px 10px}
-  .offers{flex-wrap:wrap;row-gap:22px;column-gap:7%}
-  .offers button{width:40%;max-width:155px}
 }
 
 /* Battlecry animation plays before removing defeated units. */
@@ -727,6 +716,145 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .archive-tabs{gap:5px;margin-block:9px}
  .archive-tabs>div{gap:4px}
  .archive-tabs button{font-size:clamp(11px,3.35vw,13px);padding:3px 1px}
+}
+
+/* Cards float over the live battlefield. The dialog keeps the hand inert. */
+dialog.choices {
+  --space: min(4.4dvh,7vw);
+  width: 100%; max-width: 100%; max-height: 100dvh;
+  overflow: visible; text-align: center;
+  padding: 0; border-radius: 0; background: none; box-shadow: none;
+}
+dialog.choices::backdrop {
+  background: radial-gradient(ellipse at 50% 46%,#10192782,#030b16b8 72%,#01060dcb);
+  backdrop-filter: blur(1.7px);
+}
+.choice-heading {
+  position: relative; margin: 0 auto; width: min(520px,68dvh,94vw);
+  aspect-ratio: 600/124; container-type: inline-size;
+  filter: drop-shadow(0 5px 3px #000b) drop-shadow(0 0 15px #0008);
+}
+.choice-standard {width: 100%}
+.choice-heading span {
+  position: absolute; inset: 0 0 13%; display: grid; place-items: center;
+  color: #fff3ce; letter-spacing: -.22cqw; font-size: 8.7cqw;
+  text-shadow: 0 2px #53371e,0 3px 1px #151010,0 0 8px #000a;
+}
+.choice-caption {
+  font: 600 clamp(14px,2.3dvh,22px)/1.2 'Segoe UI',sans-serif;
+  color: #fff3d4; text-shadow: 0 1px 3px #000,0 0 7px #000;
+}
+.branches,.offers {
+  display: flex; align-items: center; justify-content: center;
+  gap: min(9vw,13dvh,112px); margin-top: var(--space);
+  pointer-events: none;
+}
+.branches button,.offers button {
+  container-type: inline-size; pointer-events: auto;
+  width: min(41.5vw,35dvh,300px); border-radius: 8%;
+  animation: deal-choice .26s cubic-bezier(.15,.83,.3,1.14) backwards;
+}
+@keyframes deal-choice {
+  from {opacity:0;translate:0 6dvh;scale:.77}
+}
+.choice-face {
+  display: block; position: relative; aspect-ratio: .69;
+  background:
+    radial-gradient(ellipse at 50% 75%,#fff5cf,#f2d89e 44%,#af7739 78%) padding-box,
+    var(--metal) border-box;
+  border: 2.45cqw solid transparent;
+  border-radius: 28% 28% 10% 10% / 16% 16% 7% 7%;
+  box-shadow: inset 0 0 0 1.4cqw #4b2c14, inset 0 0 0 2cqw #dfb475,
+    inset 0 0 8cqw 2cqw #743708b0,0 0 0 .85cqw #211206,0 2.4cqw 1cqw #1c120d;
+}
+.choice-face:before {
+  content: ''; position: absolute; inset: 4% 4.5% 3%;
+  border-radius: inherit; border: .5cqw solid #ad773d9e;
+  box-shadow: 0 0 0 .38cqw #fff0bf66;
+}
+.choice-image {
+  position: absolute; inset: 2% 3% auto; height: 54%; overflow: hidden;
+  border-radius: 27% 27% 0 0 / 29% 29% 0 0;
+  box-shadow: 0 0 0 .8cqw #45220e;
+}
+.choice-image .tile {top: 50%; transform: translateY(-48%)}
+.choice-image:after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 0 0 1cqw .8cqw #271405, inset 0 0 8cqw #3f1e0a;
+  background: linear-gradient(transparent 65%,#0d07117d);
+}
+.choice-face strong {
+  position: absolute; inset: 48% -4.5% auto; height: 14.5%;
+  display: grid; place-items: center; white-space: nowrap;
+  font: 700 10cqw/1 var(--serif); color: #ffefc6; letter-spacing: -.27cqw;
+  text-shadow: 0 .7cqw #1c0c13,0 1cqw 1.5cqw #1b0711;
+  background: radial-gradient(ellipse at 50% 8%,#854b9d,#48245b 62%,#211129) padding-box,var(--metal) border-box;
+  border: 1.25cqw solid transparent; border-radius: 5% / 25%;
+  box-shadow: 0 0 0 .72cqw #45260f,0 1.8cqw 2cqw #42200a9c,inset 0 0 0 .85cqw #301221;
+}
+.choice-face strong.long-title {font-size: 8.25cqw}
+.choice-face strong:before,.choice-face strong:after {
+  content: ''; position: absolute; top: 50%; left: 2.5%;
+  width: 3.2cqw; height: 3.2cqw; transform: translateY(-50%) rotate(45deg);
+  background: var(--metal); box-shadow: .2cqw .2cqw .5cqw #13080b;
+}
+.choice-face strong:after {left: auto; right: 2.5%}
+.choice-effect {
+  position: absolute; inset: 63% 8% 10%;
+  display: grid; place-items: center; color: #2f1e12;
+  font: 500 9cqw/1.08 var(--serif); text-wrap: balance;
+  text-shadow: 0 .4cqw .25cqw #fffae7;
+}
+.choice-effect b {color:#61260b}
+@media(max-width:500px),(max-height:460px){
+  .choice-effect {font-size: 9.65cqw}
+}
+.choice-seal {
+  position: absolute; bottom: 3.5%; left: 15%; right: 15%;
+  display: flex; align-items: center; justify-content: center; gap: 2.3cqw;
+  color: #80522d;
+}
+.choice-seal .icon {width: 10cqw; height: 10cqw; filter: drop-shadow(0 1px #fff3c1)}
+.choice-seal i {
+  height: 1cqw; flex: 1; background: linear-gradient(90deg,transparent,#9b622f);
+  border-radius: 100%; position: relative;
+}
+.choice-seal i:last-child {transform: rotate(180deg)}
+.choice-seal i:after {
+  content: ''; position: absolute; right: 0; width: 2.6cqw; height: 2.6cqw;
+  background: #9b622f; transform: translateY(-32%) rotate(45deg);
+}
+.choices :is(.choice-face,.card-face) {
+  filter: drop-shadow(0 0 3px #93f6b6) drop-shadow(0 0 12px #2cdd8f91) drop-shadow(0 12px 12px #000b);
+  transition: filter .16s,transform .16s;
+}
+.choices :is(.branches,.offers) button:is(:hover,:focus-visible) {outline: none;z-index: 1}
+.choices :is(.branches,.offers) button:is(:hover,:focus-visible) > span {
+  transform: translateY(-2.5%) scale(1.055);
+  filter: brightness(1.09) drop-shadow(0 0 3px white) drop-shadow(0 0 9px #67ffac) drop-shadow(0 0 23px #39e489ca);
+}
+.choices :is(.branches,.offers) button:active > span {transform: scale(.97)}
+.choice-cancel {
+  margin-top: calc(var(--space) * 1.3);
+  padding: .48em 1.85em .54em; color: #fff1cd;
+  font: 700 clamp(16px,2.7dvh,24px)/1 var(--serif); text-shadow: 0 2px 3px black;
+  border: 3px solid transparent; border-radius: .65em;
+  background: linear-gradient(#365269,#101d30) padding-box,var(--metal) border-box;
+  box-shadow: inset 0 0 0 2px #171411,0 0 0 2px #110c07,0 4px 8px #000b;
+}
+.choice-cancel:hover {filter: brightness(1.3)}
+.offers {gap: min(5.5vw,7.8dvh,74px);margin-top: min(6dvh,6vw)}
+.offers button {width: min(26.5vw,31dvh,265px)}
+@media(max-width:580px) and (orientation:portrait){
+  .offers {flex-wrap: wrap;gap: min(6.5dvh,10vw) 8vw}
+  .offers button {width: min(40vw,20.5dvh)}
+  .choice-caption {padding: 0 8px}
+}
+@media(max-height:460px){
+  dialog.choices {--space: 3.8dvh}
+  .choice-heading {width: min(62dvh,89vw)}
+  .branches button {width: min(37vw,36dvh)}
+  .choice-cancel {margin-top: 5dvh; padding: .4em 1.4em}
 }
 </style>
 </head>
@@ -1108,7 +1236,7 @@ const CWData = (() => {
   const options={
     roots:{damage:'Deal 2 damage',saplings:'Summon two 1/1 Saplings'},
     rage:{attack:'+4 hero attack this turn',armor:'Gain 8 armor'},
-    wrath:{damage:'Deal 3 damage',cycle:'Deal 1 damage and draw 1 card'},
+    wrath:{damage:'Deal 3 damage to a minion',cycle:'Deal 1 damage to a minion. Draw a card'},
     mire:{grow:'Gain an empty mana crystal',slime:'Summon a 2/2 Slime'},
     ancient:{attack:'Gain +5 attack',guard:'Gain +5 health and Taunt'},
     nourish:{grow:'Gain 2 mana crystals',draw:'Draw 3 cards'},
@@ -1941,7 +2069,37 @@ const CWArt = (() => {
     numerals.set(value,html);
     return html;
   }
-  return {icon,crest,ornament,corners,portrait,tile,number};
+  // A cloth standard with mirrored brass finials, shared by both card pickers.
+  const choiceBanner=`<svg class="choice-standard" viewBox="0 0 600 124" aria-hidden="true">
+    <defs>
+      <linearGradient id="braid" x2="0" y2="1">
+        <stop stop-color="#fff5b4"/><stop offset=".18" stop-color="#da993f"/><stop offset=".43" stop-color="#985222"/>
+        <stop offset=".63" stop-color="#ffe49a"/><stop offset=".8" stop-color="#d29542"/><stop offset="1" stop-color="#8f4c20"/>
+      </linearGradient>
+      <radialGradient id="silk" cx=".5" cy=".2" r=".7">
+        <stop stop-color="#356b91"/><stop offset=".68" stop-color="#143c60"/><stop offset="1" stop-color="#0b1c34"/>
+      </radialGradient>
+      <g id="fold" stroke="#351f12" stroke-linejoin="round">
+        <path d="M92 54 7 42l29 36-21 39 113-17-1-51Z" fill="#121d35" stroke-width="5"/>
+        <path d="M92 54 7 42l29 36-21 39 113-17-1-51Z" fill="url(#silk)" stroke="url(#braid)" stroke-width="4"/>
+        <path d="m19 51 24 26-18 32 64-14-14-17 10-18Z" fill="none" stroke="#dea055"/>
+        <path d="M84 91l44 9-30 10-17-8Z" fill="#060b17" stroke="url(#braid)" stroke-width="2"/>
+      </g>
+      <g id="clasp">
+        <path d="M113 25 86 31 68 19l7 25-16-2 16 22-13 9 15 3-5 30 20-15 17 2-17-24Z" fill="url(#braid)" stroke="#532f1a" stroke-width="2"/>
+        <path d="m76 29 9 7 17-6-16 17 1 11-7-8Z" fill="#fff6ad"/>
+        <path d="m93 39-21 25 20 24 20-25Z" fill="#53341e" stroke="url(#braid)" stroke-width="3"/>
+        <path d="m93 45-14 18 13 18 14-18Z" fill="#12bcd8"/><path d="m93 45 13 18-14 18 1-13Z" fill="#12588b"/>
+        <path d="m93 45-14 18 13-6Z" fill="#cbffff"/><path d="m79 63 13 18 1-13Z" fill="#127eb5"/>
+      </g>
+    </defs>
+    <use href="#fold"/><use href="#fold" transform="translate(600) scale(-1 1)"/>
+    <path d="M83 28Q300 -13 517 28L504 61l12 40q-216-25-432 0l12-40Z" fill="url(#silk)" stroke="#27180c" stroke-width="10"/>
+    <path d="M83 28Q300 -13 517 28L504 61l12 40q-216-25-432 0l12-40Z" fill="none" stroke="url(#braid)" stroke-width="6"/>
+    <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
+    <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
+  </svg>`;
+  return {icon,crest,ornament,corners,portrait,tile,number,choiceBanner};
 })();
 
 (() => {
@@ -2044,15 +2202,19 @@ const CWArt = (() => {
     </section>
     ${location.protocol.startsWith('http')?`<button class="savegame text-btn" data-action="download">${icon('download')}<span>Offline game</span></button>`:''}`;
   }
-  function openPanel(kind,title,html,cl=''){
+  function showModal(kind,cl,html){
     peek.hidden=true;modalKind=kind;
     modal.className=cl;
-    modal.innerHTML=`<div class="window">${corners}${utility('close','close','Close','close')}
-      <h2 id="modal-heading">${title}</h2>${html}</div>`;
+    modal.innerHTML=html;
     if(!modal.open) modal.showModal();
     modal.scrollTop=0;
   }
+  function openPanel(kind,title,html,cl=''){
+    showModal(kind,cl,`<div class="window">${corners}${utility('close','close','Close','close')}
+      <h2 id="modal-heading">${title}</h2>${html}</div>`);
+  }
   function dismiss(){
+    pendingChoice=null;
     modal.close();modalKind='';
     if(g?.phase==='play' && g.active===1 && !busy) planBot();
   }
@@ -2548,21 +2710,50 @@ const CWArt = (() => {
   // A Choose One decision precedes the play. Discover and Tracking choices
   // follow a committed play, so cancelling can never reveal future draws.
   let pendingChoice=null;
+  // Display the 2016 option names with art from our existing sheets. These
+  // are presentations of legal moves, never extra cards in a hand or deck.
+  const branchArt={
+    wrath:   {damage:[65],cycle:[73]},
+    roots:   {damage:[38],saplings:[cards.sapling.art]},
+    rage:    {attack:[35,'Evolve Spines'],armor:[79,'Evolve Scales']},
+    mire:    {grow:[86,"Yogg-Saron’s Magic"],slime:[cards.slime.art,"Y’Shaarj’s Strength"]},
+    ancient: {attack:[32,'Uproot'],guard:[113,'Rooted']},
+    nourish: {grow:[37],draw:[42]},
+    idol:    {spell:[34],minion:[74]}
+  };
+  function branchCard(c,mode){
+    const [art,name=c.name]=branchArt[c.key][mode];
+    const text=c.choices[mode].replace(/(\d+) damage/,(_,n)=>(Number(n)+R.magic(g.players[0]))+' damage')+'.';
+    const effect=keywordText(text).replace(/\+?\d+(?:\/\d+)?/g,'<b>$&</b>').replace('. ','.<br>');
+    return `<button data-action="branch" data-key="${mode}" aria-label="${name}. ${text}">
+      <span class="choice-face">
+        <span class="choice-image">${tile(art)}</span>
+        <strong class="${name.length>14?'long-title':''}">${name}</strong>
+        <span class="choice-effect"><span>${effect}</span></span>
+        <span class="choice-seal" aria-hidden="true"><i></i>${icon('moon')}<i></i></span>
+      </span>
+    </button>`;
+  }
+  function showChoices(kind,heading,content,caption=''){
+    const branch=kind==='branch';
+    showModal(kind,'choices',`
+      <h2 id="modal-heading" class="choice-heading">${CWArt.choiceBanner}<span>${heading}</span></h2>
+      ${caption?`<p class="choice-caption">${caption}</p>`:''}
+      <div class="${branch?'branches':'offers'}">${content}</div>
+      ${branch?'<button class="choice-cancel" data-action="close">Cancel</button>':''}`);
+  }
   function chooseBranch(options,drop=null){
     const id=options[0].id;
     const c=cards[g.players[0].hand.find(card=>card.id===id).key];
     pendingChoice={id,options,drop};
     const modes=[...new Set(options.map(a=>a.mode))];
-    openPanel('branch',c.name,`<p>Choose One</p><div class="branches">
-      ${modes.map(mode=>`<button data-action="branch" data-key="${mode}">${c.choices[mode]}</button>`).join('')}
-    </div>`,'narrow');
+    showChoices('branch','Choose One',modes.map(mode=>branchCard(c,mode)).join(''));
   }
   function showOffer(){
-    const offer=g.offers[0];
-    const hint=offer.key==='tracking'?'Keep one card. The others are discarded.':'Discover a card to add to your hand.';
-    openPanel('offer',cards[offer.key].name,`<p>${hint}</p><div class="offers">
-      ${offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}">${cardFace(c.key)}</button>`).join('')}
-    </div>`,'pick-offer');
+    const offer=g.offers[0],tracking=offer.key==='tracking';
+    const hint=tracking?'Keep one card. The others are discarded.':'Choose a card to add to your hand.';
+    const content=offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}">${cardFace(c.key)}</button>`).join('');
+    showChoices('offer',tracking?'Tracking':'Discover',content,hint);
   }
   function afterMove(skip=null){
     busy=false;selected=null;board();effects(skip);
@@ -2700,7 +2891,7 @@ const CWArt = (() => {
       case 'branch':{
         const {id,options,drop}=pendingChoice;
         const chosen=options.filter(a=>a.mode===key);
-        pendingChoice=null;dismiss();
+        dismiss();
         const aimed=chosen.find(a=>a.target===drop?.target);
         if(aimed)doMove(drop?.position===undefined?aimed:{...aimed,position:drop.position});
         else{selected={type:'play',id,options:chosen};board();}
@@ -2971,6 +3162,7 @@ const CWArt = (() => {
   });
   document.addEventListener('contextmenu',e=>{
     if(drag?.live){e.preventDefault();return;}
+    if(modal.open && modalKind==='branch'){e.preventDefault();closePanel();return;}
     const el=e.target.closest('[data-look]');
     if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look,null,null,null,g.players[el.closest('.enemy,.upper,.record.foe')?1:0]);}
   });
@@ -2989,6 +3181,15 @@ const CWArt = (() => {
   });
   document.addEventListener('keydown',e=>{
     if(drag?.live){if(e.key==='Escape') endDrag();return;}
+    if(modal.open && modal.classList.contains('choices') && ['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();
+      const items=[...modal.querySelectorAll('[data-action=branch],[data-action=take]')];
+      const index=items.indexOf(document.activeElement);
+      const step=e.key==='ArrowRight'?1:-1;
+      const next=index<0?(step===1?0:items.length-1):(index+step+items.length)%items.length;
+      items[next].focus();
+      return;
+    }
     if(modal.open && modalKind==='detail' && ['ArrowLeft','ArrowRight'].includes(e.key)) flipCard(e.key==='ArrowRight'?1:-1);
     if(modal.open || busy) return;
     if(e.key==='Escape' && selected) {selected=null;board();}

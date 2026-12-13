@@ -82,14 +82,6 @@
 .card-face .effect.long-effect,.hand-card .card-face .effect.long-effect{font-size:7.05cqw;line-height:1.12}
 .window p.definition{line-height:1.36;font-size:14px;text-align:left;padding:0 6px}
 .definition b{color:#f5cf80}
-.branches{display:grid;gap:12px}
-.branches button{padding:15px 10px;background:linear-gradient(#315268,#122639);border:1px solid #bc964f;border-radius:8px;font-size:17px;font-weight:600}
-.branches button:hover,.branches button:focus-visible{background:linear-gradient(#397d77,#173635)}
-.pick-offer{width:min(810px,96vw)}
-.pick-offer .window .close{display:none}
-.offers{display:flex;align-items:center;justify-content:center;gap:4%;padding:12px 0}
-.offers button{width:29%;container-type:inline-size}
-.offers button:hover,.offers button:focus-visible{transform:translateY(-5px);filter:brightness(1.13)}
 
 /* The hero portrait is the attack control. The small equipped card opens details. */
 .self .hero{touch-action:none;-webkit-touch-callout:none}
@@ -110,9 +102,6 @@
   .equipped .who{display:none}.equipped .fighter-left{gap:16px;margin-right:calc(var(--avatar)*.4)}
   .gear{width:calc(var(--avatar)*.72)}.gear .stat{width:49%}
   .hero-atk{width:42%;right:-12%;top:-4%}
-  .pick-offer .window{padding:18px 10px}
-  .offers{flex-wrap:wrap;row-gap:22px;column-gap:7%}
-  .offers button{width:40%;max-width:155px}
 }
 
 /* Battlecry animation plays before removing defeated units. */

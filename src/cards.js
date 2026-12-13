@@ -101,7 +101,7 @@ const CWData = (() => {
   const options={
     roots:{damage:'Deal 2 damage',saplings:'Summon two 1/1 Saplings'},
     rage:{attack:'+4 hero attack this turn',armor:'Gain 8 armor'},
-    wrath:{damage:'Deal 3 damage',cycle:'Deal 1 damage and draw 1 card'},
+    wrath:{damage:'Deal 3 damage to a minion',cycle:'Deal 1 damage to a minion. Draw a card'},
     mire:{grow:'Gain an empty mana crystal',slime:'Summon a 2/2 Slime'},
     ancient:{attack:'Gain +5 attack',guard:'Gain +5 health and Taunt'},
     nourish:{grow:'Gain 2 mana crystals',draw:'Draw 3 cards'},

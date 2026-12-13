@@ -77,5 +77,35 @@ const CWArt = (() => {
     numerals.set(value,html);
     return html;
   }
-  return {icon,crest,ornament,corners,portrait,tile,number};
+  // A cloth standard with mirrored brass finials, shared by both card pickers.
+  const choiceBanner=`<svg class="choice-standard" viewBox="0 0 600 124" aria-hidden="true">
+    <defs>
+      <linearGradient id="braid" x2="0" y2="1">
+        <stop stop-color="#fff5b4"/><stop offset=".18" stop-color="#da993f"/><stop offset=".43" stop-color="#985222"/>
+        <stop offset=".63" stop-color="#ffe49a"/><stop offset=".8" stop-color="#d29542"/><stop offset="1" stop-color="#8f4c20"/>
+      </linearGradient>
+      <radialGradient id="silk" cx=".5" cy=".2" r=".7">
+        <stop stop-color="#356b91"/><stop offset=".68" stop-color="#143c60"/><stop offset="1" stop-color="#0b1c34"/>
+      </radialGradient>
+      <g id="fold" stroke="#351f12" stroke-linejoin="round">
+        <path d="M92 54 7 42l29 36-21 39 113-17-1-51Z" fill="#121d35" stroke-width="5"/>
+        <path d="M92 54 7 42l29 36-21 39 113-17-1-51Z" fill="url(#silk)" stroke="url(#braid)" stroke-width="4"/>
+        <path d="m19 51 24 26-18 32 64-14-14-17 10-18Z" fill="none" stroke="#dea055"/>
+        <path d="M84 91l44 9-30 10-17-8Z" fill="#060b17" stroke="url(#braid)" stroke-width="2"/>
+      </g>
+      <g id="clasp">
+        <path d="M113 25 86 31 68 19l7 25-16-2 16 22-13 9 15 3-5 30 20-15 17 2-17-24Z" fill="url(#braid)" stroke="#532f1a" stroke-width="2"/>
+        <path d="m76 29 9 7 17-6-16 17 1 11-7-8Z" fill="#fff6ad"/>
+        <path d="m93 39-21 25 20 24 20-25Z" fill="#53341e" stroke="url(#braid)" stroke-width="3"/>
+        <path d="m93 45-14 18 13 18 14-18Z" fill="#12bcd8"/><path d="m93 45 13 18-14 18 1-13Z" fill="#12588b"/>
+        <path d="m93 45-14 18 13-6Z" fill="#cbffff"/><path d="m79 63 13 18 1-13Z" fill="#127eb5"/>
+      </g>
+    </defs>
+    <use href="#fold"/><use href="#fold" transform="translate(600) scale(-1 1)"/>
+    <path d="M83 28Q300 -13 517 28L504 61l12 40q-216-25-432 0l12-40Z" fill="url(#silk)" stroke="#27180c" stroke-width="10"/>
+    <path d="M83 28Q300 -13 517 28L504 61l12 40q-216-25-432 0l12-40Z" fill="none" stroke="url(#braid)" stroke-width="6"/>
+    <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
+    <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
+  </svg>`;
+  return {icon,crest,ornament,corners,portrait,tile,number,choiceBanner};
 })();
