@@ -15,6 +15,8 @@ CWMeta is a single-player tactics game played across three lanes. The deck galle
 
 Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
+Open **History** during a battle or on the result screen. The latest action appears first. Each attack shows the attacker, target and damage in both directions. **Killed** marks each defeat. Surviving minions show their remaining health. Hearts and shields show both heroes’ health and armor at that moment.
+
 ## Combat and keywords
 
 - You can attack immediately after equipping [Fiery War Axe](https://pqlet.github.io/CWMeta/?list=warrior&card=CS2_106). Its two charges last until used or replaced. End your turn without attacking to save a charge. An enemy minion hits back. The rival hero does not.
@@ -53,6 +55,6 @@ Open `CWMeta.html` or `docs/index.html` in a browser. All art and game logic are
 - `node tests/matches.mjs 64` runs 64 seeded games for each of the 16 pairings on Node.js 24.
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
-- `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift and Discover on mouse and touch.
+- `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift, Discover and the battle history on mouse and touch.
 - `node tests/opponent.cjs` checks hidden hand counts, deck totals and hero power use on nine screen sizes.
 - [Illustrations and prompts](assets/ART.md) document the art sheets.

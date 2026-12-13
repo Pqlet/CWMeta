@@ -104,6 +104,7 @@
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
+      <p>Open History to see who attacked, who died and both heroes’ health and armor after each action. The newest action is first.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted target. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
@@ -230,6 +231,7 @@
   }
   function closePanel(){
     if(modalKind==='offer')return;
+    if(modalKind==='log' && g?.phase==='over')return finishScreen();
     if(modalKind==='detail' && modal.querySelector('.to-parent')){
       const {key,return:back,left}=modal.querySelector('.to-parent').dataset;
       return detail(key,back,left);
@@ -256,11 +258,56 @@
     el.setAttribute('aria-pressed',discards.has(id));
     $('[data-action="confirm"]').textContent=discards.size?'Swap '+discards.size:'Keep all';
   }
+  function historyTotals(heroes){
+    return `<div class="history-totals">${heroes.map(({hp,armor},side)=>`
+      <div class="history-hero">
+        <b class="${side?'red':'aqua'}">${label(side)}</b>
+        <span class="history-hp">${icon('heart')}${hp}<span class="sr"> health</span></span>
+        <span class="history-armor">${icon('shield')}${armor}<span class="sr"> armor</span></span>
+      </div>`).join('')}</div>`;
+  }
+  function historyResult(r,row){
+    const who=(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
+    const lane=r.lane==null?'':' (lane '+['I','II','III'][r.lane]+')';
+    const counter=row.attackerId===r.id;
+    const unhurt=counter && r.type==='damage' && r.amount===0;
+    const gone=r.type==='returned'||r.type==='discarded';
+    const effect={
+      damage:unhurt?'':r.amount+' damage'+(counter?' in return':''),
+      shield:'Divine Shield broke',immune:'Immune',survived:'Survived',
+      armor:'+'+r.amount+' armor',heal:'+'+r.amount+' health',
+      returned:'Returned to hand',discarded:'Hand full'
+    }[r.type];
+    const end=r.hp===0?`<strong class="history-kill">${icon('skull')}Killed</strong>`:
+      r.key&&!gone?`<span class="history-left">${r.hp} HP left</span>`:'';
+    const marker=counter?'reply':row.attackerId!=null?'next':'';
+    return `<div class="history-result">
+      ${marker?icon(marker):''}<span>${who}${lane}</span>
+      ${effect?`<span class="history-effect">${effect}</span>`:''}
+      ${r.absorbed?`<span class="history-blocked">(${r.absorbed} absorbed by armor)</span>`:''}${end}
+    </div>`;
+  }
+  function historyEntry(row){
+    const attack=row.attackerId!=null;
+    const art=row.key?tile(cards[row.key].art):icon(row.hidden?'trap':attack?'battle':decks[g.players[row.side].k].icon);
+    return `<article class="history-entry">
+      <div class="history-action">
+        <span class="tile-wrap">${art}</span>
+        <div class="history-heading">
+          <div class="history-meta"><span>Turn ${row.turn}</span><b class="${row.side?'red':'aqua'}">${label(row.side)}</b>
+            ${row.cancelled?'<strong>Attack stopped</strong>':''}</div>
+          <div class="history-title">${attack?`${row.source} <span>${icon('battle')} attacked</span>`:row.msg}</div>
+        </div>
+        ${row.results.length?`<div class="history-results">${row.results.map(r=>historyResult(r,row)).join('')}</div>`:''}
+      </div>
+      ${historyTotals(row.heroes)}
+    </article>`;
+  }
   function logView(){
     const items=g.history.slice().reverse();
-    openPanel('log','Battle History',`<div class="history">${items.map(row=>`<div>
-      <small>${row.turn}</small><b class="${row.side?'red':'aqua'}">${label(row.side)}</b>
-      <span>${row.msg}</span>${row.key?`<span class="tile-wrap">${tile(cards[row.key].art)}</span>`:''}</div>`).join('') || '<p>Play a card to start your battle history.</p>'}</div>`);
+    openPanel('log','Battle History',`
+      <div class="history-key">After each action <span>${icon('heart')} Health</span><span>${icon('shield')} Armor</span></div>
+      <div class="history" role="region" aria-label="Actions, newest first" tabindex="0">${items.map(historyEntry).join('') || '<p>Play a card to start your battle history.</p>'}</div>`,'battle-history');
   }
   function manaDisplay(p) {
     return `<div class="mana" aria-label="${p.mana} available mana, ${p.maxMana} maximum">
@@ -486,7 +533,10 @@
       <p>${tied?'Both heroes fell.':won?'You defeated '+decks[g.players[1].k].name+'.':decks[g.players[1].k].name+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
       <button class="primary small" data-action="rematch">${icon('replay')}${rematchText}</button>
-      <button class="text-btn" data-action="menu">Choose deck</button>`,'narrow outcome');
+      <div class="outcome-links">
+        <button class="text-btn" data-action="log">${icon('log')}History</button>
+        <button class="text-btn" data-action="menu">Choose deck</button>
+      </div>`,'narrow outcome');
   }
   // A Choose One decision precedes the play. Discover and Tracking choices
   // follow a committed play, so cancelling can never reveal future draws.

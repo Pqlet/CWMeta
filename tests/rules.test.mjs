@@ -396,6 +396,85 @@ test('Tracking and Discover require a real selection, without previewing hidden 
   }
 });
 
+test('history keeps the attacker, both losses and the owner of each identical minion',()=>{
+  const {g,p,q}=setup('warrior','warrior');
+  cast(g,'oracle');end(g);q.mana=10;cast(g,'oracle');end(g);
+  const a=p.board[0].id,b=q.board[0].id;
+  hit(g,a,b);
+  const row=g.history.at(-1);
+  assert.equal(row.attackerId,a);
+  assert.equal(row.source,'Coldlight Oracle');
+  assert.deepEqual(Array.from(row.results,r=>[r.id,r.side,r.key,r.amount,r.hp]),
+    [[b,1,'oracle',2,0],[a,0,'oracle',2,0]]);
+  assert.equal(p.board.length+q.board.length,0);
+});
+
+test('history freezes the correct health and armor for every hit and power use',()=>{
+  const {g,p,q}=setup('warrior','warrior');
+  end(g);q.mana=10;cast(g,'violet');end(g);
+  assert.ok(R.act(g,{type:'power'}));cast(g,'axe');
+  const before=g.history.at(-1);
+  hit(g,0,q.board[0].id);
+  const swing=g.history.at(-1);
+  assert.equal(swing.attackerId,0);
+  assert.equal(swing.source,'Hero (Fiery War Axe)');
+  assert.deepEqual(Array.from(swing.results,r=>[r.side,r.amount,r.absorbed,r.hp]),[[1,3,0,0],[0,4,2,28]]);
+  cast(g,'bash',1);
+  const totals=row=>Array.from(row.heroes,h=>[h.hp,h.armor]);
+  assert.deepEqual(totals(before),[[30,2],[30,0]]);
+  assert.deepEqual(totals(swing),[[28,0],[30,0]]);
+  assert.deepEqual(totals(g.history.at(-1)),[[28,3],[27,0]]);
+});
+
+test('history keeps destruction and area damage separate from triggered effects',()=>{
+  const {g,p,q}=setup('warrior','hunter');
+  end(g);q.mana=10;
+  cast(g,'infested');cast(g,'keeper');cast(g,'keeper');end(g);
+  cast(g,'bash',q.board[0].id);
+  const bash=g.history.at(-2);
+  assert.match(g.history.at(-1).msg,/Deathrattle/);
+  assert.equal(bash.results[0].key,'infested');assert.equal(bash.results[0].hp,0);
+  assert.equal(bash.heroes[0].armor,3);
+  cast(g,'ghoul');
+  assert.deepEqual(Array.from(g.history.at(-1).results,r=>[r.key,r.hp]),
+    [['keeper',1],['keeper',1],['spider',0],['spider',0]]);
+  cast(g,'execute',q.board[0].id);
+  assert.equal(g.history.at(-1).results[0].type,'destroy');
+  assert.equal(g.history.at(-1).results[0].hp,0);
+  end(g);end(g);cast(g,'brawl');
+  const [lost,survivor]=g.history.at(-1).results;
+  assert.equal(lost.hp,0);assert.equal(survivor.type,'survived');
+  assert.equal(survivor.id,[...p.board,...q.board][0].id);
+});
+
+test('history distinguishes a cancelled attack, a broken shield and a lethal trap',()=>{
+  const {g,p,q}=setup('hunter','shaman');
+  cast(g,'freezing');cast(g,'snipe');
+  assert.ok(g.history.every(r=>r.hidden && !r.key && !r.results.length));
+  end(g);q.mana=10;cast(g,'trogg');
+  const shot=g.history.at(-1);
+  assert.equal(shot.key,'snipe');assert.equal(shot.results[0].hp,0);
+  cast(g,'horserider');hit(g,q.board[0].id,0);
+  assert.ok(g.history.at(-2).cancelled);
+  const freeze=g.history.at(-1);
+  assert.equal(freeze.key,'freezing');assert.equal(freeze.results[0].type,'returned');
+  assert.equal(freeze.heroes[0].hp,30);
+  cast(g,'horserider');end(g);cast(g,'ghoul');
+  const shield=g.history.at(-1).results[0];
+  assert.equal(shield.type,'shield');assert.equal(shield.hp,1);
+});
+
+test('end-of-turn damage and lethal fatigue have separate snapshots, even across a turn change',()=>{
+  const {g,q}=setup('druid','warrior');
+  q.deck=[];q.armor=3;q.hp=6;
+  cast(g,'firelord');end(g);
+  const [fire,fatigue]=g.history.slice(-2);
+  assert.equal(fire.key,'firelord');assert.equal(fire.results[0].absorbed,3);
+  assert.equal(fire.heroes[1].hp,1);assert.equal(fire.heroes[1].armor,0);
+  assert.equal(fatigue.turn,fire.turn+1);assert.match(fatigue.msg,/Fatigue/);
+  assert.equal(fatigue.heroes[1].hp,0);assert.equal(g.winner,0);
+});
+
 test('all 16 matchups finish with legal actions from either starting seat',()=>{
   const rows=Object.values(simulate(8));
   assert.equal(rows.length,4);

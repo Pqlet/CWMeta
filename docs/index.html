@@ -190,7 +190,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .battle{width:100%;max-width:1980px;margin:auto;height:calc(100vh - var(--head));height:calc(100dvh - var(--head));min-height:570px;display:grid;grid-template-rows:calc(var(--avatar) + 2.7vh) 1fr calc(var(--avatar) + 3.2vh) calc(var(--cw)*1.47 + 12px) 25px;position:relative}
 .fighter{display:grid;grid-template-columns:1fr var(--avatar) 1fr;align-items:center;justify-items:center;z-index:3;position:relative;pointer-events:none}
 .fighter>*{pointer-events:auto}
-.fighter-left,.fighter-right,.who,.mana,.pile,.backs,.power,.power-medal,.health,.armor,.traps,.traps button,.crystals,.crystals+span,.record,.end-turn,.end-area,.side-log,.divider,.row,.cancel,.hand,.last-action,.history>div,.tally{display:flex;align-items:center;justify-content:center}
+.fighter-left,.fighter-right,.who,.mana,.pile,.backs,.power,.power-medal,.health,.armor,.traps,.traps button,.crystals,.crystals+span,.record,.end-turn,.end-area,.side-log,.divider,.row,.cancel,.hand,.last-action,.tally{display:flex;align-items:center;justify-content:center}
 .fighter-left,.fighter-right{gap:clamp(16px,2.4vw,47px);position:relative}
 .fighter-left{justify-self:end;margin-right:calc(var(--avatar)*.48)}
 .fighter-right{justify-self:start;margin-left:calc(var(--avatar)*.48)}
@@ -370,10 +370,64 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .victor{width:115px;margin:15px auto 21px;position:relative;box-shadow:0 0 23px var(--ink)}
 .tally{gap:20px;color:#afbfcb;font-size:13px}
 .tally b{display:block;color:#ffdfa3;font:700 25px var(--serif)}
-.history{text-align:left;overflow:auto;max-height:58vh;scrollbar-color:#b39158 #10202a}
-.history>div{justify-content:start;padding:9px 5px;gap:12px;border-bottom:1px solid #a68d5b44;font-size:14px}
-.history small{color:#97b1bb;width:20px}.history b{width:38px}
-.history .tile-wrap{margin-left:auto;width:34px;height:34px;flex-shrink:0}
+.outcome-links{display:flex;justify-content:center;gap:25px;margin-top:12px}
+.outcome-links .text-btn{padding:9px 3px}
+.battle-history{width:min(96vw,760px)}
+.battle-history .window{padding:23px 24px}
+.battle-history .window h2{margin-bottom:8px}
+.history-key,.history-key span,.history-meta,.history-hero,.history-hero>span,.history-result,.history-kill,.history-title span{display:flex;align-items:center}
+.history-key{justify-content:center;gap:16px;font-size:13px;color:#bdcdd5;padding-bottom:16px}
+.history-key span{gap:4px;color:#e3edf2}
+.history-key .icon,.history-hero .icon{width:15px;height:15px}
+.history-key span:first-child .icon,.history-hp .icon{color:#ff857f}
+.history-key span:last-child .icon,.history-armor .icon{color:#8ed2ff}
+.history{overflow:auto;max-height:min(70dvh,calc(92dvh - 138px));overscroll-behavior:contain;scrollbar-color:#b39158 #10202a;scrollbar-width:thin;text-align:left;border-block:1px solid #ca9f5d70;font-variant-numeric:tabular-nums}
+.history:focus-visible{outline:1px solid #e8c077}
+.history p{text-align:center;padding:22px 4px 10px}
+.history-entry{display:grid;grid-template-columns:minmax(0,1fr) 158px;align-items:center;gap:18px;padding:13px 10px 13px 6px}
+.history-entry+.history-entry{border-top:1px solid #a68d5b44}
+.history-entry:nth-child(odd){background:#03101936}
+.history-action{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:7px 12px}
+.history-action .tile-wrap{display:grid;place-items:center;align-self:start;width:42px;height:42px;background:#0a1a26;border-radius:8px;box-shadow:0 0 0 1px #ddbb7877,0 2px 6px #0006;color:#eecd84;font-size:21px}
+.history-meta{color:#adc2cb;font-size:13px;gap:9px;line-height:1.2}
+.history-meta>span{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.history-meta b{padding-left:9px;border-left:1px solid #8da1a580}
+.history-meta strong{color:#ffd27f;font-weight:500}
+.history-title{margin-top:3px;font-size:16px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.history-title span{display:inline-flex;gap:4px;font-size:13px;font-weight:500;color:#e6c488}
+.history-results{grid-column:2;display:grid;gap:5px}
+.history-result{flex-wrap:wrap;gap:3px 7px;font-size:13px;color:#e8eff2}
+.history-result>.icon{width:15px;height:15px;color:#d9b677}
+.history-effect,.history-blocked{color:#c0d0d9}
+.history-effect:before{content:'·';margin-right:7px}
+.history-kill,.history-left{white-space:nowrap;line-height:1.5;padding:0 6px;border-radius:4px;font-size:12px;font-weight:600}
+.history-kill{gap:4px;color:#ffc1ae;background:#622b2d;box-shadow:inset 0 0 0 1px #ff947349}
+.history-kill .icon{width:13px;height:13px}
+.history-left{color:#9feeca;background:#16443a}
+.history-totals{display:grid;gap:4px;padding:8px 11px;background:#06111b88;border-radius:7px;border:1px solid #88b9cc24}
+.history-hero{font-size:14px;justify-content:space-between;font-weight:600;color:#f0f5fa}
+.history-hero b{width:38px;font-size:13px}
+.history-hero>span{width:39px;gap:5px}
+@media(max-width:675px){
+ .battle-history .window{padding:19px 13px 16px}
+ .battle-history .window h2{font-size:clamp(21px,6.7vw,26px)}
+ .battle-history .window .close{top:14px;right:13px;width:29px;height:29px}
+ .history-key{padding-bottom:12px;font-size:12px;gap:10px}
+ .history{max-height:min(76dvh,calc(92dvh - 114px))}
+ .history-entry{grid-template-columns:minmax(0,1fr);gap:9px;padding:12px 6px}
+ .history-action{grid-template-columns:38px minmax(0,1fr);column-gap:10px}
+ .history-action .tile-wrap{height:38px;width:38px}
+ .history-title{font-size:15px}
+ .history-results{grid-column:1/-1}
+ .history-result{gap:3px 5px}
+ .history-effect:before{margin-right:5px}
+ .history-blocked{font-size:12px}
+ .history-totals{display:flex;justify-content:space-around;gap:6px;padding:6px 2px}
+ .history-hero{gap:6px;font-size:13px}
+ .history-hero b{width:auto;font-size:12px}
+ .history-hero>span{width:auto;min-width:32px;gap:3px}
+ .history-hero .icon{width:13px;height:13px}
+}
 @media(min-width:761px) and (max-height:790px){
  .wide .window{padding:20px 30px}.list-grid button{padding:3px 7px;font-size:15px}
  .list-grid .tile-wrap{width:35px;height:35px}.collection .primary{margin-top:12px;height:49px}.collection p{margin-bottom:0}
@@ -413,7 +467,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .hand{pointer-events:auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#b79459 #0a1620;gap:10px;justify-content:safe center;padding:8px 11px 6px}
  .hand-card{margin:0}.hand-card.armed{transform:none}
  .last-action{font-size:11.5px}.cpu-card{width:min(28vw,130px);top:20vh;left:4vw}
- .history>div{gap:6px;font-size:13px}
+
 }
 @media(max-width:380px){
  .opening .brand strong{display:none}
@@ -927,9 +981,21 @@ const CWRules=(()=>{
     }
     return g;
   }
+  // Keep the public result at the time of each action. Never retain a live
+  // player, board or hand here. A trigger can open its own entry mid-action.
+  const vitals=p=>({hp:Math.max(0,p.hp),armor:p.armor});
   function note(g,p,msg,key=null,hidden=false) {
-    g.history.push({turn:g.turn,side:p.id,msg,key,hidden});
-    if(g.history.length>120)g.history.shift();
+    const row={turn:g.turn,side:p.id,msg,key,hidden,heroes:g.players.map(vitals),results:[]};
+    g.history.push(row);
+    return row;
+  }
+  function result(g,row,t,type,amount=0,absorbed=0){
+    const hero=t.id<2;
+    const owner=hero?t:g.players.find(p=>p.board.includes(t));
+    if(hero)row.heroes[owner.id]=vitals(t);
+    // Name the lane only when two identical minions are on different fronts.
+    const lane=!hero && owner.board.some(u=>u.key===t.key && u.lane!==t.lane)?t.lane:undefined;
+    row.results.push({id:t.id,side:owner.id,key:t.key,lane,hp:Math.max(0,t.hp),type,amount,absorbed});
   }
   const event=(g,type,id,n)=>g.events.push({type,id,n});
   function exchange(g,choices=[[],[]]){
@@ -942,17 +1008,28 @@ const CWRules=(()=>{
     }
     g.phase='play';start(g);return true;
   }
-  function damage(g,t,amount){
-    if(!t||amount<=0)return;
-    if(t.id===g.active && has(t,'violet')) return;
-    if(t.shield){t.shield=false;event(g,'shield',t.id,0);return;}
+  function damage(g,row,t,amount){
+    if(!t)return;
+    const alive=t.hp>0;
+    if(amount<=0)return result(g,row,t,'damage');
+    if(t.id===g.active && has(t,'violet'))return result(g,row,t,'immune');
+    if(t.shield){
+      t.shield=false;event(g,'shield',t.id,0);
+      return result(g,row,t,'shield');
+    }
     const block=Math.min(t.armor||0,amount);
     if(block){t.armor-=block;event(g,'armor',t.id,-block);}
     t.hp-=amount-block;
     if(amount>block)event(g,'hp',t.id,block-amount);
+    // A doubled effect can hit the same body twice before it is removed.
+    if(alive)result(g,row,t,'damage',amount,block);
   }
-  function armor(g,p,n){
+  function destroy(g,row,t){
+    t.hp=0;result(g,row,t,'destroy');
+  }
+  function armor(g,row,p,n){
     p.armor+=n;event(g,'armor',p.id,n);
+    result(g,row,p,'armor',n);
   }
   function addToHand(g,p,c){
     if(p.hand.length<10){p.hand.push(c);event(g,'draw',p.id,c.id);}
@@ -963,8 +1040,8 @@ const CWRules=(()=>{
       if(p.deck.length)addToHand(g,p,p.deck.shift());
       else{
         p.fatigue++;
-        note(g,p,'Fatigue · '+p.fatigue+' damage');
-        damage(g,p,p.fatigue);
+        const row=note(g,p,'Fatigue · '+p.fatigue+' damage');
+        damage(g,row,p,p.fatigue);
       }
     }
   }
@@ -1099,8 +1176,8 @@ const CWRules=(()=>{
     if(i===-1)return false;
     p.traps.splice(i,1);
     if(p.gear?.key==='bow')p.gear.uses++;
-    note(g,p,'Revealed '+cards[key].name+'.',key);event(g,'trap',p.id,key);
-    return true;
+    event(g,'trap',p.id,key);
+    return note(g,p,'Revealed '+cards[key].name+'.',key);
   }
   function buff(row,atk,hp){
     for(const u of row){u.atk+=atk;u.maxHp+=hp;u.hp+=hp;}
@@ -1117,9 +1194,9 @@ const CWRules=(()=>{
   function offer(g,key,cards){
     if(cards.length)g.offers.push({key,cards});
   }
-  function resolve(g,p,q,key,t,body,lane,mode){
+  function resolve(g,p,q,key,t,body,lane,mode,row){
     const all=[...p.board,...q.board],bonus=cards[key].type==='Spell'?magic(p):0;
-    const hit=(v,n)=>damage(g,v,n+bonus);
+    const hit=(v,n)=>damage(g,row,v,n+bonus);
     const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,lane);};
     const pool=cost=>Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.cost===cost);
     const both=has(p,'fandral'),use=option=>both || mode===option;
@@ -1127,22 +1204,23 @@ const CWRules=(()=>{
       case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+(key==='coin'?1:2));break;
       case 'excess':draw(g,p);break;
       case 'slam':hit(t,p.armor);break;
-      case 'execute':t.hp=0;break;
-      case 'bash':hit(t,3);armor(g,p,3);break;
-      case 'block':armor(g,p,5);draw(g,p);break;
+      case 'execute':destroy(g,row,t);break;
+      case 'bash':hit(t,3);armor(g,row,p,3);break;
+      case 'block':armor(g,row,p,5);draw(g,p);break;
       case 'brawl':{
         if(all.length>1){
           const winner=pick(g,all);
-          for(const u of all)if(u!==winner)u.hp=0;
+          for(const u of all)if(u!==winner)destroy(g,row,u);
+          result(g,row,winner,'survived');
         }
         break;
       }
       case 'ghoul':
-        for(const other of all)if(other!==body)damage(g,other,1);
+        for(const other of all)if(other!==body)damage(g,row,other,1);
         break;
       case 'revenge':all.forEach(u=>hit(u,p.hp<=12?3:1));break;
       case 'oracle':draw(g,p,2);draw(g,q,2);break;
-      case 'ironforge':armor(g,p,4);spawn(pick(g,pool(4)).key);break;
+      case 'ironforge':armor(g,row,p,4);spawn(pick(g,pool(4)).key);break;
       case 'justicar':
         if(p.k==='warrior'&&!p.upgraded){p.upgraded=true;p.powerUsed=false;event(g,'upgrade',p.id,4);}
         break;
@@ -1166,7 +1244,7 @@ const CWRules=(()=>{
       case 'growth':if(p.maxMana===10)addToHand(g,p,{key:'excess',id:g.nextId++});else grow(p,1);break;
       case 'rage':
         if(use('attack'))p.tempAttack+=4;
-        if(use('armor'))armor(g,p,8);
+        if(use('armor'))armor(g,row,p,8);
         break;
       case 'ancient':
         if(use('attack'))buff([body],5,0);
@@ -1217,8 +1295,18 @@ const CWRules=(()=>{
       switch(u.key){
         case 'emperor':p.hand.forEach(c=>{if(cost(p,c)>0)c.delta=(c.delta||0)-1;});break;
         case 'tide':draw(g,p);break;
-        case 'heal':p.board.forEach(v=>{v.hp=Math.min(v.hp+1,v.maxHp);});break;
-        case 'firelord':damage(g,pick(g,[q,...q.board]),8);break;
+        case 'heal':{
+          const hurt=p.board.filter(v=>v.hp<v.maxHp);
+          if(!hurt.length)break;
+          const row=note(g,p,cards[u.key].name+' · End of turn',u.key);
+          for(const v of hurt){v.hp++;result(g,row,v,'heal',1);}
+          break;
+        }
+        case 'firelord':{
+          const row=note(g,p,cards[u.key].name+' · End of turn',u.key);
+          damage(g,row,pick(g,[q,...q.board]),8);
+          break;
+        }
       }
       finish(g);
     }
@@ -1228,21 +1316,27 @@ const CWRules=(()=>{
     const hero=a.id===p.id;
     const attacker=hero?p:p.board.find(v=>v.id===a.id);
     const key=hero?p.gear?.key:attacker.key;
-    const source=hero?'Hero'+(key?' · '+cards[key].name:''):cards[key].name;
-    note(g,p,source+' → '+(t===q?decks[q.k].name:cards[t.key].name),key);
+    const source=hero?'Hero'+(key?' ('+cards[key].name+')':''):cards[key].name;
+    const target=t===q?decks[q.k].name:cards[t.key].name;
     if(!hero){attacker.ready=false;attacker.hidden=false;}
     // Secrets respond in play order. A hero is never a Freezing Trap target.
     for(const trap of [...q.traps]){
-      if(trap==='freezing' && !hero && reveal(g,q,trap)){
+      if(trap==='freezing' && !hero){
+        const attempt=note(g,p,source+' tried to attack '+target,key);
+        attempt.cancelled=true;
+        const trapRow=reveal(g,q,trap);
+        result(g,trapRow,attacker,p.hand.length<10?'returned':'discarded');
         p.board.splice(p.board.indexOf(attacker),1);
         addToHand(g,p,{key:attacker.key,id:g.nextId++,delta:2});return;
       }
       if(trap==='snake' && t!==q && q.board.length<LIMIT && reveal(g,q,trap))
         for(let i=0;i<3;i++)summon(g,q,'snakeToken',t.lane);
     }
+    const row=note(g,p,source+' attacked '+target,key);
+    row.attackerId=attacker.id;row.source=source;
     const counter=t===q?0:attack(q,t);
-    damage(g,t,hero?heroAttack(p):attack(p,attacker));
-    damage(g,attacker,counter);
+    damage(g,row,t,hero?heroAttack(p):attack(p,attacker));
+    if(counter || !hero)damage(g,row,attacker,counter);
     if(hero){
       p.heroHits++;
       if(!p.gear)return;
@@ -1267,15 +1361,18 @@ const CWRules=(()=>{
       const count=p.board.length+q.board.length;
       const effect=key==='ghoul'?(count?': 1 damage to '+count+' other minion'+(count===1?'':'s'):': No other minions'):'';
       const action=d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
-      note(g,p,d.name+action+msg,key);
+      const row=note(g,p,d.name+action+msg,key);
       if(d.type==='Weapon'){
         p.gear={key,uses:d.hp,atk:d.atk};
       }else{
         const body=d.type==='Unit'?summon(g,p,key,lane):null;
         if(d.battlecry)g.events.push({type:'battlecry',id:body.id,key,n:times,count});
-        for(let i=0;i<times;i++)resolve(g,p,q,key,t,body,lane,a.mode);
+        for(let i=0;i<times;i++)resolve(g,p,q,key,t,body,lane,a.mode,row);
         finish(g);
-        if(g.phase==='play' && body && body.hp>0 && reveal(g,q,'snipe'))damage(g,body,4);
+        if(g.phase==='play' && body && body.hp>0){
+          const trap=reveal(g,q,'snipe');
+          if(trap)damage(g,trap,body,4);
+        }
       }
     }
     if(spell&&g.phase==='play'){
@@ -1296,15 +1393,15 @@ const CWRules=(()=>{
     if(a.type==='end')return endTurn(g,p,q);
     if(a.type==='power'){
       p.mana-=2;p.powerUsed=true;p.powerUses++;
-      note(g,p,power(p).name);
+      const row=note(g,p,power(p).name);
       switch(p.k){
-        case 'warrior':armor(g,p,p.upgraded?4:2);break;
+        case 'warrior':armor(g,row,p,p.upgraded?4:2);break;
         case 'shaman':
           summon(g,p,pick(g,basic.filter(k=>!has(p,k))),a.lane);
           buff(p.board.filter(totem),2*p.board.filter(u=>u.key==='valiant').length,0);
           break;
-        case 'druid':p.tempAttack++;armor(g,p,1);break;
-        case 'hunter':damage(g,q,2);break;
+        case 'druid':p.tempAttack++;armor(g,row,p,1);break;
+        case 'hunter':damage(g,row,q,2);break;
       }
     }else if(a.type==='hit')strike(g,p,q,a,t);
     else play(g,p,q,a,t);
@@ -1472,6 +1569,8 @@ const CWArt = (() => {
     heart:'<path fill="currentColor" d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6Z"/>',
     drop:'<path d="M12 1 3 12l9 11 9-11Z" fill="currentColor"/><path d="m12 4-6 8h6Z" fill="white" opacity=".65" stroke="none"/>',
     back:'<path d="M10 5 3 12l7 7M3 12h18"/>',
+    reply:'<path d="m9 4-6 6 6 6M3 10h10q8 0 8 10" stroke-width="2.2"/>',
+    skull:'<path d="M7 16a8.6 8.6 0 1 1 10 0v5H7Zm3 1v4m4-4v4"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/><path d="m12 12 1.5 3h-3Z"/></g>',
     replay:'<path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/>',
     flag:'<path d="M5 22V3m0 1c6-5 9 5 16 0v11c-8 5-10-5-16 0"/>',
     log:'<path d="M6 4h15v14m-3-1H3v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2Zm0 0V6a2 2 0 1 1 4 0v3h-3M6 4v13m3-8h6m-6 4h4"/>',
@@ -1627,6 +1726,7 @@ const CWArt = (() => {
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
+      <p>Open History to see who attacked, who died and both heroes’ health and armor after each action. The newest action is first.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted target. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
@@ -1753,6 +1853,7 @@ const CWArt = (() => {
   }
   function closePanel(){
     if(modalKind==='offer')return;
+    if(modalKind==='log' && g?.phase==='over')return finishScreen();
     if(modalKind==='detail' && modal.querySelector('.to-parent')){
       const {key,return:back,left}=modal.querySelector('.to-parent').dataset;
       return detail(key,back,left);
@@ -1779,11 +1880,56 @@ const CWArt = (() => {
     el.setAttribute('aria-pressed',discards.has(id));
     $('[data-action="confirm"]').textContent=discards.size?'Swap '+discards.size:'Keep all';
   }
+  function historyTotals(heroes){
+    return `<div class="history-totals">${heroes.map(({hp,armor},side)=>`
+      <div class="history-hero">
+        <b class="${side?'red':'aqua'}">${label(side)}</b>
+        <span class="history-hp">${icon('heart')}${hp}<span class="sr"> health</span></span>
+        <span class="history-armor">${icon('shield')}${armor}<span class="sr"> armor</span></span>
+      </div>`).join('')}</div>`;
+  }
+  function historyResult(r,row){
+    const who=(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
+    const lane=r.lane==null?'':' (lane '+['I','II','III'][r.lane]+')';
+    const counter=row.attackerId===r.id;
+    const unhurt=counter && r.type==='damage' && r.amount===0;
+    const gone=r.type==='returned'||r.type==='discarded';
+    const effect={
+      damage:unhurt?'':r.amount+' damage'+(counter?' in return':''),
+      shield:'Divine Shield broke',immune:'Immune',survived:'Survived',
+      armor:'+'+r.amount+' armor',heal:'+'+r.amount+' health',
+      returned:'Returned to hand',discarded:'Hand full'
+    }[r.type];
+    const end=r.hp===0?`<strong class="history-kill">${icon('skull')}Killed</strong>`:
+      r.key&&!gone?`<span class="history-left">${r.hp} HP left</span>`:'';
+    const marker=counter?'reply':row.attackerId!=null?'next':'';
+    return `<div class="history-result">
+      ${marker?icon(marker):''}<span>${who}${lane}</span>
+      ${effect?`<span class="history-effect">${effect}</span>`:''}
+      ${r.absorbed?`<span class="history-blocked">(${r.absorbed} absorbed by armor)</span>`:''}${end}
+    </div>`;
+  }
+  function historyEntry(row){
+    const attack=row.attackerId!=null;
+    const art=row.key?tile(cards[row.key].art):icon(row.hidden?'trap':attack?'battle':decks[g.players[row.side].k].icon);
+    return `<article class="history-entry">
+      <div class="history-action">
+        <span class="tile-wrap">${art}</span>
+        <div class="history-heading">
+          <div class="history-meta"><span>Turn ${row.turn}</span><b class="${row.side?'red':'aqua'}">${label(row.side)}</b>
+            ${row.cancelled?'<strong>Attack stopped</strong>':''}</div>
+          <div class="history-title">${attack?`${row.source} <span>${icon('battle')} attacked</span>`:row.msg}</div>
+        </div>
+        ${row.results.length?`<div class="history-results">${row.results.map(r=>historyResult(r,row)).join('')}</div>`:''}
+      </div>
+      ${historyTotals(row.heroes)}
+    </article>`;
+  }
   function logView(){
     const items=g.history.slice().reverse();
-    openPanel('log','Battle History',`<div class="history">${items.map(row=>`<div>
-      <small>${row.turn}</small><b class="${row.side?'red':'aqua'}">${label(row.side)}</b>
-      <span>${row.msg}</span>${row.key?`<span class="tile-wrap">${tile(cards[row.key].art)}</span>`:''}</div>`).join('') || '<p>Play a card to start your battle history.</p>'}</div>`);
+    openPanel('log','Battle History',`
+      <div class="history-key">After each action <span>${icon('heart')} Health</span><span>${icon('shield')} Armor</span></div>
+      <div class="history" role="region" aria-label="Actions, newest first" tabindex="0">${items.map(historyEntry).join('') || '<p>Play a card to start your battle history.</p>'}</div>`,'battle-history');
   }
   function manaDisplay(p) {
     return `<div class="mana" aria-label="${p.mana} available mana, ${p.maxMana} maximum">
@@ -2009,7 +2155,10 @@ const CWArt = (() => {
       <p>${tied?'Both heroes fell.':won?'You defeated '+decks[g.players[1].k].name+'.':decks[g.players[1].k].name+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
       <button class="primary small" data-action="rematch">${icon('replay')}${rematchText}</button>
-      <button class="text-btn" data-action="menu">Choose deck</button>`,'narrow outcome');
+      <div class="outcome-links">
+        <button class="text-btn" data-action="log">${icon('log')}History</button>
+        <button class="text-btn" data-action="menu">Choose deck</button>
+      </div>`,'narrow outcome');
   }
   // A Choose One decision precedes the play. Discover and Tracking choices
   // follow a committed play, so cancelling can never reveal future draws.

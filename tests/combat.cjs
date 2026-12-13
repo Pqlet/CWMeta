@@ -9,6 +9,7 @@ const shots=process.env.CW_SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 const url=process.argv[2]||pathToFileURL(path.resolve('docs/index.html')).href;
 const scenarios={
+  history:['warrior','warrior',12],
   taunt:['warrior','shaman',2150],
   face:['warrior','hunter',4900],
   pulse:['warrior','druid',1],
@@ -38,7 +39,30 @@ async function run(browser,tag,mobile){
     await click('[data-action=pick][data-key='+deck+']');
     await act('rivals');await click('[data-action=set-rival][data-key='+rival+']');
     await act('start');await act('speed');await act('confirm');
-    if(tag==='pulse'){
+    if(tag==='history'){
+      await next();await click('.self .power.ready');
+      if(mobile)await click('dialog[open] [data-confirm]');
+      await next();
+      await gesture(play('axe'),self);
+      await gesture(self,'.upper .unit[data-look=violet]');
+      await page.waitForSelector('.self .hero.ready',{state:'detached'});
+      await act('log');
+      const entries=page.locator('.history-entry'),hit=entries.first();
+      assert.match(await hit.locator('.history-title').textContent(),/Hero .*Fiery War Axe.*attacked/);
+      assert.match(await hit.locator('.history-result').first().textContent(),/Rival’s Violet Illusionist.*3 damage.*Killed/s);
+      assert.match(await hit.locator('.history-result').last().textContent(),/Your hero.*4 damage.*2 absorbed by armor/s);
+      assert.deepEqual(await hit.locator('.history-hp').allTextContents(),['28 health','30 health']);
+      assert.deepEqual(await hit.locator('.history-armor').allTextContents(),['0 armor','0 armor']);
+      assert.deepEqual(await entries.nth(1).locator('.history-hp').allTextContents(),['30 health','30 health']);
+      assert.deepEqual(await entries.nth(1).locator('.history-armor').allTextContents(),['2 armor','0 armor']);
+      for(const width of mobile?[320,390,525]:[676,800,1366]){
+        await page.setViewportSize({...viewport,width});
+        if(shots)await page.locator('dialog').screenshot({path:path.join(shots,name+'-'+width+'.jpg'),quality:95});
+        assert.deepEqual(await page.locator('dialog,.history,.history-entry,.history-action,.history-totals,.history-result')
+          .evaluateAll(els=>els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className)),[]);
+      }
+      await act('close');assert.equal(await stat('.self .health'),28);
+    }else if(tag==='pulse'){
       await next();await next();
       assert.equal(await page.locator('.upper .unit').count(),2);
       assert.match(await page.locator(play('ghoul')+' .effect').textContent(),/^Battlecry: /);
@@ -53,6 +77,12 @@ async function run(browser,tag,mobile){
       assert.equal(await page.locator('.upper .unit').count(),0);
       assert.equal(await stat('.lower .unit .life'),3);
       await act('log');assert.match(await page.locator('.history').textContent(),/Ravaging Ghoul.*Battlecry/);
+      const entries=page.locator('.history-entry');
+      assert.equal(await entries.first().locator('.history-kill').count(),2);
+      assert.match(await entries.nth(1).locator('.history-title').textContent(),/Sapling.*attacked/);
+      assert.equal(await entries.nth(1).locator('.history-left').textContent(),'1 HP left');
+      assert.deepEqual(await entries.first().locator('.history-armor').allTextContents(),['0 armor','8 armor']);
+      await capture('history');
     }else if(tag==='spiders'){
       await next();await next();await next();
       await gesture(play('infested'),'.lower');

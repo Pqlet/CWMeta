@@ -34,7 +34,7 @@
 .battle{width:100%;max-width:1980px;margin:auto;height:calc(100vh - var(--head));height:calc(100dvh - var(--head));min-height:570px;display:grid;grid-template-rows:calc(var(--avatar) + 2.7vh) 1fr calc(var(--avatar) + 3.2vh) calc(var(--cw)*1.47 + 12px) 25px;position:relative}
 .fighter{display:grid;grid-template-columns:1fr var(--avatar) 1fr;align-items:center;justify-items:center;z-index:3;position:relative;pointer-events:none}
 .fighter>*{pointer-events:auto}
-.fighter-left,.fighter-right,.who,.mana,.pile,.backs,.power,.power-medal,.health,.armor,.traps,.traps button,.crystals,.crystals+span,.record,.end-turn,.end-area,.side-log,.divider,.row,.cancel,.hand,.last-action,.history>div,.tally{display:flex;align-items:center;justify-content:center}
+.fighter-left,.fighter-right,.who,.mana,.pile,.backs,.power,.power-medal,.health,.armor,.traps,.traps button,.crystals,.crystals+span,.record,.end-turn,.end-area,.side-log,.divider,.row,.cancel,.hand,.last-action,.tally{display:flex;align-items:center;justify-content:center}
 .fighter-left,.fighter-right{gap:clamp(16px,2.4vw,47px);position:relative}
 .fighter-left{justify-self:end;margin-right:calc(var(--avatar)*.48)}
 .fighter-right{justify-self:start;margin-left:calc(var(--avatar)*.48)}
@@ -214,10 +214,64 @@
 .victor{width:115px;margin:15px auto 21px;position:relative;box-shadow:0 0 23px var(--ink)}
 .tally{gap:20px;color:#afbfcb;font-size:13px}
 .tally b{display:block;color:#ffdfa3;font:700 25px var(--serif)}
-.history{text-align:left;overflow:auto;max-height:58vh;scrollbar-color:#b39158 #10202a}
-.history>div{justify-content:start;padding:9px 5px;gap:12px;border-bottom:1px solid #a68d5b44;font-size:14px}
-.history small{color:#97b1bb;width:20px}.history b{width:38px}
-.history .tile-wrap{margin-left:auto;width:34px;height:34px;flex-shrink:0}
+.outcome-links{display:flex;justify-content:center;gap:25px;margin-top:12px}
+.outcome-links .text-btn{padding:9px 3px}
+.battle-history{width:min(96vw,760px)}
+.battle-history .window{padding:23px 24px}
+.battle-history .window h2{margin-bottom:8px}
+.history-key,.history-key span,.history-meta,.history-hero,.history-hero>span,.history-result,.history-kill,.history-title span{display:flex;align-items:center}
+.history-key{justify-content:center;gap:16px;font-size:13px;color:#bdcdd5;padding-bottom:16px}
+.history-key span{gap:4px;color:#e3edf2}
+.history-key .icon,.history-hero .icon{width:15px;height:15px}
+.history-key span:first-child .icon,.history-hp .icon{color:#ff857f}
+.history-key span:last-child .icon,.history-armor .icon{color:#8ed2ff}
+.history{overflow:auto;max-height:min(70dvh,calc(92dvh - 138px));overscroll-behavior:contain;scrollbar-color:#b39158 #10202a;scrollbar-width:thin;text-align:left;border-block:1px solid #ca9f5d70;font-variant-numeric:tabular-nums}
+.history:focus-visible{outline:1px solid #e8c077}
+.history p{text-align:center;padding:22px 4px 10px}
+.history-entry{display:grid;grid-template-columns:minmax(0,1fr) 158px;align-items:center;gap:18px;padding:13px 10px 13px 6px}
+.history-entry+.history-entry{border-top:1px solid #a68d5b44}
+.history-entry:nth-child(odd){background:#03101936}
+.history-action{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:7px 12px}
+.history-action .tile-wrap{display:grid;place-items:center;align-self:start;width:42px;height:42px;background:#0a1a26;border-radius:8px;box-shadow:0 0 0 1px #ddbb7877,0 2px 6px #0006;color:#eecd84;font-size:21px}
+.history-meta{color:#adc2cb;font-size:13px;gap:9px;line-height:1.2}
+.history-meta>span{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.history-meta b{padding-left:9px;border-left:1px solid #8da1a580}
+.history-meta strong{color:#ffd27f;font-weight:500}
+.history-title{margin-top:3px;font-size:16px;line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+.history-title span{display:inline-flex;gap:4px;font-size:13px;font-weight:500;color:#e6c488}
+.history-results{grid-column:2;display:grid;gap:5px}
+.history-result{flex-wrap:wrap;gap:3px 7px;font-size:13px;color:#e8eff2}
+.history-result>.icon{width:15px;height:15px;color:#d9b677}
+.history-effect,.history-blocked{color:#c0d0d9}
+.history-effect:before{content:'·';margin-right:7px}
+.history-kill,.history-left{white-space:nowrap;line-height:1.5;padding:0 6px;border-radius:4px;font-size:12px;font-weight:600}
+.history-kill{gap:4px;color:#ffc1ae;background:#622b2d;box-shadow:inset 0 0 0 1px #ff947349}
+.history-kill .icon{width:13px;height:13px}
+.history-left{color:#9feeca;background:#16443a}
+.history-totals{display:grid;gap:4px;padding:8px 11px;background:#06111b88;border-radius:7px;border:1px solid #88b9cc24}
+.history-hero{font-size:14px;justify-content:space-between;font-weight:600;color:#f0f5fa}
+.history-hero b{width:38px;font-size:13px}
+.history-hero>span{width:39px;gap:5px}
+@media(max-width:675px){
+ .battle-history .window{padding:19px 13px 16px}
+ .battle-history .window h2{font-size:clamp(21px,6.7vw,26px)}
+ .battle-history .window .close{top:14px;right:13px;width:29px;height:29px}
+ .history-key{padding-bottom:12px;font-size:12px;gap:10px}
+ .history{max-height:min(76dvh,calc(92dvh - 114px))}
+ .history-entry{grid-template-columns:minmax(0,1fr);gap:9px;padding:12px 6px}
+ .history-action{grid-template-columns:38px minmax(0,1fr);column-gap:10px}
+ .history-action .tile-wrap{height:38px;width:38px}
+ .history-title{font-size:15px}
+ .history-results{grid-column:1/-1}
+ .history-result{gap:3px 5px}
+ .history-effect:before{margin-right:5px}
+ .history-blocked{font-size:12px}
+ .history-totals{display:flex;justify-content:space-around;gap:6px;padding:6px 2px}
+ .history-hero{gap:6px;font-size:13px}
+ .history-hero b{width:auto;font-size:12px}
+ .history-hero>span{width:auto;min-width:32px;gap:3px}
+ .history-hero .icon{width:13px;height:13px}
+}
 @media(min-width:761px) and (max-height:790px){
  .wide .window{padding:20px 30px}.list-grid button{padding:3px 7px;font-size:15px}
  .list-grid .tile-wrap{width:35px;height:35px}.collection .primary{margin-top:12px;height:49px}.collection p{margin-bottom:0}
@@ -257,7 +311,7 @@
  .hand{pointer-events:auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#b79459 #0a1620;gap:10px;justify-content:safe center;padding:8px 11px 6px}
  .hand-card{margin:0}.hand-card.armed{transform:none}
  .last-action{font-size:11.5px}.cpu-card{width:min(28vw,130px);top:20vh;left:4vw}
- .history>div{gap:6px;font-size:13px}
+
 }
 @media(max-width:380px){
  .opening .brand strong{display:none}

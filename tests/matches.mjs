@@ -13,7 +13,17 @@ export function simulate(n=12){
         let steps=0;
         while(g.phase==='play') {
           const move=bot.choose(g);
+          const first=g.history.length;
           assert.ok(rules.act(g,move),JSON.stringify(move));
+          const latest=g.history.at(-1);
+          if(latest)for(const p of g.players){
+            assert.equal(latest.heroes[p.id].hp,Math.max(0,p.hp));
+            assert.equal(latest.heroes[p.id].armor,p.armor);
+          }
+          for(const e of g.events)if(e.type==='exit'){
+            const kills=g.history.slice(first).flatMap(row=>row.results).filter(r=>r.id===e.id && r.hp===0);
+            assert.equal(kills.length,1,'Each defeated minion must be identified once');
+          }
           assert.ok(++steps<1000,'Loop in '+a+' vs '+b);
           for(const p of g.players) {
             assert.ok(p.mana>=0 && p.mana<=10 && p.maxMana<=10 && p.armor>=0);

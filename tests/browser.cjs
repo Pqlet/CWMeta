@@ -71,6 +71,13 @@ async function play(browser,k,opp,width,height){
   assert.equal(errors.length,0,errors.join(', '));
   console.log({k,opp,width,turns,steps,attacks,upgrade,result:await pg.locator('dialog h2').textContent(),errors});
   await shot('end');
+  const outcome=await pg.locator('dialog h2').textContent();
+  await click('dialog.outcome [data-action=log]');
+  assert.ok(await available('.history-kill'));
+  assert.ok((await pg.locator('.history-entry').first().locator('.history-hp').allTextContents()).includes('0 health'));
+  await shot('history');
+  await action('close');
+  assert.equal(await pg.locator('.outcome h2').textContent(),outcome);
   await action('rematch');
   await pg.waitForSelector('.opening-card');
   await action('leave');await action('menu');

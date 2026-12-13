@@ -28,6 +28,8 @@ const CWArt = (() => {
     heart:'<path fill="currentColor" d="M12 21 3 12C-2 5 7-1 12 6c5-7 14-1 9 6Z"/>',
     drop:'<path d="M12 1 3 12l9 11 9-11Z" fill="currentColor"/><path d="m12 4-6 8h6Z" fill="white" opacity=".65" stroke="none"/>',
     back:'<path d="M10 5 3 12l7 7M3 12h18"/>',
+    reply:'<path d="m9 4-6 6 6 6M3 10h10q8 0 8 10" stroke-width="2.2"/>',
+    skull:'<path d="M7 16a8.6 8.6 0 1 1 10 0v5H7Zm3 1v4m4-4v4"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/><path d="m12 12 1.5 3h-3Z"/></g>',
     replay:'<path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/>',
     flag:'<path d="M5 22V3m0 1c6-5 9 5 16 0v11c-8 5-10-5-16 0"/>',
     log:'<path d="M6 4h15v14m-3-1H3v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2Zm0 0V6a2 2 0 1 1 4 0v3h-3M6 4v13m3-8h6m-6 4h4"/>',
