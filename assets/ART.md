@@ -2,6 +2,16 @@
 
 Made with the built-in ImageGen tool. The WebP files in this folder include both the current assets and earlier illustrations. The game selects cells from the card sheets and portrait sheet in CSS. The prompts below describe each original generated sheet.
 
+## encounters.webp
+
+Use case: stylized-concept
+Make a single square high-quality 2 by 2 texture atlas for a fantasy tabletop game, four separately painted square illustrations. Hard straight cuts exactly halfway across and halfway down. Each quadrant is a complete, different square painting filling every pixel to its edges. No borders, frames, gutters, split lines, letters, logos, UI or watermark. Rich saturated magical gouache, chunky visible painterly strokes, dramatic edge lighting, crisp silhouettes, strong color separation. Center one iconic face or subject per quadrant for tiny circular crops. This is original fantasy art. No depictions or designs of existing fictional characters.
+Top left: close portrait of a fierce adult female forest elf with long pointed ears, copper braids, a moss-green hood with leaf embroidery, drawing a simple bow; pale gold light through a deep pine forest. Keep her intense face in the center.
+Top right: close portrait of a wild, bristly dark auburn boar with two ivory tusks, charging through a bright sunset mountain pass, flying sparks and dust, both tusks visible, proud and alive.
+Bottom left: close portrait of an anatomically natural powerful silverback gorilla in a dense turquoise jungle beneath a pale burst of light from the treetops. Dark charcoal fur, silver temples, amber eyes, determined expression. Just a wild gorilla with no ornaments, no clothing and no props.
+Bottom right: a bunch of curved ripe bright golden bananas, glossy magical light and sunlight, on jewel-blue tropical leaves with cool teal shadows. Colorful and simple, very clear shape. Fruit only.
+Only these four scenes, touching in a clean, precisely aligned 2x2 grid. Each of the four images is full bleed, no rounded corners.
+
 ## warrior.webp
 
 The four Warrior decks share a static painted portrait inspired by SilverName. The reference was a [Team Spirit photo in Afisha Daily](https://daily.afisha.ru/games/21301-sformirovalsya-obraz-oruschego-psihopata-intervyu-s-hearthstone-strimerom-silvername/). Only the new illustration is included in the game. The other three classes still use the champions sheet.

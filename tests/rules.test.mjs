@@ -35,7 +35,8 @@ test('the gallery and both shuffled decks contain exactly the seven autumn lists
     for(const key of decks[k].list)keys.add(key);
   }
   assert.equal(keys.size,82);
-  assert.deepEqual([...keys].sort(),Object.keys(cards).filter(k=>!cards[k].token).sort());
+  assert.deepEqual([...keys].sort(),Object.keys(cards).filter(k=>!cards[k].token && !cards[k].generatedOnly).sort());
+  assert.deepEqual(Object.keys(cards).filter(k=>cards[k].generatedOnly).sort(),['archer','boar','mukla']);
   assert.equal(new Set(Array.from(keys,k=>cards[k].art)).size,82);
   assert.equal(new Set(Object.values(cards).map(c=>c.id)).size,Object.keys(cards).length);
   for(const key of keys){
@@ -245,11 +246,12 @@ test('invalid moves and previews leave state intact and the bot cannot see secre
 function hit(g,id,target){
   assert.ok(R.act(g,{type:'hit',id,target}));
 }
-test('all 64 minions have distinct portraits, including the two Spider tokens',()=>{
+test('all minions have distinct portraits, including the two Spider tokens and generated minions',()=>{
   const units=Object.values(cards).filter(c=>c.type==='Unit');
-  assert.equal(units.length,64);
-  assert.equal(new Set(units.map(c=>c.art)).size,64);
-  assert.ok(units.every(c=>c.art>=96 && c.art<=160));
+  assert.equal(units.filter(c=>!c.generatedOnly).length,64);
+  assert.equal(units.length,67);
+  assert.equal(new Set(units.map(c=>c.art)).size,units.length);
+  assert.ok(units.every(c=>c.generatedOnly?c.art>=176 && c.art<=178:c.art>=96 && c.art<=160));
   assert.equal(cards.spider.art,127);assert.equal(cards.infested.art,123);
   const {g,p,q}=setup('hunter','warrior');
   cast(g,'infested');end(g);q.mana=10;

@@ -1,7 +1,7 @@
 // Plain serializable state. The same validated moves drive the UI and AI.
 // board is ordered from left to right. Adjacency affects auras, never targeting.
 const CWRules=(()=>{
-  const {cards,decks}=CWData;
+  const {cards,decks,pools}=CWData;
   const LIMIT=7;
   const basic=['stone','fire','heal','air'];
   const has=(p,key)=>p.board.some(u=>u.key===key && u.hp>0);
@@ -151,7 +151,7 @@ const CWRules=(()=>{
     for(const [p,u,right] of lost){
       const q=g.players[1-p.id];
       event(g,'exit',u.id,1);
-      if(cards[u.key].deathrattle)note(g,p,cards[u.key].name+' · Deathrattle',u.key);
+      const death=cards[u.key].deathrattle && note(g,p,cards[u.key].name+' · Deathrattle',u.key);
       const leave=(key,n)=>{
         const next=right.find(v=>p.board.includes(v));
         const start=next?p.board.indexOf(next):p.board.length;
@@ -167,7 +167,9 @@ const CWRules=(()=>{
           if(!q.board.length || p.board.length===LIMIT)break;
           const [taken]=q.board.splice(roll(g,q.board.length),1);
           taken.ready=false;taken.fresh=true;
-          p.board.push(taken);break;
+          p.board.push(taken);
+          result(g,death,taken,'stolen');
+          break;
         }
       }
     }
@@ -190,9 +192,8 @@ const CWRules=(()=>{
     const valid=u=>d.type!=='Spell'||!cards[u.key].spellproof;
     const enemy=visible(q).filter(valid);
     if(tag==='minion')return [...enemy,...p.board.filter(valid)];
-    if(tag==='character')return [q,...enemy,...p.board,p];
+    if(tag==='character')return [q,...enemy,...p.board.filter(valid),p];
     if(tag==='enemy')return [q,...enemy];
-    if(tag==='foe')return enemy;
     if(tag==='hurt')return enemy.filter(u=>u.hp<u.maxHp);
     if(tag==='beast')return p.board.filter(animal);
     return [];
@@ -204,7 +205,6 @@ const CWRules=(()=>{
     if((d.type==='Unit'||d.requiresSpace) && p.board.length>=LIMIT)return 'Your row is full. You can have seven minions.';
     if(d.type==='Trap' && p.traps.includes(key))return 'That Secret is already active.';
     if(key==='brawl' && p.board.length+q.board.length<2)return 'Brawl needs at least two minions.';
-    if(['innervate','coin'].includes(key) && p.mana>=10)return 'You already have 10 mana.';
     if(d.target && !d.optional && !targets(d,p,q).length){
       if(d.target==='hurt')return 'Damage a targetable enemy minion first.';
       return d.target==='minion'?'You need a targetable minion.':'You need a targetable enemy minion.';
@@ -275,6 +275,18 @@ const CWRules=(()=>{
   function offer(g,key,cards){
     if(cards.length)g.offers.push({key,cards});
   }
+  function discover(g,options){
+    // Historical Discover weights each class card four times as heavily as a neutral.
+    // Remove every copy of a pick so all three choices are distinct.
+    let tickets=options.flatMap(c=>Array(c.deck==='neutral'?1:4).fill(c.key));
+    const choices=[];
+    while(tickets.length && choices.length<3){
+      const key=pick(g,tickets);
+      choices.push({key,id:g.nextId++});
+      tickets=tickets.filter(k=>k!==key);
+    }
+    return choices;
+  }
   function shuffleIn(g,p,key){
     const position=roll(g,p.deck.length+1);
     p.deck.splice(position,0,{key,id:g.nextId++});
@@ -306,8 +318,9 @@ const CWRules=(()=>{
     const start=body?p.board.indexOf(body)+1:p.board.length;
     const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,start+i);};
     const openPortal=()=>{
-      const pool=Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.cost===cards[key].portalCost);
-      const minion=pick(g,pool);
+      // Resolve armor or damage even if the summon cannot fit. No roll on a full row.
+      if(p.board.length>=LIMIT){row.msg+=' · Row full, no summon';return;}
+      const minion=pick(g,pools.portals[cards[key].portalCost]);
       // A Portal never accepts a drop position. Summon at the current right edge.
       if(summon(g,p,minion.key))row.msg+=' → '+minion.name;
     };
@@ -327,11 +340,15 @@ const CWRules=(()=>{
       case 'elise':shuffleIn(g,p,'map');break;
       case 'map':shuffleIn(g,p,'monkey');draw(g,p);break;
       case 'monkey':{
-        const legends=Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.rarity==='Legendary');
-        const replace=()=>({key:pick(g,legends).key,id:g.nextId++});
+        const replace=()=>({key:pick(g,pools.legendary).key,id:g.nextId++});
         p.hand=p.hand.map(replace);p.deck=p.deck.map(replace);
         break;
       }
+      case 'archer':damage(g,row,t,1);break;
+      case 'mukla':
+        for(let i=0;i<2;i++)addToHand(g,q,{key:'bananas',id:g.nextId++});
+        break;
+      case 'bananas':buff([t],1,1);result(g,row,t,'buff',1);break;
       case 'beckoner':case 'chosen':empower(p,row);break;
       case 'disciple':damage(g,row,t,2);empower(p,row);break;
       case 'shieldbearer':if(p.cthunPower>=10)armor(g,row,p,10);break;
@@ -360,7 +377,12 @@ const CWRules=(()=>{
       case 'oracle':draw(g,p,2);draw(g,q,2);break;
       case 'ironforge':armor(g,row,p,4);openPortal();break;
       case 'justicar':
-        if(p.heroClass==='warrior'&&!p.upgraded){p.upgraded=true;p.powerUsed=false;event(g,'upgrade',p.id,4);}
+        if(p.heroClass==='warrior' && (!p.upgraded || p.powerUsed)){
+          if(p.powerUsed)row.msg+=' · Tank Up! refreshed';
+          p.upgraded=true;
+          p.powerUsed=false;
+          event(g,'upgrade',p.id,4);
+        }
         break;
       case 'bolt':hit(t,3);lock(p,1);break;
       case 'golem':lock(p,1);break;
@@ -375,8 +397,9 @@ const CWRules=(()=>{
         if(use('saplings'))spawn('sapling',2);
         break;
       case 'wrath':
-        if(use('damage'))hit(t,3);
-        if(use('cycle')){hit(t,1);draw(g,p);}
+        // In 2016 the combined spell was a single hit. Apply Spell Damage once.
+        hit(t,both?4:mode==='damage'?3:1);
+        if(use('cycle'))draw(g,p);
         break;
       case 'swipe':[q,...q.board].forEach(v=>hit(v,t===v?4:1));break;
       case 'growth':if(p.maxMana===10)addToHand(g,p,{key:'excess',id:g.nextId++});else grow(p,1);break;
@@ -396,15 +419,9 @@ const CWRules=(()=>{
         if(use('grow'))grow(p,2,true);
         if(use('draw'))draw(g,p,3);
         break;
-      case 'idol':{
-        // Keep generated cards within the historical lineups. No new templates.
-        for(const type of ['Unit','Spell']){
-          if(!use(type==='Unit'?'minion':'spell'))continue;
-          const pool=Object.values(cards).filter(d=>!d.token && d.type===type && ['neutral',p.heroClass].includes(d.deck));
-          offer(g,key,shuffle(g,pool).slice(0,3).map(d=>({key:d.key,id:g.nextId++})));
-        }
+      case 'idol':
+        for(const type of ['minion','spell'])if(use(type))offer(g,key,discover(g,pools.idol[type]));
         break;
-      }
       case 'tracking':{
         const top=p.deck.splice(0,3);
         if(top.length)offer(g,key,top);

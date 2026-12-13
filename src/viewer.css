@@ -78,6 +78,7 @@
 .atlas8{background-image:ASSET(10)}
 .atlas9{background-image:ASSET(11)}
 .atlas10{background-image:ASSET(12);background-size:205.2% 205.2%}
+.atlas11{background-image:ASSET(14);background-size:205.2% 205.2%}
 .card-face .effect b{font-weight:750;color:#50250c}
 .card-face .effect.long-effect,.hand-card .card-face .effect.long-effect{font-size:7.05cqw;line-height:1.12}
 .window p.definition{line-height:1.36;font-size:14px;text-align:left;padding:0 6px}

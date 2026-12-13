@@ -85,3 +85,10 @@ const records2016 = [
   ["strikeSpell","Slam","EX1_391","WARRIOR","SPELL",2,null,null,"COMMON","EXPERT1",null,161,"Deal 2 to a minion. Draw 1 if it survives."],
   ["ichor","Blood To Ichor","OG_314","WARRIOR","SPELL",1,null,null,"RARE","OG",null,162,"Deal 1 to a minion. If it lives, summon a 2/2 Slime."]
 ];
+
+// Collectible cards that can enter through random effects. No starting list gains a slot.
+const generated2016 = [
+  ["archer","Elven Archer","CS2_189","NEUTRAL","MINION",1,1,1,"COMMON","CORE",null,176,"Battlecry: Hit a character for 1 damage."],
+  ["boar","Stonetusk Boar","CS2_171","NEUTRAL","MINION",1,1,1,"FREE","CORE","BEAST",177,"Charge."],
+  ["mukla","King Mukla","EX1_014","NEUTRAL","MINION",3,5,5,"LEGENDARY","EXPERT1","BEAST",178,"Battlecry: Add two Bananas to your rival’s hand."]
+];

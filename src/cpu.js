@@ -97,8 +97,9 @@ const CWBot=(()=>{
           if((key==='ichor'||key==='strikeSpell')&&p.board.some(u=>u.id===a.target && u.key==='acolyte'))score+=2;
           if(key==='coin'||key==='innervate'){
             const unlock=me.hand.filter(c=>R.cost(me,c)>p.mana && !R.blocked(me,foe,c));
-            if(!unlock.length)continue;
-            score=Math.max(...unlock.map(c=>R.cost(me,c)))+2;
+            if(unlock.length)score=Math.max(...unlock.map(c=>R.cost(me,c)))+2;
+            else if(p.board.some(u=>u.key==='auctioneer') && p.deck.length)score+=1.5;
+            else continue;
           }
           if(key==='justicar')score+=12;
           if(key==='rage' && me.tempAttack>p.tempAttack && !p.heroHits)score+=race?14:5;
@@ -117,7 +118,8 @@ const CWBot=(()=>{
           if(key==='oracle'&&p.deck.length<q.deck.length&&p.deck.length<6)score-=5;
         }else if(a.type==='power'){
           if(p.k==='druid'&&!p.heroHits)score+=1.8;
-          if(p.heroClass==='warrior'&&p.mana===10&&!p.upgraded&&p.hand.some(c=>c.key==='justicar'))score+=40;
+          if(p.heroClass==='warrior' && p.board.length<R.LIMIT &&
+            p.hand.some(c=>c.key==='justicar' && R.cost(p,c)+4<=p.mana))score+=40;
           else score-=.5;
         }
         if(score>top){top=score;best=a;}

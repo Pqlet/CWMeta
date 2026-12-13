@@ -165,7 +165,12 @@ async function run(browser,scenario,mobile,side=''){
         assert.equal(await page.locator('.divider').innerText(),'Summons on the right');
         if(side==='left')await capture('cast');
       });
-      assert.deepEqual(await order(),[...before,iron?'infested':'trogg']);
+      // With the expanded 1-cost pool this seed rolls a 1/1 with Charge.
+      assert.deepEqual(await order(),[...before,iron?'infested':'boar']);
+      if(!iron){
+        const boar=page.locator('.lower .unit.ready[data-look=boar]');
+        assert.deepEqual(await boar.locator('.stat').allTextContents(),['1','1']);
+      }
       assert.equal(await page.locator('.lower .unit:last-child.summoned').count(),1);
       if(iron)assert.equal(await page.locator('.self .armor').textContent(),'4');
       await centered();

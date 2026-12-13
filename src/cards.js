@@ -29,12 +29,13 @@ const CWData = (() => {
   const secrets=new Set(['snipe','cat','snake','freezing']);
   const title=s=>s[0]+s.slice(1).toLowerCase();
   const byName=new Map();
-  for(const [key,name,id,cls,kind,cost,atk,hp,rarity,set,race,art,reference] of records2016){
+  for(const [key,name,id,cls,kind,cost,atk,hp,rarity,set,race,art,reference] of [...records2016,...generated2016]){
     const type=secrets.has(key)?'Trap':({MINION:'Unit',SPELL:'Spell',WEAPON:'Weapon'})[kind];
     cards[key]={key,name,id,type,cost,atk,hp,art,race,rarity:title(rarity),set:sets[set],cls:title(cls),
       deck:cls.toLowerCase(),reference,text:reference};
     byName.set(name,key);
   }
+  for(const [key] of generated2016)cards[key].generatedOnly=true;
   for(const [k,d] of Object.entries(decks)){
     const source=deckHistory[k];
     d.power=source.power.split(' → ')[0];
@@ -73,12 +74,13 @@ const CWData = (() => {
   for(const [key,name,id,cost,atk,hp,art,text] of [
     ['ichorSlime','Slime','OG_314b',2,2,2,160,''],
     ['twin',"Twin Emperor Vek'nilash",'OG_319',7,4,6,157,'Taunt.'],
+    ['bananas','Bananas','EX1_014t',1,null,null,179,'Give a minion +1/+1.'],
     ['map','Map to the Golden Monkey','LOE_019t',2,null,null,163,'Shuffle the Golden Monkey into your deck. Draw 1.'],
     ['monkey','Golden Monkey','LOE_019t2',4,6,6,151,'Taunt. Battlecry: Turn your hand and deck into Legendaries.']
   ])cards[key]={key,name,id,cost,atk,hp,art,text,token:true,deck:key==='ichorSlime'?'warrior':'neutral',
     type:atk==null?'Spell':'Unit'};
   cards.monkey.reference=cards.monkey.text;
-  cards.monkey.text='Taunt. Battlecry: Fill hand and deck with random Legendaries from these lists.';
+  cards.monkey.text='Taunt. Battlecry: Fill your hand and deck with random Legendaries.';
 
   // The hero and minions can attack independently.
   function assign(keys,options){for(const k of keys.split(' ')) Object.assign(cards[k],options);}
@@ -87,16 +89,15 @@ const CWData = (() => {
   assign('soggoth',{spellproof:true});
   assign('brave',{enrage:3});
   assign('grom',{enrage:6});
-  assign('huffer horserider grom',{swift:true});
+  assign('huffer horserider grom boar',{swift:true});
   assign('air thalnos azure kobold',{magic:1});
   assign('malygos',{magic:5});
-  assign('bolt bash moonfire swipe kill quick roots',{target:'enemy'});
-  assign('hex slam wrath',{target:'foe'});
-  assign('strikeSpell ichor',{target:'minion'});
-  assign('disciple',{target:'character'});
+  assign('swipe',{target:'enemy'});
+  assign('hex slam wrath strikeSpell ichor bananas',{target:'minion'});
+  assign('bolt bash moonfire kill quick roots disciple archer',{target:'character'});
   assign('execute',{target:'hurt'});
   assign('houndmaster',{target:'beast',optional:true});
-  assign('azure barnes oracle houndmaster justicar ghoul elise harrison beckoner disciple chosen shieldbearer twins cthun doomcaller monkey',{battlecry:true});
+  assign('azure barnes oracle houndmaster justicar ghoul elise harrison beckoner disciple chosen shieldbearer twins cthun doomcaller monkey mukla archer',{battlecry:true});
   assign('thalnos infested grandmother lion sylvanas',{deathrattle:true});
   const options={
     roots:{damage:'Deal 2 damage',saplings:'Summon two 1/1 Saplings'},
@@ -108,7 +109,7 @@ const CWData = (() => {
     idol:{spell:'Discover a spell',minion:'Discover a minion'}
   };
   for(const [key,choices] of Object.entries(options))cards[key].choices=choices;
-  assign('wolves maelstrom companion ironforge',{requiresSpace:true});
+  assign('wolves companion',{requiresSpace:true});
   assign('ironforge',{portalCost:4});
   assign('maelstrom',{portalCost:1});
   // Summaries on the table describe the CWMeta resolution of each record.
@@ -116,8 +117,10 @@ const CWData = (() => {
     reaper:'Equip your hero. Drag the portrait to attack.',
     axe:'Equip your hero. Drag the portrait to attack.',
     flameTotem:'Give each adjacent ally +2 attack.',
-    justicar:'Battlecry: Refresh your power. It now gives 4 armor.',
-    idol:'Choose One: Discover a spell or minion from these lists.',
+    justicar:'Battlecry: Your power grants 4 armor. Refresh it on every play.',
+    slam:'Deal damage equal to your armor to any minion.',
+    hex:'Transform any minion into a 0/1 Frog with Taunt.',
+    idol:'Choose One: Discover a Druid spell or a Druid or neutral minion.',
     ironforge:'Gain 4 armor. Summon a random 4-cost minion on the right.',
     maelstrom:'Hit all enemy minions for 1. Summon a random 1-cost minion on the right.'
   };
@@ -127,7 +130,7 @@ const CWData = (() => {
     infested:['spider'],grandmother:['wolf'],lion:['hyena'],cat:['panther'],
     snake:['snakeToken'],companion:['misha','huffer','leokk'],wolves:['wolfToken'],
     ichor:['ichorSlime'],elise:['map','monkey'],twins:['twin'],doomcaller:['cthun'],
-    hex:['frog'],mire:['slime'],roots:['sapling'],growth:['excess']
+    hex:['frog'],mire:['slime'],roots:['sapling'],growth:['excess'],mukla:['bananas']
   };
   for(const [key,links] of Object.entries(related))cards[key].related=links;
   const glossary={
@@ -146,5 +149,16 @@ const CWData = (() => {
     'Choose One':'Pick one option as you play the card. With Fandral you get both.',
     'Discover':'Pick a card from three offered choices and add it to your hand.'
   };
-  return {decks,cards,glossary};
+  // Use only implemented collectables for random effects. Tokens never roll directly.
+  const collectible=Object.values(cards).filter(c=>!c.token);
+  const minions=collectible.filter(c=>c.type==='Unit');
+  const pools={
+    portals:Object.fromEntries([1,4].map(n=>[n,minions.filter(c=>c.cost===n)])),
+    legendary:minions.filter(c=>c.rarity==='Legendary'),
+    idol:{
+      minion:minions.filter(c=>c.deck==='neutral'||c.deck==='druid'),
+      spell:collectible.filter(c=>c.type==='Spell' && c.deck==='druid')
+    }
+  };
+  return {decks,cards,glossary,pools};
 })();
