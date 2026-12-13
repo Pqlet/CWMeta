@@ -4,6 +4,15 @@ A single-player card game about surviving one more turn. Pick a deck, swap any o
 
 **[Play in your browser](https://pqlet.github.io/CWMeta/)** · [Download the offline game](https://pqlet.github.io/CWMeta/index.html?download)
 
+## First battle
+
+1. Control Warrior is selected when you open the game. Choose an opponent or leave it on Random.
+2. Press **Battle**. Select any cards you want to replace. Press **Keep all** or **Swap**.
+3. Click glowing cards to play them. Click a ready ally, then an enemy to attack. A Guard blocks attacks on other targets.
+4. Spend 2 mana on **Fortify** to gain 2 armor. Play **Sun Citadel** to make it 4 for the rest of the match. The upgrade also makes the power available again that turn.
+
+The blue number shows mana cost. Gold shows attack. Red shows health. Reach zero health and you lose. When your deck is empty, each new draw hurts more. Armor absorbs this damage too.
+
 ## The four decks
 
 | Deck | How to win | Picks |
@@ -22,3 +31,10 @@ The Warrior takes inspiration from the [October fatigue list](https://www.hearth
 Open `docs/index.html` in a browser. All art and game logic are inside the file. No account, server or installation is required.
 
 To rebuild from source, run `node build.mjs` with Node.js 22 or newer. Run `node --test tests/*.test.mjs` to test the rules. GitHub Pages serves the `docs` directory of the main branch.
+
+## Development
+
+- `src/engine.js` validates every action and resolves all effects. `src/cpu.js` chooses moves without seeing hidden cards.
+- `node tests/matches.mjs 64` runs 64 seeded games for each of the 16 pairings on Node.js 24.
+- `node tests/browser.cjs` plays four full games in offline Chrome. This optional check needs the Playwright package and a local install of Chrome.
+- [Art assets and prompts](assets/ART.md) describe the six sheets included in the standalone file.

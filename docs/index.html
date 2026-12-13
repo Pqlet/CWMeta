@@ -174,7 +174,8 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 /* Every card gets its proportions from its slot, from hand to full-size preview. */
 .card-face{display:block;width:100%;aspect-ratio: .68;border:2.1cqw solid transparent;border-radius:8cqw;background:linear-gradient(112deg,#ceb788,#ffefc2 35%,#e1c68e 85%,#bca16b) padding-box,var(--metal) border-box;position:relative;box-shadow:0 0 0 2px #22190c,0 5px 14px #000b,inset 0 0 0 1.4cqw #372519,inset 0 0 7cqw #401f09;color:#281c13}
 .card-image{position:absolute;inset:1.75% 3% auto;height:44%;border-radius:5cqw 5cqw 0 0;overflow:hidden;background:var(--ink)}
-.card-image .tile{top:50%;transform:translateY(-50%)}
+.card-image .tile{top:50%;transform:translateY(-44%)}
+.list-grid button .cost{border-width:1.5px}
 .card-face strong,.card-face .kind,.card-face .effect,.stat,.cost{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center}
 .card-face strong{top:43.1%;left:-1.5%;width:103%;height:13%;font:700 9.5cqw/1 var(--serif);letter-spacing:-.25cqw;color:#fff4d3;background:radial-gradient(ellipse at 50% 30%,var(--ink),#10131c 95%);border:1.05cqw solid #bb8b4e;box-shadow:inset 0 0 0 .7cqw #301e10,0 1px 3px #371a0c99;border-radius:2cqw;text-shadow:0 1px 2px black;white-space:nowrap;z-index:1}
 .card-face .effect{inset:56% 5.3% 12%;font:500 8.15cqw/1.17 'Segoe UI',sans-serif;letter-spacing:-.13cqw;text-wrap:pretty}
@@ -310,7 +311,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .empty-hand,.last-action{font-size:14px;color:#c3d6d5;text-shadow:0 1px 3px black}
 .last-action{font-size:clamp(12px,1.5vh,16px)}
 .last-action span{max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cpu-card{position:fixed;left:6.5vw;top:20vh;width:min(17vw,187px);container-type:inline-size;filter:drop-shadow(0 0 10px #ffb84c66);pointer-events:none;z-index:8;animation:flashcard .85s both}
+.cpu-card{position:fixed;left:6.5vw;top:20vh;width:min(17vw,187px);container-type:inline-size;filter:drop-shadow(0 0 10px #ffb84c66);pointer-events:none;z-index:8;animation:flashcard 1.05s both}
 @keyframes flashcard{0%{opacity:0;transform:translateY(-15px) rotate(-8deg)}20%,82%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:translateY(12px)}}
 .float{position:absolute;pointer-events:none;top:0;left:50%;font:700 clamp(19px,4.2vh,42px) var(--serif);text-shadow:0 2px 4px #000,0 -1px 2px #000;z-index:40;animation:float .98s ease-out both}
 .float.alt{left:10%}
@@ -339,6 +340,8 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
   .playing nav{gap:10px}.hand-card{margin:0 clamp(-3vw,calc((87vw / var(--count) - var(--cw))*.5),.35vw)}
 }
 @media(max-width:760px){
+ .opening .brand{font-size:18px}.opening nav{gap:7px}.opening nav .text-btn{font-size:14px;margin-right:2px}.opening nav .round{width:28px;height:28px;font-size:12px}
+ .opening .text-btn .icon{width:18px;height:18px}.opening .text-btn{gap:2px}
  .opening-inner{padding:10px 12px 19px;gap:15px}.opening-inner p{font-size:14px}.opening-inner p strong{display:block}
  .opening-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:17px;padding:4px 0}
  .opening-card{width:min(38vw,18.3vh,190px)}.opening-card:nth-child(3):last-child{grid-column:span 2;justify-self:center}
@@ -368,6 +371,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .history>div{gap:6px;font-size:13px}
 }
 @media(max-width:380px){
+ .opening .brand strong{display:none}
  .playing .brand strong{display:none}.playing{--avatar:55px}.playing nav{gap:10px}.fighter-left,.fighter-right{gap:6px}
  .who strong{font-size:12px}.hero .health{font-size:13px}
 }
@@ -940,7 +944,8 @@ const CWArt = (() => {
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
-  let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[], turnBadge=null;
+  let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
+  let previewTimer=0, hovering=null;
   let previousCard=null;
   const setTheme=k=>'--tone:'+decks[k].tone+';--ink:'+decks[k].ink+';';
   const label=i=>i?'Rival':'You';
@@ -1036,9 +1041,10 @@ const CWArt = (() => {
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and First Light for temporary mana.</p>
       <h3>Play the glowing cards</h3>
-      <p>Click a card to play it. For a targeted card, click a highlighted enemy next. Click again or press Escape to cancel targeting. Right-click a card to inspect it.</p>
+      <p>The blue number is the mana cost. Gold is attack. Red is health. Click a glowing card to play it. If targets light up, choose one. Click the card again or press Escape to cancel.</p>
+      <p>Hover or right-click to inspect a card. On a phone, swipe across your hand to see more cards. Tap one to read it before you play.</p>
       <h3>Spend your mana</h3>
-      <p>You gain one more crystal each turn, up to 10. Your hero power costs 2. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
+      <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
       <h3>Attack with your units</h3>
       <p>Pick a ready ally, then click an enemy unit or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
       <p><b>Guard</b> units must be attacked first. Spells ignore them. <b>Swift</b> units can attack right away. The others wait one turn. <b>Traps</b> stay hidden until triggered.</p>
@@ -1048,10 +1054,11 @@ const CWArt = (() => {
   }
   function showList(k,remaining=false){
     const d=decks[k],list=remaining?g.players[0].deck.map(c=>c.key):d.list;
+    const power=remaining?R.power(g.players[0]):{name:d.power,text:d.ability};
     const items=[...new Set(list)].sort((a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name));
     openPanel('list',d.name,`<div class="collection" style="${setTheme(k)}">
       <p>${remaining?'Cards left to draw. Order is hidden.':d.tip}</p>
-      <div class="summary">${icon(d.icon)} <b>${d.power}</b> · ${d.ability} <span>${list.length} cards</span></div>
+      <div class="summary">${icon(d.icon)} <b>${power.name}</b> · ${power.text} <span>${list.length} cards</span></div>
       <div class="list-grid">${items.map(key=>{
         const c=cards[key];
         return `<button data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}">
@@ -1128,7 +1135,7 @@ const CWArt = (() => {
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Hidden trap':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
-        <button class="power ${glow?'ready':''} ${selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
+        <button class="power ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
           <span class="power-medal">${icon(d.icon)}<b class="cost">2</b></span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small></span>
         </button>
@@ -1165,7 +1172,8 @@ const CWArt = (() => {
     if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a Guard first':'Choose a unit or the enemy hero';
     if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy unit';
     if(moves.length===1) return 'No moves left';
-    if(g.turn<=4) return 'Play a glowing card or use your power';
+    if(moves.some(a=>a.type==='hit')) return 'Choose a glowing ally to attack';
+    if(g.turn<=4) return moves.some(a=>a.type==='play')?'Play a glowing card':'Use your hero power';
     return 'Your turn';
   }
   function board(){
@@ -1190,7 +1198,7 @@ const CWArt = (() => {
             ${e.key?tile(cards[e.key].art):icon(e.hidden?'trap':decks[g.players[e.side].k].icon)}
           </button>`).join('')}
         </div>
-        <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Rival’s Turn'}${canEnd?icon('next'):''}</button>
+        <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
           ${canEnd && p.board.some(u=>u.ready)?'<small>Units ready</small>':''}
         </div>
       </div>
@@ -1222,7 +1230,7 @@ const CWArt = (() => {
     botTimer=setTimeout(()=>{
       if(g?.phase!=='play' || g.active!==1 || modal.open) return;
       doMove(CWBot.choose(g));
-    },fast?230:720);
+    },fast?230:1050);
   }
   function finishScreen(){
     const won=g.winner===0, tied=g.winner===-1;
@@ -1255,7 +1263,7 @@ const CWArt = (() => {
         previousCard=label(row.side)+' · '+row.msg;
       } else if(a.type==='end') previousCard=null;
       afterMove();
-      if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over'){
+      if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over' && !fast){
         const popup=document.createElement('div');popup.className='cpu-card';
         popup.innerHTML=cardFace(played.key);stage.append(popup);
       }
@@ -1379,7 +1387,17 @@ const CWArt = (() => {
             prepare('play',id);
           }
         }
-        if(action==='power') prepare('power');
+        if(action==='power'){
+          if(compact() && !b.dataset.confirm && selected?.type!=='power'){
+            const power=R.power(g.players[0]), ready=moves.some(a=>a.type==='power');
+            openPanel('tap',power.name,`<p>${power.text}</p>
+              ${ready?'<button class="primary small" data-action="power" data-id="0" data-confirm="yes">Use 2 mana</button>':
+                '<p>'+(g.players[0].powerUsed?'Power already used.':g.players[0].mana<2?'You need 2 mana.':'Your field is full.')+'</p>'}`,'narrow');
+          } else {
+            if(modal.open) dismiss();
+            prepare('power');
+          }
+        }
         if(action==='hero'){
           if(id===1) target(id);
           else showNotice('Your hero has '+g.players[0].hp+' health and '+g.players[0].armor+' armor.');
@@ -1402,13 +1420,18 @@ const CWArt = (() => {
     const el=e.target.closest('[data-look]');
     if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look);}
   });
-  document.addEventListener('pointerover',e=>{
+  document.addEventListener('pointermove',e=>{
     const button=e.target.closest('[data-look],[data-hint]');
-    if(button && !button.contains(e.relatedTarget)) showPreview(button);
+    if(!button || e.pointerType!=='mouse' || button===hovering) return;
+    hovering=button;
+    clearTimeout(previewTimer);
+    previewTimer=setTimeout(()=>{if(button.isConnected && button.matches(':hover')) showPreview(button);},190);
   });
   document.addEventListener('pointerout',e=>{
     const button=e.target.closest('[data-look],[data-hint]');
-    if(button && !button.contains(e.relatedTarget)) peek.hidden=true;
+    if(button && !button.contains(e.relatedTarget)) {
+      clearTimeout(previewTimer);hovering=null;peek.hidden=true;
+    }
   });
   document.addEventListener('keydown',e=>{
     if(modal.open || busy) return;

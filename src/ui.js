@@ -5,7 +5,8 @@
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
-  let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[], turnBadge=null;
+  let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
+  let previewTimer=0, hovering=null;
   let previousCard=null;
   const setTheme=k=>'--tone:'+decks[k].tone+';--ink:'+decks[k].ink+';';
   const label=i=>i?'Rival':'You';
@@ -101,9 +102,10 @@
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and First Light for temporary mana.</p>
       <h3>Play the glowing cards</h3>
-      <p>Click a card to play it. For a targeted card, click a highlighted enemy next. Click again or press Escape to cancel targeting. Right-click a card to inspect it.</p>
+      <p>The blue number is the mana cost. Gold is attack. Red is health. Click a glowing card to play it. If targets light up, choose one. Click the card again or press Escape to cancel.</p>
+      <p>Hover or right-click to inspect a card. On a phone, swipe across your hand to see more cards. Tap one to read it before you play.</p>
       <h3>Spend your mana</h3>
-      <p>You gain one more crystal each turn, up to 10. Your hero power costs 2. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
+      <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
       <h3>Attack with your units</h3>
       <p>Pick a ready ally, then click an enemy unit or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
       <p><b>Guard</b> units must be attacked first. Spells ignore them. <b>Swift</b> units can attack right away. The others wait one turn. <b>Traps</b> stay hidden until triggered.</p>
@@ -113,10 +115,11 @@
   }
   function showList(k,remaining=false){
     const d=decks[k],list=remaining?g.players[0].deck.map(c=>c.key):d.list;
+    const power=remaining?R.power(g.players[0]):{name:d.power,text:d.ability};
     const items=[...new Set(list)].sort((a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name));
     openPanel('list',d.name,`<div class="collection" style="${setTheme(k)}">
       <p>${remaining?'Cards left to draw. Order is hidden.':d.tip}</p>
-      <div class="summary">${icon(d.icon)} <b>${d.power}</b> · ${d.ability} <span>${list.length} cards</span></div>
+      <div class="summary">${icon(d.icon)} <b>${power.name}</b> · ${power.text} <span>${list.length} cards</span></div>
       <div class="list-grid">${items.map(key=>{
         const c=cards[key];
         return `<button data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}">
@@ -193,7 +196,7 @@
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Hidden trap':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
-        <button class="power ${glow?'ready':''} ${selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
+        <button class="power ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
           <span class="power-medal">${icon(d.icon)}<b class="cost">2</b></span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small></span>
         </button>
@@ -230,7 +233,8 @@
     if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a Guard first':'Choose a unit or the enemy hero';
     if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy unit';
     if(moves.length===1) return 'No moves left';
-    if(g.turn<=4) return 'Play a glowing card or use your power';
+    if(moves.some(a=>a.type==='hit')) return 'Choose a glowing ally to attack';
+    if(g.turn<=4) return moves.some(a=>a.type==='play')?'Play a glowing card':'Use your hero power';
     return 'Your turn';
   }
   function board(){
@@ -255,7 +259,7 @@
             ${e.key?tile(cards[e.key].art):icon(e.hidden?'trap':decks[g.players[e.side].k].icon)}
           </button>`).join('')}
         </div>
-        <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Rival’s Turn'}${canEnd?icon('next'):''}</button>
+        <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
           ${canEnd && p.board.some(u=>u.ready)?'<small>Units ready</small>':''}
         </div>
       </div>
@@ -287,7 +291,7 @@
     botTimer=setTimeout(()=>{
       if(g?.phase!=='play' || g.active!==1 || modal.open) return;
       doMove(CWBot.choose(g));
-    },fast?230:720);
+    },fast?230:1050);
   }
   function finishScreen(){
     const won=g.winner===0, tied=g.winner===-1;
@@ -320,7 +324,7 @@
         previousCard=label(row.side)+' · '+row.msg;
       } else if(a.type==='end') previousCard=null;
       afterMove();
-      if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over'){
+      if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over' && !fast){
         const popup=document.createElement('div');popup.className='cpu-card';
         popup.innerHTML=cardFace(played.key);stage.append(popup);
       }
@@ -444,7 +448,17 @@
             prepare('play',id);
           }
         }
-        if(action==='power') prepare('power');
+        if(action==='power'){
+          if(compact() && !b.dataset.confirm && selected?.type!=='power'){
+            const power=R.power(g.players[0]), ready=moves.some(a=>a.type==='power');
+            openPanel('tap',power.name,`<p>${power.text}</p>
+              ${ready?'<button class="primary small" data-action="power" data-id="0" data-confirm="yes">Use 2 mana</button>':
+                '<p>'+(g.players[0].powerUsed?'Power already used.':g.players[0].mana<2?'You need 2 mana.':'Your field is full.')+'</p>'}`,'narrow');
+          } else {
+            if(modal.open) dismiss();
+            prepare('power');
+          }
+        }
         if(action==='hero'){
           if(id===1) target(id);
           else showNotice('Your hero has '+g.players[0].hp+' health and '+g.players[0].armor+' armor.');
@@ -467,13 +481,18 @@
     const el=e.target.closest('[data-look]');
     if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look);}
   });
-  document.addEventListener('pointerover',e=>{
+  document.addEventListener('pointermove',e=>{
     const button=e.target.closest('[data-look],[data-hint]');
-    if(button && !button.contains(e.relatedTarget)) showPreview(button);
+    if(!button || e.pointerType!=='mouse' || button===hovering) return;
+    hovering=button;
+    clearTimeout(previewTimer);
+    previewTimer=setTimeout(()=>{if(button.isConnected && button.matches(':hover')) showPreview(button);},190);
   });
   document.addEventListener('pointerout',e=>{
     const button=e.target.closest('[data-look],[data-hint]');
-    if(button && !button.contains(e.relatedTarget)) peek.hidden=true;
+    if(button && !button.contains(e.relatedTarget)) {
+      clearTimeout(previewTimer);hovering=null;peek.hidden=true;
+    }
   });
   document.addEventListener('keydown',e=>{
     if(modal.open || busy) return;
