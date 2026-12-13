@@ -5,7 +5,7 @@ process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = name => readFile('src/' + name, 'utf8');
 const [shell, style, cards, engine, cpu, ui, ...textures] = await Promise.all([
   ...['index.html', 'style.css', 'cards.js', 'engine.js', 'cpu.js', 'ui.js'].map(read),
-  ...['valley', 'champions', 'arcana'].map(name => readFile('assets/' + name + '.webp', 'base64'))
+  ...['valley', 'champions', 'arcana', 'runes', 'wilds', 'legends'].map(name => readFile('assets/' + name + '.webp', 'base64'))
 ]);
 const css = style.replace(/ASSET\((\d)\)/g, (_, i) => 'url("data:image/webp;base64,' + textures[i] + '")');
 const script = [cards, engine, cpu, ui].join('\n').replace(/<\/script/gi, '<\\/script');
