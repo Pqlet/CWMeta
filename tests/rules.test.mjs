@@ -51,6 +51,16 @@ test('the gallery and both shuffled decks contain exactly the four October lists
   }
 });
 
+test('card effects use a colon after trigger and choice labels in both views',()=>{
+  for(const c of Object.values(cards)){
+    const label=c.battlecry?'Battlecry':c.deathrattle?'Deathrattle':c.choices?'Choose One':
+      c.type==='Trap'?'Secret':c.key==='valiant'?'Inspire':null;
+    if(label)for(const description of [c.reference,c.text]){
+      assert.ok(description.includes(label+': '),c.name+' / '+description);
+    }
+  }
+});
+
 test('Justicar is one normally shuffled card, sometimes early and sometimes late',()=>{
   let foundOpen=false,foundLate=false;
   for(let i=1;i<=120;i++){

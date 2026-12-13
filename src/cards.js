@@ -86,8 +86,8 @@ const CWData = (() => {
     reaper:'Equip your hero. Drag the portrait to attack.',
     axe:'Equip your hero. Drag the portrait to attack.',
     flameTotem:'The other ally in this lane gets +2 attack.',
-    justicar:'Battlecry — Refresh your power. It now gives 4 armor.',
-    idol:'Choose One — Discover a spell or minion from these lists.',
+    justicar:'Battlecry: Refresh your power. It now gives 4 armor.',
+    idol:'Choose One: Discover a spell or minion from these lists.',
     ironforge:'Get 4 armor. Call a 4-cost minion from these lists.',
     maelstrom:'Hit all enemy minions for 1. Call a 1-cost minion.'
   };

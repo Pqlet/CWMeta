@@ -41,7 +41,7 @@ async function run(browser,tag,mobile){
     if(tag==='pulse'){
       await next();await next();
       assert.equal(await page.locator('.upper .unit').count(),2);
-      assert.equal(await page.locator(play('ghoul')+' .effect b').textContent(),'Battlecry');
+      assert.match(await page.locator(play('ghoul')+' .effect').textContent(),/^Battlecry: /);
       await gesture(play('ghoul'),'.lower');
       await page.waitForSelector('.cry-label');
       assert.equal(await page.locator('.lower .cry-source[data-look=ghoul]').count(),1);

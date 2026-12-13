@@ -130,7 +130,7 @@
   function definitions(card){
     const words=new Set((card.text+' '+(card.reference||'')).match(termPattern)||[]);
     if(card.key==='brann')words.add('Battlecry');
-    return [...words].map(term=>`<p class="definition"><b>${term}</b> ${glossary[term]}</p>`).join('');
+    return [...words].map(term=>`<p class="definition"><b>${term}</b>: ${glossary[term]}</p>`).join('');
   }
   function cardFace(key,price=cards[key].cost,historical=false){
     const c=cards[key],weapon=c.type==='Weapon', value=historical && c.reference?c.reference:c.text;

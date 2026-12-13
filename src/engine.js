@@ -373,7 +373,7 @@ const CWRules=(()=>{
     }else{
       const times=d.battlecry && has(p,'brann')?2:1;
       const count=p.board.length+q.board.length;
-      const effect=key==='ghoul'?(count?' · 1 damage to '+count+' other minion'+(count===1?'':'s'):' · No other minions'):'';
+      const effect=key==='ghoul'?(count?': 1 damage to '+count+' other minion'+(count===1?'':'s'):': No other minions'):'';
       const action=d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
       note(g,p,d.name+action+msg,key);
       if(d.type==='Weapon'){
