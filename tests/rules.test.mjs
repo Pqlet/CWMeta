@@ -37,22 +37,25 @@ test('4 complete decks, 64 designs and one normal shuffled upgrade',()=>{
   }
   assert.ok(foundOpen && foundLate);
 });
-test('swaps replace copies before putting discards back, second player gets First Light',()=>{
+test('swaps replace copies before putting discards back, second player gets The Coin',()=>{
   const g=R.create('warrior','hunter',321,0),[p,q]=g.players;
   const old=p.hand.map(c=>c.id);
   R.exchange(g,[old,[]]);
   assert.ok(!p.hand.slice(0,3).some(c=>old.includes(c.id)));
   assert.equal(q.hand.length,5);
   assert.equal(q.hand.at(-1).key,'gift');
+  assert.equal(cards[q.hand.at(-1).key].name,'The Coin');
   assert.equal(new Set([...p.hand,...p.deck].map(c=>c.id)).size,30);
   assert.equal(R.exchange(g),false);
 });
 test('ten-mana armor turn and permanent upgrade after Citadel dies',()=>{
   const {g,p,q}=setup();
+  assert.equal(R.power(p).name,'Armor Up!');
   assert.ok(R.act(g,{type:'power'}));
   assert.equal(p.armor,2);
   assert.equal(R.act(g,{type:'power'}),false);
   cast(g,'citadel');
+  assert.equal(R.power(p).name,'Tank Up!');
   assert.ok(R.act(g,{type:'power'}));
   assert.equal(p.armor,6);assert.equal(p.mana,0);
   end(g);
@@ -71,7 +74,7 @@ test('fatigue rises, consumes armor first and ends the match',()=>{
   end(g);end(g);assert.equal(g.winner,0);
   assert.equal(q.fatigue,3);assert.equal(R.legal(g).length,0);
 });
-test('traps are hidden in the log and resolve once',()=>{
+test('secrets are hidden in the log and resolve once',()=>{
   const {g,p,q}=setup('hunter','warrior');
   cast(g,'ward');cast(g,'ambush'); cast(g,'briar');
   assert.equal(g.history[0].key,null);
@@ -84,7 +87,7 @@ test('traps are hidden in the log and resolve once',()=>{
   assert.equal(q.board.length,0);assert.equal(p.hp,30);assert.equal(q.armor,4);
   assert.equal(p.traps.length,0);
 });
-test('attack rules enforce Guard, rest, retaliation and no second hit',()=>{
+test('attack rules enforce Taunt, rest, retaliation and no second hit',()=>{
   const {g,p,q}=setup('warrior','shaman');
   cast(g,'captain'); assert.ok(!R.legal(g).some(a=>a.type==='hit'));
   end(g);q.mana=10;cast(g,'ram');end(g);

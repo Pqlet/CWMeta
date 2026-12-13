@@ -115,7 +115,7 @@ const CWRules = (() => {
   function magic(p) {return p.board.reduce((s,u)=>s+(cards[u.key].magic||0),0);}
   function power(p) {
     const d=decks[p.k];
-    return p.upgraded ? {name:'Bulwark',text:'Gain 4 armor.'} : {name:d.power,text:d.ability};
+    return p.upgraded ? {name:'Tank Up!',text:'Gain 4 armor.'} : {name:d.power,text:d.ability};
   }
   // An absent target means that no second click is needed.
   function targets(tag,q){
@@ -128,11 +128,11 @@ const CWRules = (() => {
     const d=cards[key];
     if(cost(p,key)>p.mana) return 'You need more mana.';
     if((d.type==='Unit' || ['pack','orchard','stampede'].includes(key)) && p.board.length>=LIMIT) return 'Your field is full.';
-    if(d.type==='Trap' && p.traps.includes(key)) return 'That trap is already set.';
+    if(d.type==='Trap' && p.traps.includes(key)) return 'That Secret is already active.';
     if(key==='rebuke' && !p.armor) return 'Gain armor first.';
     if(['prism','gift'].includes(key) && p.mana>=10) return 'You already have 10 mana.';
     if(key==='beacon' && !p.board.length) return 'Summon an ally first.';
-    if(d.target && !d.optional && !targets(d.target,q).length) return d.target==='hurt'?'Damage an enemy unit first.':'You need an enemy unit.';
+    if(d.target && !d.optional && !targets(d.target,q).length) return d.target==='hurt'?'Damage an enemy minion first.':'You need an enemy minion.';
     return '';
   }
   function legal(g){
@@ -233,7 +233,7 @@ const CWRules = (() => {
       start(g);
       return;
     }
-    const aim=t?' → '+(t===q?decks[q.k].hero:cards[t.key].name):'';
+    const aim=t?' → '+(t===q?decks[q.k].name:cards[t.key].name):'';
     if(a.type==='power'){
       p.mana-=2;
       p.powerUsed=true;
@@ -259,7 +259,7 @@ const CWRules = (() => {
       p.mana-=cost(p,key);
       if(d.type==='Trap'){
         p.traps.push(key);
-        note(g,p,'Set a hidden trap.',null,true);
+        note(g,p,'Played a Secret.',null,true);
       } else {
         note(g,p,d.name+aim,key);
         const body=d.type==='Unit'?summon(g,p,key):null;

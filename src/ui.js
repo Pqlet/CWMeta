@@ -4,6 +4,7 @@
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
+  const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell'})[d.type];
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
   let previewTimer=0, hovering=null;
@@ -37,6 +38,7 @@
   function topbar(){
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
+      ${g?'':`<button class="text-btn archive-link" data-action="archive" aria-label="October 2016 deck lists" title="October 2016 deck lists">${icon('cards')}<span>2016 decks</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
         <button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
@@ -100,18 +102,34 @@
   function help(){
     openPanel('help','How to Play',`<div class="rules">
       <h3>Bring your rival to 0 health</h3>
-      <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and First Light for temporary mana.</p>
+      <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted enemy. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
-      <h3>Attack with your units</h3>
-      <p>Drag a ready ally to an enemy or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
-      <p><b>Guard</b> units must be attacked first. Spells ignore them. <b>Swift</b> units can attack right away. The others wait one turn. <b>Traps</b> stay hidden until triggered.</p>
+      <h3>Attack with your minions</h3>
+      <p>Drag a ready ally to an enemy or the enemy portrait. Both minions deal damage at once. Each side has six spaces.</p>
+      <p>Minions with <b>Taunt</b> must be attacked first. Spells ignore them. Minions with <b>Charge</b> can attack right away. The others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
       <h3>Think ahead</h3>
-      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. The Warrior’s Sun Citadel permanently doubles Fortify and refreshes it immediately.</p>
+      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. Sun Citadel permanently upgrades Armor Up! to Tank Up! and refreshes it immediately.</p>
       </div><button class="primary small" data-action="close">Got it</button>`);
+  }
+  function showArchive(k){
+    const item=deckHistory[k];
+    const count=item.cards.reduce((total,[,copies])=>total+copies,0);
+    openPanel('archive','October 2016',`
+      <div class="archive" style="${setTheme(k)}">
+        <div class="archive-tabs" role="group" aria-label="Historical decks">
+          ${keys.map(key=>`<button data-action="archive" data-key="${key}" aria-pressed="${key===k}">${icon(decks[key].icon)}${key[0].toUpperCase()+key.slice(1)}</button>`).join('')}
+        </div>
+        <h3>${item.name}</h3>
+        <p>${item.by} · ${count} cards</p>
+        <div class="archive-hero"><b>${item.hero}</b> · ${item.power}</div>
+        <ul>${item.cards.map(([name,total])=>`<li><span>${name}</span><b>×${total}</b></li>`).join('')}</ul>
+        <p class="archive-note">Historical list from <a href="${item.source}" target="_blank" rel="noopener noreferrer">HearthPwn</a>. CWMeta uses a different playable deck.</p>
+        <button class="text-btn" data-action="list" data-key="${k}">${icon('cards')} See playable cards</button>
+      </div>`,'wide');
   }
   function showList(k,remaining=false){
     const d=decks[k],list=remaining?g.players[0].deck.map(c=>c.key):d.list;
@@ -119,11 +137,12 @@
     const items=[...new Set(list)].sort((a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name));
     openPanel('list',d.name,`<div class="collection" style="${setTheme(k)}">
       <p>${remaining?'Cards left to draw. Order is hidden.':d.tip}</p>
+      ${!g?`<button class="text-btn compare" data-action="archive" data-key="${k}">${icon('help')} See the 2016 list</button>`:''}
       <div class="summary">${icon(d.icon)} <b>${power.name}</b> · ${power.text} <span>${list.length} cards</span></div>
       <div class="list-grid">${items.map(key=>{
         const c=cards[key];
         return `<button data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}">
-          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${number(c.cost)}</b><span>${c.name}<small>${c.type}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
+          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${number(c.cost)}</b><span>${c.name}<small>${cardType(c)}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
       }).join('') || '<p>Your next draw causes fatigue.</p>'}</div>
       ${!g?`<button class="primary small" data-action="choose" data-key="${k}">${picked===k?'Done':'Select deck'}</button>`:''}
     </div>`,'wide');
@@ -134,7 +153,7 @@
       <span class="card-image">${tile(d.art)}</span>
       <span class="cost ${price<d.cost?'less':''}">${number(price)}</span>
       <strong>${d.name}</strong><span class="effect">${d.text||' '}</span>
-      <span class="kind">${d.type}</span>
+      <span class="kind">${cardType(d)}</span>
       ${d.type==='Unit'?`<b class="stat atk" title="Attack">${number(d.atk)}</b><b class="stat life" title="Health">${number(d.hp)}</b>`:''}
     </span>`;
   }
@@ -150,7 +169,7 @@
     topbar();
     stage.innerHTML=`<section class="opening-inner">
       ${title('Facing '+decks[enemy].name,'Opening Hand')}
-      <p>Choose any cards to swap. <strong>${g.first===0?'You go first.':'You go second and get First Light.'}</strong></p>
+      <p>Choose any cards to swap. <strong>${g.first===0?'You go first.':'You go second and get The Coin.'}</strong></p>
       <div class="opening-cards">${g.players[0].hand.map(c=>`<button data-action="swap" class="opening-card" data-id="${c.id}" aria-pressed="false">
         ${cardFace(c.key)}<span class="swap-cover">${icon('replay')} Swap</span></button>`).join('')}</div>
       <div class="cta">${ornament}<button class="primary" data-action="confirm">Keep all</button>${ornament}</div>
@@ -193,7 +212,7 @@
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
         </button>
-        <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Hidden trap':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
+        <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
         <button class="power ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
@@ -206,7 +225,7 @@
   }
   function fieldRow(p) {
     const them=!!p.id;
-    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} units">
+    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} minions">
       ${p.board.map(u=>{
         const c=cards[u.key];
         const ready=!them && g.active===0 && u.ready && g.phase==='play';
@@ -230,8 +249,8 @@
   function instruction(){
     if(g.phase==='over') return 'Battle ended';
     if(g.active===1) return 'Opponent’s turn';
-    if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a Guard first':'Choose a unit or the enemy hero';
-    if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy unit';
+    if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a minion with Taunt first':'Choose a minion or the enemy hero';
+    if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy minion';
     if(moves.length===1) return 'No moves left';
     if(moves.some(a=>a.type==='hit')) return 'Drag a glowing ally to attack';
     if(g.turn<=4) return moves.some(a=>a.type==='play')?'Drag a glowing card to play':'Use your hero power';
@@ -260,7 +279,7 @@
           </button>`).join('')}
         </div>
         <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
-          ${canEnd && p.board.some(u=>u.ready)?'<small>Units ready</small>':''}
+          ${canEnd && p.board.some(u=>u.ready)?'<small>Minions ready</small>':''}
         </div>
       </div>
       ${portraitRow(p)}
@@ -347,7 +366,7 @@
     if(!options.length){
       if(card) return showNotice(R.blocked(p,q,card.key));
       if(type==='power') return showNotice(p.powerUsed?'Power already used.':p.mana<2?'You need 2 mana.':'Your field is full.');
-      return showNotice('This unit must wait until your next turn.');
+      return showNotice('This minion must wait until your next turn.');
     }
     if(options[0].target===undefined) return doMove(options[0]);
     selected={type,id,options};board();
@@ -406,6 +425,7 @@
     switch(action){
       case 'pick': activate(key);break;
       case 'list': showList(key,left==='1');break;
+      case 'archive': showArchive(key||picked);break;
       case 'choose': dismiss();activate(key);break;
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
@@ -423,7 +443,7 @@
       }
       case 'remaining':showList(picked,true);break;
       case 'enemy-deck':showNotice(g.players[1].deck.length+' cards left in the enemy deck.');break;
-      case 'hidden':showNotice('A hidden trap. It will reveal itself when triggered.');break;
+      case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
       case 'close':dismiss();break;
       case 'help':help();break;
       case 'sound':sound=!sound;soundFX('click');topbar();break;
@@ -518,7 +538,7 @@
     }
     if(d.aimed){
       for(const m of d.options) $('[data-entity="'+m.target+'"]').classList.add('target');
-      d.prompt.textContent=d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted unit';
+      d.prompt.textContent=d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
     }else{
       d.field.classList.add('drop-zone');
       d.prompt.textContent='Drop on the field';
@@ -557,9 +577,10 @@
     d.over?.classList.add('under-pointer');
     const face=d.overlay.querySelector('.flying-card');
     if(face) {
-      const offset=d.aimed?(x>innerWidth/2?-1:1)*(face.offsetWidth*.56+18):0;
-      face.style.left=x+offset+'px';
-      face.style.top=y-(e.pointerType==='touch'?36:0)+'px';
+      const rx=face.offsetWidth/2+12,ry=face.offsetHeight/2+12;
+      const offset=d.aimed?(x>innerWidth/2?-1:1)*(rx+42):0;
+      face.style.left=Math.max(rx,Math.min(innerWidth-rx,x+offset))+'px';
+      face.style.top=Math.max(ry,Math.min(innerHeight-ry,y-(e.pointerType==='touch'?36:0)))+'px';
     }
     const guide=d.overlay.querySelector('.aim-guide');
     if(guide){
@@ -630,5 +651,7 @@
   window.addEventListener('resize',()=>peek.hidden=true);
   $('#sparks').innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*47)%100}%;top:${(i*31)%96+4}%;animation-delay:-${i%11}s;animation-duration:${6+i%8}s"></i>`).join('');
   renderMenu();
-  if(location.protocol.startsWith('http') && new URLSearchParams(location.search).has('download')) download();
+  const query=new URLSearchParams(location.search);
+  if(keys.includes(query.get('list'))) showArchive(query.get('list'));
+  if(location.protocol.startsWith('http') && query.has('download')) download();
 })();

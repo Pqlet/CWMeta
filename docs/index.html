@@ -139,6 +139,25 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .summary span{margin-left:auto}
 .detail{width:min(220px,58vw);margin:25px auto 20px;container-type:inline-size}
 .collection .tile-wrap{flex-shrink:0}
+.archive-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:17px 0}
+.archive-tabs button{border:1px solid #9b8557;border-radius:5px;font-weight:600;padding:8px 0;background:#0b141e80}
+.archive-tabs .icon{margin-right:5px}
+.archive-tabs button[aria-pressed=true]{color:var(--tone);border-color:var(--tone);background:#05121c}
+.archive-tabs button:hover{background:#264456}
+.archive h3{font:700 23px var(--serif);margin-bottom:4px}
+.archive-hero{margin:0 auto 13px;color:var(--tone);font-size:15px}
+.archive ul{columns:2;column-gap:28px;list-style:none;padding:0;margin:0 0 15px}
+.archive li{break-inside:avoid;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:6px;border-bottom:1px solid #a68d5b44;padding:7px 4px;user-select:text}
+.archive li b{font-size:14px;color:#dfc898}
+.archive p.archive-note{font-size:14px}
+.archive a{color:var(--pale)}
+.archive .text-btn,.compare{margin:0 auto;padding:4px 0}
+@media(max-width:620px){
+  .archive-tabs{grid-template-columns:repeat(2,1fr);font-size:14px}
+  .archive ul{columns:1}
+  .archive li{font-size:15px}
+  .archive-hero{font-size:14px}
+}
 #peek{width:205px;position:fixed;z-index:20;pointer-events:none;filter:drop-shadow(0 8px 18px #000b);container-type:inline-size}
 .hint{display:block;color:#ffe9bc;background:#08151cf7;border:1px solid #d4ae6e;padding:12px 16px;font-size:15px;border-radius:6px;text-align:center}
 #notice{position:fixed;left:50%;top:43%;transform:translate(-50%,8px);pointer-events:none;opacity:0;transition:.18s;z-index:30;background:#0b1520f7;color:#ffe3a2;border:1px solid #b28a46;padding:12px 24px;border-radius:7px;text-align:center;box-shadow:0 4px 20px #0008}
@@ -420,106 +439,106 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 // Data lives outside the DOM. A card key identifies a design, an id identifies one copy.
 const CWData = (() => {
   const decks = {
-    warrior: { name: 'Control Warrior', hero: 'Bram Ironhill', icon: 'shield', art: 0,
-      tone: '#fa8760', ink: '#9e351e', tagline: 'Armor & endurance', power: 'Fortify',
+    warrior: { name: 'Control Warrior', icon: 'shield', art: 0,
+      tone: '#fa8760', ink: '#9e351e', tagline: 'Armor & endurance', power: 'Armor Up!',
       tip: 'Build armor. Clear the field. Let fatigue finish the fight.', ability: 'Gain 2 armor.' },
-    shaman: { name: 'Midrange Shaman', hero: 'Veyra Stormborn', icon: 'bolt', art: 1,
+    shaman: { name: 'Midrange Shaman', icon: 'bolt', art: 1,
       tone: '#75d9ff', ink: '#1e609e', tagline: 'Spirits & lightning', power: 'Spark',
       tip: 'Fill your field with spirits. Empower them all at once.', ability: 'Summon a 1/1 Spark.' },
-    druid: { name: 'Combo Druid', hero: 'Oryn Moonbranch', icon: 'moon', art: 2,
+    druid: { name: 'Combo Druid', icon: 'moon', art: 2,
       tone: '#d9a2ff', ink: '#713aa0', tagline: 'Growth & spellcraft', power: 'Moonbeam',
       tip: 'Grow your mana. Cast cheap spells while the Starwyrm is alive.', ability: 'Deal 1 damage to an enemy. Gain 1 armor.' },
-    hunter: { name: 'Secret Hunter', hero: 'Sylra Greenmantle', icon: 'leaf', art: 3,
-      tone: '#95e69a', ink: '#337a40', tagline: 'Traps & beasts', power: 'Pursuit',
-      tip: 'Hide traps and swarm the enemy with quick beasts.', ability: 'Deal 2 damage to the enemy hero.' }
+    hunter: { name: 'Secret Hunter', icon: 'leaf', art: 3,
+      tone: '#95e69a', ink: '#337a40', tagline: 'Secrets & beasts', power: 'Steady Shot',
+      tip: 'Hide secrets and swarm the enemy with quick beasts.', ability: 'Deal 2 damage to the enemy hero.' }
   };
   const cards = {};
   const add = (key, name, cost, art, text, settings) => {
     cards[key] = {key, name, cost, art, text, type:'Spell', ...settings};
   };
-  const unit = (key, name, cost, art, atk, hp, text='', props={}) =>
+  const minion = (key, name, cost, art, atk, hp, text='', props={}) =>
     add(key, name, cost, art, text, {type:'Unit', atk, hp, ...props});
   const spell = (key, name, cost, art, text, target, props={}) => add(key,name,cost,art,text,{target,...props});
   const trap = (key, name, art, text) => add(key,name,2,art,text,{type:'Trap'});
 
   // Emberkeep
-  spell('rebuke','Iron Rebuke',1,0,'Deal damage equal to your armor to an enemy unit.','foe');
-  spell('eruption','Eruption',5,1,'Deal 4 damage to all units.');
-  unit('sentry','Gate Sentry',3,2,2,4,'Guard.',{guard:true});
-  unit('citadel','Sun Citadel',6,3,4,6,'Permanently upgrade Fortify to 4 armor. Refresh it now.');
-  unit('smith','Hearth Smith',2,16,2,2,'Gain 2 armor.');
-  spell('ingot','Gold Reserve',3,17,'Gain 5 armor. Draw a card.');
+  spell('rebuke','Iron Rebuke',1,0,'Deal damage equal to your armor to an enemy minion.','foe');
+  spell('eruption','Eruption',5,1,'Deal 4 damage to all minions.');
+  minion('sentry','Gate Sentry',3,2,2,4,'Taunt.',{guard:true});
+  minion('citadel','Sun Citadel',6,3,4,6,'Upgrade to Tank Up! Gain 4 armor per use. Refresh now.');
+  minion('smith','Hearth Smith',2,16,2,2,'Gain 2 armor.');
+  spell('ingot','Shield Block',3,17,'Gain 5 armor. Draw a card.');
   spell('rock','Molten Stone',3,18,'Deal 3 damage to an enemy. Gain 3 armor.','enemy');
-  spell('collapse','Caldera',5,19,'Destroy all units except one random survivor.');
-  unit('brass','Brass Keeper',4,32,3,4,'Guard. Gain 2 armor.',{guard:true});
-  spell('fracture','Fracture',2,33,'Destroy a damaged enemy unit.','hurt');
-  unit('captain','Keep Captain',5,34,4,5,'Give your other units +2 health.');
-  unit('titan','Crag Titan',8,35,7,9,'Guard. Gain 5 armor.',{guard:true});
-  spell('ash','Ash Vortex',2,48,'Deal 1 damage to all units. Gain 1 armor per unit hit.');
-  unit('raven','Ashen Courier',2,49,2,1,'Each player draws a card.');
-  unit('watcher','Kiln Watcher',4,50,4,3,'Deal 2 damage to an enemy unit.',{target:'foe',optional:true});
-  unit('drake','Cinder Drake',7,51,6,6,'Deal 2 damage to all other units.');
+  spell('collapse','Brawl',5,19,'Destroy all minions except one random survivor.');
+  minion('brass','Brass Keeper',4,32,3,4,'Taunt. Gain 2 armor.',{guard:true});
+  spell('fracture','Execute',2,33,'Destroy a damaged enemy minion.','hurt');
+  minion('captain','Keep Captain',5,34,4,5,'Give your other minions +2 health.');
+  minion('titan','Crag Titan',8,35,7,9,'Taunt. Gain 5 armor.',{guard:true});
+  spell('ash','Ash Vortex',2,48,'Deal 1 damage to all minions. Gain 1 armor per minion hit.');
+  minion('raven','Ashen Courier',2,49,2,1,'Each player draws a card.');
+  minion('watcher','Kiln Watcher',4,50,4,3,'Deal 2 damage to an enemy minion.',{target:'foe',optional:true});
+  minion('drake','Cinder Drake',7,51,6,6,'Deal 2 damage to all other minions.');
 
   // Cloudreach
   spell('zap','Lightning',1,4,'Deal 3 damage to an enemy. Lock 1 mana next turn.','enemy');
-  unit('idol','Owl Totem',2,5,1,3,'At the end of your turn, summon a 1/1 Spark.');
-  spell('pack','Ghost Pack',3,6,'Summon two 2/3 Guards. Lock 1 mana next turn.');
-  unit('gale','Great Tempest',7,7,6,6,'Deal 3 damage to an enemy.',{target:'enemy'});
-  unit('djinn','Zephyr',3,20,3,3,'Your spells deal 1 extra damage.',{magic:1});
-  spell('wave','High Tide',4,21,'Deal 2 damage to all enemy units.');
-  unit('seer','Storm Caller',4,22,3,4,'Give your other units +1 attack.');
-  spell('chain','Forked Sky',3,23,'Deal 3 damage to a unit and 2 to each neighbor.','foe');
-  unit('kraken','Deep Sovereign',8,36,7,7,'Summon two 2/3 Guards.');
-  unit('fin','Skipper',1,37,1,2,'');
+  minion('idol','Owl Totem',2,5,1,3,'At the end of your turn, summon a 1/1 Spark.');
+  spell('pack','Ghost Pack',3,6,'Summon two 2/3 minions with Taunt. Lock 1 mana next turn.');
+  minion('gale','Great Tempest',7,7,6,6,'Deal 3 damage to an enemy.',{target:'enemy'});
+  minion('djinn','Zephyr',3,20,3,3,'Your spells deal 1 extra damage.',{magic:1});
+  spell('wave','High Tide',4,21,'Deal 2 damage to all enemy minions.');
+  minion('seer','Storm Caller',4,22,3,4,'Give your other minions +1 attack.');
+  spell('chain','Forked Sky',3,23,'Deal 3 damage to a minion and 2 to each neighbor.','foe');
+  minion('kraken','Deep Sovereign',8,36,7,7,'Summon two 2/3 minions with Taunt.');
+  minion('fin','Skipper',1,37,1,2,'');
   spell('gem','Ocean Memory',3,38,'Draw 2 cards.');
-  unit('ram','Cloud Ram',4,39,4,5,'Guard.',{guard:true});
-  unit('sprite','Bright Spark',1,52,1,1,'Summon another 1/1 Spark.');
-  unit('eagle','Sky Screecher',3,53,3,2,'Swift. Can attack immediately.',{swift:true});
-  unit('ice','Frostback',5,54,4,6,'Costs 1 less for each ally on the field. Guard.',{guard:true});
-  spell('beacon','Storm Beacon',5,55,'Give all your units +2 attack and +1 health.');
+  minion('ram','Cloud Ram',4,39,4,5,'Taunt.',{guard:true});
+  minion('sprite','Bright Spark',1,52,1,1,'Summon another 1/1 Spark.');
+  minion('eagle','Sky Screecher',3,53,3,2,'Charge. Can attack immediately.',{swift:true});
+  minion('ice','Frostback',5,54,4,6,'Costs 1 less for each ally on the field. Taunt.',{guard:true});
+  spell('beacon','Storm Beacon',5,55,'Give all your minions +2 attack and +1 health.');
 
   // Starfall
   spell('sprout','Quickening',2,8,'Gain an empty mana crystal. At 10 mana, draw instead.');
   spell('comet','Falling Star',0,9,'Deal 1 damage to an enemy.','enemy');
-  unit('stag','Prism Stag',4,10,4,5,'Gain an empty mana crystal.');
-  unit('wyrm','Starwyrm',8,11,5,7,'Your spells deal 4 extra damage.',{magic:4});
-  spell('prism','Bloom',0,24,'Gain 2 mana this turn, up to 10.');
+  minion('stag','Prism Stag',4,10,4,5,'Gain an empty mana crystal.');
+  minion('wyrm','Starwyrm',8,11,5,7,'Your spells deal 4 extra damage.',{magic:4});
+  spell('prism','Innervate',0,24,'Gain 2 mana this turn, up to 10.');
   spell('chart','Chart the Sky',3,25,'Draw 2 cards.');
-  spell('shower','Star Shower',4,26,'Deal 4 damage to an enemy and 1 to all other enemies.','enemy');
-  unit('unicorn','Moon Runner',5,27,4,5,'Restore 5 health to your hero.');
-  unit('moth','Stardust Moth',2,40,2,2,'Your spells deal 1 extra damage.',{magic:1});
-  unit('giant','Grove Giant',10,41,8,8,'Costs 1 less for each spell you have cast.');
-  unit('serpent','Sky Serpent',6,42,5,6,'Guard. Draw a card.',{guard:true});
+  spell('shower','Swipe',4,26,'Deal 4 damage to an enemy and 1 to all other enemies.','enemy');
+  minion('unicorn','Moon Runner',5,27,4,5,'Restore 5 health to your hero.');
+  minion('moth','Stardust Moth',2,40,2,2,'Your spells deal 1 extra damage.',{magic:1});
+  minion('giant','Grove Giant',10,41,8,8,'Costs 1 less for each spell you have cast.');
+  minion('serpent','Sky Serpent',6,42,5,6,'Taunt. Draw a card.',{guard:true});
   spell('orchard','Wild Orchard',3,43,'Summon two 2/2 Saplings.');
-  unit('dryad','Rose Dryad',4,56,2,6,'Guard. Your spells deal 1 extra damage.',{guard:true,magic:1});
-  unit('fae','Glimmer Fae',1,57,1,2,'');
+  minion('dryad','Rose Dryad',4,56,2,6,'Taunt. Your spells deal 1 extra damage.',{guard:true,magic:1});
+  minion('fae','Glimmer Fae',1,57,1,2,'');
   spell('elixir','Petal Elixir',1,58,'Draw a card. Restore 2 health to your hero.');
-  spell('orbit','Night Orbit',2,59,'Deal 3 damage to an enemy unit. Draw a card.','foe');
+  spell('orbit','Night Orbit',2,59,'Deal 3 damage to an enemy minion. Draw a card.','foe');
 
   // Greenwood
   trap('ward','Still Circle',12,'When your hero is attacked, stop the hit. Deal 3 to all enemies.');
   trap('ambush','Lynx Ambush',13,'After an enemy spell, summon a 4/3 Lynx.');
-  unit('hawk','Glade Hawk',1,14,2,2,'');
-  unit('bear','Honey Bear',4,15,3,6,'Guard.',{guard:true});
-  unit('fox','Fleet Fox',2,28,3,2,'Swift. Can attack immediately.',{swift:true});
-  trap('briar','Briar Patch',29,'After an enemy unit is played, deal 4 to it.');
-  unit('ranger','Veil Stalker',3,30,3,3,'Your traps cost 0 while this is in play.');
-  spell('swarm','Bee Swarm',3,31,'Deal 3 damage to an enemy, or 5 if you have a unit.','enemy');
-  unit('boar','Bristle Boar',3,44,4,4,'');
-  unit('wolf','Pale Wolf',2,45,2,3,'');
+  minion('hawk','Glade Hawk',1,14,2,2,'');
+  minion('bear','Honey Bear',4,15,3,6,'Taunt.',{guard:true});
+  minion('fox','Fleet Fox',2,28,3,2,'Charge. Can attack immediately.',{swift:true});
+  trap('briar','Snipe',29,'After an enemy minion is played, deal 4 to it.');
+  minion('ranger','Veil Stalker',3,30,3,3,'Your secrets cost 0 while this is in play.');
+  spell('swarm','Bee Swarm',3,31,'Deal 3 damage to an enemy, or 5 if you have a minion.','enemy');
+  minion('boar','Bristle Boar',3,44,4,4,'');
+  minion('wolf','Pale Wolf',2,45,2,3,'');
   spell('ray','Sun Flash',2,46,'Deal 3 damage to an enemy. Draw if your hand is empty.','enemy');
-  unit('panther','Shadow Prowler',5,47,5,4,'Swift. Can attack immediately.',{swift:true});
-  unit('falconer','Falconer',3,60,2,3,'Summon a 2/2 Hawk.');
-  spell('camp','Campfire',1,61,'Draw a card and one trap from your deck.');
-  spell('stampede','Stampede',3,62,'Summon a 2/1 Swift wolf per enemy unit. At least one.');
-  unit('oak','Old Heartroot',6,63,5,6,'On death, summon two 2/2 Saplings.');
+  minion('panther','Shadow Prowler',5,47,5,4,'Charge. Can attack immediately.',{swift:true});
+  minion('falconer','Falconer',3,60,2,3,'Summon a 2/2 Hawk.');
+  spell('camp','Campfire',1,61,'Draw a card and one secret from your deck.');
+  spell('stampede','Stampede',3,62,'Summon a 2/1 wolf with Charge per enemy minion. Min 1.');
+  minion('oak','Old Heartroot',6,63,5,6,'On death, summon two 2/2 Saplings.');
 
-  unit('spark','Spark',1,52,1,1);
-  unit('guard','Mist Wolf',2,6,2,3,'Guard.',{guard:true});
-  unit('bud','Sapling',2,43,2,2);
-  unit('lynx','Lynx',3,13,4,3);
-  unit('pup','Running Wolf',1,45,2,1,'Swift.',{swift:true});
-  spell('gift','First Light',0,38,'Gain 1 mana this turn, up to 10.');
+  minion('spark','Spark',1,52,1,1);
+  minion('guard','Mist Wolf',2,6,2,3,'Taunt.',{guard:true});
+  minion('bud','Sapling',2,43,2,2);
+  minion('lynx','Lynx',3,13,4,3);
+  minion('pup','Running Wolf',1,45,2,1,'Charge.',{swift:true});
+  spell('gift','The Coin',0,38,'Gain 1 mana this turn, up to 10.');
 
   // Fourteen pairs and two singletons per deck. The last two entries are singletons.
   const lists = {
@@ -653,7 +672,7 @@ const CWRules = (() => {
   function magic(p) {return p.board.reduce((s,u)=>s+(cards[u.key].magic||0),0);}
   function power(p) {
     const d=decks[p.k];
-    return p.upgraded ? {name:'Bulwark',text:'Gain 4 armor.'} : {name:d.power,text:d.ability};
+    return p.upgraded ? {name:'Tank Up!',text:'Gain 4 armor.'} : {name:d.power,text:d.ability};
   }
   // An absent target means that no second click is needed.
   function targets(tag,q){
@@ -666,11 +685,11 @@ const CWRules = (() => {
     const d=cards[key];
     if(cost(p,key)>p.mana) return 'You need more mana.';
     if((d.type==='Unit' || ['pack','orchard','stampede'].includes(key)) && p.board.length>=LIMIT) return 'Your field is full.';
-    if(d.type==='Trap' && p.traps.includes(key)) return 'That trap is already set.';
+    if(d.type==='Trap' && p.traps.includes(key)) return 'That Secret is already active.';
     if(key==='rebuke' && !p.armor) return 'Gain armor first.';
     if(['prism','gift'].includes(key) && p.mana>=10) return 'You already have 10 mana.';
     if(key==='beacon' && !p.board.length) return 'Summon an ally first.';
-    if(d.target && !d.optional && !targets(d.target,q).length) return d.target==='hurt'?'Damage an enemy unit first.':'You need an enemy unit.';
+    if(d.target && !d.optional && !targets(d.target,q).length) return d.target==='hurt'?'Damage an enemy minion first.':'You need an enemy minion.';
     return '';
   }
   function legal(g){
@@ -771,7 +790,7 @@ const CWRules = (() => {
       start(g);
       return;
     }
-    const aim=t?' → '+(t===q?decks[q.k].hero:cards[t.key].name):'';
+    const aim=t?' → '+(t===q?decks[q.k].name:cards[t.key].name):'';
     if(a.type==='power'){
       p.mana-=2;
       p.powerUsed=true;
@@ -797,7 +816,7 @@ const CWRules = (() => {
       p.mana-=cost(p,key);
       if(d.type==='Trap'){
         p.traps.push(key);
-        note(g,p,'Set a hidden trap.',null,true);
+        note(g,p,'Played a Secret.',null,true);
       } else {
         note(g,p,d.name+aim,key);
         const body=d.type==='Unit'?summon(g,p,key):null;
@@ -979,12 +998,111 @@ const CWArt = (() => {
   return {icon,crest,ornament,corners,portrait,tile,number};
 })();
 
+// Read-only historical index. It does not define or instantiate game cards.
+const deckHistory = {
+  warrior: {
+    name: 'Fatigue Warrior', hero: 'Garrosh Hellscream', power: 'Armor Up! → Tank Up!',
+    by: 'Ranked deck', source: 'https://www.hearthpwn.com/decks/654724-fatigue',
+    cards: [
+      ["Arcanite Reaper", 2],
+      ["Bash", 2],
+      ["Brann Bronzebeard", 1],
+      ["Brawl", 2],
+      ["Coldlight Oracle", 2],
+      ["Emperor Thaurissan", 1],
+      ["Execute", 2],
+      ["Fiery War Axe", 2],
+      ["Fool's Bane", 2],
+      ["Gorehowl", 1],
+      ["Ironforge Portal", 2],
+      ["Justicar Trueheart", 1],
+      ["Ravaging Ghoul", 2],
+      ["Revenge", 2],
+      ["Shield Block", 2],
+      ["Shield Slam", 2],
+      ["Violet Illusionist", 2]
+    ]
+  },
+  shaman: {
+    name: 'Midrange Shaman', hero: 'Thrall', power: 'Totemic Call',
+    by: 'Amnesiac · World Championship', source: 'https://www.hearthpwn.com/decks/654766-amnesiacs-midrange-shaman-blizzcon-2016-group',
+    cards: [
+      ["Argent Horserider", 1],
+      ["Azure Drake", 2],
+      ["Bloodmage Thalnos", 1],
+      ["Feral Spirit", 2],
+      ["Flametongue Totem", 2],
+      ["Hex", 2],
+      ["Kobold Geomancer", 2],
+      ["Lightning Bolt", 2],
+      ["Lightning Storm", 2],
+      ["Maelstrom Portal", 2],
+      ["Mana Tide Totem", 1],
+      ["Ragnaros the Firelord", 1],
+      ["Spirit Claws", 2],
+      ["Thing from Below", 2],
+      ["Thunder Bluff Valiant", 2],
+      ["Totem Golem", 2],
+      ["Tunnel Trogg", 2]
+    ]
+  },
+  druid: {
+    name: 'Malygos Druid', hero: 'Malfurion Stormrage', power: 'Shapeshift',
+    by: 'Thijs · World Championship', source: 'https://www.hearthpwn.com/decks/654715-thijs-malygos-druid-blizzcon-2016-group-stage',
+    cards: [
+      ["Ancient of War", 1],
+      ["Arcane Giant", 2],
+      ["Azure Drake", 2],
+      ["Emperor Thaurissan", 1],
+      ["Fandral Staghelm", 1],
+      ["Feral Rage", 2],
+      ["Gadgetzan Auctioneer", 1],
+      ["Innervate", 2],
+      ["Living Roots", 2],
+      ["Malygos", 1],
+      ["Mire Keeper", 2],
+      ["Moonfire", 2],
+      ["Nourish", 2],
+      ["Raven Idol", 2],
+      ["Swipe", 2],
+      ["Sylvanas Windrunner", 1],
+      ["Wild Growth", 2],
+      ["Wrath", 2]
+    ]
+  },
+  hunter: {
+    name: 'Midrange Secret Hunter', hero: 'Rexxar', power: 'Steady Shot',
+    by: 'Thijs · World Championship', source: 'https://www.hearthpwn.com/decks/654731-thijs-midrange-secret-hunter-blizzcon-2016-group',
+    cards: [
+      ["Animal Companion", 2],
+      ["Argent Horserider", 1],
+      ["Barnes", 1],
+      ["Cat Trick", 2],
+      ["Cloaked Huntress", 2],
+      ["Eaglehorn Bow", 2],
+      ["Freezing Trap", 2],
+      ["Houndmaster", 2],
+      ["Infested Wolf", 1],
+      ["Kill Command", 2],
+      ["Kindly Grandmother", 2],
+      ["Quick Shot", 2],
+      ["Ragnaros the Firelord", 1],
+      ["Savannah Highmane", 2],
+      ["Secretkeeper", 2],
+      ["Snake Trap", 1],
+      ["Snipe", 2],
+      ["Tracking", 1]
+    ]
+  }
+};
+
 (() => {
   const {decks,cards}=CWData, R=CWRules;
   const {icon,crest,ornament,corners,portrait,tile,number}=CWArt;
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
+  const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell'})[d.type];
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
   let previewTimer=0, hovering=null;
@@ -1018,6 +1136,7 @@ const CWArt = (() => {
   function topbar(){
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
+      ${g?'':`<button class="text-btn archive-link" data-action="archive" aria-label="October 2016 deck lists" title="October 2016 deck lists">${icon('cards')}<span>2016 decks</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
         <button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
@@ -1081,18 +1200,34 @@ const CWArt = (() => {
   function help(){
     openPanel('help','How to Play',`<div class="rules">
       <h3>Bring your rival to 0 health</h3>
-      <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and First Light for temporary mana.</p>
+      <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted enemy. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
-      <h3>Attack with your units</h3>
-      <p>Drag a ready ally to an enemy or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
-      <p><b>Guard</b> units must be attacked first. Spells ignore them. <b>Swift</b> units can attack right away. The others wait one turn. <b>Traps</b> stay hidden until triggered.</p>
+      <h3>Attack with your minions</h3>
+      <p>Drag a ready ally to an enemy or the enemy portrait. Both minions deal damage at once. Each side has six spaces.</p>
+      <p>Minions with <b>Taunt</b> must be attacked first. Spells ignore them. Minions with <b>Charge</b> can attack right away. The others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
       <h3>Think ahead</h3>
-      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. The Warrior’s Sun Citadel permanently doubles Fortify and refreshes it immediately.</p>
+      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. Sun Citadel permanently upgrades Armor Up! to Tank Up! and refreshes it immediately.</p>
       </div><button class="primary small" data-action="close">Got it</button>`);
+  }
+  function showArchive(k){
+    const item=deckHistory[k];
+    const count=item.cards.reduce((total,[,copies])=>total+copies,0);
+    openPanel('archive','October 2016',`
+      <div class="archive" style="${setTheme(k)}">
+        <div class="archive-tabs" role="group" aria-label="Historical decks">
+          ${keys.map(key=>`<button data-action="archive" data-key="${key}" aria-pressed="${key===k}">${icon(decks[key].icon)}${key[0].toUpperCase()+key.slice(1)}</button>`).join('')}
+        </div>
+        <h3>${item.name}</h3>
+        <p>${item.by} · ${count} cards</p>
+        <div class="archive-hero"><b>${item.hero}</b> · ${item.power}</div>
+        <ul>${item.cards.map(([name,total])=>`<li><span>${name}</span><b>×${total}</b></li>`).join('')}</ul>
+        <p class="archive-note">Historical list from <a href="${item.source}" target="_blank" rel="noopener noreferrer">HearthPwn</a>. CWMeta uses a different playable deck.</p>
+        <button class="text-btn" data-action="list" data-key="${k}">${icon('cards')} See playable cards</button>
+      </div>`,'wide');
   }
   function showList(k,remaining=false){
     const d=decks[k],list=remaining?g.players[0].deck.map(c=>c.key):d.list;
@@ -1100,11 +1235,12 @@ const CWArt = (() => {
     const items=[...new Set(list)].sort((a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name));
     openPanel('list',d.name,`<div class="collection" style="${setTheme(k)}">
       <p>${remaining?'Cards left to draw. Order is hidden.':d.tip}</p>
+      ${!g?`<button class="text-btn compare" data-action="archive" data-key="${k}">${icon('help')} See the 2016 list</button>`:''}
       <div class="summary">${icon(d.icon)} <b>${power.name}</b> · ${power.text} <span>${list.length} cards</span></div>
       <div class="list-grid">${items.map(key=>{
         const c=cards[key];
         return `<button data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}">
-          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${number(c.cost)}</b><span>${c.name}<small>${c.type}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
+          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${number(c.cost)}</b><span>${c.name}<small>${cardType(c)}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
       }).join('') || '<p>Your next draw causes fatigue.</p>'}</div>
       ${!g?`<button class="primary small" data-action="choose" data-key="${k}">${picked===k?'Done':'Select deck'}</button>`:''}
     </div>`,'wide');
@@ -1115,7 +1251,7 @@ const CWArt = (() => {
       <span class="card-image">${tile(d.art)}</span>
       <span class="cost ${price<d.cost?'less':''}">${number(price)}</span>
       <strong>${d.name}</strong><span class="effect">${d.text||' '}</span>
-      <span class="kind">${d.type}</span>
+      <span class="kind">${cardType(d)}</span>
       ${d.type==='Unit'?`<b class="stat atk" title="Attack">${number(d.atk)}</b><b class="stat life" title="Health">${number(d.hp)}</b>`:''}
     </span>`;
   }
@@ -1131,7 +1267,7 @@ const CWArt = (() => {
     topbar();
     stage.innerHTML=`<section class="opening-inner">
       ${title('Facing '+decks[enemy].name,'Opening Hand')}
-      <p>Choose any cards to swap. <strong>${g.first===0?'You go first.':'You go second and get First Light.'}</strong></p>
+      <p>Choose any cards to swap. <strong>${g.first===0?'You go first.':'You go second and get The Coin.'}</strong></p>
       <div class="opening-cards">${g.players[0].hand.map(c=>`<button data-action="swap" class="opening-card" data-id="${c.id}" aria-pressed="false">
         ${cardFace(c.key)}<span class="swap-cover">${icon('replay')} Swap</span></button>`).join('')}</div>
       <div class="cta">${ornament}<button class="primary" data-action="confirm">Keep all</button>${ornament}</div>
@@ -1174,7 +1310,7 @@ const CWArt = (() => {
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
         </button>
-        <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Hidden trap':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
+        <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
         <button class="power ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
@@ -1187,7 +1323,7 @@ const CWArt = (() => {
   }
   function fieldRow(p) {
     const them=!!p.id;
-    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} units">
+    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} minions">
       ${p.board.map(u=>{
         const c=cards[u.key];
         const ready=!them && g.active===0 && u.ready && g.phase==='play';
@@ -1211,8 +1347,8 @@ const CWArt = (() => {
   function instruction(){
     if(g.phase==='over') return 'Battle ended';
     if(g.active===1) return 'Opponent’s turn';
-    if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a Guard first':'Choose a unit or the enemy hero';
-    if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy unit';
+    if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a minion with Taunt first':'Choose a minion or the enemy hero';
+    if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy minion';
     if(moves.length===1) return 'No moves left';
     if(moves.some(a=>a.type==='hit')) return 'Drag a glowing ally to attack';
     if(g.turn<=4) return moves.some(a=>a.type==='play')?'Drag a glowing card to play':'Use your hero power';
@@ -1241,7 +1377,7 @@ const CWArt = (() => {
           </button>`).join('')}
         </div>
         <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
-          ${canEnd && p.board.some(u=>u.ready)?'<small>Units ready</small>':''}
+          ${canEnd && p.board.some(u=>u.ready)?'<small>Minions ready</small>':''}
         </div>
       </div>
       ${portraitRow(p)}
@@ -1328,7 +1464,7 @@ const CWArt = (() => {
     if(!options.length){
       if(card) return showNotice(R.blocked(p,q,card.key));
       if(type==='power') return showNotice(p.powerUsed?'Power already used.':p.mana<2?'You need 2 mana.':'Your field is full.');
-      return showNotice('This unit must wait until your next turn.');
+      return showNotice('This minion must wait until your next turn.');
     }
     if(options[0].target===undefined) return doMove(options[0]);
     selected={type,id,options};board();
@@ -1387,6 +1523,7 @@ const CWArt = (() => {
     switch(action){
       case 'pick': activate(key);break;
       case 'list': showList(key,left==='1');break;
+      case 'archive': showArchive(key||picked);break;
       case 'choose': dismiss();activate(key);break;
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
@@ -1404,7 +1541,7 @@ const CWArt = (() => {
       }
       case 'remaining':showList(picked,true);break;
       case 'enemy-deck':showNotice(g.players[1].deck.length+' cards left in the enemy deck.');break;
-      case 'hidden':showNotice('A hidden trap. It will reveal itself when triggered.');break;
+      case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
       case 'close':dismiss();break;
       case 'help':help();break;
       case 'sound':sound=!sound;soundFX('click');topbar();break;
@@ -1499,7 +1636,7 @@ const CWArt = (() => {
     }
     if(d.aimed){
       for(const m of d.options) $('[data-entity="'+m.target+'"]').classList.add('target');
-      d.prompt.textContent=d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted unit';
+      d.prompt.textContent=d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
     }else{
       d.field.classList.add('drop-zone');
       d.prompt.textContent='Drop on the field';
@@ -1538,9 +1675,10 @@ const CWArt = (() => {
     d.over?.classList.add('under-pointer');
     const face=d.overlay.querySelector('.flying-card');
     if(face) {
-      const offset=d.aimed?(x>innerWidth/2?-1:1)*(face.offsetWidth*.56+18):0;
-      face.style.left=x+offset+'px';
-      face.style.top=y-(e.pointerType==='touch'?36:0)+'px';
+      const rx=face.offsetWidth/2+12,ry=face.offsetHeight/2+12;
+      const offset=d.aimed?(x>innerWidth/2?-1:1)*(rx+42):0;
+      face.style.left=Math.max(rx,Math.min(innerWidth-rx,x+offset))+'px';
+      face.style.top=Math.max(ry,Math.min(innerHeight-ry,y-(e.pointerType==='touch'?36:0)))+'px';
     }
     const guide=d.overlay.querySelector('.aim-guide');
     if(guide){
@@ -1611,7 +1749,9 @@ const CWArt = (() => {
   window.addEventListener('resize',()=>peek.hidden=true);
   $('#sparks').innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*47)%100}%;top:${(i*31)%96+4}%;animation-delay:-${i%11}s;animation-duration:${6+i%8}s"></i>`).join('');
   renderMenu();
-  if(location.protocol.startsWith('http') && new URLSearchParams(location.search).has('download')) download();
+  const query=new URLSearchParams(location.search);
+  if(keys.includes(query.get('list'))) showArchive(query.get('list'));
+  if(location.protocol.startsWith('http') && query.has('download')) download();
 })();
 
 </script>

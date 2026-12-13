@@ -62,6 +62,17 @@ async function check(browser,deck,mobile){
     const handSize=()=>page.locator('.hand-card').count();
     const before=await handSize();
     const mana=()=>page.locator('.self .mana b').textContent();
+    if(mobile){
+      const mid=await point('.hand-card:nth-child(3)');
+      const swipe=(type,x)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y:mid.y,id:1}]});
+      await swipe('touchStart',mid.x);
+      for(let x=mid.x-14;x>mid.x-120;x-=14)await swipe('touchMove',x);
+      await swipe('touchEnd');
+      await page.waitForFunction(()=>document.querySelector('.hand').scrollLeft>0);
+      assert.equal(await handSize(),before);
+      assert.equal(await page.locator('.drag-layer').count(),0);
+      await page.locator('.hand').evaluate(el=>el.scrollLeft=0);
+    }
     await gesture(card,{x:(await point(card)).x,y:viewport.height-45});
     assert.equal(await handSize(),before);
     await gesture(card,deck==='hunter'?'.lower':'.enemy .hero',true);
