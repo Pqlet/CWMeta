@@ -38,7 +38,7 @@
   function topbar(){
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
-      ${g?'':`<button class="text-btn archive-link" data-action="archive" aria-label="October 2016 deck lists" title="October 2016 deck lists">${icon('cards')}<span>2016 decks</span></button>`}
+      ${g?'':`<button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
         <button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
@@ -54,9 +54,9 @@
     busy=false;g=null;selected=null;previousCard=null;
     document.body.className='lobby';topbar();
     stage.innerHTML=`<section class="lobby-inner">
-      ${title('October 2016','Choose Your Deck')}
+      ${title('Autumn 2016','Choose Your Deck')}
       <div class="decks" role="group" aria-label="Your deck">
-        ${keys.map(k=>{
+        ${keys.filter(k=>!decks[k].feature).map(k=>{
           const d=decks[k];
           return `<div class="deck ${k===picked?'chosen':''}" style="${setTheme(k)}" data-deck="${k}">
           <button class="hero-card" data-action="pick" data-key="${k}" aria-pressed="${k===picked}" aria-label="${d.name}. ${d.tip}">
@@ -72,6 +72,22 @@
         </div>`;
         }).join('')}
       </div>
+      <section class="warrior-lists" aria-labelledby="more-warriors">
+        <h2 id="more-warriors">More Control Warrior decks</h2>
+        <div class="warrior-options">
+          ${keys.filter(k=>decks[k].feature).map(k=>{
+            const d=decks[k];
+            return `<div class="deck variant ${k===picked?'chosen':''}" style="${setTheme(k)}" data-deck="${k}">
+              <button class="variant-pick" data-action="pick" data-key="${k}" aria-pressed="${k===picked}" aria-label="${deckHistory[k].name}. ${d.tip}">
+                ${tile(cards[d.feature].art)}
+                <span class="variant-text"><strong>${d.tab}</strong><span>${d.tagline}</span></span>
+                <span class="check">${icon('tick')}</span>
+              </button>
+              <button class="view-variant" data-action="list" data-key="${k}" aria-label="View ${d.name} cards">${icon('cards')} View deck</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </section>
       <div class="setup">
         <button class="opponent" data-action="rivals">
           <span>Opponent</span>${icon(rival==='random'?'dice':decks[rival].icon)}
@@ -94,10 +110,14 @@
     modal.close();modalKind='';
     if(g?.phase==='play' && g.active===1 && !busy) planBot();
   }
+  function deckIcon(k){
+    if(k==='random')return icon('dice');
+    return decks[k].feature?tile(cards[decks[k].feature].art):portrait(k);
+  }
   function chooseRival(){
     openPanel('rivals','Choose Opponent',`<p>You will play against the computer.</p>
       <div class="rival-list">${['random',...keys].map(k=>`<button data-action="set-rival" data-key="${k}" class="${rival===k?'current':''}">
-        <span class="mini">${k==='random'?icon('dice'):portrait(k)}</span>${k==='random'?'Random opponent':decks[k].name}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
+        <span class="mini">${deckIcon(k)}</span>${k==='random'?'Random opponent':k==='shtan'?'ShtanUdachi Warrior':decks[k].name}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
   }
   function help(){
     openPanel('help','How to Play',`<div class="rules">
@@ -105,6 +125,9 @@
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>Open History to see who attacked, who died and both heroes’ health and armor after each action. The newest action is first.</p>
+      <h3>Warrior decks</h3>
+      <p>Every Warrior has one Justicar. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. It replaces cards with random Legendary minions from these seven lists.</p>
+      <p>For C’Thun, each cultist adds +2/+2. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted target. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
@@ -134,15 +157,16 @@
     if(card.key==='brann')words.add('Battlecry');
     return [...words].map(term=>`<p class="definition"><b>${term}</b>: ${glossary[term]}</p>`).join('');
   }
-  function cardFace(key,price=cards[key].cost,historical=false){
+  function cardFace(key,price=cards[key].cost,historical=false,owner=g?.players[0]){
     const c=cards[key],weapon=c.type==='Weapon', value=historical && c.reference?c.reference:c.text;
+    const power=key==='cthun' && !historical?owner?.cthunPower:null;
     return `<span class="card-face ${c.rarity==='Legendary'?'legendary':''}" style="${setTheme(c.deck)}">
       <span class="card-image">${tile(c.art)}</span>
       <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
       <strong class="${c.name.length>14?'long-title':''}">${c.name}</strong>
       <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''}"><span>${keywordText(value)}</span></span>
       <span class="kind">${c.race?c.race:cardType(c)}</span>
-      ${c.atk!=null?`<b class="stat atk" title="Attack">${number(c.atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(c.hp)}</b>`:''}
+      ${c.atk!=null?`<b class="stat atk" title="Attack">${number(power??c.atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(power??c.hp)}</b>`:''}
     </span>`;
   }
   function showList(k,remaining=false,restore=false){
@@ -151,7 +175,8 @@
     if(!restore)gallery={k,remaining,y:0,filter:'',historical:!g};
     const ref=gallery.historical;
     const tabs=`<div class="archive-tabs" role="group" aria-label="Deck">
-      ${keys.map(key=>`<button data-action="archive" data-key="${key}" aria-pressed="${key===k}">${icon(decks[key].icon)}${key[0].toUpperCase()+key.slice(1)}</button>`).join('')}
+      ${[false,true].map(extra=>`<div>${keys.filter(key=>!!decks[key].feature===extra).map(key=>`
+        <button data-action="archive" data-key="${key}" aria-pressed="${key===k}">${icon(decks[key].icon)}${decks[key].tab}</button>`).join('')}</div>`).join('')}
     </div>`;
     openPanel('archive',remaining?'Cards left':item.name,`
       <div class="archive" style="${setTheme(k)}">
@@ -161,7 +186,7 @@
         ${remaining?'':tabs}
         <div class="gallery-tools">
           <div class="mode-switch" role="group" aria-label="Card effects">
-            <button data-action="effects" data-key="history" aria-pressed="${ref}">Oct 2016</button>
+            <button data-action="effects" data-key="history" aria-pressed="${ref}">2016 rules</button>
             <button data-action="effects" data-key="game" aria-pressed="${!ref}">CWMeta</button>
           </div>
           <input type="search" id="find-card" placeholder="Find a card" aria-label="Find a card" maxlength="64" autocomplete="off">
@@ -181,10 +206,11 @@
     filter.value=gallery.filter;
     function update(){
       gallery.filter=filter.value;
-      const term=filter.value.toLowerCase().trim();
+      const normalize=text=>text.toLowerCase().replace(/[’']/g,'').trim();
+      const term=normalize(filter.value);
       gallery.filtered=[];
       for(const b of modal.querySelectorAll('.gallery-card')){
-        b.hidden=!cards[b.dataset.key].name.toLowerCase().includes(term);
+        b.hidden=!normalize(cards[b.dataset.key].name).includes(term);
         if(!b.hidden)gallery.filtered.push(b.dataset.key);
       }
       $('#no-results').hidden=!!gallery.filtered.length;
@@ -195,7 +221,7 @@
       if(gallery.focus)modal.querySelector('.gallery-card[data-key="'+gallery.focus+'"]')?.focus({preventScroll:true});
     }
   }
-  function detail(key,back,left,parent=null){
+  function detail(key,back,left,parent=null,owner=g?.players[0]){
     const c=cards[key];
     const inside=!!back && gallery?.k===back;
     if(inside){
@@ -216,10 +242,10 @@
     openPanel('detail',c.name,`
       <div class="card-inspector">
       ${group.length>1?utility('previous-card','back','Previous card'):''}
-      <div class="detail">${cardFace(key,c.cost,ref)}</div>
+      <div class="detail">${cardFace(key,c.cost,ref,owner)}</div>
       ${group.length>1?utility('next-card','next','Next card'):''}</div>
-      <p class="card-caption">${ref?'October 2016':'CWMeta'}${extras?' · '+extras:''}</p>
-      ${other && other!==(ref?c.reference:c.text)?`<p class="also"><b>${ref?'CWMeta battle':'October 2016'}</b> ${other}</p>`:''}
+      <p class="card-caption">${ref?'2016 rules':'CWMeta'}${extras?' · '+extras:''}</p>
+      ${other && other!==(ref?c.reference:c.text)?`<p class="also"><b>${ref?'CWMeta battle':'2016 rules'}</b> ${other}</p>`:''}
       ${links?`<div class="related-cards">${links}</div>`:''}
       ${definitions(c)}
       ${parent?`<button class="text-btn to-parent" data-action="detail" data-key="${parent}" ${nav}>${icon('back')} ${cards[parent].name}</button>`:inside?`<button class="text-btn" data-action="list" data-key="${back}" data-left="${left}" data-restore="yes">${icon('back')} Back to deck · ${index+1}/${group.length}</button>`:''}`,inside && !parent?'focus-card browsing':'focus-card');
@@ -347,6 +373,12 @@
     </button>`;
   }
   const heroReady=()=>moves.some(a=>a.type==='hit' && a.id===0);
+  function ritual(p){
+    if(p.k!=='cthun' && p.cthunPower===cards.cthun.atk)return '';
+    const n=p.cthunPower;
+    return `<button class="ritual ${n>=10?'awakened':''}" data-action="ritual" data-id="${p.id}" data-look="cthun" title="C’Thun · ${n} attack · ${n} health" aria-label="${label(p.id)} · C’Thun · ${n} attack · ${n} health">
+      <span class="tile-wrap">${tile(cards.cthun.art)}</span>${n}/${n}</button>`;
+  }
   function portraitRow(p){
     const d=decks[p.k], power=R.power(p), them=p.id===1;
     const atk=p.id===g.active?R.heroAttack(p):0;
@@ -367,6 +399,7 @@
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
         </button>
+        ${ritual(p)}
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
@@ -413,7 +446,8 @@
     if(g.active===1) return 'Opponent’s turn';
     if(selected?.type==='hit' && selected.id===0)return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose a highlighted minion';
     if(selected?.type==='hit') return selected.options.some(a=>a.target===1)?'Choose an enemy':'Clear the highlighted lane';
-    if(selected?.options.some(a=>g.players[0].board.some(u=>u.id===a.target)))return 'Choose a friendly Beast';
+    if(selected?.options.some(a=>a.target===0))return 'Choose any highlighted character';
+    if(selected?.options.some(a=>g.players[0].board.some(u=>u.id===a.target)))return 'Choose a highlighted minion';
     if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy minion';
     if(moves.length===1) return 'No moves left';
     if(heroReady())return 'Drag your hero to attack';
@@ -456,18 +490,18 @@
   }
   // Show the pulse on the original positions, including any minions that
   // have just died. Only then replace them with their Deathrattle summons.
-  function ghoulPulse(cry){
+  function battlecryPulse(cry){
     const field=$('.field');
     moves=[]; // The hand is updated immediately. Nothing is playable during the pulse.
     // Keep the original defenders in position until the pulse finishes.
     const actor=g.players[g.active],side=actor.id?'enemy':'self',row=actor.id?'upper':'lower';
     const preview=document.createElement('template');
     preview.innerHTML=fieldRow(actor);
-    const ghoul=preview.content.querySelector('[data-entity="'+cry.id+'"]');
-    if(ghoul){
-      const lane=ghoul.closest('.front').dataset.lane;
-      ghoul.classList.add('summoned','cry-source');
-      $('.'+row+' [data-lane="'+lane+'"]').append(ghoul);
+    const source=preview.content.querySelector('[data-entity="'+cry.id+'"]');
+    if(source){
+      const lane=source.closest('.front').dataset.lane;
+      source.classList.add('summoned','cry-source');
+      $('.'+row+' [data-lane="'+lane+'"]').append(source);
     }
     $('.'+side+' .mana').outerHTML=manaDisplay(actor);
     if(actor.id){
@@ -480,20 +514,25 @@
     field.classList.add('cry-active');
     const end=$('.end-turn');end.disabled=true;
     const label='Battlecry'+(cry.n>1?' ×'+cry.n:'');
-    const summary=cry.count?'1 damage to '+cry.count+' other minion'+(cry.count===1?'':'s'):'No other minions';
+    const volley=cry.key==='cthun';
+    if(volley)field.classList.add('volley');
+    const hitsTotal=cry.results.reduce((n,r)=>n+(r.type==='shield'?1:r.amount),0);
+    const targets=new Set(cry.results.map(r=>r.id)).size;
+    const summary=volley?hitsTotal+' hits on '+targets+(targets===1?' target':' targets'):
+      cry.count?'1 damage to '+cry.count+' other minion'+(cry.count===1?'':'s'):'No other minions';
     $('.divider').innerHTML=`<div class="cry-label" role="status">
-      <div class="tile-wrap">${tile(cards.ghoul.art)}</div><div><b>${label}</b><small>${summary}</small></div>
+      <div class="tile-wrap">${tile(cards[cry.key].art)}</div><div><b>${label}</b><small>${summary}</small></div>
     </div>`;
-    $('#announce').textContent='Ravaging Ghoul. '+label+'. '+summary;
+    $('#announce').textContent=cards[cry.key].name+'. '+label+'. '+summary;
     const hits=new Map();
-    for(const ev of g.events){
-      if(!['hp','shield'].includes(ev.type))continue;
-      const slot=$('.unit[data-entity="'+ev.id+'"]');
+    for(const ev of cry.results){
+      if(!['damage','shield'].includes(ev.type))continue;
+      const slot=$('[data-entity="'+ev.id+'"]');
       if(!slot)continue;
       const count=hits.get(ev.id)||0;
       const tag=document.createElement('span');
       tag.className='pulse-damage'+(ev.type==='shield'?' pulse-shield':'');
-      tag.textContent=ev.type==='shield'?'◇':String(ev.n);
+      tag.textContent=ev.type==='shield'?'◇':String(-ev.amount);
       tag.style.setProperty('--step',count);
       slot.append(tag);slot.classList.add('struck');
       hits.set(ev.id,count+1);
@@ -578,16 +617,16 @@
         const row=g.history.at(-1);
         previousCard=label(row.side)+' · '+row.msg;
       } else if(a.type==='end') previousCard=null;
-      const cry=g.events.find(ev=>ev.type==='battlecry' && ev.key==='ghoul');
+      const cry=g.events.find(ev=>ev.type==='battlecry' && ['ghoul','cthun'].includes(ev.key));
       if(cry){
-        const flashed=ghoulPulse(cry);
+        const flashed=battlecryPulse(cry);
         setTimeout(()=>afterMove(flashed),(fast?730:1190)+(cry.n-1)*180);
         return;
       }
       afterMove();
       if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over' && !fast){
         const popup=document.createElement('div');popup.className='cpu-card';
-        popup.innerHTML=cardFace(played.key);stage.append(popup);
+        popup.innerHTML=cardFace(played.key,cards[played.key].cost,false,g.players[actor]);stage.append(popup);
       }
     };
     if(a.type==='hit' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -625,14 +664,15 @@
     for(const el of document.querySelectorAll('.deck')){
       const on=el.dataset.deck===key;
       el.classList.toggle('chosen',on);
-      el.querySelector('.hero-card').setAttribute('aria-pressed',String(on));
+      el.querySelector('[data-action=pick]').setAttribute('aria-pressed',String(on));
     }
   }
   function showPreview(button) {
     if(modal.open || busy || selected || drag?.live || compact() || !button) return;
     if(button.dataset.look) {
       const key=button.dataset.look;
-      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost);
+      const owner=button.closest('.enemy,.upper,.record.foe')?1:0;
+      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,g.players[owner]);
     } else if(button.dataset.hint) {
       peek.innerHTML='<span class="hint">'+button.dataset.hint+'</span>';
     } else return;
@@ -676,7 +716,7 @@
       case 'choose': dismiss();activate(key);break;
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
-      case 'detail':detail(key,b.dataset.return,left,b.dataset.parent);break;
+      case 'detail':detail(key,b.dataset.return,left,b.dataset.parent,g?.players[b.closest('.record.foe')?1:0]);break;
       case 'start':begin();break;
       case 'swap':toggleSwap(b,id);break;
       case 'confirm':
@@ -698,6 +738,7 @@
         break;
       }
       case 'take':dismiss();doMove({type:'take',id});break;
+      case 'ritual':detail('cthun',null,null,null,g.players[id]);break;
       case 'remaining':showList(picked,true);break;
       case 'enemy-deck':showNotice('Opponent · '+enemyCounts(g.players[1]));break;
       case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
@@ -741,13 +782,13 @@
           }
         }
         if(action==='hero'){
-          if(id===1) target(id);
+          if(id===1 || selected?.options.some(m=>m.target===id)) target(id);
           else prepare('hit',id);
         }
         if(action==='unit'){
           if(selected?.options.some(a=>a.target===id)) target(id);
           else if(g.players[0].board.some(u=>u.id===id)) prepare('hit',id);
-          else if(!selected && compact()) detail(b.dataset.look);
+          else if(!selected && compact()) detail(b.dataset.look,null,null,null,g.players[1]);
           else target(id);
         }
       }
@@ -804,7 +845,7 @@
     if(d.aimed){
       d.saplings=d.options.find(a=>a.mode==='saplings');
       for(const m of d.options) if(m.target!==undefined)$('[data-entity="'+m.target+'"]').classList.add('target');
-      d.prompt.textContent=d.saplings?'Enemy for damage or lane for Saplings':d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
+      d.prompt.textContent=d.saplings?'Enemy for damage or lane for Saplings':d.options.some(m=>m.target===0)?'Drop on a highlighted character':d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
     }else{
       d.lanes=R.laneOptions(g,d.options[0]);
       d.field.classList.add('drop-zone');
@@ -913,7 +954,7 @@
   document.addEventListener('contextmenu',e=>{
     if(drag?.live){e.preventDefault();return;}
     const el=e.target.closest('[data-look]');
-    if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look);}
+    if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look,null,null,null,g.players[el.closest('.enemy,.upper,.record.foe')?1:0]);}
   });
   document.addEventListener('pointermove',e=>{
     const button=e.target.closest('[data-look],[data-hint]');

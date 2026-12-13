@@ -67,5 +67,21 @@ const records2016 = [
   ["trogg","Tunnel Trogg","LOE_018","SHAMAN","MINION",1,1,3,"COMMON","LOE",null,112,"Each crystal locked by Overload gives this minion +1 attack."],
   ["violet","Violet Illusionist","KAR_712","NEUTRAL","MINION",3,4,3,"COMMON","KARA",null,101,"Your hero is Immune on your turn."],
   ["growth","Wild Growth","CS2_013","DRUID","SPELL",2,null,null,"FREE","CORE",null,46,"Add an empty mana crystal to your supply."],
-  ["wrath","Wrath","EX1_154","DRUID","SPELL",2,null,null,"COMMON","EXPERT1",null,47,"Choose One: Deal 3 to a minion or deal 1 and draw a card."]
+  ["wrath","Wrath","EX1_154","DRUID","SPELL",2,null,null,"COMMON","EXPERT1",null,47,"Choose One: Deal 3 to a minion or deal 1 and draw a card."],
+  ["acolyte","Acolyte of Pain","EX1_007","NEUTRAL","MINION",3,1,3,"COMMON","EXPERT1",null,144,"Draw 1 each time this minion takes damage."],
+  ["brave","Bloodhoof Brave","OG_218","WARRIOR","MINION",4,2,6,"COMMON","OG",null,145,"Taunt. Enrage: +3 attack while damaged."],
+  ["grom","Grommash Hellscream","EX1_414","WARRIOR","MINION",8,4,9,"LEGENDARY","EXPERT1",null,146,"Charge. Enrage: +6 attack while damaged."],
+  ["elise","Elise Starseeker","LOE_079","NEUTRAL","MINION",4,3,5,"LEGENDARY","LOE",null,147,"Battlecry: Shuffle a treasure map into your deck."],
+  ["harrison","Harrison Jones","EX1_558","NEUTRAL","MINION",5,5,4,"LEGENDARY","EXPERT1",null,148,"Battlecry: Break enemy gear. Draw its durability in cards."],
+  ["geddon","Baron Geddon","EX1_249","NEUTRAL","MINION",7,7,5,"LEGENDARY","EXPERT1",null,149,"At the end of your turn, deal 2 to all other characters."],
+  ["soggoth","Soggoth the Slitherer","OG_340","NEUTRAL","MINION",9,5,9,"LEGENDARY","OG",null,150,"Taunt. Spells and hero powers cannot target this minion."],
+  ["beckoner","Beckoner of Evil","OG_281","NEUTRAL","MINION",2,2,3,"COMMON","OG",null,152,"Battlecry: Give your C’Thun +2/+2."],
+  ["disciple","Disciple of C'Thun","OG_162","NEUTRAL","MINION",3,2,1,"RARE","OG",null,153,"Battlecry: Deal 2 damage. Give your C’Thun +2/+2."],
+  ["chosen","C'Thun's Chosen","OG_283","NEUTRAL","MINION",4,4,2,"COMMON","OG",null,154,"Divine Shield. Battlecry: Give your C’Thun +2/+2."],
+  ["shieldbearer","Ancient Shieldbearer","OG_301","WARRIOR","MINION",7,6,6,"RARE","OG",null,155,"Battlecry: If C’Thun has 10+ attack, gain 10 armor."],
+  ["twins","Twin Emperor Vek'lor","OG_131","NEUTRAL","MINION",7,4,6,"LEGENDARY","OG",null,156,"Taunt. Battlecry: At 10+ C’Thun attack, summon a twin."],
+  ["cthun","C'Thun","OG_280","NEUTRAL","MINION",10,6,6,"LEGENDARY","OG",null,158,"Battlecry: Split attack damage randomly among enemies."],
+  ["doomcaller","Doomcaller","OG_255","NEUTRAL","MINION",8,7,9,"RARE","OG",null,159,"Battlecry: C’Thun gets +2/+2. If dead, shuffle it back."],
+  ["strikeSpell","Slam","EX1_391","WARRIOR","SPELL",2,null,null,"COMMON","EXPERT1",null,161,"Deal 2 to a minion. Draw 1 if it survives."],
+  ["ichor","Blood To Ichor","OG_314","WARRIOR","SPELL",1,null,null,"RARE","OG",null,162,"Deal 1 to a minion. If it lives, summon a 2/2 Slime."]
 ];

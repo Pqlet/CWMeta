@@ -56,7 +56,8 @@ const CWArt = (() => {
   }
   function tile(n){
     // A small inset prevents atlas seams while the cards scale.
-    return '<span class="tile atlas'+Math.floor(n/16)+'" style="--tx:'+((n%4+.026)/3.052*100)+'%;--ty:'+((Math.floor(n/4)%4+.026)/3.052*100)+'%"></span>';
+    const size=n>=160?2:4,cell=n%16;
+    return '<span class="tile atlas'+Math.floor(n/16)+'" style="--tx:'+((cell%size+.026)/(size-.948)*100)+'%;--ty:'+((Math.floor(cell/size)+.026)/(size-.948)*100)+'%"></span>';
   }
   // Center the visible shape of a number instead of the font's line box.
   // Measuring once at a large size keeps rounding below one screen pixel.

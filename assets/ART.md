@@ -158,3 +158,40 @@ ROW 4
 14. a living black volcanic stone totem with a floating flame for hair, stern carved face glowing with red hot embers, falling sparks
 15. a living white cloud-colored wind totem with a birdlike expressive face, blue hawk eyes, soft feathered crest, bright windy clouds
 16. a simple gold decorative compass rose on deep blue leather, bonus ornament for the back of a playing card, this last square is the only one with no face
+
+## Autumn Warrior portraits
+
+### guardians.webp
+
+Create one square high quality sprite atlas for a fantasy strategy game. Sixteen equal SQUARE full-bleed character paintings in a strict 4 by 4 grid. The four rows and columns touch at exact 25%, 50%, 75% cuts. Hard straight cuts between scenes. No margins, gutters, frames, typography, logos or card designs. Each square shows one memorable closeup face with visible shoulders. Center each face near the upper middle of its own tile. Each is a completely ORIGINAL creature or person, designed for an independent fantasy world, absolutely no existing franchise likenesses. Stylized, colorful traditional painted fantasy illustrations, lush brushwork, sharply defined silhouettes, luminous eyes, dramatic magic backlight and sparks. Distinct expressions and materials. Readable at tiny size. Each cell has its own setting. EXACT ORDER left to right, then top to bottom.
+
+ROW ONE
+1. Young adult penitent monk with shaved head, pale face, dark navy hood and blue luminous cracks across his cheek, grimacing with determination in bright purple lightning.
+2. Huge shaggy russet bison guardian with short curved ivory horns, iron nose ring, vermilion and gold heavy ceremonial armor, fiery red dusk.
+3. Mighty furious human berserker queen with wild flame-red braided crown, broken iron collar, bright green warpaint under her eyes, roaring against a bonfire.
+4. Adult female star cartographer with rich brown skin, silver spiral curls and a small star diadem, a fine golden sextant, bright blue constellation sky.
+ROW TWO
+5. Grinning elderly dark-skinned male jungle archaeologist and explorer with a short grey beard, round brass goggles and a pale sun helmet, glowing ruins and jungle vines.
+6. A blazing volcano wraith with black cracked stone face, yellow burning eyes, floating jagged crown of obsidian, surging bright orange fire and ash.
+7. A colossal sinuous deep sea slug guardian covered in protective dark iridescent blue shell plates, glowering pairs of cyan eyes, glowing frilled fins, sharp teeth, stormy ocean mist.
+8. Cheeky little capuchin monkey come to life, bright expressive eyes, shiny golden fur and gold jewels, emerald temple and yellow sunlight.
+ROW THREE
+9. Ominous robed human cultist in a dark jade hood with a smooth ivory bird mask and glowing green eyeholes, gesturing toward us amid emerald witch fire.
+10. A smiling male sorcerer devotee with white spiky hair, angular face and violet tattoos, hands summoning a magenta star on a background of pink arcane flames.
+11. An indomitable figure in crystalline amethyst plate, fierce masked cat face, a curved translucent gold protective forcefield sparkling around its head.
+12. Immense stoic ancient armored female sentinel, in full turquoise bronze armor with winged helm, rim of massive gold sun shield under her chin, a bright sandstorm behind.
+ROW FOUR
+13. A mysterious royal lion emperor with a striking cobalt-blue mane, fierce glowing blue eyes and tall carved brass solar crown, azure temples.
+14. His golden-maned lion twin with a similar tall carved solar crown, fierce glowing amber eyes and royal crimson cape, scarlet temples.
+15. A cosmic catastrophe monster, a huge six-eyed astral manta beast with a fanged maw and violet glowing spines rising amid a whirlpool of indigo stars, black holes and nebula, terrifying, brilliant pink rim lighting.
+16. A doomsaying elder with green skin, curling ram horns, glowing lime eyes and mane of white beard, jeweled dark gold robes, raising emerald lightning on a dark teal sky.
+Hard grid 4 rows and 4 columns. Original characters. No words, numbers, border lines, lettering or watermarks anywhere.
+
+### relics.webp
+
+Make a single SQUARE painting cut into FOUR separate, equal sized, full-bleed square illustrations for an original high-fantasy card game. Strict 2x2 grid with perfectly straight hard cuts at exactly 50% left and top. No gaps, no frames or borders, no text, no writing or watermark. Each quarter has ONE clear different subject in its center, big silhouette, vivid luminous color, premium traditional painted RPG gouache style.
+TOP LEFT. The face of a tiny red-orange translucent slime creature with two expressive shiny yellow eyes, gleeful smile and jelly droplets exploding around it. Adorable, clearly living magical blob, backlit by coral light.
+TOP RIGHT. A massive steel gauntlet slamming into a slab of stone, with glowing golden sparks and a circular shockwave of flying rock fragments. Diagonal impact from upper right into center, strong focal point. Dramatic midnight blue sky.
+BOTTOM LEFT. A single tiny levitating bright crimson ruby droplet, translucent and fiery red, transforming into a swirling golden liquid splash, glowing red highlights, magical alchemy ritual in a dark violet swirling vortex. No creature here.
+BOTTOM RIGHT. Close-up of a treasure map made of warm tan parchment, winding dotted trail through stylized tropical green jungle and a tiny red X, an embossed golden monkey-head medallion rests next to it, green glow and golden sun, no letters.
+Original art with visible painterly brushstrokes, readable and dynamic, no existing game assets. All 4 cells tightly packed and square.

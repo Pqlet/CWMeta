@@ -1,4 +1,4 @@
-// Four October 2016 lineups. The gallery and both players read these same counts.
+// Autumn 2016 lineups. The gallery and both players read these same counts.
 const deckHistory = {
   warrior: {
     name: 'Fatigue Warrior', hero: 'Garrosh Hellscream', power: 'Armor Up! → Tank Up!',
@@ -92,6 +92,83 @@ const deckHistory = {
       ["Snake Trap", 1],
       ["Snipe", 2],
       ["Tracking", 1]
+    ]
+  },
+  shtan: {
+    name: 'ShtanUdachi’s Control Warrior', hero: 'Garrosh Hellscream', power: 'Armor Up! → Tank Up!',
+    by: 'ShtanUdachi · Sep 22, 2016', source: 'https://www.hearthpwn.com/decks/639337-writeup-fatigue-warrior-by-shtanudachi',
+    cards: [
+      ["Blood To Ichor", 1],
+      ["Execute", 2],
+      ["Shield Slam", 2],
+      ["Slam", 2],
+      ["Bash", 2],
+      ["Fiery War Axe", 2],
+      ["Revenge", 2],
+      ["Ravaging Ghoul", 2],
+      ["Bloodhoof Brave", 2],
+      ["Ironforge Portal", 2],
+      ["Brawl", 2],
+      ["Gorehowl", 1],
+      ["Acolyte of Pain", 1],
+      ["Brann Bronzebeard", 1],
+      ["Coldlight Oracle", 2],
+      ["Violet Illusionist", 1],
+      ["Emperor Thaurissan", 1],
+      ["Justicar Trueheart", 1],
+      ["Sylvanas Windrunner", 1]
+    ]
+  },
+  soggoth: {
+    name: 'Soggoth Control Warrior', hero: 'Garrosh Hellscream', power: 'Armor Up! → Tank Up!',
+    by: 'SilverName · Nov 3, 2016', source: 'https://www.hearthpwn.com/decks/662059-legend-silvername-soggoth-control-warrior',
+    cards: [
+      ["Execute", 2],
+      ["Shield Slam", 2],
+      ["Slam", 1],
+      ["Bash", 2],
+      ["Fiery War Axe", 2],
+      ["Revenge", 2],
+      ["Shield Block", 2],
+      ["Ravaging Ghoul", 2],
+      ["Bloodhoof Brave", 1],
+      ["Ironforge Portal", 2],
+      ["Brawl", 2],
+      ["Gorehowl", 1],
+      ["Grommash Hellscream", 1],
+      ["Acolyte of Pain", 2],
+      ["Elise Starseeker", 1],
+      ["Harrison Jones", 1],
+      ["Justicar Trueheart", 1],
+      ["Sylvanas Windrunner", 1],
+      ["Baron Geddon", 1],
+      ["Soggoth the Slitherer", 1]
+    ]
+  },
+  cthun: {
+    name: 'C’Thun Control Warrior', hero: 'Garrosh Hellscream', power: 'Armor Up! → Tank Up!',
+    by: 'Pavel · BlizzCon 2016 group stage', source: 'https://www.hearthpwn.com/decks/654838-pavels-cthun-warrior-blizzcon-2016-group-stage',
+    cards: [
+      ["Execute", 2],
+      ["Shield Slam", 2],
+      ["Fiery War Axe", 2],
+      ["Revenge", 1],
+      ["Shield Block", 2],
+      ["Ravaging Ghoul", 2],
+      ["Brawl", 2],
+      ["Ancient Shieldbearer", 2],
+      ["Gorehowl", 1],
+      ["Beckoner of Evil", 1],
+      ["Acolyte of Pain", 2],
+      ["Brann Bronzebeard", 1],
+      ["Disciple of C'Thun", 2],
+      ["C'Thun's Chosen", 2],
+      ["Emperor Thaurissan", 1],
+      ["Justicar Trueheart", 1],
+      ["Sylvanas Windrunner", 1],
+      ["Twin Emperor Vek'lor", 1],
+      ["C'Thun", 1],
+      ["Doomcaller", 1]
     ]
   }
 };

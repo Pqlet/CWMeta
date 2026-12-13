@@ -75,6 +75,8 @@
 .atlas6{background-image:ASSET(8)}
 .atlas7{background-image:ASSET(9)}
 .atlas8{background-image:ASSET(10)}
+.atlas9{background-image:ASSET(11)}
+.atlas10{background-image:ASSET(12);background-size:205.2% 205.2%}
 .card-face .effect b{font-weight:750;color:#50250c}
 .card-face .effect.long-effect,.hand-card .card-face .effect.long-effect{font-size:7.05cqw;line-height:1.12}
 .window p.definition{line-height:1.36;font-size:14px;text-align:left;padding:0 6px}
@@ -137,3 +139,25 @@
 .linked-card .tile-wrap{width:38px;aspect-ratio:1;border-radius:6px;box-shadow:0 0 0 1px #ddb573}
 .linked-card .icon{margin-left:auto;color:#f3d09a}
 .linked-card:hover{background:#1b3341}
+.archive-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-block:12px}
+.volley .cry-label{border-color:#e5b3ff;background:linear-gradient(110deg,#5b3275,#181329 80%);box-shadow:0 0 17px #e586e36e}
+.volley .cry-source .unit-frame{box-shadow:0 0 0 2px #dc99ff,0 0 18px 5px #be5cedaa}
+.volley .pulse-damage:not(.pulse-shield):before{background:radial-gradient(#65247c 45%,#dc73f3)}
+.archive-tabs>div{display:flex;gap:7px}
+.archive-tabs button{min-width:0}
+.ritual{position:absolute;display:flex;align-items:center;gap:5px;right:80%;top:0;white-space:nowrap;border:1px solid #ae7add;border-radius:20px;padding:2px 8px 2px 2px;color:#f1ddff;background:#241937;box-shadow:0 2px 8px #0009;font-size:14px;font-weight:700;z-index:2}
+.ritual .tile-wrap{width:24px;aspect-ratio:1;border-radius:50%}
+.ritual.awakened{border-color:#fddd8c;color:#ffe5a7;box-shadow:0 0 9px #ed91ed80}
+.fighter:has(.ritual) .who{padding-right:38px}
+.fighter.equipped:has(.ritual) .who{padding-right:0}
+.fighter.equipped .ritual{right:59%;top:-9%}
+@media(max-width:1040px){
+ .fighter:has(.ritual) .who{padding-right:0}
+ .fighter .ritual,.fighter.equipped .ritual{font-size:11px;gap:3px;right:54%;top:-13%;padding:1px 5px 1px 1px}
+ .ritual .tile-wrap{width:17px}
+}
+@media(max-width:640px){
+ .archive-tabs{gap:5px;margin-block:9px}
+ .archive-tabs>div{gap:4px}
+ .archive-tabs button{font-size:clamp(11px,3.35vw,13px);padding:3px 1px}
+}

@@ -4,6 +4,7 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const shots=process.env.CW_SHOTS;
+if(shots)require('node:fs').mkdirSync(shots,{recursive:true});
 async function check(browser,width,height){
   const base=process.argv[2]||pathToFileURL(path.resolve('docs/index.html')).href;
   const ctx=await browser.newContext({viewport:{width,height},offline:base.startsWith('file:'),hasTouch:width<700});
@@ -17,8 +18,10 @@ async function check(browser,width,height){
     await pg.locator('.gallery-card').first().waitFor();
     await shot('archive');
     const seen=new Set(),overflow=[];
-    for(const [k,num] of Object.entries({warrior:17,hunter:18,druid:18,shaman:17})){
+    for(const [k,num] of Object.entries({warrior:17,shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})){
       await pg.locator('.archive-tabs [data-key='+k+']').click();
+      if(k==='cthun')await shot('cthun');
+      assert.ok(await pg.locator('.archive-tabs button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)));
       const rows=await pg.locator('.gallery-card').evaluateAll(nodes=>nodes.map(el=>{
         const text=el.querySelector('.effect'),title=el.querySelector('strong');
         const range=document.createRange();range.selectNodeContents(text);
@@ -34,7 +37,12 @@ async function check(browser,width,height){
         if(row.wide>1||row.tall>3||row.clipName>1)overflow.push(row);
       }
     }
-    assert.equal(seen.size,66);
+    assert.equal(seen.size,82);
+    await pg.locator('.archive-tabs [data-key=soggoth]').click();
+    await pg.locator('.gallery-card[data-key=elise]').click();
+    await pg.locator('.linked-card[data-key=monkey]').click();
+    assert.match(await pg.locator('.card-caption').textContent(),/LOE_019t2/);
+    await action('close');await action('close');
     await pg.locator('.archive-tabs [data-key=hunter]').click();
     await pg.locator('.gallery-card[data-key=infested]').click();
     await pg.locator('dialog .linked-card[data-key=spider]').click();
@@ -58,6 +66,7 @@ async function check(browser,width,height){
     await action('close');
     await action('choose');
     await pg.mouse.move(2,2);
+    await shot('menu');
     await action('start');await shot('first');
     await action('confirm');await pg.waitForSelector('.end-turn:not([disabled])',{timeout:12000});
     await shot('game');

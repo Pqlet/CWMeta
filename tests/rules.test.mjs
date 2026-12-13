@@ -21,9 +21,9 @@ function cast(g,key,target,lane) {
 }
 function end(g) { assert.ok(R.act(g,{type:'end'})); }
 
-test('the gallery and both shuffled decks contain exactly the four October lists',()=>{
+test('the gallery and both shuffled decks contain exactly the seven autumn lists',()=>{
   const keys=new Set();
-  for(const [k,n] of Object.entries({warrior:17,shaman:17,druid:18,hunter:18})){
+  for(const [k,n] of Object.entries({warrior:17,shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})){
     const expected=history[k].cards.flatMap(([name,copies])=>Array(copies).fill(name)).sort();
     assert.equal(expected.length,30);
     assert.equal(new Set(expected).size,n);
@@ -34,9 +34,9 @@ test('the gallery and both shuffled decks contain exactly the four October lists
     }
     for(const key of decks[k].list)keys.add(key);
   }
-  assert.equal(keys.size,66);
+  assert.equal(keys.size,82);
   assert.deepEqual([...keys].sort(),Object.keys(cards).filter(k=>!cards[k].token).sort());
-  assert.equal(new Set(Array.from(keys,k=>cards[k].art)).size,66);
+  assert.equal(new Set(Array.from(keys,k=>cards[k].art)).size,82);
   assert.equal(new Set(Object.values(cards).map(c=>c.id)).size,Object.keys(cards).length);
   for(const key of keys){
     const c=cards[key];
@@ -241,11 +241,11 @@ test('invalid moves and previews leave state intact and the bot cannot see secre
 function hit(g,id,target){
   assert.ok(R.act(g,{type:'hit',id,target}));
 }
-test('all 47 minions have distinct portraits, including the two Spider tokens',()=>{
+test('all 64 minions have distinct portraits, including the two Spider tokens',()=>{
   const units=Object.values(cards).filter(c=>c.type==='Unit');
-  assert.equal(units.length,47);
-  assert.equal(new Set(units.map(c=>c.art)).size,47);
-  assert.ok(units.every(c=>c.art>=96 && c.art<143));
+  assert.equal(units.length,64);
+  assert.equal(new Set(units.map(c=>c.art)).size,64);
+  assert.ok(units.every(c=>c.art>=96 && c.art<=160));
   assert.equal(cards.spider.art,127);assert.equal(cards.infested.art,123);
   const {g,p,q}=setup('hunter','warrior');
   cast(g,'infested');end(g);q.mana=10;
@@ -475,8 +475,127 @@ test('end-of-turn damage and lethal fatigue have separate snapshots, even across
   assert.equal(fatigue.heroes[1].hp,0);assert.equal(g.winner,0);
 });
 
-test('all 16 matchups finish with legal actions from either starting seat',()=>{
+test('four distinct Warrior lists have the same permanent armor upgrade and power refresh',()=>{
+  const keys=['warrior','shtan','soggoth','cthun'];
+  assert.equal(new Set(keys.map(k=>[...decks[k].list].sort().join(','))).size,4);
+  for(const k of keys){
+    const {g,p}=setup(k);
+    assert.equal(p.heroClass,'warrior');assert.equal(decks[k].list.filter(x=>x==='justicar').length,1);
+    assert.ok(R.act(g,{type:'power'}));cast(g,'justicar');assert.ok(R.act(g,{type:'power'}));
+    assert.equal(p.armor,6);assert.equal(p.powerUses,2);end(g);end(g);
+    assert.equal(R.power(p).name,'Tank Up!');
+  }
+  assert.equal(decks.shtan.list.filter(k=>k==='strikeSpell').length,2);
+  assert.equal(decks.soggoth.list.filter(k=>k==='strikeSpell').length,1);
+  assert.ok(!decks.soggoth.list.includes('firelord'));
+  assert.ok(decks.cthun.list.includes('doomcaller'));
+});
+
+test('ShtanUdachi can trigger Acolyte, Blood To Ichor and Slam on allies',()=>{
+  const {g,p}=setup('shtan');
+  cast(g,'acolyte');const a=p.board[0];
+  cast(g,'ichor',a.id);
+  assert.equal(p.board[1].key,'ichorSlime');assert.equal(a.hp,2);
+  assert.equal(p.hand.length,1);
+  cast(g,'strikeSpell',a.id);
+  assert.equal(p.board.length,1);assert.equal(p.hand.length,2,'Acolyte draws on death, Slam does not');
+  cast(g,'brave');const b=p.board[1];p.mana=10;
+  cast(g,'strikeSpell',b.id);
+  assert.equal(p.hand.length,3);assert.equal(R.attack(p,b),5);assert.ok(b.guard);
+  cast(g,'ichor',p.board[0].id);cast(g,'ichor',p.board[0].id);
+  assert.equal(p.board.length,2,'lethal Blood To Ichor does not summon');
+});
+
+test('Grommash can attack right away and gains six attack when injured',()=>{
+  const {g,p,q}=setup('soggoth');
+  cast(g,'grom');const u=p.board[0];assert.equal(R.attack(p,u),4);
+  cast(g,'strikeSpell',u.id);assert.equal(R.attack(p,u),10);
+  hit(g,u.id,q.id);assert.equal(q.hp,20);
+});
+
+test('Soggoth blocks targeted spells but is vulnerable to area damage, Battlecries and attacks',()=>{
+  const {g,p,q}=setup('soggoth','cthun');
+  cast(g,'soggoth');const id=p.board[0].id;end(g);q.mana=10;
+  cast(g,'revenge');assert.equal(p.board[0].hp,8);
+  for(const k of ['hex','execute','strikeSpell','ichor','bash','slam']){
+    const card=give(g,q,k);
+    assert.ok(!R.legal(g).some(a=>a.id===card && a.target===id));
+  }
+  cast(g,'disciple',id);assert.equal(p.board[0].hp,6);
+  cast(g,'axe');assert.equal(R.act(g,{type:'hit',id:1,target:0}),false);
+  hit(g,1,id);assert.equal(p.board[0].hp,3);
+});
+
+test('Harrison consumes only the remaining durability and Baron Geddon hits both heroes',()=>{
+  const {g,p,q}=setup('soggoth','shtan');
+  end(g);q.mana=10;cast(g,'axe');hit(g,1,0);end(g);
+  const before=p.hand.length;
+  cast(g,'harrison');assert.equal(p.hand.length,before+1);assert.equal(q.gear,null);
+  p.mana=10;cast(g,'geddon');end(g);
+  assert.equal(p.hp,25);assert.equal(q.hp,28);
+  assert.equal(p.board[0].hp,2);assert.equal(p.board[1].hp,5);
+});
+
+test('Elise adds the Map, which draws the Golden Monkey in an empty deck',()=>{
+  const {g,p}=setup('soggoth');p.deck=[];
+  cast(g,'elise');assert.equal(p.deck.length,1);assert.equal(p.deck[0].key,'map');
+  assert.ok(R.act(g,{type:'power'}));end(g);end(g);
+  assert.equal(p.hand[0].key,'map');
+  assert.ok(R.act(g,{type:'play',id:p.hand[0].id}));
+  assert.equal(p.hand[0].key,'monkey');
+  p.deck.push({id:g.nextId++,key:'bash'});give(g,p,'block');give(g,p,'strikeSpell');
+  assert.ok(R.act(g,{type:'play',id:p.hand[0].id}));
+  assert.equal(p.deck.length,1);assert.equal(p.hand.length,2);
+  assert.ok(p.board.at(-1).guard);
+  assert.ok([...p.hand,...p.deck].every(c=>cards[c.key].rarity==='Legendary'&&!cards[c.key].token));
+});
+
+test('C’Thun grows separately for each side. Both ten-attack rewards switch on at ten',()=>{
+  const {g,p,q}=setup('cthun','cthun');
+  cast(g,'shieldbearer');assert.equal(p.armor,0);
+  p.mana=10;cast(g,'twins');assert.equal(p.board.length,2);
+  cast(g,'beckoner');assert.equal(p.cthunPower,8);assert.equal(q.cthunPower,6);
+  p.mana=10;cast(g,'disciple',q.id);cast(g,'shieldbearer');
+  assert.equal(p.armor,10);assert.equal(p.cthunPower,10);assert.equal(q.hp,28);
+  end(g);q.mana=10;cast(g,'chosen');assert.equal(q.cthunPower,8);assert.equal(q.board[0].shield,true);
+  end(g);cast(g,'twins');assert.equal(p.board.length,6,'no seventh minion on a full board');
+  const other=setup('cthun');cast(other.g,'brann');cast(other.g,'beckoner');other.p.mana=10;
+  cast(other.g,'twins');
+  assert.equal(other.p.board.filter(u=>u.key==='twin'&&u.guard).length,2);
+});
+
+test('C’Thun distributes every point and ignores dead targets. Its history totals include armor and shields',()=>{
+  const {g,p,q}=setup('cthun','shaman');
+  cast(g,'beckoner');cast(g,'chosen');end(g);q.mana=10;cast(g,'horserider');end(g);
+  q.armor=3;cast(g,'cthun');const u=p.board.at(-1);
+  assert.equal(u.hp,10);assert.equal(u.atk,10);
+  const hits=g.events.find(e=>e.type==='battlecry').results;
+  assert.equal(hits.reduce((n,r)=>n+(r.type==='shield'?1:r.amount),0),10);
+  assert.ok(hits.filter(r=>r.id===1).length===1);
+  assert.ok(hits.every(r=>r.id===1||r.type==='shield'||r.amount===1));
+  assert.equal(hits.find(r=>r.id===1).absorbed,3);
+  assert.equal(q.hp,33-hits.find(r=>r.id===1).amount);
+});
+
+test('Doomcaller returns a fallen C’Thun with bonuses, but never a transformed one',()=>{
+  for(const transform of [true,false]){
+    const {g,p,q}=setup('cthun','shaman');p.deck=[];
+    cast(g,'cthun');end(g);q.mana=10;const u=p.board[0];
+    if(transform)cast(g,'hex',u.id);
+    cast(g,'bolt',u.id);if(!transform)cast(g,'bolt',u.id);
+    assert.equal(p.cthunDied,!transform);end(g);
+    cast(g,'doomcaller');assert.equal(p.cthunPower,8);
+    assert.equal(p.deck.length,transform?0:1);
+    if(!transform){
+      assert.equal(p.deck[0].key,'cthun');end(g);end(g);
+      assert.ok(R.act(g,{type:'play',id:p.hand[0].id}));
+      assert.equal(p.board.at(-1).hp,8);
+    }
+  }
+});
+
+test('all 49 matchups finish with legal actions from either starting seat',()=>{
   const rows=Object.values(simulate(8));
-  assert.equal(rows.length,4);
-  for(const row of rows)assert.equal(Object.keys(row).length,4);
+  assert.equal(rows.length,7);
+  for(const row of rows)assert.equal(Object.keys(row).length,7);
 });

@@ -11,6 +11,18 @@ const CWData = (() => {
     hunter:{name:'Secret Hunter', icon:'leaf', art:3, tone:'#95e69a', ink:'#337a40', tagline:'Secrets & beasts',
       tip:'Set Secrets and fill empty lanes with Beasts.',ability:'Deal 2 damage to the enemy hero.'}
   };
+  // Keep the list distinct from its hero class. Every Warrior can use Justicar.
+  for(const [k,d] of Object.entries(decks)){
+    d.heroClass=k;d.tab=k[0].toUpperCase()+k.slice(1);
+  }
+  Object.assign(decks,{
+    shtan:{...decks.warrior,name:'ShtanUdachi',tab:'ShtanUdachi',feature:'brave',
+      tagline:'Fatigue combo',tip:'Hold Brann and Coldlight Oracle for the last draws. Violet keeps you safe.'},
+    soggoth:{...decks.warrior,name:'Soggoth Warrior',tab:'Soggoth',feature:'soggoth',
+      tagline:'SilverName · Control',tip:'Defend with Soggoth. Use Elise to fill your deck with Legendaries.'},
+    cthun:{...decks.warrior,name:'C’Thun Warrior',tab:'C’Thun',feature:'cthun',
+      tagline:'Pavel · C’Thun',tip:'Build C’Thun to 10 attack to power up your Shieldbearers and Twin Emperor.'}
+  });
   const sets={CORE:'Basic',EXPERT1:'Classic',TGT:'The Grand Tournament',KARA:'One Night in Karazhan',
     BRM:'Blackrock Mountain',OG:'Whispers of the Old Gods',LOE:'League of Explorers'};
   const cards={};
@@ -58,17 +70,33 @@ const CWData = (() => {
       ['excess','CS2_013t','Excess Mana',72,'Draw 1 card.']])
     cards[key]={key,id,name,cost:0,art,type:'Spell',text,token:true,deck:'druid'};
 
+  for(const [key,name,id,cost,atk,hp,art,text] of [
+    ['ichorSlime','Slime','OG_314b',2,2,2,160,''],
+    ['twin',"Twin Emperor Vek'nilash",'OG_319',7,4,6,157,'Taunt.'],
+    ['map','Map to the Golden Monkey','LOE_019t',2,null,null,163,'Shuffle the Golden Monkey into your deck. Draw 1.'],
+    ['monkey','Golden Monkey','LOE_019t2',4,6,6,151,'Taunt. Battlecry: Turn your hand and deck into Legendaries.']
+  ])cards[key]={key,name,id,cost,atk,hp,art,text,token:true,deck:key==='ichorSlime'?'warrior':'neutral',
+    type:atk==null?'Spell':'Unit'};
+  cards.monkey.reference=cards.monkey.text;
+  cards.monkey.text='Taunt. Battlecry: Fill hand and deck with random Legendaries from these lists.';
+
   // The hero and minions can attack independently. Each lane holds two units.
   function assign(keys,options){for(const k of keys.split(' ')) Object.assign(cards[k],options);}
-  assign('below misha wolfToken stone frog',{guard:true});
-  assign('huffer horserider',{swift:true});
+  assign('below misha wolfToken stone frog brave soggoth twins twin monkey',{guard:true});
+  assign('horserider chosen',{shield:true});
+  assign('soggoth',{spellproof:true});
+  assign('brave',{enrage:3});
+  assign('grom',{enrage:6});
+  assign('huffer horserider grom',{swift:true});
   assign('air thalnos azure kobold',{magic:1});
   assign('malygos',{magic:5});
   assign('bolt bash moonfire swipe kill quick roots',{target:'enemy'});
   assign('hex slam wrath',{target:'foe'});
+  assign('strikeSpell ichor',{target:'minion'});
+  assign('disciple',{target:'character'});
   assign('execute',{target:'hurt'});
   assign('houndmaster',{target:'beast',optional:true});
-  assign('azure barnes oracle houndmaster justicar ghoul',{battlecry:true});
+  assign('azure barnes oracle houndmaster justicar ghoul elise harrison beckoner disciple chosen shieldbearer twins cthun doomcaller monkey',{battlecry:true});
   assign('thalnos infested grandmother lion sylvanas',{deathrattle:true});
   const options={
     roots:{damage:'Deal 2 damage',saplings:'Summon two 1/1 Saplings'},
@@ -96,6 +124,7 @@ const CWData = (() => {
   const related={
     infested:['spider'],grandmother:['wolf'],lion:['hyena'],cat:['panther'],
     snake:['snakeToken'],companion:['misha','huffer','leokk'],wolves:['wolfToken'],
+    ichor:['ichorSlime'],elise:['map','monkey'],twins:['twin'],doomcaller:['cthun'],
     hex:['frog'],mire:['slime'],roots:['sapling'],growth:['excess']
   };
   for(const [key,links] of Object.entries(related))cards[key].related=links;
@@ -104,6 +133,7 @@ const CWData = (() => {
     'Deathrattle':'Happens when the minion dies.',
     'Taunt':'Protects this lane. Enemy heroes must attack a visible Taunt before other targets.',
     'Charge':'This minion can attack on the turn it enters play.',
+    'Enrage':'Applies only while this minion is below its maximum health.',
     'Divine Shield':'Prevents the first instance of damage to this minion.',
     'Stealth':'Enemies cannot target this minion until it attacks. It can still take area damage.',
     'Spell Damage':'Adds damage to your damaging spells. It does not boost a Battlecry.',

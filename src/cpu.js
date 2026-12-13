@@ -2,6 +2,9 @@ const CWBot=(()=>{
   const {cards}=CWData,R=CWRules;
   const plans={
     warrior:{face:0.66,control:1.26,life:1.04,fill:1},
+    shtan:{face:0.54,control:1.28,life:1.14,fill:1},
+    soggoth:{face:0.77,control:1.19,life:1.02,fill:1.06},
+    cthun:{face:0.88,control:1.13,life:0.98,fill:1.05},
     shaman:{face:0.94,control:1.10,life:0.58,fill:1.13},
     druid:{face:0.85,control:1.07,life:0.77,fill:0.99},
     hunter:{face:1.24,control:0.96,life:0.56,fill:1.01}
@@ -50,11 +53,13 @@ const CWBot=(()=>{
         score+=(life(me)-life(p))*(s.life+(risk ? .7 : 0));
         score+=(life(q)-life(foe))*(s.face+(race ? .66 : 0));
         score+=(me.hand.length-p.hand.length)*(p.deck.length>3?1.6:.25);
+        // A nonlethal preview should never encourage attacking our own hero.
+        if(a.type==='play' && a.target===p.id)continue;
         if(a.type==='hit'){
           if(a.target!==q.id&&me.board.some(u=>u.id===a.id)&&!foe.board.some(u=>u.id===a.target))score+=2;
           if(a.id===p.id){
             // Preserve a charge for removal when playing a slow fatigue game.
-            if(a.target===q.id && !race && p.k==='warrior' && p.gear?.key!=='reaper')score-=2.2;
+            if(a.target===q.id && !race && p.heroClass==='warrior' && p.gear?.key!=='reaper')score-=2.2;
             if(a.target!==q.id && !foe.board.some(u=>u.id===a.target))score+=1.3;
           }else if(a.target===q.id&&q.traps.length)score+=1.4-.5*p.board.find(u=>u.id===a.id).atk;
         }else if(a.type==='play'){
@@ -71,6 +76,24 @@ const CWBot=(()=>{
             if(key==='bane')score+=Math.min(4,defenders.reduce((n,u)=>n+Math.ceil(u.hp/3),0))*2;
             if(p.gear)score-=R.gearAttack(p)+p.gear.uses;
           }
+          if(p.k==='shtan' && !risk){
+            const brann=p.board.some(u=>u.key==='brann');
+            if(key==='oracle')score+=q.deck.length<=3||q.hand.length>=9||brann?6:-8;
+            if(key==='brann' && !p.hand.some(c=>c.key==='oracle'&&R.cost(p,c)<=me.mana))score-=8;
+            if(key==='violet')score+=p.deck.length<4?12:-4;
+          }
+          if(p.k==='soggoth'){
+            if(key==='harrison')score+=q.gear?4:-2;
+            if(key==='elise'||key==='map')score+=3;
+            if(key==='monkey')score+=p.hand.some(c=>c.key==='justicar')?-24:p.deck.length<12?4:-5;
+            if(key==='geddon' && foe.board.length<q.board.length)score+=3;
+          }
+          if(p.k==='cthun'){
+            if(me.cthunPower>p.cthunPower)score+=p.cthunPower<10?5:2;
+            if(!risk && p.cthunPower<10 && (key==='shieldbearer'||key==='twins'||key==='cthun'))score-=18;
+            if(!risk && key==='doomcaller')score+=p.cthunDied?8:-22;
+          }
+          if((key==='ichor'||key==='strikeSpell')&&p.board.some(u=>u.id===a.target && u.key==='acolyte'))score+=2;
           if(key==='coin'||key==='innervate'){
             const unlock=me.hand.filter(c=>R.cost(me,c)>p.mana && !R.blocked(me,foe,c));
             if(!unlock.length)continue;
@@ -93,7 +116,7 @@ const CWBot=(()=>{
           if(key==='oracle'&&p.deck.length<q.deck.length&&p.deck.length<6)score-=5;
         }else if(a.type==='power'){
           if(p.k==='druid'&&!p.heroHits)score+=1.8;
-          if(p.k==='warrior'&&p.mana===10&&!p.upgraded&&p.hand.some(c=>c.key==='justicar'))score+=40;
+          if(p.heroClass==='warrior'&&p.mana===10&&!p.upgraded&&p.hand.some(c=>c.key==='justicar'))score+=40;
           else score-=.5;
         }
         if(score>top){top=score;best=a;}
