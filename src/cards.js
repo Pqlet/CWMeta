@@ -1,118 +1,108 @@
-// Data lives outside the DOM. A card key identifies a design, an id identifies one copy.
+// Shared by the deck browser, opening hand, draw piles and computer opponent.
+// A deck is expanded from the actual counts. No substitutions or sample cards.
 const CWData = (() => {
   const decks = {
-    warrior: { name: 'Control Warrior', icon: 'shield', art: 0,
-      tone: '#fa8760', ink: '#9e351e', tagline: 'Armor & endurance', power: 'Armor Up!',
-      tip: 'Build armor. Clear the field. Let fatigue finish the fight.', ability: 'Gain 2 armor.' },
-    shaman: { name: 'Midrange Shaman', icon: 'bolt', art: 1,
-      tone: '#75d9ff', ink: '#1e609e', tagline: 'Spirits & lightning', power: 'Spark',
-      tip: 'Fill your field with spirits. Empower them all at once.', ability: 'Summon a 1/1 Spark.' },
-    druid: { name: 'Combo Druid', icon: 'moon', art: 2,
-      tone: '#d9a2ff', ink: '#713aa0', tagline: 'Growth & spellcraft', power: 'Moonbeam',
-      tip: 'Grow your mana. Cast cheap spells while the Starwyrm is alive.', ability: 'Deal 1 damage to an enemy. Gain 1 armor.' },
-    hunter: { name: 'Secret Hunter', icon: 'leaf', art: 3,
-      tone: '#95e69a', ink: '#337a40', tagline: 'Secrets & beasts', power: 'Steady Shot',
-      tip: 'Hide secrets and swarm the enemy with quick beasts.', ability: 'Deal 2 damage to the enemy hero.' }
+    warrior:{name:'Control Warrior', icon:'shield', art:0, tone:'#fa8760', ink:'#9e351e', tagline:'Armor & endurance',
+      tip:'Hold the lanes. Upgrade your armor and let fatigue finish the match.',ability:'Gain 2 armor.'},
+    shaman:{name:'Midrange Shaman', icon:'bolt', art:1, tone:'#75d9ff', ink:'#1e609e', tagline:'Totems & lightning',
+      tip:'Fill the lanes with Totems. Grow their attack with your power.',ability:'Call a basic Totem.'},
+    druid:{name:'Malygos Druid', icon:'moon', art:2, tone:'#d9a2ff', ink:'#713aa0', tagline:'Growth & spellcraft',
+      tip:'Grow your mana, then combine spell damage with cheap spells.',ability:'Hit an enemy for 1. Gain 1 armor.'},
+    hunter:{name:'Secret Hunter', icon:'leaf', art:3, tone:'#95e69a', ink:'#337a40', tagline:'Secrets & beasts',
+      tip:'Set Secrets and fill empty lanes with Beasts.',ability:'Deal 2 damage to the enemy hero.'}
   };
-  const cards = {};
-  const add = (key, name, cost, art, text, settings) => {
-    cards[key] = {key, name, cost, art, text, type:'Spell', ...settings};
-  };
-  const minion = (key, name, cost, art, atk, hp, text='', props={}) =>
-    add(key, name, cost, art, text, {type:'Unit', atk, hp, ...props});
-  const spell = (key, name, cost, art, text, target, props={}) => add(key,name,cost,art,text,{target,...props});
-  const trap = (key, name, art, text) => add(key,name,2,art,text,{type:'Trap'});
-
-  // Emberkeep
-  spell('rebuke','Iron Rebuke',1,0,'Deal damage equal to your armor to an enemy minion.','foe');
-  spell('eruption','Eruption',5,1,'Deal 4 damage to all minions.');
-  minion('sentry','Gate Sentry',3,2,2,4,'Taunt.',{guard:true});
-  minion('citadel','Sun Citadel',6,3,4,6,'Upgrade to Tank Up! Gain 4 armor per use. Refresh now.');
-  minion('smith','Hearth Smith',2,16,2,2,'Gain 2 armor.');
-  spell('ingot','Shield Block',3,17,'Gain 5 armor. Draw a card.');
-  spell('rock','Molten Stone',3,18,'Deal 3 damage to an enemy. Gain 3 armor.','enemy');
-  spell('collapse','Brawl',5,19,'Destroy all minions except one random survivor.');
-  minion('brass','Brass Keeper',4,32,3,4,'Taunt. Gain 2 armor.',{guard:true});
-  spell('fracture','Execute',2,33,'Destroy a damaged enemy minion.','hurt');
-  minion('captain','Keep Captain',5,34,4,5,'Give your other minions +2 health.');
-  minion('titan','Crag Titan',8,35,7,9,'Taunt. Gain 5 armor.',{guard:true});
-  spell('ash','Ash Vortex',2,48,'Deal 1 damage to all minions. Gain 1 armor per minion hit.');
-  minion('raven','Ashen Courier',2,49,2,1,'Each player draws a card.');
-  minion('watcher','Kiln Watcher',4,50,4,3,'Deal 2 damage to an enemy minion.',{target:'foe',optional:true});
-  minion('drake','Cinder Drake',7,51,6,6,'Deal 2 damage to all other minions.');
-
-  // Cloudreach
-  spell('zap','Lightning',1,4,'Deal 3 damage to an enemy. Lock 1 mana next turn.','enemy');
-  minion('idol','Owl Totem',2,5,1,3,'At the end of your turn, summon a 1/1 Spark.');
-  spell('pack','Ghost Pack',3,6,'Summon two 2/3 minions with Taunt. Lock 1 mana next turn.');
-  minion('gale','Great Tempest',7,7,6,6,'Deal 3 damage to an enemy.',{target:'enemy'});
-  minion('djinn','Zephyr',3,20,3,3,'Your spells deal 1 extra damage.',{magic:1});
-  spell('wave','High Tide',4,21,'Deal 2 damage to all enemy minions.');
-  minion('seer','Storm Caller',4,22,3,4,'Give your other minions +1 attack.');
-  spell('chain','Forked Sky',3,23,'Deal 3 damage to a minion and 2 to each neighbor.','foe');
-  minion('kraken','Deep Sovereign',8,36,7,7,'Summon two 2/3 minions with Taunt.');
-  minion('fin','Skipper',1,37,1,2,'');
-  spell('gem','Ocean Memory',3,38,'Draw 2 cards.');
-  minion('ram','Cloud Ram',4,39,4,5,'Taunt.',{guard:true});
-  minion('sprite','Bright Spark',1,52,1,1,'Summon another 1/1 Spark.');
-  minion('eagle','Sky Screecher',3,53,3,2,'Charge. Can attack immediately.',{swift:true});
-  minion('ice','Frostback',5,54,4,6,'Costs 1 less for each ally on the field. Taunt.',{guard:true});
-  spell('beacon','Storm Beacon',5,55,'Give all your minions +2 attack and +1 health.');
-
-  // Starfall
-  spell('sprout','Quickening',2,8,'Gain an empty mana crystal. At 10 mana, draw instead.');
-  spell('comet','Falling Star',0,9,'Deal 1 damage to an enemy.','enemy');
-  minion('stag','Prism Stag',4,10,4,5,'Gain an empty mana crystal.');
-  minion('wyrm','Starwyrm',8,11,5,7,'Your spells deal 4 extra damage.',{magic:4});
-  spell('prism','Innervate',0,24,'Gain 2 mana this turn, up to 10.');
-  spell('chart','Chart the Sky',3,25,'Draw 2 cards.');
-  spell('shower','Swipe',4,26,'Deal 4 damage to an enemy and 1 to all other enemies.','enemy');
-  minion('unicorn','Moon Runner',5,27,4,5,'Restore 5 health to your hero.');
-  minion('moth','Stardust Moth',2,40,2,2,'Your spells deal 1 extra damage.',{magic:1});
-  minion('giant','Grove Giant',10,41,8,8,'Costs 1 less for each spell you have cast.');
-  minion('serpent','Sky Serpent',6,42,5,6,'Taunt. Draw a card.',{guard:true});
-  spell('orchard','Wild Orchard',3,43,'Summon two 2/2 Saplings.');
-  minion('dryad','Rose Dryad',4,56,2,6,'Taunt. Your spells deal 1 extra damage.',{guard:true,magic:1});
-  minion('fae','Glimmer Fae',1,57,1,2,'');
-  spell('elixir','Petal Elixir',1,58,'Draw a card. Restore 2 health to your hero.');
-  spell('orbit','Night Orbit',2,59,'Deal 3 damage to an enemy minion. Draw a card.','foe');
-
-  // Greenwood
-  trap('ward','Still Circle',12,'When your hero is attacked, stop the hit. Deal 3 to all enemies.');
-  trap('ambush','Lynx Ambush',13,'After an enemy spell, summon a 4/3 Lynx.');
-  minion('hawk','Glade Hawk',1,14,2,2,'');
-  minion('bear','Honey Bear',4,15,3,6,'Taunt.',{guard:true});
-  minion('fox','Fleet Fox',2,28,3,2,'Charge. Can attack immediately.',{swift:true});
-  trap('briar','Snipe',29,'After an enemy minion is played, deal 4 to it.');
-  minion('ranger','Veil Stalker',3,30,3,3,'Your secrets cost 0 while this is in play.');
-  spell('swarm','Bee Swarm',3,31,'Deal 3 damage to an enemy, or 5 if you have a minion.','enemy');
-  minion('boar','Bristle Boar',3,44,4,4,'');
-  minion('wolf','Pale Wolf',2,45,2,3,'');
-  spell('ray','Sun Flash',2,46,'Deal 3 damage to an enemy. Draw if your hand is empty.','enemy');
-  minion('panther','Shadow Prowler',5,47,5,4,'Charge. Can attack immediately.',{swift:true});
-  minion('falconer','Falconer',3,60,2,3,'Summon a 2/2 Hawk.');
-  spell('camp','Campfire',1,61,'Draw a card and one secret from your deck.');
-  spell('stampede','Stampede',3,62,'Summon a 2/1 wolf with Charge per enemy minion. Min 1.');
-  minion('oak','Old Heartroot',6,63,5,6,'On death, summon two 2/2 Saplings.');
-
-  minion('spark','Spark',1,52,1,1);
-  minion('guard','Mist Wolf',2,6,2,3,'Taunt.',{guard:true});
-  minion('bud','Sapling',2,43,2,2);
-  minion('lynx','Lynx',3,13,4,3);
-  minion('pup','Running Wolf',1,45,2,1,'Charge.',{swift:true});
-  spell('gift','The Coin',0,38,'Gain 1 mana this turn, up to 10.');
-
-  // Fourteen pairs and two singletons per deck. The last two entries are singletons.
-  const lists = {
-    warrior:'rebuke eruption sentry smith ingot rock collapse brass fracture captain ash raven watcher drake titan citadel',
-    shaman:'zap idol pack djinn wave seer chain fin gem ram sprite eagle ice beacon kraken gale',
-    druid:'sprout comet stag prism chart shower moth giant serpent orchard dryad fae elixir orbit wyrm unicorn',
-    hunter:'ward ambush hawk bear fox briar ranger swarm boar wolf ray falconer camp stampede panther oak'
-  };
-  for (const [k,d] of Object.entries(decks)) {
-    const keys = lists[k].split(' ');
-    d.list = [...keys,...keys.slice(0,14)];
-    for (const key of keys) cards[key].deck = k;
+  const sets={CORE:'Basic',EXPERT1:'Classic',TGT:'The Grand Tournament',KARA:'One Night in Karazhan',
+    BRM:'Blackrock Mountain',OG:'Whispers of the Old Gods',LOE:'League of Explorers'};
+  const cards={};
+  const secrets=new Set(['snipe','cat','snake','freezing']);
+  const title=s=>s[0]+s.slice(1).toLowerCase();
+  const byName=new Map();
+  for(const [key,name,id,cls,kind,cost,atk,hp,rarity,set,race,art,reference] of records2016){
+    const type=secrets.has(key)?'Trap':({MINION:'Unit',SPELL:'Spell',WEAPON:'Weapon'})[kind];
+    cards[key]={key,name,id,type,cost,atk,hp,art,race,rarity:title(rarity),set:sets[set],cls:title(cls),
+      deck:cls.toLowerCase(),reference,text:reference};
+    byName.set(name,key);
   }
+  for(const [k,d] of Object.entries(decks)){
+    const source=deckHistory[k];
+    d.power=source.power.split(' → ')[0];
+    d.list=source.cards.flatMap(([name,n])=>{
+      const key=byName.get(name);
+      if(!key) throw Error('Missing 2016 record for '+name);
+      return Array(n).fill(key);
+    });
+    if(d.list.length!==30) throw Error('Expected 30 entries for '+d.name);
+  }
+  // Existing non-collectible records used for the second-player bonus and generated pieces.
+  const summoned=[
+    ['misha','NEW1_032','Misha',3,4,4,79,'BEAST','Taunt.'],
+    ['huffer','NEW1_034','Huffer',3,4,2,92,'BEAST','Charge.'],
+    ['leokk','NEW1_033','Leokk',3,2,4,78,'BEAST','Other allies gain 1 attack.'],
+    ['snakeToken','EX1_554t','Snake',1,1,1,61,'BEAST'],
+    ['wolfToken','EX1_tk11','Spirit Wolf',2,2,3,70,null,'Taunt.'],
+    ['slime','OG_202c','Slime',2,2,2,76],
+    ['panther','KAR_004a','Cat in a Hat',3,4,2,95,'BEAST','Hidden until it attacks.'],
+    ['hyena','EX1_534t','Hyena',2,2,2,77,'BEAST'],
+    ['wolf','KAR_005a','Big Bad Wolf',2,3,2,93,'BEAST'],
+    ['frog','hexfrog','Frog',0,0,1,21,'BEAST','Taunt.'],
+    ['sapling','AT_037t','Sapling',1,1,1,72],
+    ['spider','OG_216a','Spider',1,1,1,55,'BEAST'],
+    ['stone','CS2_051','Stoneclaw Totem',1,0,2,69,'TOTEM','Taunt.'],
+    ['heal','NEW1_009','Healing Totem',1,0,2,25,'TOTEM','Restore 1 health to your minions after your turn.'],
+    ['fire','CS2_050','Searing Totem',1,1,1,20,'TOTEM'],
+    ['air','CS2_052','Wrath of Air Totem',1,0,2,30,'TOTEM','Your spells deal 1 more damage.']
+  ];
+  for(const [key,id,name,cost,atk,hp,art,race,text=''] of summoned)
+    cards[key]={key,id,name,cost,atk,hp,art,race,type:'Unit',text,token:true,deck:race==='TOTEM'?'shaman':'hunter'};
+  for(const [key,id,name,art,text] of [['coin','GAME_005','The Coin',86,'Gain 1 mana for this turn.'],
+      ['excess','CS2_013t','Excess Mana',72,'Draw 1 card.']])
+    cards[key]={key,id,name,cost:0,art,type:'Spell',text,token:true,deck:'druid'};
+
+  // Match rules are separate from the historical reference. Use symbols rather
+  // than character portraits. Each lane supports two units and a gear effect.
+  function assign(keys,options){for(const k of keys.split(' ')) Object.assign(cards[k],options);}
+  assign('below misha wolfToken stone frog',{guard:true});
+  assign('huffer horserider',{swift:true});
+  assign('air thalnos azure kobold',{magic:1});
+  assign('malygos',{magic:5});
+  assign('bolt bash moonfire swipe kill quick roots',{target:'enemy'});
+  assign('hex slam wrath',{target:'foe'});
+  assign('execute',{target:'hurt'});
+  assign('houndmaster',{target:'beast',optional:true});
+  assign('roots rage wrath mire ancient nourish idol',{choice:true});
+  assign('wolves maelstrom companion ironforge',{requiresSpace:true});
+  // Summaries on the table describe the CWMeta resolution of each record.
+  const adaptations={
+    ancient:'Taunt and +5 health. Both bonuses with Fandral.',
+    bane:'Keep hitting minions in this lane until clear or spent.',
+    bow:'Auto-hit in this lane. +1 use on a friendly reveal.',
+    reaper:'At turn end, strike in this lane for 5. Two uses.',
+    axe:'At turn end, strike in this lane for 3. Two uses.',
+    claws:'Lane strike. +2 attack with bonus spell damage.',
+    gorehowl:'Lane strike. Lose 1 attack on minion hits.',
+    emperor:'Your hand costs 1 less at each turn end.',
+    flameTotem:'The other ally in this lane gets +2 attack.',
+    justicar:'Upgrade and refresh Armor Up! It now gives 4 armor.',
+    rage:'Gain 8 armor. With Fandral, also hit the rival for 4.',
+    roots:'Hit an enemy for 2. Also get 2 Saplings with Fandral.',
+    wrath:'Hit a minion for 3. Also draw with Fandral.',
+    mire:'Grow 1 mana. At the cap or with Fandral, get a Slime.',
+    nourish:'Draw 3. With Fandral, also grow 2 mana.',
+    idol:'Find a spell in your deck. With Fandral, a minion too.',
+    fandral:'Unlock both bonuses on your choice cards.',
+    tracking:'Take the cheapest of your next 3. Discard the rest.',
+    wolves:'Two 2/3 Taunts. Lock 2 mana next turn.',
+    ironforge:'Get 4 armor. Call a 4-cost minion from these lists.',
+    maelstrom:'Hit all enemy minions for 1. Call a 1-cost minion.',
+    violet:'Ignore damage to your hero during your own turn.',
+    keeper:'Gain +1/+1 when either player sets a Secret.',
+    freezing:'Secret. Return an attacker to hand. It costs 2 more.',
+    firelord:'No attacks. Hit a random enemy for 8 at turn end.',
+    below:'Taunt. Costs 1 less per Totem you’ve summoned.',
+    leokk:'Other allies gain 1 attack.',
+    valiant:'Your power gives your Totems +2 attack.',
+    cat:'Secret. An enemy spell calls a hidden 4/2 Beast.'
+  };
+  for(const [key,text] of Object.entries(adaptations)) cards[key].text=text;
   return {decks,cards};
 })();

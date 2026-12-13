@@ -4,12 +4,12 @@
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
-  const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell'})[d.type];
+  const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon'})[d.type];
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
   let previewTimer=0, hovering=null;
   let previousCard=null;
-  const setTheme=k=>'--tone:'+decks[k].tone+';--ink:'+decks[k].ink+';';
+  const setTheme=k=>decks[k]?'--tone:'+decks[k].tone+';--ink:'+decks[k].ink+';':'--tone:#e8bc73;--ink:#74532d;';
   const label=i=>i?'Rival':'You';
   const compact = ()=>matchMedia('(max-width:760px), (pointer:coarse)').matches;
   const utility = (action,symbol,title,extra='')=>`<button class="round ${extra}" data-action="${action}" title="${title}" aria-label="${title}">${icon(symbol)}</button>`;
@@ -104,62 +104,112 @@
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <h3>Play the glowing cards</h3>
-      <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted enemy. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
+      <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted target. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
+      <h3>Choose a lane</h3>
+      <p>Each of the three lanes holds two allies. Drag a card to pick its lane. A click places it automatically. Clear the opposite lane to reach the enemy hero. If it is clear, you may also help a neighboring lane.</p>
+      <p>One weapon at a time supports your chosen lane. It strikes automatically at turn end. The grey number shows its remaining durability.</p>
       <h3>Attack with your minions</h3>
       <p>Drag a ready ally to an enemy or the enemy portrait. Both minions deal damage at once. Each side has six spaces.</p>
-      <p>Minions with <b>Taunt</b> must be attacked first. Spells ignore them. Minions with <b>Charge</b> can attack right away. The others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
+      <p>Minions with <b>Taunt</b> protect their own lane. Spells ignore them. Minions with <b>Charge</b> can attack right away. The others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
       <h3>Think ahead</h3>
-      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. Sun Citadel permanently upgrades Armor Up! to Tank Up! and refreshes it immediately.</p>
+      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. Justicar Trueheart costs 6 mana. Playing it turns Armor Up! into Tank Up! and refreshes the power immediately.</p>
       </div><button class="primary small" data-action="close">Got it</button>`);
   }
-  function showArchive(k){
-    const item=deckHistory[k];
-    const count=item.cards.reduce((total,[,copies])=>total+copies,0);
-    openPanel('archive','October 2016',`
-      <div class="archive" style="${setTheme(k)}">
-        <div class="archive-tabs" role="group" aria-label="Historical decks">
-          ${keys.map(key=>`<button data-action="archive" data-key="${key}" aria-pressed="${key===k}">${icon(decks[key].icon)}${key[0].toUpperCase()+key.slice(1)}</button>`).join('')}
-        </div>
-        <h3>${item.name}</h3>
-        <p>${item.by} · ${count} cards</p>
-        <div class="archive-hero"><b>${item.hero}</b> · ${item.power}</div>
-        <ul>${item.cards.map(([name,total])=>`<li><span>${name}</span><b>×${total}</b></li>`).join('')}</ul>
-        <p class="archive-note">Historical list from <a href="${item.source}" target="_blank" rel="noopener noreferrer">HearthPwn</a>. CWMeta uses a different playable deck.</p>
-        <button class="text-btn" data-action="list" data-key="${k}">${icon('cards')} See playable cards</button>
-      </div>`,'wide');
-  }
-  function showList(k,remaining=false){
-    const d=decks[k],list=remaining?g.players[0].deck.map(c=>c.key):d.list;
-    const power=remaining?R.power(g.players[0]):{name:d.power,text:d.ability};
-    const items=[...new Set(list)].sort((a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name));
-    openPanel('list',d.name,`<div class="collection" style="${setTheme(k)}">
-      <p>${remaining?'Cards left to draw. Order is hidden.':d.tip}</p>
-      ${!g?`<button class="text-btn compare" data-action="archive" data-key="${k}">${icon('help')} See the 2016 list</button>`:''}
-      <div class="summary">${icon(d.icon)} <b>${power.name}</b> · ${power.text} <span>${list.length} cards</span></div>
-      <div class="list-grid">${items.map(key=>{
-        const c=cards[key];
-        return `<button data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}">
-          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${number(c.cost)}</b><span>${c.name}<small>${cardType(c)}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
-      }).join('') || '<p>Your next draw causes fatigue.</p>'}</div>
-      ${!g?`<button class="primary small" data-action="choose" data-key="${k}">${picked===k?'Done':'Select deck'}</button>`:''}
-    </div>`,'wide');
-  }
-  function cardFace(key,price=cards[key].cost) {
-    const d=cards[key];
-    return `<span class="card-face" style="${setTheme(d.deck||'shaman')}">
-      <span class="card-image">${tile(d.art)}</span>
-      <span class="cost ${price<d.cost?'less':''}">${number(price)}</span>
-      <strong>${d.name}</strong><span class="effect">${d.text||' '}</span>
-      <span class="kind">${cardType(d)}</span>
-      ${d.type==='Unit'?`<b class="stat atk" title="Attack">${number(d.atk)}</b><b class="stat life" title="Health">${number(d.hp)}</b>`:''}
+  let gallery=null;
+  function showArchive(k){showList(k);}
+  const byPrice=(a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name);
+  function cardFace(key,price=cards[key].cost,historical=false){
+    const c=cards[key],weapon=c.type==='Weapon', value=historical && c.reference?c.reference:c.text;
+    return `<span class="card-face ${c.rarity==='Legendary'?'legendary':''}" style="${setTheme(c.deck)}">
+      <span class="card-image">${tile(c.art)}</span>
+      <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
+      <strong class="${c.name.length>14?'long-title':''}">${c.name}</strong>
+      <span class="effect ${value.length>48?'dense':''}">${value}</span>
+      <span class="kind">${cardType(c)}</span>
+      ${c.atk!=null?`<b class="stat atk" title="Attack">${number(c.atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(c.hp)}</b>`:''}
     </span>`;
+  }
+  function showList(k,remaining=false,restore=false){
+    const item=deckHistory[k],list=remaining?g.players[0].deck.map(c=>c.key):decks[k].list;
+    const items=[...new Set(list)].sort(byPrice);
+    if(!restore)gallery={k,remaining,y:0,filter:'',historical:!g};
+    const ref=gallery.historical;
+    const tabs=`<div class="archive-tabs" role="group" aria-label="Deck">
+      ${keys.map(key=>`<button data-action="archive" data-key="${key}" aria-pressed="${key===k}">${icon(decks[key].icon)}${key[0].toUpperCase()+key.slice(1)}</button>`).join('')}
+    </div>`;
+    openPanel('archive',remaining?'Cards left':item.name,`
+      <div class="archive" style="${setTheme(k)}">
+        <div class="gallery-info"><b>${list.length} ${list.length===1?'card':'cards'}</b>
+          <span>${item.hero}</span><span>${item.power}</span>
+        </div>
+        ${remaining?'':tabs}
+        <div class="gallery-tools">
+          <div class="mode-switch" role="group" aria-label="Card effects">
+            <button data-action="effects" data-key="history" aria-pressed="${ref}">Oct 2016</button>
+            <button data-action="effects" data-key="game" aria-pressed="${!ref}">CWMeta</button>
+          </div>
+          <input type="search" id="find-card" placeholder="Find a card" aria-label="Find a card" maxlength="64" autocomplete="off">
+          ${!g?`<button class="select-list" data-action="choose" data-key="${k}">${picked===k?icon('tick'):''}Use deck</button>`:''}
+        </div>
+        <div class="gallery-meta">${ref?'Historical effects':'Battle effects'} · ${remaining?'Draw order hidden':`${item.by} · <a target="_blank" rel="noopener noreferrer" href="${item.source}">HearthPwn</a>`}</div>
+        <div class="list-grid gallery-grid">${items.map(key=>{
+          const c=cards[key],count=list.filter(n=>n===key).length;
+          return `<button class="gallery-card" data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}"
+            aria-label="${c.name}. ${c.cost} mana. ${count} ${count===1?'copy':'copies'}. ${ref?c.reference:c.text}">
+            ${cardFace(key,c.cost,ref)}
+            <span class="copies">×${count}</span></button>`;
+        }).join('')}</div>
+        <p id="no-results" hidden>${items.length?'No matching cards.':'Your next draw causes fatigue.'}</p>
+      </div>`,'gallery');
+    const filter=$('#find-card');
+    filter.value=gallery.filter;
+    function update(){
+      gallery.filter=filter.value;
+      const term=filter.value.toLowerCase().trim();
+      gallery.filtered=[];
+      for(const b of modal.querySelectorAll('.gallery-card')){
+        b.hidden=!cards[b.dataset.key].name.toLowerCase().includes(term);
+        if(!b.hidden)gallery.filtered.push(b.dataset.key);
+      }
+      $('#no-results').hidden=!!gallery.filtered.length;
+    }
+    filter.addEventListener('input',update);update();
+    if(restore){
+      modal.scrollTop=gallery.y;
+      if(gallery.focus)modal.querySelector('.gallery-card[data-key="'+gallery.focus+'"]')?.focus({preventScroll:true});
+    }
   }
   function detail(key,back,left){
     const c=cards[key];
-    openPanel('detail',c.name,`<div class="detail">${cardFace(key)}</div>${back?`<button class="text-btn" data-action="list" data-key="${back}" data-left="${left}">${icon('back')} Back to deck</button>`:''}`,'narrow');
+    const inside=!!back && gallery?.k===back;
+    if(inside){
+      if(modalKind==='archive')gallery.y=modal.scrollTop;
+      gallery.focus=key;
+    }
+    const ref=inside && gallery.historical;
+    const group=inside?gallery.filtered:[key],index=group.indexOf(key);
+    const other=ref?c.text:c.reference;
+    const extras=[c.cls,c.rarity,c.race,c.set,c.id].filter(Boolean).join(' · ');
+    openPanel('detail',c.name,`
+      <div class="card-inspector">
+      ${group.length>1?utility('previous-card','back','Previous card'):''}
+      <div class="detail">${cardFace(key,c.cost,ref)}</div>
+      ${group.length>1?utility('next-card','next','Next card'):''}</div>
+      <p class="card-caption">${ref?'October 2016':'CWMeta'}${extras?' · '+extras:''}</p>
+      ${other && other!==(ref?c.reference:c.text)?`<p class="also"><b>${ref?'CWMeta battle':'October 2016'}</b> ${other}</p>`:''}
+      ${inside?`<button class="text-btn" data-action="list" data-key="${back}" data-left="${left}" data-restore="yes">${icon('back')} Back to deck · ${index+1}/${group.length}</button>`:''}`,inside?'focus-card browsing':'focus-card');
+  }
+  function flipCard(step){
+    if(modalKind!=='detail'||!modal.classList.contains('browsing'))return;
+    const group=gallery.filtered,i=group.indexOf(gallery.focus);
+    detail(group[(i+step+group.length)%group.length],gallery.k,gallery.remaining?'1':'0');
+  }
+  function closePanel(){
+    if(modalKind==='detail'&&modal.classList.contains('browsing'))showList(gallery.k,gallery.remaining,true);
+    else dismiss();
   }
   function begin(){
     clearTimeout(botTimer);busy=false;selected=null;discards=new Set();previousCard=null;
@@ -226,14 +276,23 @@
   function fieldRow(p) {
     const them=!!p.id;
     return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} minions">
-      ${p.board.map(u=>{
-        const c=cards[u.key];
-        const ready=!them && g.active===0 && u.ready && g.phase==='play';
-        return `<button class="unit ${ready?'ready':''} ${c.guard?'guard':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${u.atk} attack, ${u.hp} health. ${c.text}">
-          <span class="unit-frame">${tile(c.art)}</span>
-          <span class="unit-tag">${c.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':''}</span>
-          <b class="stat atk ${u.atk>c.atk?'buffed':''}">${number(u.atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
-        </button>`;
+      ${[0,1,2].map(lane=>{
+        const gear=p.gear?.lane===lane?p.gear:null;
+        return `<div class="front" data-lane="${lane}">
+        <span class="front-label">${['I','II','III'][lane]}</span>
+        ${gear?`<button class="gear" data-action="detail" data-key="${gear.key}" data-look="${gear.key}" title="${cards[gear.key].name} · ${R.gearAttack(p)} attack · ${gear.uses} durability">
+          <span class="tile-wrap">${tile(cards[gear.key].art)}</span>${R.gearAttack(p)} / ${gear.uses}
+        </button>`:''}
+        ${R.line(p,lane).map(u=>{
+          const c=cards[u.key],atk=R.attack(p,u);
+          const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
+          const tag=u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
+          return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${c.text}">
+            <span class="unit-frame">${tile(c.art)}</span>
+            <span class="unit-tag">${tag}</span>
+            <b class="stat atk ${atk>c.atk?'buffed':''}">${number(atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
+          </button>`;
+        }).join('')}</div>`;
       }).join('')}
     </div>`;
   }
@@ -241,7 +300,7 @@
     return `<div id="hand" class="hand" style="--count:${Math.max(p.hand.length,1)}">
       ${p.hand.map((c,i)=>{
         const ready=moves.some(a=>a.type==='play' && a.id===c.id);
-        const price=R.cost(p,c.key);
+        const price=R.cost(p,c);
         return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${cards[c.key].text}">${cardFace(c.key,price)}</button>`;
       }).join('')||'<span class="empty-hand">Your hand is empty</span>'}
     </div>`;
@@ -249,7 +308,8 @@
   function instruction(){
     if(g.phase==='over') return 'Battle ended';
     if(g.active===1) return 'Opponent’s turn';
-    if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a minion with Taunt first':'Choose a minion or the enemy hero';
+    if(selected?.type==='hit') return selected.options.some(a=>a.target===1)?'Choose an enemy':'Clear the highlighted lane';
+    if(selected?.options.some(a=>g.players[0].board.some(u=>u.id===a.target)))return 'Choose a friendly Beast';
     if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy minion';
     if(moves.length===1) return 'No moves left';
     if(moves.some(a=>a.type==='hit')) return 'Drag a glowing ally to attack';
@@ -364,7 +424,7 @@
     if(selected?.type===type && selected.id===id){selected=null;board();return;}
     const options=moves.filter(m=>m.type===type && m.id===id);
     if(!options.length){
-      if(card) return showNotice(R.blocked(p,q,card.key));
+      if(card) return showNotice(R.blocked(p,q,card));
       if(type==='power') return showNotice(p.powerUsed?'Power already used.':p.mana<2?'You need 2 mana.':'Your field is full.');
       return showNotice('This minion must wait until your next turn.');
     }
@@ -404,7 +464,7 @@
   }
   async function download(){
     try{
-      const response=await fetch(location.pathname);
+      const response=await fetch(location.pathname+(location.search||''),{cache:'no-cache'});
       if(!response.ok) throw Error();
       const link=document.createElement('a');
       link.download='CWMeta.html';link.href=URL.createObjectURL(await response.blob());
@@ -424,7 +484,10 @@
     if(action!=='sound') soundFX('click');
     switch(action){
       case 'pick': activate(key);break;
-      case 'list': showList(key,left==='1');break;
+      case 'list': showList(key,left==='1',b.dataset.restore==='yes');break;
+      case 'effects': gallery.historical=key==='history';gallery.y=modal.scrollTop;gallery.focus=null;showList(gallery.k,gallery.remaining,true);break;
+      case 'next-card':flipCard(1);break;
+      case 'previous-card':flipCard(-1);break;
       case 'archive': showArchive(key||picked);break;
       case 'choose': dismiss();activate(key);break;
       case 'rivals': chooseRival();break;
@@ -444,7 +507,7 @@
       case 'remaining':showList(picked,true);break;
       case 'enemy-deck':showNotice(g.players[1].deck.length+' cards left in the enemy deck.');break;
       case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
-      case 'close':dismiss();break;
+      case 'close':closePanel();break;
       case 'help':help();break;
       case 'sound':sound=!sound;soundFX('click');topbar();break;
       case 'speed':fast=!fast;topbar();planBot();break;
@@ -459,10 +522,11 @@
         if(action==='cancel') {selected=null;board();}
         if(action==='end') doMove({type:'end'});
         if(action==='play'){
+          const instance=g.players[0].hand.find(c=>c.id===id);
           const options=moves.filter(m=>m.id===id && m.type==='play');
           if(compact() && !b.dataset.confirm){
-            openPanel('tap',cards[key].name,`<div class="detail">${cardFace(key,R.cost(g.players[0],key))}</div>
-            ${options.length?`<button class="primary small" data-action="play" data-confirm="yes" data-id="${id}" data-key="${key}">${options[0].target===undefined?'Play card':'Choose target'}</button>`:`<p>${R.blocked(g.players[0],g.players[1],key)}</p>`}`,'narrow');
+            openPanel('tap',cards[key].name,`<div class="detail">${cardFace(key,R.cost(g.players[0],instance))}</div>
+            ${options.length?`<button class="primary small" data-action="play" data-confirm="yes" data-id="${id}" data-key="${key}">${options[0].target===undefined?'Play card':'Choose target'}</button>`:`<p>${R.blocked(g.players[0],g.players[1],instance)}</p>`}`,'narrow');
           } else {
             if(modal.open) dismiss();
             prepare('play',id);
@@ -484,7 +548,8 @@
           else showNotice('Your hero has '+g.players[0].hp+' health and '+g.players[0].armor+' armor.');
         }
         if(action==='unit'){
-          if(g.players[0].board.some(u=>u.id===id)) prepare('hit',id);
+          if(selected?.options.some(a=>a.target===id)) target(id);
+          else if(g.players[0].board.some(u=>u.id===id)) prepare('hit',id);
           else if(!selected && compact()) detail(b.dataset.look);
           else target(id);
         }
@@ -527,21 +592,22 @@
     d.overlay.setAttribute('aria-hidden','true');
     document.body.append(d.overlay);
     if(!d.options.length){
-      d.prompt.textContent=d.type==='play'?R.blocked(g.players[0],g.players[1],d.source.dataset.key):
+      d.prompt.textContent=d.type==='play'?R.blocked(g.players[0],g.players[1],g.players[0].hand.find(c=>c.id===Number(d.source.dataset.id))):
         d.type==='hit'?'This ally is resting.':g.players[0].powerUsed?'Power already used.':
         g.players[0].mana<2?'You need 2 mana.':'Your field is full.';
       return;
     }
     if(d.type==='play'){
       const key=d.source.dataset.key;
-      d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,R.cost(g.players[0],key))}</div>`;
+      d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,Number(d.source.dataset.price))}</div>`;
     }
     if(d.aimed){
       for(const m of d.options) $('[data-entity="'+m.target+'"]').classList.add('target');
       d.prompt.textContent=d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
     }else{
+      d.lanes=R.laneOptions(g,d.options[0]);
       d.field.classList.add('drop-zone');
-      d.prompt.textContent='Drop on the field';
+      d.prompt.textContent=d.lanes.length?'Drop in a lane':'Drop on the field';
     }
     if(d.aimed || d.type==='power'){
       d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');
@@ -554,6 +620,12 @@
       const entity=el?.closest('[data-entity]');
       if(entity) return d.options.find(m=>m.target===Number(entity.dataset.entity));
     }else if(el && d.field.contains(el) && !el.closest('.end-area,.side-log')){
+      if(d.lanes?.length){
+        const rect=$('.lower').getBoundingClientRect();
+        const lane=Math.max(0,Math.min(2,Math.floor((x-rect.x)*3/rect.width)));
+        if(!d.lanes.includes(lane))return;
+        return {...d.options[0],lane};
+      }
       return d.options[0];
     }
   }
@@ -573,7 +645,7 @@
     d.overlay.classList.toggle('legal-drop',!!pick);
     d.field.classList.toggle('drop-ready',!!pick && !d.aimed);
     d.over?.classList.remove('under-pointer');
-    d.over=pick && d.aimed?$('[data-entity="'+pick.target+'"]'):null;
+    d.over=pick && d.aimed?$('[data-entity="'+pick.target+'"]'):pick?.lane!==undefined?$('.lower [data-lane="'+pick.lane+'"]'):null;
     d.over?.classList.add('under-pointer');
     const face=d.overlay.querySelector('.flying-card');
     if(face) {
@@ -618,7 +690,7 @@
     if(drag?.live) return;
     const b=e.target.closest('button');
     if(b && !b.disabled) route(b);
-    else if(e.target===modal && modalKind!=='finish') dismiss();
+    else if(e.target===modal && modalKind!=='finish') closePanel();
     else if(selected && !busy && !modal.open) { selected=null;board(); }
   });
   document.addEventListener('contextmenu',e=>{
@@ -641,17 +713,22 @@
   });
   document.addEventListener('keydown',e=>{
     if(drag?.live){if(e.key==='Escape') endDrag();return;}
+    if(modal.open && modalKind==='detail' && ['ArrowLeft','ArrowRight'].includes(e.key)) flipCard(e.key==='ArrowRight'?1:-1);
     if(modal.open || busy) return;
     if(e.key==='Escape' && selected) {selected=null;board();}
     if(e.key==='Escape') peek.hidden=true;
   });
   document.addEventListener('fullscreenchange',topbar);
-  modal.addEventListener('cancel',e=>{e.preventDefault();if(modalKind!=='finish') dismiss();});
+  modal.addEventListener('cancel',e=>{e.preventDefault();if(modalKind!=='finish') closePanel();});
   window.addEventListener('blur',()=>peek.hidden=true);
   window.addEventListener('resize',()=>peek.hidden=true);
   $('#sparks').innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*47)%100}%;top:${(i*31)%96+4}%;animation-delay:-${i%11}s;animation-duration:${6+i%8}s"></i>`).join('');
   renderMenu();
   const query=new URLSearchParams(location.search);
-  if(keys.includes(query.get('list'))) showArchive(query.get('list'));
+  if(keys.includes(query.get('list'))){
+    const k=query.get('list');showArchive(k);
+    const key=gallery.filtered.find(n=>cards[n].id===query.get('card'));
+    if(key)detail(key,k,'0');
+  }
   if(location.protocol.startsWith('http') && query.has('download')) download();
 })();

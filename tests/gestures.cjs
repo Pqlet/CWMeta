@@ -40,14 +40,14 @@ async function check(browser,deck,mobile){
   }
   const action=name=>page.locator('[data-action="'+name+'"]').first().click();
   try{
-    await page.addInitScript(seed=>{Math.random=()=>seed/4294967296;},{hunter:312,druid:8,warrior:16}[deck]);
+    await page.addInitScript(seed=>{Math.random=()=>seed/4294967296;},{hunter:9,druid:16,warrior:54}[deck]);
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await action('sound');
     await page.locator('[data-action="pick"][data-key="'+deck+'"]').click();
     await action('rivals');await page.locator('[data-action="set-rival"][data-key="warrior"]').click();
     await action('start');await action('speed');
     if(deck==='warrior'){
-      await capture('sentry');
+      await capture('brann');
       const boxes=await page.locator('.opening-card:first-child .badge-value').evaluateAll(elements=>elements.map(el=>{
         const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();
         return [el.textContent,a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2];
@@ -58,7 +58,7 @@ async function check(browser,deck,mobile){
       return;
     }
     await action('confirm');await page.waitForSelector('.end-turn:not(:disabled)');
-    const card=deck==='hunter'?'.hand-card[data-key=hawk]':'.hand-card[data-key=comet]';
+    const card=deck==='hunter'?'.hand-card[data-key=keeper]':'.hand-card[data-key=moonfire]';
     const handSize=()=>page.locator('.hand-card').count();
     const before=await handSize();
     const mana=()=>page.locator('.self .mana b').textContent();

@@ -27,7 +27,7 @@ async function play(browser,k,opp,width,height){
   await action('sound');
   await click('[data-action="pick"][data-key="'+k+'"]');
   await click('[data-action="list"][data-key="'+k+'"]');
-  assert.equal(await pg.locator('.list-grid button').count(),16);
+  assert.equal(await pg.locator('.list-grid button').count(),['warrior','shaman'].includes(k)?17:18);
   await click('.list-grid button');
   await click('dialog [data-action="list"]');await action('choose');
   await action('rivals');await click('[data-action="set-rival"][data-key="'+opp+'"]');
@@ -44,7 +44,7 @@ async function play(browser,k,opp,width,height){
     }
     let before=await pg.locator('.battle').elementHandle();
     let command=await pg.evaluate(()=>{
-      if(document.querySelector('.playable[data-key=citadel]'))return '.playable[data-key=citadel]';
+      if(document.querySelector('.playable[data-key=justicar]'))return '.playable[data-key=justicar]';
       if(document.querySelector('.lower .unit.ready'))return '.lower .unit.ready';
       const playable=[...document.querySelectorAll('.playable')].sort((a,b)=>Number(b.dataset.price)-Number(a.dataset.price));
       if(playable.length)return '.playable[data-id="'+playable[0].dataset.id+'"]';
@@ -52,7 +52,7 @@ async function play(browser,k,opp,width,height){
       return '.end-turn';
     });
     if(command==='.end-turn') turns++;
-    if(command.includes('citadel'))upgrade=true;
+    if(command.includes('justicar'))upgrade=true;
     if(command.includes('unit'))attacks++;
     await click(command);
     if(await available('dialog[open] [data-confirm]')) await click('dialog[open] [data-confirm]');

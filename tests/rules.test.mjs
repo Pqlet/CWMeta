@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {data,rules as R,bot} from './load.mjs';
+import {data,rules as R,bot,history} from './load.mjs';
 import {simulate} from './matches.mjs';
 const {cards,decks}=data;
 function setup(a='warrior',b='hunter') {
@@ -11,61 +11,89 @@ function setup(a='warrior',b='hunter') {
   return {g,p,q};
 }
 function give(g,p,key) {
-  let id=g.nextId++;
+  const id=g.nextId++;
   p.hand.push({id,key});
   return id;
 }
-function cast(g,key,target) {
+function cast(g,key,target,lane) {
   const id=give(g,g.players[g.active],key);
-  assert.ok(R.act(g,{type:'play',id,target}),key);
+  assert.ok(R.act(g,{type:'play',id,target,lane}),key);
 }
 function end(g) { assert.ok(R.act(g,{type:'end'})); }
 
-test('4 complete decks, 64 designs and one normal shuffled upgrade',()=>{
-  let foundOpen=false,foundLate=false;
-  for(const d of Object.values(decks)){
-    assert.equal(d.list.length,30);
-    assert.ok(d.list.every(k=>cards[k]));
-    assert.equal(new Set(d.list).size,16);
+test('the gallery and both shuffled decks contain exactly the four October lists',()=>{
+  const keys=new Set();
+  for(const [k,n] of Object.entries({warrior:17,shaman:17,druid:18,hunter:18})){
+    const expected=history[k].cards.flatMap(([name,copies])=>Array(copies).fill(name)).sort();
+    assert.equal(expected.length,30);
+    assert.equal(new Set(expected).size,n);
+    const names=list=>list.map(key=>cards[key].name).sort();
+    assert.deepEqual(names(decks[k].list),expected);
+    for(const p of R.create(k,k,8442).players){
+      assert.deepEqual(names(p.hand.concat(p.deck).map(c=>c.key)),expected);
+    }
+    for(const key of decks[k].list)keys.add(key);
   }
+  assert.equal(keys.size,66);
+  assert.deepEqual([...keys].sort(),Object.keys(cards).filter(k=>!cards[k].token).sort());
+  assert.equal(new Set(Array.from(keys,k=>cards[k].art)).size,66);
+  assert.equal(new Set(Object.values(cards).map(c=>c.id)).size,Object.keys(cards).length);
+  for(const key of keys){
+    const c=cards[key];
+    assert.ok(c.id && c.reference && c.text && c.set && c.rarity && c.cls,c.name);
+  }
+  for(const [key,id,mana,atk,hp] of [
+    ['justicar','AT_132',6,6,3],['brann','LOE_077',3,2,4],
+    ['axe','CS2_106',2,3,2],['execute','CS2_108',2,null,null]
+  ]){
+    const d=cards[key];
+    assert.deepEqual([d.id,d.cost,d.atk,d.hp],[id,mana,atk,hp]);
+  }
+});
+
+test('Justicar is one normally shuffled card, sometimes early and sometimes late',()=>{
+  let foundOpen=false,foundLate=false;
   for(let i=1;i<=120;i++){
-    const g=R.create('warrior','hunter',997*i,0);
-    const p=g.players[0];
-    assert.equal(p.hand.concat(p.deck).filter(c=>c.key==='citadel').length,1);
-    foundOpen ||= p.hand.some(c=>c.key==='citadel');
-    foundLate ||= p.deck.slice(-5).some(c=>c.key==='citadel');
+    const p=R.create('warrior','hunter',997*i,0).players[0];
+    assert.equal(p.hand.concat(p.deck).filter(c=>c.key==='justicar').length,1);
+    foundOpen ||= p.hand.some(c=>c.key==='justicar');
+    foundLate ||= p.deck.slice(-5).some(c=>c.key==='justicar');
   }
   assert.ok(foundOpen && foundLate);
 });
-test('swaps replace copies before putting discards back, second player gets The Coin',()=>{
+
+test('swap before returning discards and give the second player The Coin',()=>{
   const g=R.create('warrior','hunter',321,0),[p,q]=g.players;
   const old=p.hand.map(c=>c.id);
   R.exchange(g,[old,[]]);
   assert.ok(!p.hand.slice(0,3).some(c=>old.includes(c.id)));
   assert.equal(q.hand.length,5);
-  assert.equal(q.hand.at(-1).key,'gift');
+  assert.equal(q.hand.at(-1).key,'coin');
   assert.equal(cards[q.hand.at(-1).key].name,'The Coin');
   assert.equal(new Set([...p.hand,...p.deck].map(c=>c.id)).size,30);
   assert.equal(R.exchange(g),false);
 });
-test('ten-mana armor turn and permanent upgrade after Citadel dies',()=>{
-  const {g,p,q}=setup();
+
+test('Armor Up! → Justicar Trueheart → Tank Up! costs ten and the upgrade survives removal',()=>{
+  const {g,p,q}=setup('warrior','warrior');
   assert.equal(R.power(p).name,'Armor Up!');
   assert.ok(R.act(g,{type:'power'}));
   assert.equal(p.armor,2);
   assert.equal(R.act(g,{type:'power'}),false);
-  cast(g,'citadel');
+  cast(g,'justicar');
   assert.equal(R.power(p).name,'Tank Up!');
   assert.ok(R.act(g,{type:'power'}));
   assert.equal(p.armor,6);assert.equal(p.mana,0);
   end(g);
   q.mana=10;
-  cast(g,'ray',p.board[0].id);cast(g,'ray',p.board[0].id);
+  cast(g,'bash',p.board[0].id);
   assert.equal(p.board.length,0);
+  assert.equal(R.power(q).name,'Armor Up!');
   end(g);
   assert.ok(R.act(g,{type:'power'}));
   assert.equal(p.armor,10);
 });
+
 test('fatigue rises, consumes armor first and ends the match',()=>{
   const {g,q}=setup();
   q.deck=[];q.armor=2;q.hp=4;
@@ -74,49 +102,129 @@ test('fatigue rises, consumes armor first and ends the match',()=>{
   end(g);end(g);assert.equal(g.winner,0);
   assert.equal(q.fatigue,3);assert.equal(R.legal(g).length,0);
 });
-test('secrets are hidden in the log and resolve once',()=>{
-  const {g,p,q}=setup('hunter','warrior');
-  cast(g,'ward');cast(g,'ambush'); cast(g,'briar');
-  assert.equal(g.history[0].key,null);
-  const again=give(g,p,'ward');
+
+test('Brann doubles Coldlight Oracle across lanes. Fatigue can end both sides together',()=>{
+  const {g,p,q}=setup();
+  p.deck=[];q.deck=[];p.hp=q.hp=10;
+  cast(g,'brann',undefined,2);cast(g,'oracle',undefined,0);
+  assert.equal(p.fatigue,4);assert.equal(q.fatigue,4);
+  assert.equal(g.phase,'over');assert.equal(g.winner,-1);
+});
+
+test('secrets stay hidden, trigger once, and return a more expensive attacker',()=>{
+  const {g,p,q}=setup('hunter','shaman');
+  cast(g,'huntress');cast(g,'snipe');cast(g,'cat');cast(g,'freezing');
+  assert.equal(p.mana,7);
+  assert.equal(g.history[1].key,null);
+  const again=give(g,p,'cat');
   assert.ok(!R.legal(g).some(a=>a.id===again));
   end(g);q.mana=10;
-  cast(g,'smith'); assert.equal(q.board.length,0);
-  cast(g,'ingot');assert.equal(p.board[0].key,'lynx');
-  cast(g,'fox');assert.ok(R.act(g,{type:'hit',id:q.board[0].id,target:0}));
-  assert.equal(q.board.length,0);assert.equal(p.hp,30);assert.equal(q.armor,4);
+  cast(g,'trogg');assert.equal(q.board.length,0);
+  cast(g,'bolt',p.id);assert.equal(p.board[1].key,'panther');
+  assert.ok(p.board[1].hidden);
+  cast(g,'horserider',undefined,2);
+  assert.ok(R.act(g,{type:'hit',id:q.board[0].id,target:0}));
+  assert.equal(q.board.length,0);assert.equal(p.hp,27);
+  assert.equal(q.hand.at(-1).key,'horserider');assert.equal(R.cost(q,q.hand.at(-1)),5);
   assert.equal(p.traps.length,0);
 });
-test('attack rules enforce Taunt, rest, retaliation and no second hit',()=>{
+
+test('Snake Trap, Secretkeeper, and a friendly Beast target resolve in battle',()=>{
+  const {g,p,q}=setup('hunter','shaman');
+  cast(g,'keeper',undefined,1);cast(g,'snake');
+  assert.equal(p.board[0].hp,3);
+  end(g);q.mana=10;
+  cast(g,'horserider',undefined,1);
+  assert.ok(R.act(g,{type:'hit',id:q.board[0].id,target:p.board[0].id}));
+  assert.equal(p.board.filter(u=>u.key==='snakeToken').length,3);
+  assert.equal(q.board[0].shield,false);
+  end(g);
+  const beast=p.board[1];
+  cast(g,'houndmaster',beast.id);
+  assert.ok(beast.guard);assert.equal(beast.atk,3);assert.equal(beast.hp,3);
+});
+
+test('attack rules enforce lane Taunt, rest, retaliation and no second hit',()=>{
   const {g,p,q}=setup('warrior','shaman');
-  cast(g,'captain'); assert.ok(!R.legal(g).some(a=>a.type==='hit'));
-  end(g);q.mana=10;cast(g,'ram');end(g);
+  cast(g,'brann',undefined,2);
+  assert.ok(!R.legal(g).some(a=>a.type==='hit'));
+  end(g);q.mana=10;
+  cast(g,'trogg',undefined,2);cast(g,'wolves',undefined,2);end(g);
   const id=p.board[0].id;
   assert.equal(R.act(g,{type:'hit',id,target:1}),false);
-  assert.ok(R.act(g,{type:'hit',id,target:q.board[0].id}));
-  assert.equal(q.board[0].hp,1);assert.equal(p.board[0].hp,1);
+  assert.equal(R.act(g,{type:'hit',id,target:q.board[0].id}),false);
+  assert.ok(R.act(g,{type:'hit',id,target:q.board[1].id}));
+  assert.equal(q.board[1].hp,1);assert.equal(p.board[0].hp,2);
   assert.ok(!R.legal(g).some(a=>a.type==='hit'));
 });
-test('overload lasts one turn and the field caps at six',()=>{
+
+test('one Brawl survivor across all lanes, then equipment strikes its lane',()=>{
+  const {g,p,q}=setup('warrior','shaman');
+  end(g);q.mana=10;
+  for(let lane=0;lane<3;lane++)cast(g,'golem',undefined,lane);
+  end(g);
+  cast(g,'brawl');assert.equal(q.board.length,1);
+  cast(g,'bane',undefined,q.board[0].lane);end(g);
+  assert.equal(q.board.length,0);assert.equal(p.gear.uses,2);
+  assert.equal(q.hp,30);
+});
+
+test('armor fuels Shield Slam, damage opens Execute, and a hero hit spends durability',()=>{
+  const {g,p,q}=setup('warrior','shaman');
+  end(g);q.mana=10;
+  cast(g,'golem');cast(g,'golem');end(g);
+  const id=give(g,p,'execute');
+  assert.equal(R.act(g,{type:'play',id,target:q.board[0].id}),false);
+  cast(g,'bash',q.board[0].id);
+  assert.ok(R.act(g,{type:'play',id,target:q.board[0].id}));
+  cast(g,'slam',q.board[0].id);assert.equal(q.board[0].hp,1);
+  assert.equal(p.armor,3);
+  cast(g,'axe',undefined,2);end(g);
+  assert.equal(q.hp,27);assert.equal(p.gear.uses,1);
+});
+
+test('overload lasts one turn, each lane holds two and the field caps at six',()=>{
   const {g,p}=setup('shaman','druid');
-  cast(g,'pack');cast(g,'pack');cast(g,'pack');assert.equal(p.board.length,6);
-  assert.ok(!R.legal(g).some(a=>a.type==='power'));
-  end(g);end(g);assert.equal(p.mana,7);
+  cast(g,'wolves',undefined,2);
+  const id=give(g,p,'golem');
+  assert.equal(R.act(g,{type:'play',id,lane:2}),false);
+  assert.ok(R.act(g,{type:'play',id,lane:1}));
+  cast(g,'wolves');cast(g,'trogg');
+  assert.equal(p.board.length,6);assert.ok(!R.legal(g).some(a=>a.type==='power'));
+  end(g);end(g);assert.equal(p.mana,5);
   end(g);end(g);assert.equal(p.mana,10);
 });
+
 test('Druid can amplify damage and win from hand',()=>{
-  const {g,q}=setup('druid','warrior');q.hp=10;
-  cast(g,'wyrm');cast(g,'comet',1);assert.equal(q.hp,5);
-  cast(g,'comet',1);assert.equal(g.winner,0);
+  const {g,q}=setup('druid','warrior');q.hp=12;
+  cast(g,'malygos');cast(g,'moonfire',1);assert.equal(q.hp,6);
+  cast(g,'moonfire',1);assert.equal(g.winner,0);
 });
-test('invalid move does not mutate state and the bot cannot see secrets',()=>{
-  const {g,q}=setup();const snapshot=JSON.stringify(g);
+
+test('discounts and spell counts change the actual amount of mana paid',()=>{
+  const {g,p}=setup('druid','hunter');
+  const giant=give(g,p,'arcaneGiant');
+  assert.equal(R.cost(p,p.hand[0]),12);
+  cast(g,'emperor');cast(g,'moonfire',1);end(g);end(g);
+  assert.equal(R.cost(p,p.hand.find(c=>c.id===giant)),10);
+  assert.ok(R.act(g,{type:'play',id:giant}));assert.equal(p.mana,0);
+});
+
+test('invalid moves and previews leave state intact and the bot cannot see secrets',()=>{
+  const {g,p,q}=setup();
+  give(g,p,'brann');give(g,p,'justicar');give(g,p,'axe');
+  const snapshot=JSON.stringify(g);
   assert.equal(R.act(g,{type:'play',id:666}),false);
+  assert.equal(R.act(g,{type:'play',id:p.hand[0].id,lane:3}),false);
+  for(const a of R.legal(g)) R.preview(g,a);
   assert.equal(snapshot,JSON.stringify(g));
-  q.traps=['ward'];const a=bot.choose(g);
-  q.traps=['ambush'];q.hand=[{key:'ward'}];q.deck.reverse();
+  q.traps=['snipe'];const a=bot.choose(g);
+  q.traps=['cat'];q.hand=[{key:'freezing'}];q.deck.reverse();
   assert.deepEqual(bot.choose(g),a);
 });
+
 test('all 16 matchups finish with legal actions from either starting seat',()=>{
-  assert.equal(Object.keys(simulate(8)).length,4);
+  const rows=Object.values(simulate(8));
+  assert.equal(rows.length,4);
+  for(const row of rows)assert.equal(Object.keys(row).length,4);
 });

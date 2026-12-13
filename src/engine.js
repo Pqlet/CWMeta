@@ -1,293 +1,388 @@
-// The entire match is plain data. All decisions go through legal() and act().
-const CWRules = (() => {
-  const {cards, decks} = CWData;
-  const LIMIT = 6;
+// Plain serializable state. The same validated moves drive the UI and AI.
+// Each player has three fronts of two slots each. Units contest their own
+// front before they can attack a hero. Gear reinforces a chosen front.
+const CWRules=(()=>{
+  const {cards,decks}=CWData;
+  const LANES=[0,1,2], LIMIT=6;
+  const basic=['stone','fire','heal','air'];
+  const has=(p,key)=>p.board.some(u=>u.key===key && u.hp>0);
+  const line=(p,lane)=>p.board.filter(u=>u.lane===lane);
+  const visible=p=>p.board.filter(u=>!u.hidden);
+  const magic=p=>p.board.reduce((s,u)=>s+(cards[u.key].magic||0),0);
+  const animal=u=>cards[u.key].race==='BEAST';
+  const totem=u=>cards[u.key].race==='TOTEM';
+  const attack=(p,u)=>u.atk+p.board.filter(v=>v!==u && v.hp>0 && v.key==='leokk').length+
+    2*line(p,u.lane).filter(v=>v!==u && v.hp>0 && v.key==='flameTotem').length;
   function roll(g,n) {
-    g.seed = (Math.imul(g.seed,1664525) + 1013904223) >>> 0;
-    return Math.floor(g.seed / 4294967296 * n);
+    g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;
+    return Math.floor(g.seed / 4294967296*n);
   }
+  const pick=(g,items)=>items[roll(g,items.length)];
   function shuffle(g,items) {
     for(let i=items.length-1;i>0;i--) {
-      const j = roll(g,i+1);
-      [items[i],items[j]] = [items[j],items[i]];
+      const j=roll(g,i+1);
+      [items[i],items[j]]=[items[j],items[i]];
     }
     return items;
   }
-  function create(one,two,seed=Math.floor(Math.random()*4294967296),first=null) {
-    const g = {seed, nextId:2, players:[], phase:'swap', turn:0, winner:null, history:[], events:[]};
-    g.active = g.first = first ?? roll(g,2);
+  function create(one,two,seed=Math.floor(Math.random()*4294967296),first=null){
+    const g={seed,nextId:2,players:[],phase:'swap',turn:0,winner:null,history:[],events:[]};
+    g.active=g.first=first??roll(g,2);
     for(const [id,k] of [one,two].entries()){
-      const deck = shuffle(g,decks[k].list.map(key=>({key,id:g.nextId++})));
+      const deck=shuffle(g,decks[k].list.map(key=>({key,id:g.nextId++})));
       g.players.push({id,k,deck,hp:30,armor:0,mana:0,maxMana:0,locked:0,nextLock:0,
-        powerUsed:false,upgraded:false,fatigue:0,spells:0,board:[],traps:[],
+        powerUsed:false,upgraded:false,fatigue:0,spells:0,totems:0,board:[],traps:[],gear:null,
         hand:deck.splice(0,id===g.first?3:4)});
     }
     return g;
   }
   function note(g,p,msg,key=null,hidden=false) {
     g.history.push({turn:g.turn,side:p.id,msg,key,hidden});
-    if(g.history.length>120) g.history.shift();
+    if(g.history.length>120)g.history.shift();
   }
-  function event(g,type,id,n) {g.events.push({type,id,n});}
-  function exchange(g,choices=[[],[]]) {
+  const event=(g,type,id,n)=>g.events.push({type,id,n});
+  function exchange(g,choices=[[],[]]){
     if(g.phase!=='swap') return false;
-    for(const p of g.players) {
-      const discard = p.hand.filter(c=>choices[p.id].includes(c.id));
-      p.hand = p.hand.map(c=>discard.includes(c)?p.deck.shift():c);
-      if(discard.length) {p.deck.push(...discard); shuffle(g,p.deck);}
-      if(p.id!==g.first) p.hand.push({key:'gift',id:g.nextId++});
+    for(const p of g.players){
+      const discard=p.hand.filter(c=>choices[p.id].includes(c.id));
+      p.hand=p.hand.map(c=>discard.includes(c)?p.deck.shift():c);
+      if(discard.length){p.deck.push(...discard);shuffle(g,p.deck);}
+      if(p.id!==g.first)p.hand.push({key:'coin',id:g.nextId++});
     }
-    g.phase = 'play';
-    start(g);
-    return true;
+    g.phase='play';start(g);return true;
   }
-  function damage(g,t,amount) {
-    if(amount<=0) return;
-    let block = Math.min(t.armor || 0,amount);
-    if(block) {t.armor-=block; event(g,'armor',t.id,-block);}
-    t.hp -= amount-block;
-    if(amount>block) event(g,'hp',t.id,block-amount);
+  function damage(g,t,amount){
+    if(!t||amount<=0)return;
+    if(t.id===g.active && has(t,'violet')) return;
+    if(t.shield){t.shield=false;event(g,'shield',t.id,0);return;}
+    const block=Math.min(t.armor||0,amount);
+    if(block){t.armor-=block;event(g,'armor',t.id,-block);}
+    t.hp-=amount-block;
+    if(amount>block)event(g,'hp',t.id,block-amount);
   }
   function armor(g,p,n){
-    if(n){ p.armor+=n; event(g,'armor',p.id,n); }
+    p.armor+=n;event(g,'armor',p.id,n);
   }
-  function heal(g,p,n){
-    const amt = Math.min(30-p.hp,n);
-    if(amt>0){p.hp+=amt;event(g,'hp',p.id,amt);}
+  function addToHand(g,p,c){
+    if(p.hand.length<10){p.hand.push(c);event(g,'draw',p.id,c.id);}
+    else note(g,p,'Hand full. Lost '+cards[c.key].name+'.',c.key);
   }
-  function draw(g,p,trapOnly=false) {
-    const index = trapOnly ? p.deck.findIndex(c=>cards[c.key].type==='Trap') : 0;
-    if(index===-1) return;
-    if(!p.deck.length) {
-      p.fatigue++;
-      note(g,p,'Fatigue deals '+p.fatigue+' damage.');
-      damage(g,p,p.fatigue);
-      return;
+  function draw(g,p,n=1){
+    for(let i=0;i<n;i++){
+      if(p.deck.length)addToHand(g,p,p.deck.shift());
+      else{
+        p.fatigue++;
+        note(g,p,'Fatigue · '+p.fatigue+' damage');
+        damage(g,p,p.fatigue);
+      }
     }
-    const card = p.deck.splice(index,1)[0];
-    if(p.hand.length<10) {
-      p.hand.push(card);event(g,'draw',p.id,card.id);
-    } else note(g,p,'Hand full. Lost '+cards[card.key].name+'.',card.key);
   }
-  function start(g) {
-    const p = g.players[g.active];
-    g.turn++;
-    p.powerUsed=false;
-    p.maxMana=Math.min(10,p.maxMana+1);
-    p.locked=Math.min(p.maxMana,p.nextLock);
-    p.nextLock=0;
-    p.mana=p.maxMana-p.locked;
-    p.board.forEach(u=>{u.ready=true;u.fresh=false;});
-    draw(g,p);
-    finish(g);
+  function start(g){
+    const p=g.players[g.active];
+    g.turn++;p.powerUsed=false;p.maxMana=Math.min(10,p.maxMana+1);
+    p.locked=Math.min(p.maxMana,p.nextLock);p.nextLock=0;p.mana=p.maxMana-p.locked;
+    p.board.forEach(u=>{u.ready=u.key!=='firelord';u.fresh=false;});
+    draw(g,p);finish(g);
   }
-  function summon(g,p,key) {
-    if(p.board.length>=LIMIT) return;
-    const def = cards[key];
-    const u = {key,id:g.nextId++,atk:def.atk,hp:def.hp,maxHp:def.hp,ready:!!def.swift,fresh:true};
+  function openLane(p,preferred){
+    if(LANES.includes(preferred) && line(p,preferred).length<2) return preferred;
+    return [1,0,2].filter(l=>line(p,l).length<2).sort((a,b)=>line(p,a).length-line(p,b).length)[0];
+  }
+  function summon(g,p,key,preferred,small=false){
+    const lane=openLane(p,preferred);
+    if(lane===undefined)return null;
+    const c=cards[key],hp=small?1:c.hp;
+    const u={key,id:g.nextId++,lane,atk:small?1:c.atk,hp,maxHp:hp,guard:!!c.guard,
+      shield:key==='horserider',hidden:key==='panther',ready:!!c.swift,fresh:true};
     p.board.push(u);
+    if(totem(u))p.totems++;
     event(g,'enter',u.id,1);
     return u;
   }
-  function finish(g) {
-    for(const p of g.players) {
-      const dead=p.board.filter(u=>u.hp<=0);
-      if(dead.length) {
-        p.board=p.board.filter(u=>u.hp>0);
-        for(const u of dead) {
-          event(g,'exit',u.id,1);
-          if(u.key==='oak') {summon(g,p,'bud');summon(g,p,'bud');}
+  function finish(g){
+    // Remove simultaneous losses before filling spaces with their effects.
+    const lost=[];
+    for(const p of g.players){
+      for(const u of p.board)if(u.hp<=0)lost.push([p,u]);
+      p.board=p.board.filter(u=>u.hp>0);
+    }
+    for(const [p,u] of lost){
+      const q=g.players[1-p.id];
+      event(g,'exit',u.id,1);
+      const leave=(key,n)=>{for(let i=0;i<n;i++)summon(g,p,key,u.lane);};
+      switch(u.key){
+        case 'thalnos':draw(g,p);break;
+        case 'lion':leave('hyena',2);break;
+        case 'infested':leave('spider',2);break;
+        case 'grandmother':leave('wolf',1);break;
+        case 'sylvanas':{
+          if(!q.board.length || p.board.length===LIMIT)break;
+          const [taken]=q.board.splice(roll(g,q.board.length),1);
+          taken.ready=false;taken.fresh=true;taken.lane=openLane(p,u.lane);
+          p.board.push(taken);break;
         }
       }
     }
     const [a,b]=g.players;
-    if(a.hp<=0 || b.hp<=0) {
-      g.winner = a.hp<=0 && b.hp<=0 ? -1 : a.hp<=0 ? 1 : 0;
-      g.phase='over';
+    if(a.hp<=0 || b.hp<=0){
+      g.winner=a.hp<=0 && b.hp<=0?-1:a.hp<=0?1:0;g.phase='over';
     }
   }
-  function cost(p,key) {
-    if(key==='ice') return Math.max(0,cards[key].cost-p.board.length);
-    if(key==='giant') return Math.max(0,cards[key].cost-p.spells);
-    if(cards[key].type==='Trap' && p.board.some(u=>u.key==='ranger')) return 0;
-    return cards[key].cost;
+  function cost(p,card){
+    const key=typeof card==='string'?card:card.key;
+    if(cards[key].type==='Trap' && has(p,'huntress'))return 0;
+    const cut=key==='below'?p.totems:key==='arcaneGiant'?p.spells:0;
+    return Math.max(0,cards[key].cost+(card.delta||0)-cut);
   }
-  function magic(p) {return p.board.reduce((s,u)=>s+(cards[u.key].magic||0),0);}
-  function power(p) {
-    const d=decks[p.k];
-    return p.upgraded ? {name:'Tank Up!',text:'Gain 4 armor.'} : {name:d.power,text:d.ability};
+  function power(p){
+    return p.upgraded?{name:'Tank Up!',text:'Gain 4 armor.'}:{name:decks[p.k].power,text:decks[p.k].ability};
   }
-  // An absent target means that no second click is needed.
-  function targets(tag,q){
-    if(tag==='enemy') return [q,...q.board];
-    if(tag==='foe') return q.board;
-    if(tag==='hurt') return q.board.filter(u=>u.hp<u.maxHp);
+  function targets(tag,p,q){
+    const enemy=visible(q);
+    if(tag==='enemy')return [q,...enemy];
+    if(tag==='foe')return enemy;
+    if(tag==='hurt')return enemy.filter(u=>u.hp<u.maxHp);
+    if(tag==='beast')return p.board.filter(animal);
     return [];
   }
-  function blocked(p,q,key){
+  function blocked(p,q,card){
+    const key=typeof card==='string'?card:card.key;
     const d=cards[key];
-    if(cost(p,key)>p.mana) return 'You need more mana.';
-    if((d.type==='Unit' || ['pack','orchard','stampede'].includes(key)) && p.board.length>=LIMIT) return 'Your field is full.';
-    if(d.type==='Trap' && p.traps.includes(key)) return 'That Secret is already active.';
-    if(key==='rebuke' && !p.armor) return 'Gain armor first.';
-    if(['prism','gift'].includes(key) && p.mana>=10) return 'You already have 10 mana.';
-    if(key==='beacon' && !p.board.length) return 'Summon an ally first.';
-    if(d.target && !d.optional && !targets(d.target,q).length) return d.target==='hurt'?'Damage an enemy minion first.':'You need an enemy minion.';
+    if(cost(p,card)>p.mana)return 'You need more mana.';
+    if((d.type==='Unit'||d.requiresSpace) && p.board.length>=LIMIT)return 'Your lanes are full.';
+    if(d.type==='Trap' && p.traps.includes(key))return 'That Secret is already active.';
+    if(key==='slam' && !p.armor && !magic(p))return 'Gain armor first.';
+    if(['innervate','coin'].includes(key) && p.mana>=10)return 'You already have 10 mana.';
+    if(d.target && !d.optional && !targets(d.target,p,q).length)return d.target==='hurt'?'Damage an enemy minion first.':'You need an enemy minion.';
     return '';
   }
+  const placeable=key=>cards[key].type==='Unit'||cards[key].type==='Weapon'||cards[key].requiresSpace;
   function legal(g){
-    if(g.phase!=='play') return [];
-    const p=g.players[g.active], q=g.players[1-g.active];
-    const moves=[];
-    const aim=(action,options)=>{
-      if(options.length) for(const t of options) moves.push({...action,target:t.id});
+    if(g.phase!=='play')return [];
+    const p=g.players[g.active],q=g.players[1-g.active],moves=[];
+    function aim(action,choices){
+      if(choices.length)for(const t of choices)moves.push({...action,target:t.id});
       else moves.push(action);
-    };
-    for(const c of p.hand) {
-      if(blocked(p,q,c.key)) continue;
-      aim({type:'play',id:c.id},targets(cards[c.key].target,q));
     }
-    if(!p.powerUsed && p.mana>=2 && (p.k!=='shaman' || p.board.length<LIMIT)) {
-      aim({type:'power'},p.k==='druid'?[q,...q.board]:[]);
+    for(const c of p.hand){
+      if(blocked(p,q,c))continue;
+      aim({type:'play',id:c.id},targets(cards[c.key].target,p,q));
     }
-    const guards=q.board.filter(u=>cards[u.key].guard);
-    for(const u of p.board) if(u.ready && u.atk>0)
-      aim({type:'hit',id:u.id},guards.length?guards:[q,...q.board]);
-    moves.push({type:'end'});
-    return moves;
+    const available=p.k!=='shaman'||(p.board.length<LIMIT&&basic.some(k=>!has(p,k)));
+    if(!p.powerUsed&&p.mana>=2&&available)aim({type:'power'},p.k==='druid'?[q,...visible(q)]:[]);
+    for(const u of p.board){
+      if(!u.ready || attack(p,u)<=0)continue;
+      const front=visible(q).filter(v=>v.lane===u.lane);
+      const guards=front.filter(v=>v.guard);
+      aim({type:'hit',id:u.id},guards.length?guards:front.length?front:[q,...visible(q)]);
+    }
+    moves.push({type:'end'});return moves;
   }
-  function reveal(g,p,key) {
-    const index=p.traps.indexOf(key);
-    if(index===-1) return false;
-    p.traps.splice(index,1);
+  function reveal(g,p,key){
+    const i=p.traps.indexOf(key);
+    if(i===-1)return false;
+    p.traps.splice(i,1);
+    if(p.gear?.key==='bow')p.gear.uses++;
     note(g,p,'Revealed '+cards[key].name+'.',key);event(g,'trap',p.id,key);
     return true;
   }
   function buff(row,atk,hp){
-    for(const u of row){ u.atk+=atk;u.maxHp+=hp;u.hp+=hp; }
+    for(const u of row){u.atk+=atk;u.maxHp+=hp;u.hp+=hp;}
   }
-  function resolve(g,p,q,key,t,body) {
-    const board=[...p.board,...q.board], allies=p.board.filter(u=>u!==body);
-    const bonus=cards[key].type==='Spell'?magic(p):0;
-    const hit=(target,n)=>damage(g,target,n+bonus);
-    const spawn=(k,n)=>{for(let i=0;i<n;i++) summon(g,p,k);};
-    const grow=()=>{p.maxMana=Math.min(10,p.maxMana+1);};
-    switch(key) {
-      case 'rebuke': hit(t,p.armor); break;
-      case 'eruption': board.forEach(u=>hit(u,4)); break;
-      case 'citadel': p.upgraded=true; p.powerUsed=false; event(g,'upgrade',p.id,4); break;
-      case 'smith': case 'brass': armor(g,p,2); break;
-      case 'ingot': armor(g,p,5); draw(g,p); break;
-      case 'rock': hit(t,3); armor(g,p,3); break;
-      case 'collapse': {
-        const survivor=board[roll(g,board.length)];
-        for(const u of board) if(u!==survivor) u.hp=0;
-        break;
-      }
-      case 'fracture': t.hp=0; break;
-      case 'captain': buff(allies,0,2); break;
-      case 'titan': armor(g,p,5); break;
-      case 'ash': board.forEach(u=>hit(u,1)); armor(g,p,board.length); break;
-      case 'raven': draw(g,p); draw(g,q); break;
-      case 'watcher': if(t) hit(t,2); break;
-      case 'drake': board.filter(u=>u!==body).forEach(u=>hit(u,2)); break;
-      case 'zap': hit(t,3); p.nextLock++; break;
-      case 'pack': spawn('guard',2); p.nextLock++; break;
-      case 'gale': hit(t,3); break;
-      case 'wave': q.board.forEach(u=>hit(u,2)); break;
-      case 'seer': buff(allies,1,0); break;
-      case 'chain': {
-        const i=q.board.indexOf(t);
-        q.board.forEach((u,j)=>{if(Math.abs(i-j)<=1) hit(u,i===j?3:2);});
-        break;
-      }
-      case 'kraken': spawn('guard',2); break;
-      case 'gem': case 'chart': draw(g,p);draw(g,p);break;
-      case 'sprite': spawn('spark',1); break;
-      case 'beacon': buff(p.board,2,1); break;
-      case 'sprout': if(p.maxMana===10) draw(g,p); else grow(); break;
-      case 'stag': grow(); break;
-      case 'comet': hit(t,1);break;
-      case 'prism': case 'gift': p.mana=Math.min(10,p.mana+(key==='gift'?1:2));break;
-      case 'shower': [q,...q.board].forEach(u=>hit(u,t===u?4:1));break;
-      case 'unicorn': heal(g,p,5); break;
-      case 'serpent': draw(g,p);break;
-      case 'orchard': spawn('bud',2);break;
-      case 'elixir': heal(g,p,2);draw(g,p);break;
-      case 'orbit': hit(t,3);draw(g,p);break;
-      case 'swarm': hit(t,p.board.length?5:3);break;
-      case 'ray': hit(t,3);if(!p.hand.length) draw(g,p);break;
-      case 'falconer': spawn('hawk',1);break;
-      case 'camp': draw(g,p);draw(g,p,true);break;
-      case 'stampede': spawn('pup',Math.max(1,q.board.length));break;
-    }
+  function lock(p,n){
+    p.nextLock+=n;
+    for(const u of p.board)if(u.key==='trogg')u.atk+=n;
   }
-
-  function apply(g,a){
-    const p=g.players[g.active], q=g.players[1-g.active];
-    const t=[q,...q.board].find(u=>u.id===a.target);
-    g.events=[];
-    if(a.type==='end') {
-      for(const u of [...p.board]) if(u.key==='idol') summon(g,p,'spark');
-      g.active=1-g.active;
-      start(g);
-      return;
-    }
-    const aim=t?' → '+(t===q?decks[q.k].name:cards[t.key].name):'';
-    if(a.type==='power'){
-      p.mana-=2;
-      p.powerUsed=true;
-      note(g,p,power(p).name+aim);
-      switch(p.k){
-        case 'warrior': armor(g,p,p.upgraded?4:2);break;
-        case 'shaman': summon(g,p,'spark');break;
-        case 'druid': damage(g,t,1);armor(g,p,1);break;
-        case 'hunter': damage(g,q,2);break;
-      }
-    } else if(a.type==='hit'){
-      const u=p.board.find(x=>x.id===a.id);
-      u.ready=false;
-      note(g,p,cards[u.key].name+aim,u.key);
-      if(t===q && reveal(g,q,'ward')) [p,...p.board].forEach(v=>damage(g,v,3));
-      else {
-        damage(g,t,u.atk);
-        if(t!==q) damage(g,u,t.atk);
-      }
-    } else {
-      const index=p.hand.findIndex(c=>c.id===a.id);
-      const {key}=p.hand.splice(index,1)[0], d=cards[key];
-      p.mana-=cost(p,key);
-      if(d.type==='Trap'){
-        p.traps.push(key);
-        note(g,p,'Played a Secret.',null,true);
-      } else {
-        note(g,p,d.name+aim,key);
-        const body=d.type==='Unit'?summon(g,p,key):null;
-        if(!body) p.spells++;
-        resolve(g,p,q,key,t,body);
-        finish(g);
-        if(g.phase==='play') {
-          if(body && body.hp>0 && reveal(g,q,'briar')) damage(g,body,4);
-          if(!body && q.board.length<LIMIT && reveal(g,q,'ambush')) summon(g,q,'lynx');
+  function grow(p,n,ready=false){
+    const gain=Math.min(10-p.maxMana,n);
+    p.maxMana+=gain;
+    if(ready)p.mana=Math.min(10,p.mana+gain);
+  }
+  function resolve(g,p,q,key,t,body,lane){
+    const all=[...p.board,...q.board],bonus=cards[key].type==='Spell'?magic(p):0;
+    const hit=(v,n)=>damage(g,v,n+bonus);
+    const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,lane);};
+    const pool=cost=>Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.cost===cost);
+    const both=has(p,'fandral');
+    switch(key){
+      case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+(key==='coin'?1:2));break;
+      case 'excess':draw(g,p);break;
+      case 'slam':hit(t,p.armor);break;
+      case 'execute':t.hp=0;break;
+      case 'bash':hit(t,3);armor(g,p,3);break;
+      case 'block':armor(g,p,5);draw(g,p);break;
+      case 'brawl':{
+        if(all.length>1){
+          const winner=pick(g,all);
+          for(const u of all)if(u!==winner)u.hp=0;
         }
+        break;
+      }
+      case 'ghoul':all.filter(u=>u!==body).forEach(u=>hit(u,1));break;
+      case 'revenge':all.forEach(u=>hit(u,p.hp<=12?3:1));break;
+      case 'oracle':draw(g,p,2);draw(g,q,2);break;
+      case 'ironforge':armor(g,p,4);spawn(pick(g,pool(4)).key);break;
+      case 'justicar':
+        if(p.k==='warrior'&&!p.upgraded){p.upgraded=true;p.powerUsed=false;event(g,'upgrade',p.id,4);}
+        break;
+      case 'bolt':hit(t,3);lock(p,1);break;
+      case 'golem':lock(p,1);break;
+      case 'wolves':spawn('wolfToken',2);lock(p,2);break;
+      case 'storm':q.board.forEach(v=>hit(v,2+roll(g,2)));lock(p,2);break;
+      case 'maelstrom':q.board.forEach(v=>hit(v,1));spawn(pick(g,pool(1)).key);break;
+      case 'hex':Object.assign(t,{key:'frog',atk:0,hp:1,maxHp:1,guard:true,shield:false,hidden:false,ready:false});break;
+      case 'azure':draw(g,p);break;
+      case 'moonfire':hit(t,1);break;
+      case 'roots':hit(t,2);if(both)spawn('sapling',2);break;
+      case 'wrath':hit(t,3);if(both)draw(g,p);break;
+      case 'swipe':[q,...q.board].forEach(v=>hit(v,t===v?4:1));break;
+      case 'growth':if(p.maxMana===10)addToHand(g,p,{key:'excess',id:g.nextId++});else grow(p,1);break;
+      case 'rage':armor(g,p,8);if(both)damage(g,q,4);break;
+      case 'ancient':buff([body],both?5:0,5);body.guard=true;break;
+      case 'mire':if(both||p.maxMana===10)spawn('slime');grow(p,1);break;
+      case 'nourish':draw(g,p,3);if(both)grow(p,2,true);break;
+      case 'idol':{
+        for(const type of both?['Spell','Unit']:['Spell']){
+          const i=p.deck.findIndex(c=>cards[c.key].type===type);
+          if(i!==-1)addToHand(g,p,p.deck.splice(i,1)[0]);
+        }
+        break;
+      }
+      case 'tracking':{
+        const top=p.deck.splice(0,3).sort((a,b)=>cards[a.key].cost-cards[b.key].cost);
+        if(top.length)addToHand(g,p,top[0]);else draw(g,p);
+        break;
+      }
+      case 'barnes':{
+        const options=p.deck.filter(c=>cards[c.key].type==='Unit');
+        if(options.length)summon(g,p,pick(g,options).key,lane,true);
+        break;
+      }
+      case 'kill':hit(t,p.board.some(animal)?5:3);break;
+      case 'companion':spawn(pick(g,['misha','huffer','leokk']));break;
+      case 'houndmaster':if(t){buff([t],2,2);t.guard=true;}break;
+      case 'quick':hit(t,3);if(!p.hand.length)draw(g,p);break;
+    }
+  }
+  function gearAttack(p){
+    return p.gear?p.gear.atk+(p.gear.key==='claws'&&magic(p)>0?2:0):0;
+  }
+  function endTurn(g,p,q){
+    const gear=p.gear;
+    // Most gear strikes once. Fool's Bane keeps striking occupied slots in its lane.
+    while(p.gear && g.phase==='play'){
+      const guards=line(q,gear.lane).filter(u=>!u.hidden);
+      const defender=guards.find(u=>u.guard) || guards.sort((a,b)=>b.atk-a.atk)[0];
+      if(!defender && gear.key==='bane')break;
+      const n=gearAttack(p);
+      damage(g,defender||q,n);
+      note(g,p,cards[gear.key].name+' · lane '+(gear.lane+1)+' · '+n+' damage',gear.key);
+      if(gear.key==='gorehowl' && defender)gear.atk--;
+      else gear.uses--;
+      if(gear.uses<=0 || gear.atk<=0)p.gear=null;
+      finish(g);
+      if(gear.key!=='bane')break;
+    }
+    for(const u of [...p.board]){
+      if(g.phase!=='play')return;
+      switch(u.key){
+        case 'emperor':p.hand.forEach(c=>{if(cost(p,c)>0)c.delta=(c.delta||0)-1;});break;
+        case 'tide':draw(g,p);break;
+        case 'heal':p.board.forEach(v=>{v.hp=Math.min(v.hp+1,v.maxHp);});break;
+        case 'firelord':damage(g,pick(g,[q,...q.board]),8);break;
+      }
+      finish(g);
+    }
+    if(g.phase==='play'){g.active=1-g.active;start(g);}
+  }
+  function strike(g,p,q,a,t){
+    const u=p.board.find(v=>v.id===a.id);
+    u.ready=false;u.hidden=false;
+    note(g,p,cards[u.key].name+' → '+(t===q?decks[q.k].name:cards[t.key].name),u.key);
+    if(reveal(g,q,'freezing')){
+      p.board.splice(p.board.indexOf(u),1);
+      addToHand(g,p,{key:u.key,id:g.nextId++,delta:2});return;
+    }
+    if(t!==q && q.board.length<LIMIT && reveal(g,q,'snake'))
+      for(let i=0;i<3;i++)summon(g,q,'snakeToken',t.lane);
+    const counter=t===q?0:attack(q,t);
+    damage(g,t,attack(p,u));damage(g,u,counter);
+  }
+  function play(g,p,q,a,t){
+    const [instance]=p.hand.splice(p.hand.findIndex(c=>c.id===a.id),1);
+    const {key}=instance,d=cards[key];
+    p.mana-=cost(p,instance);
+    const lane=d.type==='Weapon'?a.lane??1:openLane(p,a.lane??(d.target==='beast'?t?.lane:null));
+    const spell=d.type==='Spell'||d.type==='Trap';
+    const msg=t?' → '+(t===q?decks[q.k].name:cards[t.key].name):'';
+    if(d.type==='Trap'){
+      p.traps.push(key);
+      note(g,p,'Played a Secret.',null,true);
+      buff([...p.board,...q.board].filter(u=>u.key==='keeper'),1,1);
+    }else{
+      note(g,p,d.name+msg,key);
+      if(d.type==='Weapon'){
+        p.gear={key,lane,uses:d.hp,atk:d.atk};
+      }else{
+        const twice=d.type==='Unit'&&has(p,'brann')&&
+          ['azure','oracle','ghoul','barnes','houndmaster'].includes(key);
+        const body=d.type==='Unit'?summon(g,p,key,lane):null;
+        resolve(g,p,q,key,t,body,lane);
+        if(twice)resolve(g,p,q,key,t,body,lane);
+        finish(g);
+        if(g.phase==='play' && body && body.hp>0 && reveal(g,q,'snipe'))damage(g,body,4);
       }
     }
+    if(spell&&g.phase==='play'){
+      p.spells++;
+      draw(g,p,p.board.filter(u=>u.key==='auctioneer'&&u.hp>0).length);
+      if(q.board.length<LIMIT && reveal(g,q,'cat'))summon(g,q,'panther',lane);
+    }
+  }
+  function apply(g,a){
+    const p=g.players[g.active],q=g.players[1-g.active];
+    const t=[q,...q.board,...p.board].find(v=>v.id===a.target);
+    g.events=[];
+    if(a.type==='end')return endTurn(g,p,q);
+    if(a.type==='power'){
+      p.mana-=2;p.powerUsed=true;
+      note(g,p,power(p).name);
+      switch(p.k){
+        case 'warrior':armor(g,p,p.upgraded?4:2);break;
+        case 'shaman':
+          summon(g,p,pick(g,basic.filter(k=>!has(p,k))),a.lane);
+          buff(p.board.filter(totem),2*p.board.filter(u=>u.key==='valiant').length,0);
+          break;
+        case 'druid':damage(g,t,1);armor(g,p,1);break;
+        case 'hunter':damage(g,q,2);break;
+      }
+    }else if(a.type==='hit')strike(g,p,q,a,t);
+    else play(g,p,q,a,t);
     finish(g);
   }
-  function act(g,a) {
-    if(!a || !legal(g).some(m=>m.type===a.type && m.id===a.id && m.target===a.target)) return false;
-    apply(g,a);
-    return true;
+  function laneOptions(g,action){
+    const p=g.players[g.active];
+    if(action.type==='play'){
+      const key=p.hand.find(c=>c.id===action.id)?.key;
+      if(!key||!placeable(key))return [];
+      if(cards[key].type==='Weapon')return LANES;
+    }else if(action.type!=='power'||p.k!=='shaman')return [];
+    return LANES.filter(lane=>line(p,lane).length<2);
   }
-  // Bot simulations only receive a copy of the public field and their own hand.
-  // Never simulate the real deck order or any hidden opponent effects.
-  function preview(g,a) {
-    const players=g.players.map(p=>({...p, board:p.board.map(u=>({...u})),
-      hand:p.id===g.active?[...p.hand]:Array(p.hand.length).fill({key:'fin'}),
-      deck:Array(p.deck.length).fill({key:'fin'}),traps:p.id===g.active?[...p.traps]:[]}));
-    const view={...g,seed:42,players,history:[],events:[]};
-    apply(view,a);
-    return view;
+  function act(g,a){
+    if(!a || !legal(g).some(m=>m.type===a.type && m.id===a.id && m.target===a.target))return false;
+    if(a.lane!==undefined && !laneOptions(g,a).includes(a.lane))return false;
+    apply(g,a);return true;
   }
-  return {create,exchange,legal,act,cost,power,magic,blocked,preview,LIMIT};
+  // Unknown draws are placeholders for scoring only, never actual cards in the game.
+  function preview(g,a){
+    const players=g.players.map(p=>{
+      const hidden=()=>({key:'coin',id:-1});
+      return {...p,board:p.board.map(u=>({...u})),gear:p.gear?{...p.gear}:null,
+        hand:p.id===g.active?p.hand.map(c=>({...c})):p.hand.map(hidden),
+        deck:p.deck.map(hidden),traps:p.id===g.active?[...p.traps]:[]};
+    });
+    const view={...g,seed:42,players,history:[],events:[]};apply(view,a);return view;
+  }
+  return {create,exchange,legal,act,cost,power,magic,blocked,preview,LIMIT,attack,gearAttack,laneOptions,line};
 })();

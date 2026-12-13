@@ -1,4 +1,4 @@
-// Read-only historical index. It does not define or instantiate game cards.
+// Four October 2016 lineups. The gallery and both players read these same counts.
 const deckHistory = {
   warrior: {
     name: 'Fatigue Warrior', hero: 'Garrosh Hellscream', power: 'Armor Up! → Tank Up!',
