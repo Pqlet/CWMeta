@@ -1,0 +1,490 @@
+(() => {
+  const {decks,cards}=CWData, R=CWRules;
+  const {icon,crest,ornament,corners,portrait,tile}=CWArt;
+  const $ = sel=>document.querySelector(sel);
+  const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
+  const keys=Object.keys(decks);
+  let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
+  let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[], turnBadge=null;
+  let previousCard=null;
+  const setTheme=k=>'--tone:'+decks[k].tone+';--ink:'+decks[k].ink+';';
+  const label=i=>i?'Rival':'You';
+  const compact = ()=>matchMedia('(max-width:760px), (pointer:coarse)').matches;
+  const utility = (action,symbol,title,extra='')=>`<button class="round ${extra}" data-action="${action}" title="${title}" aria-label="${title}">${icon(symbol)}</button>`;
+  function soundFX(kind) {
+    if(!sound) return;
+    try {
+      audio ??= new AudioContext();
+      if(audio.state==='suspended') audio.resume();
+      const long=kind==='hit'||kind==='play', duration=long?.22:.085;
+      const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*duration),audio.sampleRate);
+      const samples=buffer.getChannelData(0);
+      for(let i=0;i<samples.length;i++) samples[i]=(Math.random()*2-1)*Math.pow(1-i/samples.length,3);
+      const src=audio.createBufferSource(), gain=audio.createGain(), filter=audio.createBiquadFilter();
+      src.buffer=buffer;filter.type='lowpass';filter.frequency.value=kind==='hit'?470:kind==='play'?1700:2500;
+      gain.gain.value=kind==='hit'?.65:long?.17:.09;
+      src.connect(filter).connect(gain).connect(audio.destination);src.start();
+    } catch { sound=false; }
+  }
+  function showNotice(message) {
+    const n=$('#notice');
+    n.textContent=message;
+    n.classList.add('on');
+    clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>n.classList.remove('on'),1900);
+  }
+  function topbar(){
+    $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
+      <nav aria-label="Game controls">
+      ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
+        <button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`:''}
+      <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
+      ${utility('sound',sound?'volume':'mute',sound?'Mute game sounds':'Turn on game sounds')}
+      ${document.fullscreenEnabled?utility('full',document.fullscreenElement?'exitfull':'full',document.fullscreenElement?'Exit full screen':'Full screen'):''}
+      ${g?utility('leave','flag','Leave battle'):''}</nav>`;
+  }
+  function title(small,big){
+    return `<div class="heading"><div class="eyebrow"><i></i>${small}<i></i></div><h1>${big}</h1></div>`;
+  }
+  function renderMenu() {
+    clearTimeout(botTimer);
+    busy=false;g=null;selected=null;previousCard=null;
+    document.body.className='lobby';topbar();
+    stage.innerHTML=`<section class="lobby-inner">
+      ${title('October 2016','Choose Your Deck')}
+      <div class="decks" role="group" aria-label="Your deck">
+        ${keys.map(k=>{
+          const d=decks[k];
+          return `<div class="deck ${k===picked?'chosen':''}" style="${setTheme(k)}" data-deck="${k}">
+          <button class="hero-card" data-action="pick" data-key="${k}" aria-pressed="${k===picked}" aria-label="${d.name}. ${d.tip}">
+            <span class="inner">${portrait(k)}<span class="mist"></span>
+              <span class="deck-title"><span class="badge-row"><i></i><b>${icon(d.icon)}</b><i></i></span>
+                <strong>${d.name}</strong><span class="tagline">${d.tagline}</span>
+              </span>
+            </span>
+            ${corners}
+            <span class="check">${icon('tick')}</span>
+          </button>
+          <button class="inspect" data-action="list" data-key="${k}" aria-label="View ${d.name} cards">${icon('cards')} View deck</button>
+        </div>`;
+        }).join('')}
+      </div>
+      <div class="setup">
+        <button class="opponent" data-action="rivals">
+          <span>Opponent</span>${icon(rival==='random'?'dice':decks[rival].icon)}
+          <strong>${rival==='random'?'Random':decks[rival].name}</strong>${icon('down')}
+        </button>
+        <div class="cta">${ornament}<button class="primary" data-action="start">${icon('battle')}Battle</button>${ornament}</div>
+      </div>
+    </section>
+    ${location.protocol.startsWith('http')?`<button class="savegame text-btn" data-action="download">${icon('download')}<span>Offline game</span></button>`:''}`;
+  }
+  function openPanel(kind,title,html,cl=''){
+    peek.hidden=true;modalKind=kind;
+    modal.className=cl;
+    modal.innerHTML=`<div class="window">${corners}${utility('close','close','Close','close')}
+      <h2 id="modal-heading">${title}</h2>${html}</div>`;
+    if(!modal.open) modal.showModal();
+    modal.scrollTop=0;
+  }
+  function dismiss(){
+    modal.close();modalKind='';
+    if(g?.phase==='play' && g.active===1 && !busy) planBot();
+  }
+  function chooseRival(){
+    openPanel('rivals','Choose Opponent',`<p>You will play against the computer.</p>
+      <div class="rival-list">${['random',...keys].map(k=>`<button data-action="set-rival" data-key="${k}" class="${rival===k?'current':''}">
+        <span class="mini">${k==='random'?icon('dice'):portrait(k)}</span>${k==='random'?'Random opponent':decks[k].name}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
+  }
+  function help(){
+    openPanel('help','How to Play',`<div class="rules">
+      <h3>Bring your rival to 0 health</h3>
+      <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and First Light for temporary mana.</p>
+      <h3>Play the glowing cards</h3>
+      <p>Click a card to play it. For a targeted card, click a highlighted enemy next. Click again or press Escape to cancel targeting. Right-click a card to inspect it.</p>
+      <h3>Spend your mana</h3>
+      <p>You gain one more crystal each turn, up to 10. Your hero power costs 2. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
+      <h3>Attack with your units</h3>
+      <p>Pick a ready ally, then click an enemy unit or the enemy portrait. Both units deal damage at once. Each side has six spaces.</p>
+      <p><b>Guard</b> units must be attacked first. Spells ignore them. <b>Swift</b> units can attack right away. The others wait one turn. <b>Traps</b> stay hidden until triggered.</p>
+      <h3>Think ahead</h3>
+      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. The Warrior’s Sun Citadel permanently doubles Fortify and refreshes it immediately.</p>
+      </div><button class="primary small" data-action="close">Got it</button>`);
+  }
+  function showList(k,remaining=false){
+    const d=decks[k],list=remaining?g.players[0].deck.map(c=>c.key):d.list;
+    const items=[...new Set(list)].sort((a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name));
+    openPanel('list',d.name,`<div class="collection" style="${setTheme(k)}">
+      <p>${remaining?'Cards left to draw. Order is hidden.':d.tip}</p>
+      <div class="summary">${icon(d.icon)} <b>${d.power}</b> · ${d.ability} <span>${list.length} cards</span></div>
+      <div class="list-grid">${items.map(key=>{
+        const c=cards[key];
+        return `<button data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}">
+          <span class="tile-wrap">${tile(c.art)}</span><b class="cost">${c.cost}</b><span>${c.name}<small>${c.type}${c.atk?' · '+c.atk+'/'+c.hp:''}</small></span><i>×${list.filter(n=>n===key).length}</i></button>`;
+      }).join('') || '<p>Your next draw causes fatigue.</p>'}</div>
+      ${!g?`<button class="primary small" data-action="choose" data-key="${k}">${picked===k?'Done':'Select deck'}</button>`:''}
+    </div>`,'wide');
+  }
+  function cardFace(key,price=cards[key].cost) {
+    const d=cards[key];
+    return `<span class="card-face" style="${setTheme(d.deck||'shaman')}">
+      <span class="card-image">${tile(d.art)}</span>
+      <span class="cost ${price<d.cost?'less':''}">${price}</span>
+      <strong>${d.name}</strong><span class="effect">${d.text||' '}</span>
+      <span class="kind">${d.type}</span>
+      ${d.type==='Unit'?`<b class="stat atk" title="Attack">${d.atk}</b><b class="stat life" title="Health">${d.hp}</b>`:''}
+    </span>`;
+  }
+  function detail(key,back,left){
+    const c=cards[key];
+    openPanel('detail',c.name,`<div class="detail">${cardFace(key)}</div>${back?`<button class="text-btn" data-action="list" data-key="${back}" data-left="${left}">${icon('back')} Back to deck</button>`:''}`,'narrow');
+  }
+  function begin(){
+    clearTimeout(botTimer);busy=false;selected=null;discards=new Set();previousCard=null;
+    const enemy=rival==='random'?keys[Math.floor(Math.random()*keys.length)]:rival;
+    g=R.create(picked,enemy);
+    document.body.className='opening';
+    topbar();
+    stage.innerHTML=`<section class="opening-inner">
+      ${title('Facing '+decks[enemy].name,'Opening Hand')}
+      <p>Choose any cards to swap. <strong>${g.first===0?'You go first.':'You go second and get First Light.'}</strong></p>
+      <div class="opening-cards">${g.players[0].hand.map(c=>`<button data-action="swap" class="opening-card" data-id="${c.id}" aria-pressed="false">
+        ${cardFace(c.key)}<span class="swap-cover">${icon('replay')} Swap</span></button>`).join('')}</div>
+      <div class="cta">${ornament}<button class="primary" data-action="confirm">Keep all</button>${ornament}</div>
+    </section>`;
+  }
+  function toggleSwap(el,id) {
+    if(discards.has(id)) discards.delete(id);else discards.add(id);
+    el.setAttribute('aria-pressed',discards.has(id));
+    $('[data-action="confirm"]').textContent=discards.size?'Swap '+discards.size:'Keep all';
+  }
+  function logView(){
+    const items=g.history.slice().reverse();
+    openPanel('log','Battle History',`<div class="history">${items.map(row=>`<div>
+      <small>${row.turn}</small><b class="${row.side?'red':'aqua'}">${label(row.side)}</b>
+      <span>${row.msg}</span>${row.key?`<span class="tile-wrap">${tile(cards[row.key].art)}</span>`:''}</div>`).join('') || '<p>Play a card to start your battle history.</p>'}</div>`);
+  }
+  function manaDisplay(p) {
+    return `<div class="mana" aria-label="${p.mana} available mana, ${p.maxMana} maximum">
+      <span class="crystals">${Array.from({length:Math.max(p.maxMana,p.mana)},(_,i)=>`<i class="${i<p.mana?'lit':i>=p.maxMana-p.locked?'locked':''}"></i>`).join('')}</span>
+      <span>${icon('drop')} <b>${p.mana}</b><small>/${p.maxMana}</small></span>
+      ${p.nextLock?`<em>−${p.nextLock} next turn</em>`:''}
+      </div>`;
+  }
+  function deckCount(p){
+    return `<button data-action="${p.id?'enemy-deck':'remaining'}" class="pile" title="${p.deck.length} cards left${p.id?'':' · View remaining cards'}">${icon('cards')}${p.deck.length}${p.fatigue?`<small>−${p.fatigue+1}</small>`:''}</button>`;
+  }
+  function valid(id){return selected?.options.some(a=>a.target===id)?'target':'';}
+  function portraitRow(p){
+    const d=decks[p.k], power=R.power(p), them=p.id===1;
+    const glow=!them && moves.some(a=>a.type==='power');
+    return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''}" style="${setTheme(p.k)}">
+      <div class="fighter-left">
+      ${them?`<div class="backs" title="${p.hand.length} cards in hand">${p.hand.map(()=>'<i></i>').join('')}<small>${p.hand.length}</small></div>`:''}
+      ${deckCount(p)}
+      <div class="who"><small>${them?'Opponent':'You'}</small><strong>${d.name}</strong></div>
+      </div>
+      <div class="hero-anchor">
+        <button class="hero ${valid(p.id)}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${d.name}, ${p.hp} health, ${p.armor} armor">
+          ${portrait(p.k)}
+          <span class="health">${icon('heart')}<strong>${Math.max(0,p.hp)}</strong></span>
+          ${p.armor?`<span class="armor">${icon('shield')}<strong>${p.armor}</strong></span>`:''}
+        </button>
+        <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Hidden trap':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
+      </div>
+      <div class="fighter-right">
+        <button class="power ${glow?'ready':''} ${selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
+          <span class="power-medal">${icon(d.icon)}<b class="cost">2</b></span>
+          <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small></span>
+        </button>
+        ${manaDisplay(p)}
+      </div>
+    </div>`;
+  }
+  function fieldRow(p) {
+    const them=!!p.id;
+    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} units">
+      ${p.board.map(u=>{
+        const c=cards[u.key];
+        const ready=!them && g.active===0 && u.ready && g.phase==='play';
+        return `<button class="unit ${ready?'ready':''} ${c.guard?'guard':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${u.atk} attack, ${u.hp} health. ${c.text}">
+          <span class="unit-frame">${tile(c.art)}</span>
+          <span class="unit-tag">${c.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':''}</span>
+          <b class="stat atk ${u.atk>c.atk?'buffed':''}">${u.atk}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${u.hp}</b>
+        </button>`;
+      }).join('')}
+    </div>`;
+  }
+  function hand(p) {
+    return `<div id="hand" class="hand" style="--count:${Math.max(p.hand.length,1)}">
+      ${p.hand.map((c,i)=>{
+        const ready=moves.some(a=>a.type==='play' && a.id===c.id);
+        const price=R.cost(p,c.key);
+        return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${cards[c.key].text}">${cardFace(c.key,price)}</button>`;
+      }).join('')||'<span class="empty-hand">Your hand is empty</span>'}
+    </div>`;
+  }
+  function instruction(){
+    if(g.phase==='over') return 'Battle ended';
+    if(g.active===1) return 'Opponent’s turn';
+    if(selected?.type==='hit') return g.players[1].board.some(u=>cards[u.key].guard)?'Attack a Guard first':'Choose a unit or the enemy hero';
+    if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy unit';
+    if(moves.length===1) return 'No moves left';
+    if(g.turn<=4) return 'Play a glowing card or use your power';
+    return 'Your turn';
+  }
+  function board(){
+    peek.hidden=true;
+    const scroll=$('#hand')?.scrollLeft || 0;
+    moves=g.active===0?R.legal(g):[];
+    const [p,q]=g.players, canEnd=g.active===0 && g.phase==='play' && !busy;
+    const last=g.history.slice(-4).reverse();
+    const latest=previousCard;
+    stage.innerHTML=`<section class="battle">
+      ${portraitRow(q)}
+      <div class="field">${corners}
+        <div class="sigil"><i></i><b></b></div>
+        <div class="lanes">
+          ${fieldRow(q)}
+          <div class="divider"><span>${instruction()}</span>${selected?`<button class="cancel" data-action="cancel" title="Cancel">${icon('close')}</button>`:''}</div>
+          ${fieldRow(p)}
+        </div>
+        <div class="side-log">
+          <button data-action="log" class="turn-count">Turn ${g.turn}</button>
+          ${last.map(e=>`<button class="record ${e.side?'foe':'ally'}" data-action="${e.key?'detail':'log'}" ${e.key?`data-key="${e.key}" data-look="${e.key}"`:''} aria-label="${label(e.side)}. ${e.msg}">
+            ${e.key?tile(cards[e.key].art):icon(e.hidden?'trap':decks[g.players[e.side].k].icon)}
+          </button>`).join('')}
+        </div>
+        <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Rival’s Turn'}${canEnd?icon('next'):''}</button>
+          ${canEnd && p.board.some(u=>u.ready)?'<small>Units ready</small>':''}
+        </div>
+      </div>
+      ${portraitRow(p)}
+      ${hand(p)}
+      <div class="last-action">${latest?`<span>${latest}</span>`:''}</div>
+    </section>`;
+    if(scroll) $('#hand').scrollLeft=scroll;
+    $('#announce').textContent='Turn '+g.turn+'. '+instruction()+(latest?' · '+latest:'');
+  }
+  function effects() {
+    const seen=new Set();
+    for(const ev of g.events) {
+      const el=$('[data-entity="'+ev.id+'"]');
+      if(!el) continue;
+      if(ev.type==='enter' || ev.type==='upgrade') el.classList.add('summoned');
+      if(ev.type==='hp' || ev.type==='armor') {
+        const tag=document.createElement('span');
+        tag.className='float '+(ev.type==='armor'?'blue':ev.n<0?'negative':'positive')+(seen.has(ev.id)?' alt':'');
+        tag.textContent=(ev.n>0?'+':'')+ev.n;
+        el.append(tag);seen.add(ev.id);setTimeout(()=>tag.remove(),1000);
+        if(ev.n<0) el.classList.add('hit');
+      }
+    }
+  }
+  function planBot(){
+    clearTimeout(botTimer);
+    if(modal.open || g?.phase!=='play' || g.active!==1 || busy) return;
+    botTimer=setTimeout(()=>{
+      if(g?.phase!=='play' || g.active!==1 || modal.open) return;
+      doMove(CWBot.choose(g));
+    },fast?230:720);
+  }
+  function finishScreen(){
+    const won=g.winner===0, tied=g.winner===-1;
+    const rematchText='Rematch';
+    const heading=tied?'Draw':won?'Victory':'Defeat';
+    const winDeck=g.players[tied?0:g.winner].k;
+    openPanel('finish',heading,`<div class="victor" style="${setTheme(winDeck)}">${portrait(winDeck)}</div>
+      <p>${tied?'Both heroes fell.':won?'You defeated '+decks[g.players[1].k].name+'.':decks[g.players[1].k].name+' won this battle.'}</p>
+      <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
+      <button class="primary small" data-action="rematch">${icon('replay')}${rematchText}</button>
+      <button class="text-btn" data-action="menu">Choose deck</button>`,'narrow outcome');
+  }
+  function afterMove(){
+    busy=false;selected=null;board();effects();
+    if(g.phase==='over') finishScreen();else planBot();
+  }
+  function doMove(a){
+    if(busy || modal.open || g?.phase!=='play') return;
+    if(!a || !R.legal(g).some(m=>m.id===a.id && m.type===a.type && m.target===a.target)) return;
+    peek.hidden=true;
+    const actor=g.active;
+    busy=true;
+    const run=()=>{
+      const before=g.history.at(-1);
+      const played=a.type==='play'?g.players[actor].hand.find(c=>c.id===a.id):null;
+      if(!R.act(g,a)){busy=false;return;}
+      soundFX(a.type);
+      if(g.history.at(-1)!==before) {
+        const row=g.history.at(-1);
+        previousCard=label(row.side)+' · '+row.msg;
+      } else if(a.type==='end') previousCard=null;
+      afterMove();
+      if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over'){
+        const popup=document.createElement('div');popup.className='cpu-card';
+        popup.innerHTML=cardFace(played.key);stage.append(popup);
+      }
+    };
+    if(a.type==='hit' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const el=$('[data-entity="'+a.id+'"]'), to=$('[data-entity="'+a.target+'"]');
+      if(el && to && el.animate) {
+        const n=el.getBoundingClientRect(),m=to.getBoundingClientRect();
+        el.style.zIndex='15';
+        el.animate([{transform:'translate(0,0)'},{transform:'translate('+(m.left-n.left)*.8+'px,'+(m.top-n.top)*.8+'px) scale(1.09)'},{transform:'translate(0,0)'}],{duration:fast?125:230,easing:'ease-in-out'});
+        setTimeout(run,fast?112:215);return;
+      }
+    }
+    run();
+  }
+  function prepare(type,id){
+    const p=g.players[0], q=g.players[1], card=p.hand.find(c=>c.id===id);
+    if(selected?.type===type && selected.id===id){selected=null;board();return;}
+    const options=moves.filter(m=>m.type===type && m.id===id);
+    if(!options.length){
+      if(card) return showNotice(R.blocked(p,q,card.key));
+      if(type==='power') return showNotice(p.powerUsed?'Power already used.':p.mana<2?'You need 2 mana.':'Your field is full.');
+      return showNotice('This unit must wait until your next turn.');
+    }
+    if(options[0].target===undefined) return doMove(options[0]);
+    selected={type,id,options};board();
+  }
+  function target(id){
+    const move=selected?.options.find(m=>m.target===id);
+    if(move) doMove(move);
+    else showNotice(selected?'Choose a highlighted target.':'Choose an attacker or a card first.');
+  }
+  function activate(key){
+    picked=key;
+    for(const el of document.querySelectorAll('.deck')){
+      const on=el.dataset.deck===key;
+      el.classList.toggle('chosen',on);
+      el.querySelector('.hero-card').setAttribute('aria-pressed',String(on));
+    }
+  }
+  function showPreview(button) {
+    if(modal.open || busy || selected || compact() || !button) return;
+    if(button.dataset.look) {
+      const key=button.dataset.look;
+      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost);
+    } else if(button.dataset.hint) {
+      peek.innerHTML='<span class="hint">'+button.dataset.hint+'</span>';
+    } else return;
+    peek.hidden=false;
+    const rect=button.getBoundingClientRect(),width=peek.offsetWidth,height=peek.offsetHeight;
+    let x=rect.right+15,y=rect.top+(rect.height-height)/2;
+    if(button.classList.contains('hand-card')){
+      x=rect.left+(rect.width-width)/2;
+      y=rect.top-height-8;
+    } else if(x+width>innerWidth-5) x=rect.left-width-15;
+    peek.style.left=Math.max(7,Math.min(innerWidth-width-7,x))+'px';
+    peek.style.top=Math.max(7,Math.min(innerHeight-height-7,y))+'px';
+  }
+  async function download(){
+    try{
+      const response=await fetch(location.pathname);
+      if(!response.ok) throw Error();
+      const link=document.createElement('a');
+      link.download='CWMeta.html';link.href=URL.createObjectURL(await response.blob());
+      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    }catch{showNotice('Check your connection and try again.');}
+  }
+  function leave() {
+    if(g.phase==='over'){renderMenu();return;}
+    openPanel('leave','Leave Battle?',`<p>This game will end and your hand will be lost.</p>
+      <button class="primary small" data-action="close">Keep playing</button>
+      <button class="text-btn" data-action="menu">Leave battle</button>`,'narrow');
+  }
+  function route(b){
+    const {action,key,left}=b.dataset, id=Number(b.dataset.id);
+    if(busy && !['sound','full','speed'].includes(action)) return;
+    peek.hidden=true;
+    if(action!=='sound') soundFX('click');
+    switch(action){
+      case 'pick': activate(key);break;
+      case 'list': showList(key,left==='1');break;
+      case 'choose': dismiss();activate(key);break;
+      case 'rivals': chooseRival();break;
+      case 'set-rival': rival=key;dismiss();renderMenu();break;
+      case 'detail':detail(key,b.dataset.return,left);break;
+      case 'start':begin();break;
+      case 'swap':toggleSwap(b,id);break;
+      case 'confirm':
+        R.exchange(g,[[...discards],CWBot.opening(g.players[1])]);
+        document.body.className='playing';afterMove();break;
+      case 'log':logView();break;
+      case 'leave':leave();break;
+      case 'menu':dismiss();renderMenu();break;
+      case 'rematch':{
+        const saved=rival;rival=g.players[1].k;dismiss();begin();rival=saved;break;
+      }
+      case 'remaining':showList(picked,true);break;
+      case 'enemy-deck':showNotice(g.players[1].deck.length+' cards left in the enemy deck.');break;
+      case 'hidden':showNotice('A hidden trap. It will reveal itself when triggered.');break;
+      case 'close':dismiss();break;
+      case 'help':help();break;
+      case 'sound':sound=!sound;soundFX('click');topbar();break;
+      case 'speed':fast=!fast;topbar();planBot();break;
+      case 'full':
+        (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
+          .catch(()=>showNotice('Full screen is unavailable here.'));break;
+      case 'download':download();break;
+      default:{
+        if(g?.phase!=='play') return;
+        if(action==='power' && id===1) return showNotice(R.power(g.players[1]).text);
+        if(g.active!==0) return showNotice('Wait for your turn.');
+        if(action==='cancel') {selected=null;board();}
+        if(action==='end') doMove({type:'end'});
+        if(action==='play'){
+          const options=moves.filter(m=>m.id===id && m.type==='play');
+          if(compact() && !b.dataset.confirm){
+            openPanel('tap',cards[key].name,`<div class="detail">${cardFace(key,R.cost(g.players[0],key))}</div>
+            ${options.length?`<button class="primary small" data-action="play" data-confirm="yes" data-id="${id}" data-key="${key}">${options[0].target===undefined?'Play card':'Choose target'}</button>`:`<p>${R.blocked(g.players[0],g.players[1],key)}</p>`}`,'narrow');
+          } else {
+            if(modal.open) dismiss();
+            prepare('play',id);
+          }
+        }
+        if(action==='power') prepare('power');
+        if(action==='hero'){
+          if(id===1) target(id);
+          else showNotice('Your hero has '+g.players[0].hp+' health and '+g.players[0].armor+' armor.');
+        }
+        if(action==='unit'){
+          if(g.players[0].board.some(u=>u.id===id)) prepare('hit',id);
+          else if(!selected && compact()) detail(b.dataset.look);
+          else target(id);
+        }
+      }
+    }
+  }
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(b && !b.disabled) route(b);
+    else if(e.target===modal && modalKind!=='finish') dismiss();
+    else if(selected && !busy && !modal.open) { selected=null;board(); }
+  });
+  document.addEventListener('contextmenu',e=>{
+    const el=e.target.closest('[data-look]');
+    if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look);}
+  });
+  document.addEventListener('pointerover',e=>{
+    const button=e.target.closest('[data-look],[data-hint]');
+    if(button && !button.contains(e.relatedTarget)) showPreview(button);
+  });
+  document.addEventListener('pointerout',e=>{
+    const button=e.target.closest('[data-look],[data-hint]');
+    if(button && !button.contains(e.relatedTarget)) peek.hidden=true;
+  });
+  document.addEventListener('keydown',e=>{
+    if(modal.open || busy) return;
+    if(e.key==='Escape' && selected) {selected=null;board();}
+    if(e.key==='Escape') peek.hidden=true;
+  });
+  document.addEventListener('fullscreenchange',topbar);
+  modal.addEventListener('cancel',e=>{e.preventDefault();if(modalKind!=='finish') dismiss();});
+  window.addEventListener('blur',()=>peek.hidden=true);
+  window.addEventListener('resize',()=>peek.hidden=true);
+  $('#sparks').innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*47)%100}%;top:${(i*31)%96+4}%;animation-delay:-${i%11}s;animation-duration:${6+i%8}s"></i>`).join('');
+  renderMenu();
+  if(location.protocol.startsWith('http') && new URLSearchParams(location.search).has('download')) download();
+})();

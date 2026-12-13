@@ -1,0 +1,87 @@
+// Optional end-to-end check. Requires Playwright and local Chrome.
+// Run node tests/browser.cjs [remote-url] from the repository root.
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const {resolve}=require('node:path');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const remote=process.argv[2];
+const url=remote || pathToFileURL(resolve('docs/index.html')).href;
+const offline=url.startsWith('file:');
+const images=process.env.CW_SHOTS;
+if(images) fs.mkdirSync(images,{recursive:true});
+async function play(browser,k,opp,width,height){
+ const ctx=await browser.newContext({offline,viewport:{width,height},hasTouch:width<761});
+ const pg=await ctx.newPage();
+ pg.setDefaultTimeout(4500);
+ const errors=[];
+ pg.on('pageerror',e=>errors.push(e.message));
+ pg.on('requestfailed',r=>errors.push(r.url().slice(0,100)));
+ const click=sel=>pg.locator(sel).first().click();
+ const move=()=>pg.mouse.move(4,4);
+ const available=async sel=>(await pg.locator(sel).count())>0;
+ const action=act=>click('[data-action="'+act+'"]');
+ const shot=async n=>{if(images){await move();await pg.waitForTimeout(300);await pg.screenshot({path:images+'/'+k+'-'+n+'.jpg',quality:90});}};
+ try {
+  await pg.goto(url,{waitUntil:'load',timeout:30000});
+  await action('sound');
+  await click('[data-action="pick"][data-key="'+k+'"]');
+  await click('[data-action="list"][data-key="'+k+'"]');
+  assert.equal(await pg.locator('.list-grid button').count(),16);
+  await click('.list-grid button');
+  await click('dialog [data-action="list"]');await action('choose');
+  await action('rivals');await click('[data-action="set-rival"][data-key="'+opp+'"]');
+  await action('start');await action('swap');await shot('start');
+  assert.equal(await pg.locator('[data-action="confirm"]').innerText(),'Swap 1');
+  await action('speed');await action('confirm');
+  let i=0,steps=0,attacks=0,turns=0,upgrade=false,shown=false;
+  while(++i<=360) {
+    await pg.waitForSelector('dialog.outcome[open],.end-turn:not([disabled])',{timeout:14000});
+    if(await available('.outcome[open]')) break;
+    if(!steps){await action('remaining');await action('close');await action('log');await action('close');}
+    if(!shown && (await pg.locator('.unit').count())>=3){
+      shown=true;await shot('board');
+    }
+    let before=await pg.locator('.battle').elementHandle();
+    let command=await pg.evaluate(()=>{
+      if(document.querySelector('.playable[data-key=citadel]'))return '.playable[data-key=citadel]';
+      if(document.querySelector('.lower .unit.ready'))return '.lower .unit.ready';
+      const playable=[...document.querySelectorAll('.playable')].sort((a,b)=>Number(b.dataset.price)-Number(a.dataset.price));
+      if(playable.length)return '.playable[data-id="'+playable[0].dataset.id+'"]';
+      if(document.querySelector('.self .power.ready'))return '.self .power.ready';
+      return '.end-turn';
+    });
+    if(command==='.end-turn') turns++;
+    if(command.includes('citadel'))upgrade=true;
+    if(command.includes('unit'))attacks++;
+    await click(command);
+    if(await available('dialog[open] [data-confirm]')) await click('dialog[open] [data-confirm]');
+    if(await available('.target')){
+      await before.dispose();before=await pg.locator('.battle').elementHandle();
+      await click((await available('.hero.target'))?'.hero.target':'.unit.target');
+    }
+    await pg.waitForFunction(el=>!el.isConnected,before,{timeout:3500});
+    await before.dispose();steps++;
+  }
+  assert.ok(i<360);
+  assert.ok(turns>1);
+  assert.equal(errors.length,0,errors.join(', '));
+  console.log({k,opp,width,turns,steps,attacks,upgrade,result:await pg.locator('dialog h2').textContent(),errors});
+  await shot('end');
+  await action('rematch');
+  await pg.waitForSelector('.opening-card');
+  await action('leave');await action('menu');
+  assert.equal(await pg.locator('.deck').count(),4);
+ } catch(e) {console.error(k,'page errors',errors);await shot('error');throw e;}
+ finally{await ctx.close();}
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {
+    const matches=[['warrior','shaman',1366,768],['druid','warrior',1440,900],
+      ['shaman','hunter',390,844],['hunter','druid',1280,720]];
+    const results=await Promise.allSettled(matches.map(args=>play(browser,...args)));
+    const fails=results.filter(s=>s.status==='rejected');
+    if(fails.length) throw new AggregateError(fails.map(s=>s.reason),'failed browser tests');
+  } finally {await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
