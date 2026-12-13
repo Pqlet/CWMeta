@@ -82,3 +82,79 @@ Top row left to right: (1) a ferocious wild boar and a hawk together in a pine g
 Second row: (1) ornate curved bow with eagle feather decoration on a mossy log, (2) glittering blue frost crystals erupting from a circular glyph on a forest floor, (3) a pair of magnificent brown hunting dogs with leather collars, (4) an eerie wolf with spiders and cobwebs around its fur.
 Third row: (1) wolf pack charging out of the trees in an emerald blur, (2) friendly grey-haired grandmother with a red shawl and a wolf shaped shadow looming on the garden wall, (3) golden arrow racing through a sunlit glade, (4) proud roaring wild lion with a giant golden mane and a sunny savanna beyond.
 Bottom row: (1) glowing golden padlock on a mysterious emerald chest, (2) three coiled green snakes emerging from leaves, (3) radiant green streak hitting a wooden archery target, (4) glowing golden animal paw prints on a leafy forest path. The FINAL result is a clean FOUR by FOUR grid of 16 equal-sized different artworks. No gaps, text or frames.
+
+## Minion portraits
+
+These three character sheets were drawn with the built-in ImageGen tool and encoded as WebP. Individual portraits are shown in the gallery, hand, field, history and card detail. The 47 minion records each have their own tile. The last ornament is unused.
+
+### vanguard.webp
+
+Create ONE square image, an atlas for an original fantasy strategy card game. EXACTLY sixteen distinct CHARACTER PORTRAITS. Lay out a seamless strict 4 columns by 4 rows grid of 16 equal squares, hard cuts exactly at 25%, 50%, 75%. Edge-to-edge full bleed tiles touching each other. No borders, no outlines separating tiles, no padding, no dividers, no numbers, no text, no letters, no symbols or logos. This is a regular texture atlas. A single vivid face or creature is clearly visible at the center of each square, NOT a landscape or emblem. Each face and especially eyes centered at the mid-height of its own tile, with colorful silhouettes and clear facial expression, framed for cropping into a circular close-up. The head and shoulders fill almost the whole square, with a bit of room around it. Distinct background colors per portrait. Polished hand-painted fantasy gouache illustrations with stylized expressive anatomy and vibrant contrast, striking rim light and clean brush strokes, rich shadows and catching glints, big simple forms readable even at 50 pixels. All subjects entirely new original designs, no existing characters or franchise likenesses. Only adult humanoids, outfitted in ornate fantasy clothing. Each numbered item below describes the single character in its tile. Read across each row left to right. Never draw the numbers or titles.
+ROW 1
+1. a grinning dark-skinned burly human scholar with a windswept copper beard braided with green glass, no hat, a turquoise scarf, warm sunset behind
+2. curious teal amphibian sea creature with fluffy crimson external gills and huge luminous amber eyes, peering out of the deep
+3. commanding elderly volcanic monarch with obsidian skin, short pure white beard and green crystalline crown, glow of a furnace
+4. fierce adult woman knight of dawn, warm deep brown skin, natural short silver curls, a white and gold winged gorget with a bright heart gem, confident and smiling, radiant golden sunrise behind
+ROW 2
+5. furious undead ghoul snarling, long bony face, ragged grey hair, luminous chartreuse eyes, ashen greenish skin, claws in silhouette, eerie green fog
+6. violet-haired human illusionist woman in a sparkling purple domino mask and high collar, lavender illusion echoes behind her
+7. golden masked adult rider dressed in pearl white armor with a bright blue plume, leaning closely over a noble white horse whose head fills the lower quarter of the portrait
+8. bright blue sapphire drake with curled ivory horns, yellow slit eyes, broad snout, lit by summer sunlight
+ROW 3
+9. undead mage with ivory skull, a red cowl trimmed with brass teeth, two bright crimson lights for eyes, deep garnet magic
+10. a living anthropomorphic red wooden fire totem character, expressive angular face with orange eyes and tongue of flame in a laughing mouth, fire mane
+11. a small excited mole-like sorcerer with rounded ears, tan fur, stone crystal headband and blue glowing crystal, underground
+12. a living anthropomorphic ocean totem character with a rounded jade face, ornate carved eye spirals, flowing aqua waterfall beard and turquoise light
+ROW 4
+13. powerful volcanic elemental with face made of vivid cracked lava surrounded by jagged black glass horns, white-hot eyes, smoke, dramatic red glow
+14. enormous dark indigo abyssal squid-like beast with one large central luminous green eye and writhing purple tentacles, horror of the deep sea
+15. a noble bulky armored antelope champion with swept black horns, brown fur, streaming yellow scarf and bronze pauldrons, sunlit mountains
+16. a giant friendly constructed stone creature with a square sandstone head, wide jaw, engraved teal shapes and sparkling blue eyes, moss and vines
+
+### grove.webp
+
+Create ONE square image, an atlas for an original fantasy strategy card game. EXACTLY sixteen distinct CHARACTER PORTRAITS. Lay out a seamless strict 4 columns by 4 rows grid of 16 equal squares, hard cuts exactly at 25%, 50%, 75%. Edge-to-edge full bleed tiles touching each other. No borders, no outlines separating tiles, no padding, no dividers, no numbers, no text, no letters, no symbols or logos. This is a regular texture atlas. A single vivid face or creature is clearly visible at the center of each square, NOT a landscape or emblem. Each face and especially eyes centered at the mid-height of its own tile, with colorful silhouettes and clear facial expression, framed for cropping into a circular close-up. The head and shoulders fill almost the whole square, with a bit of room around it. Distinct background colors per portrait. Polished hand-painted fantasy gouache illustrations with stylized expressive anatomy and vibrant contrast, striking rim light and clean brush strokes, rich shadows and catching glints, big simple forms readable even at 50 pixels. All subjects entirely new original designs, no existing characters or franchise likenesses. Only adult humanoids, outfitted in ornate fantasy clothing. Each numbered item below describes the single character in its tile. Read across each row left to right. Never draw the numbers or titles.
+ROW 1
+1. furious cave brute with a huge pale nose, angular jutting teeth, scraggly red hair, ochre rocky cavern background
+2. wise living walking oak giant with warm glowing eyes, solemn bark face with heavy wooden eyebrows, deep green leaf beard in a forest
+3. giant humanoid made from faceted floating purple crystals, dark hollow face with two blinding white eyes, starlight
+4. an adult dark-haired forest mystic man with a leaf-shaped silver crown, short dark goatee, emerald and russet robes, amber sun disk behind
+ROW 2
+5. a cheerful olive green goblin auctioneer with round glasses and a gold-trimmed red velvet hat, exuberant open mouth, bright coins behind
+6. an ancient star dragon, long silver face with a mane of ultraviolet starlight and slender dark crystalline antlers, turquoise nebula storm
+7. a mossy swamp guardian creature with the face of a green frog, a spotted red mushroom cap, draped with ferns, yellow fireflies
+8. an adult ghostly scout woman with cropped jet black hair, silver eyes, a worn sea-green hood, a teal scarf and an ethereal mist trail, full view of her face
+ROW 3
+9. a theatrical impresario with a pencil mustache, expressive eyebrows, plum velvet tailcoat, striped black top hat, surrounded by red stage curtains
+10. adult woman tracker wearing a deep forest green hood with a copper leaf brooch, warm brown face, auburn ponytail, focused gaze, forest light
+11. a laughing grey-haired broad-shouldered huntsman in a brown fur coat nuzzled by a white spotted hunting hound, orange autumn glow
+12. a grey WOLF with snarling muzzle, amber eyes, wisps of silvery spiderweb caught in its fur, pine woods behind, clearly a wolf
+ROW 4
+13. kind elderly human grandmother with grey hair in a neat bun, bright spectacles, flower-patterned bonnet, friendly smile and a red shawl, warm cottage lights
+14. enormous golden savannah lion with a magnificent flowing mane, roaring, sunlit amber grassland
+15. a mysterious adult masked woman in a wine-red cowl, hazel eyes, one finger to her lips shushing a secret, mysterious gold glow
+16. EXCLUSIVELY a black and hot orange striped SPIDER, close-up of round spider body, cluster of shiny little eyes and eight distinctly spread jointed legs on an icy white web against a blue background. NO FUR, NO WOLF or other animal in this square
+
+### companions.webp
+
+Create ONE square image, an atlas for an original fantasy strategy card game. EXACTLY sixteen distinct CHARACTER PORTRAITS. Lay out a seamless strict 4 columns by 4 rows grid of 16 equal squares, hard cuts exactly at 25%, 50%, 75%. Edge-to-edge full bleed tiles touching each other. No borders, no outlines separating tiles, no padding, no dividers, no numbers, no text, no letters, no symbols or logos. This is a regular texture atlas. A single vivid face or creature is clearly visible at the center of each square, NOT a landscape or emblem. Each face and especially eyes centered at the mid-height of its own tile, with colorful silhouettes and clear facial expression, framed for cropping into a circular close-up. The head and shoulders fill almost the whole square, with a bit of room around it. Distinct background colors per portrait. Polished hand-painted fantasy gouache illustrations with stylized expressive anatomy and vibrant contrast, striking rim light and clean brush strokes, rich shadows and catching glints, big simple forms readable even at 50 pixels. All subjects entirely new original designs, no existing characters or franchise likenesses. Only adult humanoids, outfitted in ornate fantasy clothing. Each numbered item below describes the single character in its tile. Read across each row left to right. Never draw the numbers or titles.
+ROW 1
+1. a huge wild brown grizzly bear roaring, head and shoulders in a mossy mountain stream with a leap of clear water
+2. a stocky russet wild boar with a pink snout, arched ivory tusks and swept bristles charging through wheat
+3. a regal tawny eagle-lion beast with huge yellow hooked eagle beak, proud white feathered crest and golden eyes, blue sky behind
+4. a bright green forest cobra rearing on coils, green scales, open hood, glittering yellow eyes and little red forked tongue
+ROW 2
+5. a transparent ice-blue luminous spectral wolf howling, magical ghost fur swirling, midnight aurora behind
+6. jolly round transparent lime gelatinous slime monster with two big button eyes and a wide silly smile, glowing green bubbles
+7. a sleek black panther with bright topaz eyes and a tiny tilted crimson hat, secretive feline expression, violet midnight
+8. a laughing spotted tan hyena with black muzzle, round ears, spotted bristly neck, red savannah sunset
+ROW 3
+9. a massive menacing dark charcoal werewolf with sharp teeth, amber eyes and ragged red scarf in front of pale full moon
+10. a single tiny bright yellow-green tree frog with huge orange eyes on a glossy lily pad, close-up, water droplets
+11. a smiling little sprout creature with round carved twig face, button eyes, two big green leaf ears and twig arms
+12. a living shield-shaped angular basalt stone totem guardian, adorable but firm expression, two glowing golden eyes, chips of brown stone, blue bands
+ROW 4
+13. a living kindly white wooden healing totem with a smiling gentle face, green eyes, leaves, sprouting pink flowers, warm luminous pale green light
+14. a living black volcanic stone totem with a floating flame for hair, stern carved face glowing with red hot embers, falling sparks
+15. a living white cloud-colored wind totem with a birdlike expressive face, blue hawk eyes, soft feathered crest, bright windy clouds
+16. a simple gold decorative compass rose on deep blue leather, bonus ornament for the back of a playing card, this last square is the only one with no face
