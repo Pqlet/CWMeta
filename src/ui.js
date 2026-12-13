@@ -458,7 +458,8 @@
       }).join('')||'<span class="empty-hand">Your hand is empty</span>'}
     </div>`;
   }
-  function attackPrompt(options){
+  function attackPrompt(options,over){
+    if(over)return over.dataset.look?'Attack '+cards[over.dataset.look].name:'Attack enemy hero';
     if(options.some(m=>m.target===1))return 'Choose an enemy';
     return g.players[1].board.some(u=>u.guard&&!u.hidden)?'Attack a Taunt minion first':'Choose an enemy minion';
   }
@@ -947,10 +948,14 @@
     const pick=dropAt(d,x,y);
     d.overlay.classList.toggle('legal-drop',!!pick);
     d.field.classList.toggle('drop-ready',!!pick && !d.aimed);
-    d.over?.classList.remove('under-pointer');
     previewDrop(d,pick);
-    d.over=pick?.target!==undefined?$('[data-entity="'+pick.target+'"]'):null;
-    d.over?.classList.add('under-pointer');
+    const over=pick?.target!==undefined?$('[data-entity="'+pick.target+'"]'):null;
+    if(over!==d.over){
+      d.over?.classList.remove('under-pointer');
+      d.over=over;
+      d.over?.classList.add('under-pointer');
+      if(d.type==='hit')d.prompt.textContent=attackPrompt(d.options,over);
+    }
     const face=d.overlay.querySelector('.flying-card');
     if(face) {
       const rx=face.offsetWidth/2+12,ry=face.offsetHeight/2+12;
@@ -964,6 +969,13 @@
     }
     const guide=d.overlay.querySelector('.aim-guide');
     if(guide){
+      // Keep the aim line clear of the target name in the middle of the board.
+      if(d.type==='hit' && d.shownPrompt!==d.prompt.textContent){
+        d.shownPrompt=d.prompt.textContent;
+        const {left:l,top:t,right:r,bottom:b}=d.prompt.getBoundingClientRect();
+        guide.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
+          ${l}px ${t}px,${r}px ${t}px,${r}px ${b}px,${l}px ${b}px,${l}px ${t}px)`;
+      }
       guide.querySelector('path').setAttribute('d',`M${d.fromX} ${d.fromY} Q${(d.fromX+x)/2} ${(d.fromY+y)/2-36}, ${x} ${y}`);
       guide.querySelector('circle').setAttribute('cx',x);
       guide.querySelector('circle').setAttribute('cy',y);

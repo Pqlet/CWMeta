@@ -7,8 +7,9 @@ const {pathToFileURL}=require('node:url');
 const pointer=require('./pointer.cjs');
 const shots=process.env.CW_SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
-const url=process.argv[2]||pathToFileURL(path.resolve('docs/index.html')).href;
+const url=process.argv.slice(2).find(arg=>!arg.startsWith('--'))||pathToFileURL(path.resolve('docs/index.html')).href;
 const hands={
+  right:['warrior','hunter',121],
   hyenas:['warrior','hunter',1988],
   placement:['shaman','warrior',324],
   targeted:['cthun','warrior',28],
@@ -62,10 +63,59 @@ async function run(browser,scenario,mobile,side=''){
   try{
     await page.addInitScript(s=>{Math.random=()=>s/4294967296;},seed);
     await page.goto(url,{timeout:40000});await act('sound');
+    if(scenario==='right'){
+      // Prescribe the Hunter's choices only. The game still shuffles its decks,
+      // validates all moves and resolves combat, buffs, Secrets and summons.
+      await page.evaluate(()=>{
+        const steps=['end','grandmother','end','snipe','end','end','houndmaster','hit','end'];
+        const normal=CWBot.choose;
+        CWBot.choose=g=>{
+          if(!steps.length)return normal(g);
+          const step=steps.shift(),hunter=g.players[1],ally=g.players[0].board[0];
+          const move=CWRules.legal(g).find(a=>a.type==='play'?
+            hunter.hand.find(c=>c.id===a.id)?.key===step:
+            a.type===step && (step!=='hit'||a.target===ally.id));
+          if(!move)throw Error('Missing Hunter move '+step);
+          return move;
+        };
+      });
+    }
     await click('[data-action=pick][data-key='+deck+']');
     await act('rivals');await click('[data-action=set-rival][data-key='+rival+']');
     await act('start');await act('speed');await act('confirm');
-    if(scenario==='ironforge'||scenario==='maelstrom'){
+    if(scenario==='right'){
+      for(let i=0;i<4;i++)await next();
+      await drop('ironforge','middle');await next();await centered();
+      const attacker=unit('fandral'),right='.upper .unit:last-child[data-look=houndmaster]';
+      const upper=()=>page.locator('.upper .unit').evaluateAll(nodes=>nodes.map(el=>el.dataset.look));
+      assert.deepEqual(await upper(),['wolf','houndmaster']);
+      assert.deepEqual(await page.locator(attacker+' .stat').allTextContents(),['3','2']);
+      assert.deepEqual(await page.locator(right+' .stat').allTextContents(),['4','3']);
+      assert.equal(await page.locator('.upper .guard').count(),0);
+      assert.equal(await page.locator('.enemy .traps button').count(),1);
+      const checkAim=async()=>{
+        assert.equal(await page.locator('.upper .unit.target').count(),2);
+        assert.equal(await page.locator(right+'.under-pointer').count(),1);
+        assert.equal(await page.locator('.divider').innerText(),'Attack Houndmaster');
+      };
+      if(side==='click'){
+        await click(attacker);await click(right+'.target');
+      }else{
+        await gesture(attacker,right,true,checkAim);
+        assert.equal(await page.locator('.upper .target').count(),0);
+        assert.equal(await page.locator(attacker+'.ready').count(),1);
+        await gesture(attacker,right,false,async()=>{await checkAim();await capture('aim');});
+      }
+      await page.waitForSelector(right,{state:'detached'});
+      assert.deepEqual(await order(),[]);
+      assert.deepEqual(await upper(),['wolf']);
+      assert.deepEqual(await page.locator('.upper .unit .stat').allTextContents(),['3','2']);
+      await act('log');
+      const hit=page.locator('.history-entry').first();
+      assert.match(await hit.textContent(),/Fandral Staghelm.*attacked.*Houndmaster/s);
+      assert.equal(await hit.locator('.history-kill').count(),2);
+      await capture('trade');
+    }else if(scenario==='ironforge'||scenario==='maelstrom'){
       const iron=scenario==='ironforge';
       if(iron){await next();await next();}
       await drop(iron?'brann':'trogg','middle');await next();
@@ -146,10 +196,11 @@ async function run(browser,scenario,mobile,side=''){
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
     for(const mobile of [false,true]){
-      const groups=[
+      const groups=[[['right'],['right','click']]];
+      if(!process.argv.includes('--right'))groups.push(
         [['hyenas'],['placement'],['targeted'],['full']],
         [['ironforge','left'],['ironforge','middle'],['ironforge','right'],['maelstrom','left']]
-      ];
+      );
       for(const group of groups){
         const outcomes=await Promise.allSettled(group.map(([k,side])=>run(browser,k,mobile,side)));
         const fails=outcomes.filter(t=>t.status==='rejected');
