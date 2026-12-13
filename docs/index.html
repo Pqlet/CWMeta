@@ -243,7 +243,59 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .backs{position:relative;height:calc(.65 * var(--avatar));padding-left:calc(.27 * var(--avatar))}
 .backs i{height:100%;border:2px solid #d2aa68;border-radius:5px;aspect-ratio:.68;margin-left:calc(var(--avatar) * -.27);box-shadow:0 1px 3px 1px #000a,inset 0 0 0 2px #122234,inset 0 0 0 3px #b1814cb5;background:repeating-linear-gradient(45deg,#58b6ef16 0 2px,transparent 2px 7px),linear-gradient(120deg,#244869,#0c1a2e);display:grid;place-items:center}
 .backs i:after{content:'';width:30%;aspect-ratio:1;transform:rotate(45deg);background:#2b7d9e;border:1px solid #fbd48c;box-shadow:0 0 0 2px #112638,0 0 0 3px #bc9e6d}
-.backs small{position:absolute;bottom:-6px;right:-5px;background:#102334;color:#fce5b5;border:1px solid #d0ac68;border-radius:50%;width:1.6em;aspect-ratio:1;font-weight:bold}
+.enemy-cards{display:flex;align-items:center;gap:clamp(12px,1.35vw,25px)}
+.backs:empty{display:none}
+.card-counts{display:grid;gap:2px;min-width:max-content;font-weight:600;font-size:clamp(14px,1.7vh,19px);color:#e6d7b8;text-shadow:0 1px 3px #000}
+.card-counts>span{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.card-counts b{font:700 clamp(17px,2.25vh,26px)/1.2 'Segoe UI',sans-serif;color:#fff4d6;font-variant-numeric:tabular-nums}
+.card-counts .hand-count{color:#ffe09a}
+.enemy-cards:hover .card-counts{color:#fff7d9}
+.power-status{display:flex;align-items:center;gap:3px;font-size:clamp(13px,1.65vh,16px);font-weight:700;line-height:1.2;color:#96f0d7;margin-top:3px;white-space:nowrap}
+.power-status.spent{color:#ffd08c}
+.power-status .icon{width:1em;height:1em;stroke-width:3}
+.power-time{font-weight:500;color:#e0e4e6}
+.enemy .p-text{width:max-content;max-width:clamp(160px,14vw,200px)}
+@media(max-width:1250px),(max-aspect-ratio:6/5){
+ .enemy .backs{display:none}
+}
+@media(min-width:761px) and (max-width:1250px){
+ .enemy .fighter-left,.enemy .fighter-right{gap:14px}
+ .enemy .who{min-width:0;text-align:right}
+ .enemy .who strong{line-height:1.1}
+}
+@media(max-width:1040px){
+ .enemy .power{flex-direction:column;gap:6px}
+ .enemy .p-text{display:block;width:auto}
+ .enemy .p-text strong,.enemy .p-text small,.enemy .power-time{display:none}
+ .enemy .power-status{margin:0;justify-content:center}
+}
+@media(max-width:760px){
+ .enemy .fighter-right{margin-right:4px;margin-left:calc(.26 * var(--avatar));gap:clamp(5px,1.8vw,13px)}
+ .enemy .mana{margin:0;white-space:nowrap}
+ .enemy .fighter-left{margin-left:5px;margin-right:calc(.3 * var(--avatar))}
+ .enemy .power-status{font-size:12px;gap:2px}
+ .card-counts{font-size:13px;gap:1px}
+ .card-counts>span{gap:7px}
+ .card-counts b{font-size:16px}
+}
+@media(max-width:540px){
+ .enemy:not(.equipped) .fighter-left{flex-direction:column-reverse;gap:4px}
+ .enemy:not(.equipped) .who{align-items:center}
+ .enemy:not(.equipped) .who strong{font-size:clamp(12px,3.55vw,16px);text-align:center}
+ .enemy:not(.equipped) .card-counts{display:flex;gap:12px}
+ .enemy:not(.equipped) .card-counts>span{gap:4px}
+ .enemy .traps{top:-12%;right:40%;transform:translateX(26%)}
+}
+@media(max-width:360px){
+ .enemy .fighter-right{gap:4px}
+ .enemy .mana b{font-size:15px}
+ .enemy .mana small{font-size:12px}
+ .enemy .mana .icon{width:11px;margin-right:1px}
+ .enemy .power-status{font-size:11px}
+ .enemy:not(.equipped) .card-counts{gap:7px;font-size:12px}
+ .enemy:not(.equipped) .card-counts b{font-size:15px}
+ .enemy.equipped .fighter-left{gap:9px;margin-right:calc(.28 * var(--avatar))}
+}
 
 .field{position:relative;margin:0 4vw;isolation:isolate;border-radius:22px;border:6px solid transparent;background:radial-gradient(ellipse at 50% 50%,#225058,#14333a 72%,#0a1a1e) padding-box,linear-gradient(100deg,#664026,#b68244 27%,#573620 63%,#926439 90%,#412817) border-box;box-shadow:0 0 0 1px #ebc287,0 0 0 4px #281606,0 8px 24px #020508a0,inset 0 0 0 3px #392217,inset 0 0 0 4px #cea461, inset 0 0 26px 13px #0007}
 .field:before{content:'';position:absolute;inset:5px;border-radius:14px;opacity:.19;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E")}
@@ -327,7 +379,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .list-grid .tile-wrap{width:35px;height:35px}.collection .primary{margin-top:12px;height:49px}.collection p{margin-bottom:0}
 }
 @media(min-width:761px) and (max-width:1040px){
-  .backs{display:none}.p-text{display:none}.playing{--cw:min(15.8vh,14vw);--uw:min(9vw,11vh);--avatar:clamp(72px,10.4vh,102px)}
+  .p-text{display:none}.playing{--cw:min(15.8vh,14vw);--uw:min(9vw,11vh);--avatar:clamp(72px,10.4vh,102px)}
   .fighter-left,.fighter-right{gap:16px}.end-turn .icon{display:none}
   .who strong{font-size:19px}.crystals{gap:4px}
   .playing nav{gap:10px}.hand-card{margin:0 clamp(-3vw,calc((87vw / var(--count) - var(--cw))*.5),.35vw)}
@@ -343,7 +395,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .playing .text-btn .icon{width:18px;height:18px}.playing .text-btn{gap:2px}.playing nav .text-btn{margin-right:1px}
  .battle{min-height:535px;grid-template-rows:calc(var(--avatar) + 32px) 1fr calc(var(--avatar) + 32px) calc(var(--cw)*1.47 + 28px) 23px}
  .who strong{font-size:clamp(12.5px,3.8vw,18px);text-align:right;line-height:1.04}.who small{font-size:9px}
- .p-text,.backs,.crystals,.pile small,.end-area small,.end-turn .icon,.record{display:none}
+ .p-text,.crystals,.pile small,.end-area small,.end-turn .icon,.record{display:none}
  .fighter-left,.fighter-right{gap:clamp(6px,2.4vw,16px)}.fighter-left{margin-left:7px;margin-right:calc(var(--avatar)*.31)}.fighter-right{margin-left:calc(var(--avatar)*.35);margin-right:6px}
  .power-medal{width:calc(var(--avatar)*.74)}.power-medal .cost{font-size:13px}
  .pile{display:block;font-size:14px}.pile .icon{display:block;margin:auto}
@@ -357,7 +409,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .sigil{max-height:70vw}.divider{padding:0 24%;gap:2px;line-height:1.13;font-size:12px}
  .divider:before,.divider:after{display:none}.divider>span{padding:3px 4px;background:none}
  .side-log,.end-area{width:22.5%;gap:0}.side-log{left:1%}.turn-count{font-size:10px;letter-spacing:1px;padding:3px}
- .end-area{right:1%}.end-turn{font-size:clamp(12px,3.3vw,17px);height:44px;width:108%}.end-turn:after{inset:4px}
+ .end-area{right:1%}.end-turn{font-size:clamp(12px,3.3vw,17px);height:44px;width:min(108%,140px)}.end-turn:after{inset:4px}
  .hand{pointer-events:auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#b79459 #0a1620;gap:10px;justify-content:safe center;padding:8px 11px 6px}
  .hand-card{margin:0}.hand-card.armed{transform:none}
  .last-action{font-size:11.5px}.cpu-card{width:min(28vw,130px);top:20vh;left:4vw}
@@ -500,7 +552,6 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .flying-hero{position:fixed;transform:translate(-50%,-50%);width:clamp(47px,7vh,81px);aspect-ratio:1;border:3px solid #ffe2a0;border-radius:50%;box-shadow:0 2px 11px #000;opacity:.86;z-index:2}
 .flying-hero .portrait{border-radius:50%}
 .legal-drop .flying-hero{border-color:#9fffde;transform:translate(-50%,-88%) scale(.78)}
-@media(max-width:1190px){.equipped .backs{display:none}}
 @media(max-width:760px){
   .equipped .who{display:none}.equipped .fighter-left{gap:16px;margin-right:calc(var(--avatar)*.4)}
   .gear{width:calc(var(--avatar)*.72)}.gear .stat{width:49%}
@@ -871,7 +922,7 @@ const CWRules=(()=>{
     for(const [id,k] of [one,two].entries()){
       const deck=shuffle(g,decks[k].list.map(key=>({key,id:g.nextId++})));
       g.players.push({id,k,deck,hp:30,armor:0,mana:0,maxMana:0,locked:0,nextLock:0,
-        powerUsed:false,upgraded:false,fatigue:0,spells:0,totems:0,board:[],traps:[],gear:null,heroHits:0,tempAttack:0,
+        powerUsed:false,powerUses:0,upgraded:false,fatigue:0,spells:0,totems:0,board:[],traps:[],gear:null,heroHits:0,tempAttack:0,
         hand:deck.splice(0,id===g.first?3:4)});
     }
     return g;
@@ -919,7 +970,8 @@ const CWRules=(()=>{
   }
   function start(g){
     const p=g.players[g.active];
-    g.turn++;p.powerUsed=false;p.heroHits=0;p.maxMana=Math.min(10,p.maxMana+1);
+    // Only the active side resets. Justicar refreshes availability but keeps the count.
+    g.turn++;p.powerUsed=false;p.powerUses=0;p.heroHits=0;p.maxMana=Math.min(10,p.maxMana+1);
     p.locked=Math.min(p.maxMana,p.nextLock);p.nextLock=0;p.mana=p.maxMana-p.locked;
     p.board.forEach(u=>{u.ready=u.key!=='firelord';u.fresh=false;});
     draw(g,p);finish(g);
@@ -1243,7 +1295,7 @@ const CWRules=(()=>{
     }
     if(a.type==='end')return endTurn(g,p,q);
     if(a.type==='power'){
-      p.mana-=2;p.powerUsed=true;
+      p.mana-=2;p.powerUsed=true;p.powerUses++;
       note(g,p,power(p).name);
       switch(p.k){
         case 'warrior':armor(g,p,p.upgraded?4:2);break;
@@ -1574,6 +1626,7 @@ const CWArt = (() => {
     openPanel('help','How to Play',`<div class="rules">
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
+      <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted target. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
@@ -1739,8 +1792,25 @@ const CWArt = (() => {
       ${p.nextLock?`<em>−${p.nextLock} next turn</em>`:''}
       </div>`;
   }
-  function deckCount(p){
-    return `<button data-action="${p.id?'enemy-deck':'remaining'}" class="pile" title="${p.deck.length} cards left${p.id?'':' · View remaining cards'}">${icon('cards')}${p.deck.length}${p.fatigue?`<small>−${p.fatigue+1}</small>`:''}</button>`;
+  function enemyCounts(p){
+    return p.hand.length+' in hand · '+p.deck.length+' in deck'+(!p.deck.length?' · Next fatigue '+(p.fatigue+1):'');
+  }
+  function cardCounts(p){
+    if(!p.id)return `<button data-action="remaining" class="pile" title="${p.deck.length} cards left · View remaining cards">${icon('cards')}${p.deck.length}${p.fatigue?`<small>−${p.fatigue+1}</small>`:''}</button>`;
+    return `<button data-action="enemy-deck" class="enemy-cards" aria-label="Opponent · ${enemyCounts(p)}">
+      <span class="backs" aria-hidden="true">${'<i></i>'.repeat(p.hand.length)}</span>
+      <span class="card-counts">
+        <span>Hand <b class="hand-count">${p.hand.length}</b></span>
+        <span>Deck <b class="deck-count">${p.deck.length}</b></span>
+      </span>
+    </button>`;
+  }
+  function powerStatus(p){
+    const used=p.powerUses>0;
+    const label=used?(p.powerUses>1?'Used ×'+p.powerUses:'Used'):'Unused';
+    const when=p.id===g.active?'this turn':p.maxMana?'last turn':'';
+    const more=used && !p.powerUsed?' · Refreshed':'';
+    return {label,when,used,detail:[label,when].filter(Boolean).join(' ')+more};
   }
   function valid(id){return selected?.options.some(a=>a.target===id)?'target':'';}
   function equipment(p){
@@ -1758,10 +1828,11 @@ const CWArt = (() => {
     const atk=p.id===g.active?R.heroAttack(p):0;
     const ready=!them && heroReady();
     const glow=!them && moves.some(a=>a.type==='power');
+    const status=them?powerStatus(p):null;
+    const hint=them?status.detail+' · '+power.text:power.text;
     return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.k)}">
       <div class="fighter-left">
-      ${them?`<div class="backs" title="${p.hand.length} cards in hand">${p.hand.map(()=>'<i></i>').join('')}<small>${number(p.hand.length)}</small></div>`:''}
-      ${deckCount(p)}
+      ${cardCounts(p)}
       <div class="who"><small>${them?'Opponent':'You'}</small><strong>${d.name}</strong></div>
       ${equipment(p)}
       </div>
@@ -1775,9 +1846,11 @@ const CWArt = (() => {
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
-        <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
+        <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${hint}" aria-label="${power.name}. ${hint}">
           <span class="power-medal">${icon(p.upgraded?'tankUp':d.icon)}<b class="cost">${number(2)}</b></span>
-          <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small></span>
+          <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small>
+            ${them?`<span class="power-status ${status.used?'spent':''}">${status.used?icon('tick'):''}${status.label}<span class="power-time"> ${status.when}</span></span>`:''}
+          </span>
         </button>
         ${manaDisplay(p)}
       </div>
@@ -1873,7 +1946,9 @@ const CWArt = (() => {
       $('.'+row+' [data-lane="'+lane+'"]').append(ghoul);
     }
     $('.'+side+' .mana').outerHTML=manaDisplay(actor);
-    if(!actor.id){
+    if(actor.id){
+      $('.enemy-cards').outerHTML=cardCounts(actor);
+    }else{
       const scroll=$('#hand').scrollLeft;
       $('#hand').outerHTML=hand(actor);
       $('#hand').scrollLeft=scroll;
@@ -2097,7 +2172,7 @@ const CWArt = (() => {
       }
       case 'take':dismiss();doMove({type:'take',id});break;
       case 'remaining':showList(picked,true);break;
-      case 'enemy-deck':showNotice(g.players[1].deck.length+' cards left in the enemy deck.');break;
+      case 'enemy-deck':showNotice('Opponent · '+enemyCounts(g.players[1]));break;
       case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
       case 'close':closePanel();break;
       case 'help':help();break;
@@ -2109,7 +2184,10 @@ const CWArt = (() => {
       case 'download':download();break;
       default:{
         if(g?.phase!=='play') return;
-        if(action==='power' && id===1) return showNotice(R.power(g.players[1]).text);
+        if(action==='power' && id===1){
+          const rival=g.players[1],ability=R.power(rival);
+          return showNotice(ability.name+' · '+powerStatus(rival).detail+' · '+ability.text);
+        }
         if(g.active!==0) return showNotice('Wait for your turn.');
         if(action==='cancel') {selected=null;board();}
         if(action==='end') doMove({type:'end'});

@@ -103,6 +103,7 @@
     openPanel('help','How to Play',`<div class="rules">
       <h3>Bring your rival to 0 health</h3>
       <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
+      <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted target. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
@@ -268,8 +269,25 @@
       ${p.nextLock?`<em>−${p.nextLock} next turn</em>`:''}
       </div>`;
   }
-  function deckCount(p){
-    return `<button data-action="${p.id?'enemy-deck':'remaining'}" class="pile" title="${p.deck.length} cards left${p.id?'':' · View remaining cards'}">${icon('cards')}${p.deck.length}${p.fatigue?`<small>−${p.fatigue+1}</small>`:''}</button>`;
+  function enemyCounts(p){
+    return p.hand.length+' in hand · '+p.deck.length+' in deck'+(!p.deck.length?' · Next fatigue '+(p.fatigue+1):'');
+  }
+  function cardCounts(p){
+    if(!p.id)return `<button data-action="remaining" class="pile" title="${p.deck.length} cards left · View remaining cards">${icon('cards')}${p.deck.length}${p.fatigue?`<small>−${p.fatigue+1}</small>`:''}</button>`;
+    return `<button data-action="enemy-deck" class="enemy-cards" aria-label="Opponent · ${enemyCounts(p)}">
+      <span class="backs" aria-hidden="true">${'<i></i>'.repeat(p.hand.length)}</span>
+      <span class="card-counts">
+        <span>Hand <b class="hand-count">${p.hand.length}</b></span>
+        <span>Deck <b class="deck-count">${p.deck.length}</b></span>
+      </span>
+    </button>`;
+  }
+  function powerStatus(p){
+    const used=p.powerUses>0;
+    const label=used?(p.powerUses>1?'Used ×'+p.powerUses:'Used'):'Unused';
+    const when=p.id===g.active?'this turn':p.maxMana?'last turn':'';
+    const more=used && !p.powerUsed?' · Refreshed':'';
+    return {label,when,used,detail:[label,when].filter(Boolean).join(' ')+more};
   }
   function valid(id){return selected?.options.some(a=>a.target===id)?'target':'';}
   function equipment(p){
@@ -287,10 +305,11 @@
     const atk=p.id===g.active?R.heroAttack(p):0;
     const ready=!them && heroReady();
     const glow=!them && moves.some(a=>a.type==='power');
+    const status=them?powerStatus(p):null;
+    const hint=them?status.detail+' · '+power.text:power.text;
     return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.k)}">
       <div class="fighter-left">
-      ${them?`<div class="backs" title="${p.hand.length} cards in hand">${p.hand.map(()=>'<i></i>').join('')}<small>${number(p.hand.length)}</small></div>`:''}
-      ${deckCount(p)}
+      ${cardCounts(p)}
       <div class="who"><small>${them?'Opponent':'You'}</small><strong>${d.name}</strong></div>
       ${equipment(p)}
       </div>
@@ -304,9 +323,11 @@
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
-        <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${power.text}" aria-label="${power.name}. ${power.text}">
+        <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${hint}" aria-label="${power.name}. ${hint}">
           <span class="power-medal">${icon(p.upgraded?'tankUp':d.icon)}<b class="cost">${number(2)}</b></span>
-          <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small></span>
+          <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small>
+            ${them?`<span class="power-status ${status.used?'spent':''}">${status.used?icon('tick'):''}${status.label}<span class="power-time"> ${status.when}</span></span>`:''}
+          </span>
         </button>
         ${manaDisplay(p)}
       </div>
@@ -402,7 +423,9 @@
       $('.'+row+' [data-lane="'+lane+'"]').append(ghoul);
     }
     $('.'+side+' .mana').outerHTML=manaDisplay(actor);
-    if(!actor.id){
+    if(actor.id){
+      $('.enemy-cards').outerHTML=cardCounts(actor);
+    }else{
       const scroll=$('#hand').scrollLeft;
       $('#hand').outerHTML=hand(actor);
       $('#hand').scrollLeft=scroll;
@@ -626,7 +649,7 @@
       }
       case 'take':dismiss();doMove({type:'take',id});break;
       case 'remaining':showList(picked,true);break;
-      case 'enemy-deck':showNotice(g.players[1].deck.length+' cards left in the enemy deck.');break;
+      case 'enemy-deck':showNotice('Opponent · '+enemyCounts(g.players[1]));break;
       case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
       case 'close':closePanel();break;
       case 'help':help();break;
@@ -638,7 +661,10 @@
       case 'download':download();break;
       default:{
         if(g?.phase!=='play') return;
-        if(action==='power' && id===1) return showNotice(R.power(g.players[1]).text);
+        if(action==='power' && id===1){
+          const rival=g.players[1],ability=R.power(rival);
+          return showNotice(ability.name+' · '+powerStatus(rival).detail+' · '+ability.text);
+        }
         if(g.active!==0) return showNotice('Wait for your turn.');
         if(action==='cancel') {selected=null;board();}
         if(action==='end') doMove({type:'end'});

@@ -54,4 +54,5 @@ Open `CWMeta.html` or `docs/index.html` in a browser. All art and game logic are
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
 - `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift and Discover on mouse and touch.
+- `node tests/opponent.cjs` checks hidden hand counts, deck totals and hero power use on nine screen sizes.
 - [Illustrations and prompts](assets/ART.md) document the art sheets.

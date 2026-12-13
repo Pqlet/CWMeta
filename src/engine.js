@@ -31,7 +31,7 @@ const CWRules=(()=>{
     for(const [id,k] of [one,two].entries()){
       const deck=shuffle(g,decks[k].list.map(key=>({key,id:g.nextId++})));
       g.players.push({id,k,deck,hp:30,armor:0,mana:0,maxMana:0,locked:0,nextLock:0,
-        powerUsed:false,upgraded:false,fatigue:0,spells:0,totems:0,board:[],traps:[],gear:null,heroHits:0,tempAttack:0,
+        powerUsed:false,powerUses:0,upgraded:false,fatigue:0,spells:0,totems:0,board:[],traps:[],gear:null,heroHits:0,tempAttack:0,
         hand:deck.splice(0,id===g.first?3:4)});
     }
     return g;
@@ -79,7 +79,8 @@ const CWRules=(()=>{
   }
   function start(g){
     const p=g.players[g.active];
-    g.turn++;p.powerUsed=false;p.heroHits=0;p.maxMana=Math.min(10,p.maxMana+1);
+    // Only the active side resets. Justicar refreshes availability but keeps the count.
+    g.turn++;p.powerUsed=false;p.powerUses=0;p.heroHits=0;p.maxMana=Math.min(10,p.maxMana+1);
     p.locked=Math.min(p.maxMana,p.nextLock);p.nextLock=0;p.mana=p.maxMana-p.locked;
     p.board.forEach(u=>{u.ready=u.key!=='firelord';u.fresh=false;});
     draw(g,p);finish(g);
@@ -403,7 +404,7 @@ const CWRules=(()=>{
     }
     if(a.type==='end')return endTurn(g,p,q);
     if(a.type==='power'){
-      p.mana-=2;p.powerUsed=true;
+      p.mana-=2;p.powerUsed=true;p.powerUses++;
       note(g,p,power(p).name);
       switch(p.k){
         case 'warrior':armor(g,p,p.upgraded?4:2);break;
