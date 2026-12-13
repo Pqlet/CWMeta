@@ -1,0 +1,168 @@
+// Recreate the audited positions in an isolated tab. Only the starting state is
+// supplied. The UI, targeting, move validation, combat and history run unchanged.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const pointer=require('./pointer.cjs');
+const url=process.argv[2]||pathToFileURL(path.resolve('CWMeta.html')).href;
+const shots=process.env.CW_SHOTS;
+if(shots)fs.mkdirSync(shots,{recursive:true});
+
+function preparePosition(name){
+  const original=CWRules.exchange;
+  CWRules.exchange=(g,...args)=>{
+    CWRules.exchange=original;
+    const ok=original(g,...args);
+    const [p,q]=g.players;
+    const instance=key=>({key,id:g.nextId++});
+    const add=(side,key,attrs={})=>{
+      const c=CWData.cards[key];
+      side.board.push({...instance(key),hp:c.hp,maxHp:c.hp,atk:c.atk,ready:true,fresh:false,
+        hidden:false,shield:!!c.shield,guard:!!c.guard,...attrs});
+    };
+    g.active=0;g.turn=19;g.events=[];g.history=[];
+    p.mana=p.maxMana=10;q.maxMana=q.mana=0;
+    q.hand=[];q.deck=[instance('cthun')];
+    const hand=(...keys)=>{p.hand=keys.map(instance);};
+    if(name==='steal'){
+      hand('sylvanas','slam');p.deck=[];p.armor=9;p.upgraded=true;q.cthunPower=16;
+      add(q,'cthun',{atk:16,hp:16,maxHp:16});
+    }else if(name==='replay'||name==='mukla'){
+      // Seed 1 rolls Justicar in the first slot and seed 3 rolls Mukla.
+      g.seed=CWRules.create('soggoth','cthun',name==='replay'?1:3,0).seed;
+      if(name==='replay')hand('justicar','monkey','block');
+      else hand('monkey','block');
+    }else if(name==='full'){
+      hand('ironforge','maelstrom');
+      for(let i=0;i<7;i++)add(p,'keeper');
+      add(q,'brann');
+    }else if(name==='friendly'){
+      hand('bash','wrath','roots','hex');
+      add(p,'grom');add(p,'soggoth');add(q,'soggoth');
+    }else if(name==='cap'){
+      hand('coin','innervate','wrath','wrath');add(p,'auctioneer');add(p,'fandral');add(p,'thalnos');
+      add(q,'chosen');add(q,'doomcaller');
+    }else throw Error(name);
+    return ok;
+  };
+}
+
+async function run(browser,mobile){
+  const tag=mobile?'phone':'desk';
+  const ctx=await browser.newContext({hasTouch:mobile,isMobile:mobile,offline:url.startsWith('file:'),
+    viewport:mobile?{width:390,height:844}:{width:1440,height:900}});
+  const page=await ctx.newPage(),errors=[];
+  page.setDefaultTimeout(6500);
+  page.on('pageerror',e=>errors.push(e.message));
+  const {gesture}=await pointer(page,mobile,async()=>{});
+  const use=sel=>mobile?page.locator(sel).first().tap():page.locator(sel).first().click();
+  const act=key=>use('[data-action='+key+']');
+  const hand=k=>'.hand-card.playable[data-key='+k+']';
+  const mine=k=>'.lower .unit[data-look='+k+']';
+  const foe=k=>'.upper .unit[data-look='+k+']';
+  const read=sel=>page.locator(sel).first().textContent();
+  const mana=()=>read('.self .mana b');
+  const confirm=()=>use('dialog[open] [data-confirm]');
+  const power=async()=>{await use('.self .power.ready');if(mobile)await confirm();};
+  const shot=async label=>{
+    if(!shots)return;
+    if(!mobile && label!=='aim')await page.mouse.move(5,5);
+    await page.waitForTimeout(330);
+    await page.screenshot({path:path.join(shots,'rules-'+tag+'-'+label+'.jpg'),quality:93});
+  };
+  const drag=async (key,to,hold,dialog=false)=>{
+    await page.locator(hand(key)).first().scrollIntoViewIfNeeded();
+    await gesture(hand(key),to,false,hold,dialog);
+  };
+  const start=async (scene,deck='soggoth')=>{
+    if(await page.locator('.battle').count()){await act('leave');await act('menu');}
+    await use('[data-action=pick][data-key='+deck+']');
+    await act('rivals');await use('[data-action=set-rival][data-key=cthun]');
+    await act('start');await page.evaluate(preparePosition,scene);await act('confirm');
+    assert.equal(await mana(),'10');
+  };
+  try{
+    await page.goto(url,{timeout:45000});await act('sound');
+    await start('steal');
+    await drag('sylvanas','.lower');
+    if(mobile){
+      await use(hand('slam'));await confirm();
+      await use(mine('sylvanas')+'.target');
+    }else{
+      await drag('slam',mine('sylvanas'),async()=>{
+        assert.equal(await page.locator('.unit.target').count(),2);
+        assert.equal(await page.locator('.hero.target').count(),0);
+        assert.match(await read('.divider span'),/Your Sylvanas/);
+        await shot('aim');
+      });
+    }
+    assert.equal(await page.locator('.upper .unit').count(),0);
+    assert.deepEqual(await page.locator(mine('cthun')+' .stat').allTextContents(),['16','16']);
+    assert.equal(await page.locator(mine('cthun')+'.ready').count(),0);
+    assert.equal(await read('.self .armor'),'9');
+    await power();assert.equal(await read('.self .armor'),'13');assert.equal(await mana(),'1');
+    await shot('steal');await act('log');
+    const history=await read('.history');
+    assert.match(history,/Your C'Thun.*Changed sides.*16 HP left/s);
+    assert.match(history,/Your Sylvanas.*9 damage.*Killed/s);
+    await shot('history');await act('close');
+
+    await start('replay');await act('speed');
+    await drag('justicar','.lower');await drag('monkey','.lower');
+    await act('end');await page.waitForSelector('.end-turn:not([disabled])');
+    await power();assert.equal(await read('.self .armor'),'4');
+    assert.equal(await page.locator('.self .power.used').count(),1);
+    await drag('justicar','.lower');
+    assert.equal(await mana(),'2');assert.equal(await read('.self .power.ready strong'),'Tank Up!');
+    assert.equal(await page.locator(mine('justicar')).count(),2);
+    await shot('refreshed');await power();
+    assert.equal(await read('.self .armor'),'8');assert.equal(await mana(),'0');
+    assert.equal(await page.locator('.self .power.used').count(),1);
+    await shot('twice');
+
+    await start('mukla');await drag('monkey','.lower');
+    await drag('mukla','.lower');assert.equal(await read('.hand-count'),'2');
+    assert.deepEqual(await page.locator(mine('mukla')+' .stat').allTextContents(),['5','5']);
+    await shot('mukla');
+
+    await start('full');
+    for(const k of ['ironforge','maelstrom']){
+      await drag(k,'.upper',async()=>assert.match(await read('.divider span'),/Row full/));
+      assert.equal(await page.locator('.lower .unit').count(),7);
+    }
+    assert.equal(await read('.self .armor'),'4');assert.equal(await read(foe('brann')+' .life'),'3');
+    await start('friendly');
+    if(mobile)await drag('bash',mine('grom'));
+    else{
+      await use(hand('bash'));assert.equal(await page.locator('.unit.guard.target').count(),0);
+      await use(mine('grom')+'.target');
+    }
+    assert.equal(await read(mine('grom')+' .atk'),'10');
+    await drag('wrath',mine('grom'),null,true);
+    await use('[data-action=branch][data-key=cycle]');
+    assert.equal(await read(mine('grom')+' .life'),'5');
+    await drag('roots','.self .hero');assert.equal(await read('.self .armor'),'1');
+    await drag('hex',mine('grom'));assert.equal(await page.locator(mine('frog')+'.guard').count(),1);
+    await start('cap','druid');
+    for(const k of ['coin','innervate']){
+      await drag(k,'.lower');assert.equal(await mana(),'10');
+      assert.equal(await page.locator('.hand-card').count(),4);
+    }
+    await drag('wrath',foe('chosen'));assert.equal(await read(foe('chosen')+' .life'),'2');
+    assert.equal(await page.locator(foe('chosen')+'.shielded').count(),0);
+    await drag('wrath',foe('doomcaller'));assert.equal(await read(foe('doomcaller')+' .life'),'4');
+    assert.equal(await page.locator('.hand-card').count(),6);
+    assert.deepEqual(errors,[]);
+    console.log(tag,'passed the steal, Justicar replay, Mukla, full board, friendly casts, mana cap and Wrath.');
+  }catch(e){await shot('error');console.error(tag,errors);throw e;}
+  finally{await ctx.close();}
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const results=await Promise.allSettled([run(browser,false),run(browser,true)]);
+    for(const r of results)if(r.status==='rejected'){console.error(r.reason);process.exitCode=1;}
+  }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

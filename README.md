@@ -11,7 +11,7 @@ CWMeta is a single-player card game with one centered row of minions per side. T
 3. Drag a minion to either end of your row or between two allies. The glowing preview shows its final spot. Click to play on the right. You can have up to [seven minions](https://hearthstone.wiki.gg/wiki/Minion).
 4. Drag a ready minion onto the enemy hero or any visible enemy minion. If an enemy has visible [Taunt](https://hearthstone.wiki.gg/wiki/Taunt), you must attack a Taunt minion first. A regular Hyena cannot block your path.
 5. Equip a weapon on the field or on your own portrait. Drag your glowing **hero portrait** to the target. You can also click your portrait and then an enemy. The same Taunt rule applies to your hero.
-6. Spend 2 mana on **Armor Up!** for 2 armor. Play [Justicar Trueheart](https://pqlet.github.io/CWMeta/?list=warrior&card=AT_132) for 6 mana to refresh the power and upgrade it to **Tank Up!** for the rest of the match. Each use now grants 4 armor.
+6. Spend 2 mana on **Armor Up!** for 2 armor. Play [Justicar Trueheart](https://pqlet.github.io/CWMeta/?list=warrior&card=AT_132) for 6 mana to refresh the power and upgrade it to **Tank Up!** for the rest of the match. Every replay refreshes it again. With 10 mana and the upgrade in place, use Tank Up!, play a 6-mana Justicar, then use Tank Up! again for 8 armor in total.
 
 Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
@@ -32,7 +32,10 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 - **Battlecry** activates when you play the card from your hand. [Ravaging Ghoul](https://pqlet.github.io/CWMeta/?list=warrior&card=OG_149) hits every other minion for 1, including allies. Damage numbers appear before defeated minions leave. Brann doubles the effect. A copy summoned by Barnes skips it.
 - **Deathrattle** activates when the minion dies. [Infested Wolf](https://pqlet.github.io/CWMeta/?list=hunter&card=OG_216) summons two [1/1 Spiders](https://pqlet.github.io/CWMeta/?list=hunter&card=OG_216a) if there is space. Select a related card to inspect the summoned creature. These additional portraits are separate from the 30 cards in each deck.
 - **Choose One** shows the two effects as illustrated cards. Click or tap one, or use the arrow keys and Enter. Cancel, right-click or press Escape to return to your hand before spending mana. Fandral grants both effects.
-- Drag **Wrath** onto an enemy minion to choose its effect for that target. You can also click Wrath, choose an effect, then select the minion. Both options show your current spell damage bonus.
+- Drag **Wrath** onto either side’s minion or choose the effect first. [In 2016](https://hearthstone.wiki.gg/wiki/Patch_9.0.0.20457), Fandral combined both choices into one hit for 4 plus Spell Damage and one draw. Divine Shield absorbs the whole hit.
+- **Shield Slam** and **Hex** can target friendly minions. [SilverName’s play](https://www.youtube.com/watch?v=qecnYoiuryU&t=592s) works with 9 armor. Play Sylvanas and cast Shield Slam on her to steal the lone 16/16. Use Tank Up! to finish with 13 armor and 1 mana. Check History for the new owner.
+- Bash, Lightning Bolt, Moonfire, Living Roots, Quick Shot and Kill Command can target friendly characters. Soggoth is protected from targeted spells on either side. Execute and Swipe require enemy targets.
+- **Portals** grant armor or deal damage even with seven allies. Only the summon needs room. **The Coin** and **Innervate** still count as spells at 10 mana. A friendly Gadgetzan Auctioneer still draws a card.
 - **Discover** adds one offered card to your hand. **Tracking** keeps one of the top three cards and discards the others. Once you see these cards, you must choose one.
 
 ## Three more Control Warrior decks
@@ -62,7 +65,9 @@ The counts group similar decks among the 80 submissions from 16 players at the [
 
 **2016 rules** shows historical effect summaries and numerical values from [HearthstoneJSON build 15181](https://api.hearthstonejson.com/v1/15181/enUS/cards.collectible.json). The enlarged view includes the archive ID. The [full archive](https://api.hearthstonejson.com/v1/15181/enUS/cards.json) includes the pieces summoned during play.
 
-**CWMeta** shows how cards work on this board. The [hero attack rules](https://hearthstone.wiki.gg/wiki/Attack), [Battlecry damage](https://hearthstone.wiki.gg/wiki/Ravaging_Ghoul) and [Wolf summons](https://www.hearthpwn.com/cards/35215) follow the historical examples. Random portal summons, Discover and Golden Monkey replacements use the seven historical lists. The Golden Monkey replaces each card in hand and deck with a random Legendary minion. The game uses independent rules, original illustrations and its own effect summaries. This project is unaffiliated with Blizzard Entertainment.
+**CWMeta** shows how cards work on this board. The [hero attack rules](https://hearthstone.wiki.gg/wiki/Attack), [Battlecry damage](https://hearthstone.wiki.gg/wiki/Ravaging_Ghoul) and [Wolf summons](https://www.hearthpwn.com/cards/35215) follow the historical examples. The game uses independent rules, original illustrations and its own effect summaries. This project is unaffiliated with Blizzard Entertainment.
+
+Random effects use a limited catalog of playable cards. The seven starting lists stay unchanged. Maelstrom Portal can roll Elven Archer or Stonetusk Boar as a 1/1. The archer skips her Battlecry on summon and the boar has Charge. Golden Monkey can generate [King Mukla](https://www.hearthpwn.com/cards/373). Playing him gives the opponent two Bananas. Each costs 1 mana and grants a minion +1/+1. Raven Idol offers three distinct choices with the [pre-2019 class bonus](https://hearthstone.blizzard.com/en-gb/news/23097372). Each Druid minion has four times the weight of an individual neutral minion.
 
 ## Run locally
 
@@ -78,6 +83,7 @@ Open `CWMeta.html` or `docs/index.html` in a browser. All art and game logic are
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline. Set `CW_WARRIORS=1` for three complete Warrior matches.
 - `node tests/warriors.cjs` plays the Acolyte, Golden Monkey and C’Thun sequences from seeded starting hands on desktop and phone.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
+- `node tests/silvername.cjs` checks the steal, a second Justicar from Golden Monkey, King Mukla, full-board Portals, friendly spells and Fandral in desktop and mobile Chrome. Each test supplies the initial position in an isolated tab and plays through the regular controls.
 - `node tests/position.cjs` checks a hero attack past two Hyenas, insertion previews, targeted Battlecries and centered rows of up to seven minions on desktop and phone.
 - `node tests/choices.cjs` checks all seven Druid choices, cancellation, both Wrath effects, Discover and Tracking on desktop and phone.
 - `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift, Discover and the battle history on mouse and touch.

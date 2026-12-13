@@ -130,10 +130,14 @@
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>Open History to see who attacked, who died and both heroes’ health and armor after each action. The newest action is first.</p>
       <h3>Warrior decks</h3>
-      <p>Every Warrior has one Justicar. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. It replaces cards with random Legendary minions from these seven lists.</p>
+      <p>Every Warrior starts with one Justicar in the deck. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. Your hand and deck become random Legendary minions.</p>
+      <p>Random effects draw from the seven lists plus Elven Archer, Stonetusk Boar and King Mukla. Summoned minions skip Battlecry. A minion played from your hand triggers it.</p>
       <p>For C’Thun, each cultist adds +2/+2. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
       <h3>Play the glowing cards</h3>
-      <p>Drag a glowing card onto the field. If it needs a target, drop it on a highlighted target. Drag back to your hand or press Escape to cancel. You can still click to play.</p>
+      <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
+      <p>Shield Slam, Hex and Wrath can target your own minions. Shield Slam keeps your armor. You can use it on your own Sylvanas to steal an enemy minion. Execute and Swipe still require enemies.</p>
+      <p>With Fandral, Wrath deals 4 damage in a single hit and draws one card. Spell Damage applies once. Divine Shield absorbs the entire hit.</p>
+      <p>Portals still give armor or deal damage when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
@@ -149,7 +153,7 @@
       <p>Drag a ready ally to the enemy hero or any visible enemy minion. When minions fight, both deal damage at once.</p>
       <p>If any enemy has visible <b>Taunt</b>, you must attack a Taunt minion first. Spells ignore Taunt. Minions with <b>Charge</b> can attack right away. Others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
       <h3>Think ahead</h3>
-      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. Justicar Trueheart costs 6 mana. Playing it turns Armor Up! into Tank Up! and refreshes the power immediately.</p>
+      <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. Justicar upgrades Armor Up! to Tank Up! Every time you play her, you can use the power again for 2 mana.</p>
       </div><button class="primary small" data-action="close">Got it</button>`);
   }
   let gallery=null;
@@ -181,7 +185,10 @@
       <span>${c.name}<b>+${bonus} Attack</b></span></span>`;
   }
   function cardFace(key,price=cards[key].cost,historical=false,owner=g?.players[0],unit=null){
-    const c=cards[key],weapon=c.type==='Weapon', value=historical && c.reference?c.reference:c.text;
+    const c=cards[key],weapon=c.type==='Weapon';
+    const combined=key==='wrath' && !historical && owner?.board.some(u=>u.key==='fandral');
+    const value=combined?'Fandral: Deal '+(4+R.magic(owner))+' damage in one hit and draw a card.':
+      historical && c.reference?c.reference:c.text;
     const power=key==='cthun' && !historical?owner?.cthunPower:null;
     const atk=unit?R.attack(owner,unit):power??c.atk;
     const hp=unit?.hp??power??c.hp;
@@ -328,7 +335,7 @@
       damage:unhurt?'':r.amount+' damage'+(counter?' in return':''),
       shield:'Divine Shield broke',immune:'Immune',survived:'Survived',
       armor:'+'+r.amount+' armor',heal:'+'+r.amount+' health',
-      returned:'Returned to hand',discarded:'Hand full'
+      returned:'Returned to hand',discarded:'Hand full',stolen:'Changed sides',buff:'+1/+1'
     }[r.type];
     const end=r.hp===0?`<strong class="history-kill">${icon('skull')}Killed</strong>`:
       r.key&&!gone?`<span class="history-left">${r.hp} HP left</span>`:'';
@@ -385,8 +392,9 @@
     const used=p.powerUses>0;
     const label=used?(p.powerUses>1?'Used ×'+p.powerUses:'Used'):'Unused';
     const when=p.id===g.active?'this turn':p.maxMana?'last turn':'';
-    const more=used && !p.powerUsed?' · Refreshed':'';
-    return {label,when,used,detail:[label,when].filter(Boolean).join(' ')+more};
+    const refreshed=used && !p.powerUsed;
+    return {label:refreshed?'Refreshed':label,when,used:p.powerUsed,
+      detail:[label,when].filter(Boolean).join(' ')+(refreshed?' · Refreshed':'')};
   }
   function valid(id){return selected?.options.some(a=>a.target===id)?'target':'';}
   function equipment(p){
@@ -942,14 +950,16 @@
       d.saplings=d.options.find(a=>a.mode==='saplings');
       for(const m of d.options) if(m.target!==undefined)$('[data-entity="'+m.target+'"]').classList.add('target');
       d.prompt.textContent=d.type==='hit'?attackPrompt(d.options):
-        d.ghost?'Choose a spot or a target':d.saplings?'Enemy for damage or row for Saplings':
+        d.ghost?'Choose a spot or a target':d.saplings?'Target for damage · Empty space for Saplings':
+        d.options.some(m=>m.target===0)?'Drop on any highlighted character':
         d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
     }else{
       d.field.classList.add('drop-zone');
       d.equip=d.type==='play' && cards[d.source.dataset.key].type==='Weapon';
       if(d.equip) $('.self .hero').classList.add('target');
       const portal=d.type==='play' && cards[d.source.dataset.key].portalCost;
-      d.prompt.textContent=portal?'Summons on the right':d.equip?'Drop to equip your hero':
+      const full=g.players[0].board.length>=R.LIMIT;
+      d.prompt.textContent=portal && full?'Row full · No summon':portal?'Summons on the right':d.equip?'Drop to equip your hero':
         d.ghost?'Choose a spot in your row':'Drop on the field';
     }
     if(d.aimed || d.type==='power'){
@@ -967,7 +977,7 @@
         if(target)return d.ghost && el.closest('.lower')?{...target,position}:target;
       }
       if(el?.closest('.lower')){
-        if(d.saplings)return d.saplings;
+        if(d.saplings && !entity)return d.saplings;
         if(d.ghost)return {position,needsTarget:true};
       }
     }else if(d.equip && el?.closest('.self .hero'))return d.options[0];
@@ -1018,13 +1028,29 @@
       d.over=over;
       d.over?.classList.add('under-pointer');
       if(d.type==='hit')d.prompt.textContent=attackPrompt(d.options,over);
+      else if(d.aimed){
+        d.aimHint??=d.prompt.textContent;
+        const name=over?.dataset.look;
+        const ally=over?.closest('.lower,.self');
+        d.prompt.textContent=!over?d.aimHint:name?(ally?'Your ':'Enemy ')+cards[name].name:ally?'Your hero':'Enemy hero';
+      }
     }
     const face=d.overlay.querySelector('.flying-card');
     if(face) {
       const rx=face.offsetWidth/2+12,ry=face.offsetHeight/2+12;
-      const offset=d.aimed?(x>innerWidth/2?-1:1)*(rx+42):0;
-      face.style.left=Math.max(rx,Math.min(innerWidth-rx,x+offset))+'px';
-      face.style.top=Math.max(ry,Math.min(innerHeight-ry,y-(e.pointerType==='touch'?36:0)))+'px';
+      const right=x<=innerWidth/2;
+      let cx=x+(d.aimed?(right?1:-1)*(rx+42):0);
+      let cy=y-(e.pointerType==='touch'?36:0);
+      if(over){
+        // Keep the spell beside the aimed character without covering its name.
+        const hint=d.prompt.getBoundingClientRect();
+        if(cy+ry>hint.top && cy-ry<hint.bottom){
+          cx=right?Math.max(cx,hint.right+rx):Math.min(cx,hint.left-rx);
+          if(cx<rx || cx>innerWidth-rx)cy=y>hint.top?hint.bottom+ry:hint.top-ry;
+        }
+      }
+      face.style.left=Math.max(rx,Math.min(innerWidth-rx,cx))+'px';
+      face.style.top=Math.max(ry,Math.min(innerHeight-ry,cy))+'px';
     }
     const hero=d.overlay.querySelector('.flying-hero');
     if(hero){
@@ -1033,7 +1059,7 @@
     const guide=d.overlay.querySelector('.aim-guide');
     if(guide){
       // Keep the aim line clear of the target name in the middle of the board.
-      if(d.type==='hit' && d.shownPrompt!==d.prompt.textContent){
+      if(d.aimed && d.shownPrompt!==d.prompt.textContent){
         d.shownPrompt=d.prompt.textContent;
         const {left:l,top:t,right:r,bottom:b}=d.prompt.getBoundingClientRect();
         guide.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
@@ -1073,13 +1099,18 @@
   document.addEventListener('pointerdown',armDrag);
   document.addEventListener('pointermove',dragMove,{passive:false});
   document.addEventListener('pointerup',e=>{
-    if(drag)return endDrag(e,true);
-    // A mobile browser can suppress the follow-up click as the board settles.
-    // Only inspect a tapped enemy here. Dragging and targeting stay separate.
-    if(e.pointerType!=='touch'||!e.isPrimary||busy||selected||modal.open||g?.active!==0||g.phase!=='play')return;
-    const enemy=e.target.closest('.upper .unit');
-    if(enemy && compact() && enemy.contains(pointTarget(e.clientX,e.clientY))){
-      ignoreClick=true;route(enemy);
+    if(drag){
+      if(e.pointerId!==drag.pointer)return;
+      const moved=drag.live || drag.scrolling || drag.match!==g;
+      endDrag(e,true);
+      if(moved)return; // A drop or a sideways swipe can never tap a button.
+    }
+    // Mobile browsers can skip the next click after a drag. Route each in-game
+    // tap once on release and suppress its synthetic click if one arrives.
+    if(!g || e.pointerType!=='touch' || !e.isPrimary || !compact())return;
+    const button=e.target.closest('button[data-action]:enabled');
+    if(button && button.contains(pointTarget(e.clientX,e.clientY))){
+      ignoreClick=true;route(button);
     }
   });
   document.addEventListener('pointercancel',e=>endDrag(e));
