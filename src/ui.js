@@ -593,14 +593,17 @@
     for(const ev of g.events) {
       const el=$('[data-entity="'+ev.id+'"]');
       if(!el || skip?.has(ev.id)) continue;
-      if(ev.type==='enter' || ev.type==='upgrade') el.classList.add('summoned');
+      if(ev.type==='enter') el.classList.add('summoned');
       if(ev.type==='upgrade')$('.power[data-id="'+ev.id+'"] .power-medal').classList.add('power-flash');
       if(ev.type==='hp' || ev.type==='armor') {
         const tag=document.createElement('span');
         tag.className='float '+(ev.type==='armor'?'blue':ev.n<0?'negative':'positive')+(seen.has(ev.id)?' alt':'');
         tag.textContent=(ev.n>0?'+':'')+ev.n;
         el.append(tag);seen.add(ev.id);setTimeout(()=>tag.remove(),1000);
-        if(ev.n<0) el.classList.add('hit');
+        if(ev.n<0){
+          const impact=el.querySelector('.warrior-portrait')?el.querySelector(ev.type==='armor'?'.armor':'.health'):el;
+          impact?.classList.add('hit');
+        }
       }
     }
   }
@@ -708,10 +711,12 @@
       }
     };
     if(a.type==='hit' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const el=$('[data-entity="'+a.id+'"]'), to=$('[data-entity="'+a.target+'"]');
+      const source=$('[data-entity="'+a.id+'"]'), to=$('[data-entity="'+a.target+'"]');
+      // Keep the Warrior portrait still. Its attack badge carries the strike.
+      const el=source?.querySelector('.warrior-portrait ~ .hero-atk')||source;
       if(el && to && el.animate) {
         const n=el.getBoundingClientRect(),m=to.getBoundingClientRect();
-        el.style.zIndex='15';
+        source.style.zIndex='15';
         el.animate([{transform:'translate(0,0)'},{transform:'translate('+(m.left-n.left)*.8+'px,'+(m.top-n.top)*.8+'px) scale(1.09)'},{transform:'translate(0,0)'}],{duration:fast?125:230,easing:'ease-in-out'});
         setTimeout(run,fast?112:215);return;
       }
@@ -920,7 +925,9 @@
       d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,Number(d.source.dataset.price))}</div>`;
     }
     if(d.source.matches('.hero')){
-      d.overlay.innerHTML=`<div class="flying-hero">${portrait(g.players[0].k)}<span class="hero-atk">${number(R.heroAttack(g.players[0]))}</span></div>`;
+      const p=g.players[0];
+      const marker=p.heroClass==='warrior' && p.gear?tile(cards[p.gear.key].art):portrait(p.k);
+      d.overlay.innerHTML=`<div class="flying-hero">${marker}<span class="hero-atk">${number(R.heroAttack(p))}</span></div>`;
     }
     if(R.positions(g,d.options[0]).length){
       // Measure the stable row once. Making room for a ghost must not move

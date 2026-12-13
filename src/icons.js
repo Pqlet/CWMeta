@@ -51,7 +51,8 @@ const CWArt = (() => {
   const ornament='<span class="orn" aria-hidden="true"><i></i><b></b><i></i></span>';
   const corners='<i class="edge tl"></i><i class="edge tr"></i><i class="edge bl"></i><i class="edge br"></i>';
   function portrait(k) {
-    const n=CWData.decks[k].art;
+    const {heroClass,art:n}=CWData.decks[k];
+    if(heroClass==='warrior')return '<span class="portrait warrior-portrait"></span>';
     return '<span class="portrait" style="--px:'+(n%2*100)+'%;--py:'+(Math.floor(n/2)*100)+'%"></span>';
   }
   function tile(n){

@@ -45,6 +45,8 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .hero-card .inner{display:block;position:relative;height:100%;width:100%;clip-path:var(--chamfer);background:#09141c;overflow:hidden}
 .portrait,.tile{position:absolute;display:block;aspect-ratio:1;width:100%;top:0;left:0;pointer-events:none}
 .portrait{background:ASSET(1) var(--px) var(--py)/200% 200% no-repeat}
+.warrior-portrait{background:ASSET(13) center top/124% auto no-repeat}
+.hero-card .warrior-portrait{background-size:100% auto}
 .tile{background-size:410.4% 410.4%;background-position:var(--tx) var(--ty);background-repeat:no-repeat}
 .atlas0{background-image:ASSET(2)}
 .atlas1{background-image:ASSET(3)}
@@ -74,7 +76,7 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .chosen .portrait{filter:none}
 .chosen:before{box-shadow:0 0 6px #ffbb32,0 0 23px 4px #f7a30c88,0 0 52px 7px #ff8c1352,0 13px 24px #000a}
 @media(hover:hover){
-  .deck:hover .portrait{transform:scale(1.045)}
+  .deck:hover .portrait:not(.warrior-portrait){transform:scale(1.045)}
   .deck:not(.chosen):hover:before{box-shadow:0 0 22px var(--ink),0 13px 24px #0009}
   .deck:hover .hero-card{filter:brightness(1.09)}
 }

@@ -36,12 +36,23 @@ async function run(browser,k,mobile){
     assert.equal(await page.locator('.gallery-card[data-key=justicar] .copies').textContent(),'×1');
     await act('choose');await act('sound');
     assert.equal(await page.locator('.deck.chosen').getAttribute('data-deck'),k);
+    const art=await page.locator('[data-deck=warrior] .portrait').evaluate(async el=>{
+      const image=new Image();
+      image.src=getComputedStyle(el).backgroundImage.slice(5,-2);
+      await image.decode();
+      return image.src;
+    });
+    assert.ok(art.startsWith('data:image/webp;base64,'));
     await capture('menu');
     await act('rivals');assert.equal(await page.locator('.rival-list button').count(),8);
     await capture('rivals');
     await page.locator('[data-action=set-rival][data-key='+rival+']').click();
     await act('start');await act('speed');await act('confirm');
     assert.match(await page.locator('.self .power').getAttribute('aria-label'),/Armor Up!/);
+    // All four Warrior lists share the lobby portrait on both sides of the board.
+    const portraits=await page.locator('.fighter .hero .portrait').evaluateAll((els,src)=>
+      els.map(el=>getComputedStyle(el).backgroundImage.includes(src)),art);
+    assert.deepEqual(portraits,[true,true]);
     if(k==='cthun'){
       const stats=async n=>{
         assert.equal((await page.locator('.self .ritual').innerText()).trim(),n+'/'+n);

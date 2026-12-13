@@ -96,7 +96,7 @@
 .equipped .fighter-left{margin-right:calc(var(--avatar)*.35)}
 .equipped .traps{top:-10%;right:38%;transform:translateX(25%)}
 .flying-hero{position:fixed;transform:translate(-50%,-50%);width:clamp(47px,7vh,81px);aspect-ratio:1;border:3px solid #ffe2a0;border-radius:50%;box-shadow:0 2px 11px #000;opacity:.86;z-index:2}
-.flying-hero .portrait{border-radius:50%}
+.flying-hero .portrait,.flying-hero .tile{border-radius:50%}
 .legal-drop .flying-hero{border-color:#9fffde;transform:translate(-50%,-88%) scale(.78)}
 @media(max-width:760px){
   .equipped .who{display:none}.equipped .fighter-left{gap:16px;margin-right:calc(var(--avatar)*.4)}
