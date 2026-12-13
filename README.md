@@ -1,43 +1,47 @@
 # CWMeta
 
-A single-player card game about surviving one more turn. Pick a deck, swap any opening cards, and face a computer opponent.
+[Play against the computer](https://pqlet.github.io/CWMeta/) · [Open the deck gallery](https://pqlet.github.io/CWMeta/?list=warrior) · [Download CWMeta.html](https://pqlet.github.io/CWMeta/?download)
 
-**[Play in your browser](https://pqlet.github.io/CWMeta/)** · [Download the offline game](https://pqlet.github.io/CWMeta/index.html?download)
+CWMeta is a single-player tactics game played across three lanes. The deck gallery, your hand and the computer's hand all use the same four October 2016 lists. Each deck has 30 cards. Across the four decks there are 66 distinct cards.
 
 ## First battle
 
-1. Control Warrior is selected when you open the game. Choose an opponent or leave it on Random.
-2. Press **Battle**. Select any cards you want to replace. Press **Keep all** or **Swap**.
-3. Drag a glowing card onto the field or a highlighted target. Drag a ready ally to attack. Taunt blocks attacks on other targets.
-4. Spend 2 mana on **Armor Up!** to gain 2 armor. Play **Sun Citadel** to get **Tank Up!** for the rest of the match. Each use gives 4 armor. The upgrade also makes the power available again that turn.
+1. Choose **Control Warrior**. Pick a rival or keep **Random**. Press **Battle**.
+2. Select the cards you want to exchange. Press **Swap** or **Keep all**.
+3. Drag a glowing card to a lane or a highlighted target. Each lane holds two allies. A click chooses a lane automatically.
+4. Drag a ready ally to attack. Clear its lane to reach the rival hero. Taunt protects allies in that lane. Gear strikes automatically in its lane at the end of the turn.
+5. Spend 2 mana on **Armor Up!** for 2 armor. Play [Justicar Trueheart](https://pqlet.github.io/CWMeta/?list=warrior&card=AT_132) for 6 mana to refresh the power and upgrade it to **Tank Up!** for the rest of the match. Each use now grants 4 armor.
 
-The blue number shows mana cost. Gold shows attack. Red shows health. Reach zero health and you lose. When your deck is empty, each new draw hurts more. Armor absorbs this damage too.
+Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
-## The four decks
+## October 2016 decks
 
-Choose [2016 decks](https://pqlet.github.io/CWMeta/?list=warrior) to see historical card counts, class heroes and powers. Each reference links to its source. The played decks use CWMeta rules and art. Familiar names such as Shield Block, Brawl, Execute and Swipe identify matching effects.
+Use **View deck** to see illustrations, costs and copy counts. Type a name to filter the cards. Select a card to enlarge it. Use the arrows to browse. During a match, select your draw pile to see the cards left in it.
 
-| Deck | How to win | Picks |
+| Deck gallery | HearthPwn list | Players who brought the archetype |
 | --- | --- | --- |
-| Midrange Shaman | Build a line of spirits, then empower the whole row. | 16 |
-| Combo Druid | Grow mana early. Save cheap spells for a big finish. | 13 |
-| Control Warrior | Stockpile armor, clear the field and win on fatigue. | 11 |
-| Secret Hunter | Play secrets, call beasts and keep up the pressure. | 10 |
+| [Midrange Shaman](https://pqlet.github.io/CWMeta/?list=shaman) | [Amnesiac](https://www.hearthpwn.com/decks/654766-amnesiacs-midrange-shaman-blizzcon-2016-group) | 16 |
+| [Malygos Druid](https://pqlet.github.io/CWMeta/?list=druid) | [Thijs](https://www.hearthpwn.com/decks/654715-thijs-malygos-druid-blizzcon-2016-group-stage) | 13 |
+| [Control Warrior](https://pqlet.github.io/CWMeta/?list=warrior) | [Ranked Fatigue Warrior](https://www.hearthpwn.com/decks/654724-fatigue) | 11 |
+| [Secret Hunter](https://pqlet.github.io/CWMeta/?list=hunter) | [Thijs](https://www.hearthpwn.com/decks/654731-thijs-midrange-secret-hunter-blizzcon-2016-group) | 10 |
 
-These counts come from the 80 decks submitted by 16 players for the [October 2016 World Championship group stage on HearthPwn](https://www.hearthpwn.com/news/1810-blizzcon-2016-group-stage-decklists-groups). They count players who brought each strategy. We grouped C’Thun and N’Zoth control variants with Control Warrior, Malygos variants with Combo Druid, and aggressive and midrange Secret Hunters together.
+The counts group similar decks among the 80 submissions from 16 players at the [2016 World Championship group stage](https://www.hearthpwn.com/news/1810-blizzcon-2016-group-stage-decklists-groups). Control Warrior includes the C’Thun and N’Zoth variants. The playable Warrior is a separate ranked fatigue list that includes one Justicar Trueheart.
 
-The Warrior takes inspiration from the [October fatigue list](https://www.hearthpwn.com/decks/654724-fatigue). Its permanent power upgrade is a nod to Justicar Trueheart. The fantasy world, art, card designs and rules implementation are original. This project is independent of Blizzard Entertainment.
+**Oct 2016** shows historical effect summaries and numerical values from [HearthstoneJSON build 15181](https://api.hearthstonejson.com/v1/15181/enUS/cards.collectible.json). The enlarged view includes the archive ID. The [full archive](https://api.hearthstonejson.com/v1/15181/enUS/cards.json) includes the pieces summoned during play.
+
+**CWMeta** shows how cards work on this board. Lanes change combat and equipment targeting. Some choices resolve automatically. For example, Tracking keeps the cheapest of three cards. Random portal draws use the minions in these four lists. The game uses independent rules, original illustrations and its own effect summaries. This project is unaffiliated with Blizzard Entertainment.
 
 ## Run locally
 
-Open `docs/index.html` in a browser. All art and game logic are inside the file. No account, server or installation is required.
-
-To rebuild from source, run `node build.mjs` with Node.js 22 or newer. Run `node --test tests/*.test.mjs` to test the rules. GitHub Pages serves the `docs` directory of the main branch.
+Open `CWMeta.html` or `docs/index.html` in a browser. All art and game logic are in the file. The game works offline. Source links require an internet connection.
 
 ## Development
 
-- `src/engine.js` validates every action and resolves all effects. `src/cpu.js` chooses moves without seeing hidden cards.
+- `src/archive.js` lists the four decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
+- `src/engine.js` validates actions and resolves effects. `src/cpu.js` chooses moves without seeing the opponent's hidden cards.
+- `node build.mjs` packs both standalone files. GitHub Pages serves the `docs` directory on `main`.
+- `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
 - `node tests/matches.mjs 64` runs 64 seeded games for each of the 16 pairings on Node.js 24.
-- `node tests/browser.cjs` plays four full games in offline Chrome. This optional check needs the Playwright package and a local install of Chrome.
-- `node tests/gestures.cjs` checks drag targeting, cancellations and badge placement in desktop and touch layouts.
-- [Art assets and prompts](assets/ART.md) describe the six sheets included in the standalone file.
+- The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline.
+- `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
+- [Illustrations and prompts](assets/ART.md) document the art sheets.
