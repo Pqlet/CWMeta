@@ -9,12 +9,17 @@ const CWRules=(()=>{
   const magic=p=>p.board.reduce((s,u)=>s+(cards[u.key].magic||0),0);
   const animal=u=>cards[u.key].race==='BEAST';
   const totem=u=>cards[u.key].race==='TOTEM';
-  function attack(p,u){
+  // Keep the aura out of the stored stats. Moving a neighbor or losing
+  // a Totem changes the bonus immediately, including on the rival's turn.
+  function flametongueBonus(p,u){
     const i=p.board.indexOf(u);
+    if(i<0)return 0;
     const adjacent=v=>v?.key==='flameTotem' && v.hp>0?2:0;
-    return u.atk+(u.hp<u.maxHp?cards[u.key].enrage||0:0)+
-      p.board.filter(v=>v!==u && v.hp>0 && v.key==='leokk').length+
-      adjacent(p.board[i-1])+adjacent(p.board[i+1]);
+    return adjacent(p.board[i-1])+adjacent(p.board[i+1]);
+  }
+  function attack(p,u){
+    return u.atk+flametongueBonus(p,u)+(u.hp<u.maxHp?cards[u.key].enrage||0:0)+
+      p.board.filter(v=>v!==u && v.hp>0 && v.key==='leokk').length;
   }
   function roll(g,n) {
     g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;
@@ -571,5 +576,5 @@ const CWRules=(()=>{
     });
     const view={...g,seed:42,players,history:[],events:[],offers:[...g.offers]};apply(view,a);return view;
   }
-  return {create,exchange,legal,act,cost,power,magic,blocked,preview,LIMIT,attack,gearAttack,heroAttack,heroBlocked,positions};
+  return {create,exchange,legal,act,cost,power,magic,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
 })();

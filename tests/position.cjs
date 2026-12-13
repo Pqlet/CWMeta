@@ -10,6 +10,7 @@ if(shots)fs.mkdirSync(shots,{recursive:true});
 const url=process.argv.slice(2).find(arg=>!arg.startsWith('--'))||pathToFileURL(path.resolve('docs/index.html')).href;
 const hands={
   right:['warrior','hunter',121],
+  flame:['druid','shaman',311],
   hyenas:['warrior','hunter',1988],
   placement:['shaman','warrior',324],
   targeted:['cthun','warrior',28],
@@ -63,27 +64,63 @@ async function run(browser,scenario,mobile,side=''){
   try{
     await page.addInitScript(s=>{Math.random=()=>s/4294967296;},seed);
     await page.goto(url,{timeout:40000});await act('sound');
-    if(scenario==='right'){
-      // Prescribe the Hunter's choices only. The game still shuffles its decks,
-      // validates all moves and resolves combat, buffs, Secrets and summons.
-      await page.evaluate(()=>{
-        const steps=['end','grandmother','end','snipe','end','end','houndmaster','hit','end'];
+    if(scenario==='right'||scenario==='flame'){
+      // Prescribe the rival's choices. Both sides use the normal shuffle and rules.
+      const script=scenario==='flame'?
+        [...Array(7).fill('end'),'flameTotem','kobold','end','firelord','end']:
+        ['end','grandmother','end','snipe','end','end','houndmaster','hit','end'];
+      await page.evaluate(steps=>{
         const normal=CWBot.choose;
         CWBot.choose=g=>{
           if(!steps.length)return normal(g);
-          const step=steps.shift(),hunter=g.players[1],ally=g.players[0].board[0];
+          const step=steps.shift(),rival=g.players[1],ally=g.players[0].board[0];
           const move=CWRules.legal(g).find(a=>a.type==='play'?
-            hunter.hand.find(c=>c.id===a.id)?.key===step:
+            rival.hand.find(c=>c.id===a.id)?.key===step:
             a.type===step && (step!=='hit'||a.target===ally.id));
-          if(!move)throw Error('Missing Hunter move '+step);
+          if(!move)throw Error('Missing rival move '+step);
           return move;
         };
-      });
+      },script);
     }
     await click('[data-action=pick][data-key='+deck+']');
     await act('rivals');await click('[data-action=set-rival][data-key='+rival+']');
     await act('start');await act('speed');await act('confirm');
-    if(scenario==='right'){
+    if(scenario==='flame'){
+      for(let turn=1;turn<=9;turn++){
+        if(turn===3){await click(hand('rage'));await click('dialog[open] [data-key=armor]');}
+        if(turn===5||turn===7)await drop('innervate','middle');
+        if(turn===8)await drop('fandral','right');
+        if(turn===9)await drop('arcaneGiant','left');
+        await next();
+      }
+      const kobold='.upper .unit[data-look=kobold]',firelord='.upper .unit[data-look=firelord]';
+      const upperStats=()=>page.locator('.upper .unit .stat').allTextContents();
+      assert.deepEqual(await order(),['arcaneGiant','fandral']);
+      assert.deepEqual(await upperStats(),['0','3','4','2','8','8']);
+      assert.equal(await page.locator(kobold+' .flame-bonus').textContent(),'+2');
+      assert.equal(await page.locator(kobold+' .unit-tag').textContent(),'+1');
+      if(shots)await page.waitForSelector('.float',{state:'detached'});
+      await page.mouse.move(2,2);await centered();await capture('board');
+      if(!mobile){
+        await page.locator(kobold).hover();await page.waitForSelector('#peek .attack-source');
+        assert.equal(await page.locator('#peek .atk').textContent(),'4');
+        await capture('hover');
+        await page.locator(kobold).click({button:'right'});
+      }else await page.locator(kobold).tap();
+      await page.waitForSelector('dialog[open] .detail');
+      assert.deepEqual(await page.locator('dialog[open] .detail .stat').allTextContents(),['4','2']);
+      assert.match(await page.locator('dialog[open] .attack-source').textContent(),/Flametongue Totem.*\+2 Attack/);
+      await capture('detail');await act('close');
+      await gesture(unit('fandral'),kobold);
+      await page.waitForSelector(kobold,{state:'detached'});
+      assert.equal(await page.locator(unit('fandral')+' .life').textContent(),'1');
+      assert.deepEqual(await upperStats(),['0','3','10','8']);
+      assert.equal(await page.locator(firelord+' .flame-bonus').textContent(),'+2');
+      await capture('retaliation');
+      await drop('swipe','.upper .unit[data-look=flameTotem]');
+      assert.deepEqual(await upperStats(),['8','7']);
+      assert.equal(await page.locator('.flame-bonus').count(),0);
+    }else if(scenario==='right'){
       for(let i=0;i<4;i++)await next();
       await drop('ironforge','middle');await next();await centered();
       const attacker=unit('fandral'),right='.upper .unit:last-child[data-look=houndmaster]';
@@ -196,8 +233,9 @@ async function run(browser,scenario,mobile,side=''){
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
     for(const mobile of [false,true]){
-      const groups=[[['right'],['right','click']]];
-      if(!process.argv.includes('--right'))groups.push(
+      const groups=process.argv.includes('--flame')?[[['flame']]]:[[['right'],['right','click']]];
+      if(!process.argv.includes('--right')&&!process.argv.includes('--flame'))groups.push(
+        [['flame']],
         [['hyenas'],['placement'],['targeted'],['full']],
         [['ironforge','left'],['ironforge','middle'],['ironforge','right'],['maelstrom','left']]
       );

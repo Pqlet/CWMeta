@@ -162,16 +162,36 @@
     if(card.key==='brann')words.add('Battlecry');
     return [...words].map(term=>`<p class="definition"><b>${term}</b>: ${glossary[term]}</p>`).join('');
   }
-  function cardFace(key,price=cards[key].cost,historical=false,owner=g?.players[0]){
+  // Only an actual board piece has live stats. Cards in hand, history or
+  // a deck may share its key, but must never inherit its enchantments.
+  function inspection(button){
+    const owner=g.players[button.closest('.enemy,.upper,.record.foe')?1:0];
+    const unit=owner.board.find(u=>u.id===Number(button.dataset.entity));
+    return {owner,unit};
+  }
+  function inspectCard(button){
+    const {owner,unit}=inspection(button);
+    detail(button.dataset.look,null,null,null,owner,unit);
+  }
+  function auraNote(owner,unit){
+    const bonus=unit && R.flametongueBonus(owner,unit);
+    if(!bonus)return '';
+    const c=cards.flameTotem;
+    return `<span class="attack-source"><span class="tile-wrap">${tile(c.art)}</span>
+      <span>${c.name}<b>+${bonus} Attack</b></span></span>`;
+  }
+  function cardFace(key,price=cards[key].cost,historical=false,owner=g?.players[0],unit=null){
     const c=cards[key],weapon=c.type==='Weapon', value=historical && c.reference?c.reference:c.text;
     const power=key==='cthun' && !historical?owner?.cthunPower:null;
+    const atk=unit?R.attack(owner,unit):power??c.atk;
+    const hp=unit?.hp??power??c.hp;
     return `<span class="card-face ${c.rarity==='Legendary'?'legendary':''}" style="${setTheme(c.deck)}">
       <span class="card-image">${tile(c.art)}</span>
       <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
       <strong class="${c.name.length>14?'long-title':''}">${c.name}</strong>
       <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''}"><span>${keywordText(value)}</span></span>
       <span class="kind">${c.race?c.race:cardType(c)}</span>
-      ${c.atk!=null?`<b class="stat atk" title="Attack">${number(power??c.atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(power??c.hp)}</b>`:''}
+      ${c.atk!=null?`<b class="stat atk ${unit && atk>c.atk?'buffed':''}" title="Attack">${number(atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(hp)}</b>`:''}
     </span>`;
   }
   function showList(k,remaining=false,restore=false){
@@ -226,7 +246,7 @@
       if(gallery.focus)modal.querySelector('.gallery-card[data-key="'+gallery.focus+'"]')?.focus({preventScroll:true});
     }
   }
-  function detail(key,back,left,parent=null,owner=g?.players[0]){
+  function detail(key,back,left,parent=null,owner=g?.players[0],unit=null){
     const c=cards[key];
     const inside=!!back && gallery?.k===back;
     if(inside){
@@ -247,8 +267,9 @@
     openPanel('detail',c.name,`
       <div class="card-inspector">
       ${group.length>1?utility('previous-card','back','Previous card'):''}
-      <div class="detail">${cardFace(key,c.cost,ref,owner)}</div>
+      <div class="detail">${cardFace(key,c.cost,ref,owner,unit)}</div>
       ${group.length>1?utility('next-card','next','Next card'):''}</div>
+      ${auraNote(owner,unit)}
       <p class="card-caption">${ref?'2016 rules':'CWMeta'}${extras?' · '+extras:''}</p>
       ${other && other!==(ref?c.reference:c.text)?`<p class="also"><b>${ref?'CWMeta battle':'2016 rules'}</b> ${other}</p>`:''}
       ${links?`<div class="related-cards">${links}</div>`:''}
@@ -422,12 +443,14 @@
     const them=!!p.id;
     return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} minions">
       ${p.board.map(u=>{
-        const c=cards[u.key],atk=R.attack(p,u);
+        const c=cards[u.key],atk=R.attack(p,u),bonus=R.flametongueBonus(p,u);
+        const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
         const tag=u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${c.text}">
+        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${c.text}">
           <span class="unit-frame">${tile(c.art)}</span>
           <span class="unit-tag">${tag}</span>
+          ${bonus?`<span class="flame-bonus" aria-hidden="true">+${bonus}</span>`:''}
           <b class="stat atk ${atk>c.atk?'buffed':''}">${number(atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
         </button>`;
       }).join('')}
@@ -727,8 +750,8 @@
     if(modal.open || busy || selected || drag?.live || compact() || !button) return;
     if(button.dataset.look) {
       const key=button.dataset.look;
-      const owner=button.closest('.enemy,.upper,.record.foe')?1:0;
-      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,g.players[owner]);
+      const {owner,unit}=inspection(button);
+      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit)+auraNote(owner,unit);
     } else if(button.dataset.hint) {
       peek.innerHTML='<span class="hint">'+button.dataset.hint+'</span>';
     } else return;
@@ -844,7 +867,7 @@
         if(action==='unit'){
           if(selected?.options.some(a=>a.target===id)) target(id);
           else if(g.players[0].board.some(u=>u.id===id)) prepare('hit',id);
-          else if(!selected && compact()) detail(b.dataset.look,null,null,null,g.players[1]);
+          else if(!selected && compact()) inspectCard(b);
           else target(id);
         }
       }
@@ -1042,7 +1065,16 @@
   }
   document.addEventListener('pointerdown',armDrag);
   document.addEventListener('pointermove',dragMove,{passive:false});
-  document.addEventListener('pointerup',e=>endDrag(e,true));
+  document.addEventListener('pointerup',e=>{
+    if(drag)return endDrag(e,true);
+    // A mobile browser can suppress the follow-up click as the board settles.
+    // Only inspect a tapped enemy here. Dragging and targeting stay separate.
+    if(e.pointerType!=='touch'||!e.isPrimary||busy||selected||modal.open||g?.active!==0||g.phase!=='play')return;
+    const enemy=e.target.closest('.upper .unit');
+    if(enemy && compact() && enemy.contains(pointTarget(e.clientX,e.clientY))){
+      ignoreClick=true;route(enemy);
+    }
+  });
   document.addEventListener('pointercancel',e=>endDrag(e));
   document.addEventListener('lostpointercapture',e=>endDrag(e));
   window.addEventListener('blur',()=>endDrag());
@@ -1060,7 +1092,7 @@
     if(drag?.live){e.preventDefault();return;}
     if(modal.open && modalKind==='branch'){e.preventDefault();closePanel();return;}
     const el=e.target.closest('[data-look]');
-    if(el && !busy && !modal.open) {e.preventDefault();detail(el.dataset.look,null,null,null,g.players[el.closest('.enemy,.upper,.record.foe')?1:0]);}
+    if(el && !busy && !modal.open) {e.preventDefault();inspectCard(el);}
   });
   document.addEventListener('pointermove',e=>{
     const button=e.target.closest('[data-look],[data-hint]');

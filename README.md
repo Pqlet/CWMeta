@@ -21,6 +21,8 @@ Open **History** during a battle or on the result screen. The latest action appe
 
 Each row closes up and recenters after a minion leaves. [Placement matters](https://news.blizzard.com/en-us/article/21295165/what-sets-the-pros-apart-board-positioning) for effects such as Flametongue Totem, which grants +2 attack to its immediate neighbors. Spells and hero powers summon on the right. Minions summon beside themselves, and Deathrattle minions leave their spots to their replacements.
 
+A green attack number includes the current bonus. A small **+2** above it shows the extra attack from Flametongue Totem. Two neighboring Flametongues give **+4** together. Hover over a minion or inspect it to see its current stats and the source of the bonus. The deck gallery keeps the printed values.
+
 For targeted Battlecries, drop the card directly on a highlighted target for a quick play. To choose both the position and the target, drop into an empty gap in your row, then choose the target. You can cancel before selecting the target.
 
 ## Combat and keywords

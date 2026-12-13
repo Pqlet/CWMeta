@@ -649,6 +649,44 @@ test('insertions preserve order and Flametongue buffs only its current neighbors
   assert.deepEqual(Array.from(p.board,u=>R.attack(p,u)),[3,0,4]);
 });
 
+test('the enemy Kobold fights back for 4, then Flametongue reaches the next minion',()=>{
+  const {g,p,q}=setup('druid','shaman');
+  cast(g,'fandral');
+  end(g);q.mana=q.maxMana=10;
+  cast(g,'flameTotem');cast(g,'kobold');
+  end(g);end(g);cast(g,'firelord');end(g);
+  const [totem,kobold,lord]=q.board;
+  const stats=()=>Array.from(q.board,u=>[R.attack(q,u),u.hp]);
+  assert.deepEqual(stats(),[[0,3],[4,2],[8,8]]);
+  assert.equal(kobold.atk,2);
+  assert.equal(R.magic(q),1);
+  assert.equal(R.flametongueBonus(q,kobold),2);
+  const target=p.board[0];
+  const move={type:'hit',id:target.id,target:kobold.id};
+  assert.ok(R.act(g,move));
+  assert.equal(target.hp,1);
+  assert.deepEqual(stats(),[[0,3],[10,8]]);
+  assert.equal(R.flametongueBonus(q,kobold),0);
+  assert.equal(R.flametongueBonus(q,lord),2);
+  cast(g,'swipe',totem.id);
+  assert.deepEqual(stats(),[[8,7]]);
+});
+
+test('two adjacent Flametongue Totems stack while both are alive',()=>{
+  const {g,p,q}=setup('shaman','druid');
+  cast(g,'flameTotem');cast(g,'kobold');cast(g,'flameTotem');cast(g,'kobold');
+  const [left,kobold,right,other]=p.board;
+  assert.equal(R.attack(p,kobold),6);
+  assert.equal(R.attack(p,other),4);
+  end(g);q.mana=q.maxMana=10;
+  cast(g,'swipe',left.id);
+  assert.equal(R.attack(p,kobold),4);
+  assert.equal(R.attack(p,other),4);
+  end(g);assert.ok(R.act(g,{type:'hit',id:kobold.id,target:q.id}));
+  assert.equal(q.hp,26);
+  assert.equal(R.attack(p,right),0);
+});
+
 test('Portals reject a chosen position and always append their minion after existing allies',()=>{
   for(const [key,deck,cost] of [['ironforge','warrior',4],['maelstrom','shaman',1]]){
     const {g,p,q}=setup(deck);

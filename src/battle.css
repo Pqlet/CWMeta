@@ -169,7 +169,13 @@
 .unit .stat{font-size:20cqw;width:31%;border-width:2px;bottom:-1%}
 .unit .atk{left:-1%}.unit .life{right:-1%}
 .unit .life.hurt{color:#ffd2af}
-.unit .atk.buffed{color:#aeff95}
+.atk.buffed{color:#caffaa;background:radial-gradient(circle at 38% 20%,#319b58,#0b562e 56%,#042916) padding-box,var(--metal) border-box}
+.flame-bonus{position:absolute;left:0;bottom:28%;padding:1px .27em .26em;border-radius:.5em .5em 0 0;background:#09351e;color:#b9ff9d;border:1px solid #86dd82;font:700 clamp(10px,16cqw,20px)/1.05 'Segoe UI',sans-serif;box-shadow:0 1px 5px #000b;pointer-events:none}
+.attack-source{display:flex;align-items:center;gap:10px;width:fit-content;margin:0 auto 12px;padding:6px 12px 6px 8px;border:1px solid #87b477;border-radius:9px;background:linear-gradient(125deg,#183729,#091c1a);box-shadow:0 3px 9px #0008;color:#fff0c9;text-align:left;font:600 14px/1.3 'Segoe UI',sans-serif}
+.attack-source .tile-wrap{width:36px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px var(--gold);flex:none}
+.attack-source b{display:block;color:#a6f992}
+#peek .attack-source{width:100%;margin:16px 0 0}
+@media(max-width:760px){.flame-bonus{bottom:34%}}
 .armed .unit-frame,.armed .power-medal,.hand-card.armed .card-face{box-shadow:0 0 0 3px #ffefac,0 0 22px 4px #ffbf3acc}
 .unit.target .unit-frame,.hero.target{box-shadow:0 0 0 3px #ff8565,0 0 20px 5px #f04417b3;cursor:crosshair}
 .target:hover{transform:scale(1.08);filter:brightness(1.17)}
