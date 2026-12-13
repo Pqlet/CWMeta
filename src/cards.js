@@ -3,13 +3,13 @@
 const CWData = (() => {
   const decks = {
     warrior:{name:'Control Warrior', icon:'shield', art:0, tone:'#fa8760', ink:'#9e351e', tagline:'Armor & endurance',
-      tip:'Hold the lanes. Upgrade your armor and let fatigue finish the match.',ability:'Gain 2 armor.'},
+      tip:'Control the board. Upgrade your armor and let fatigue finish the match.',ability:'Gain 2 armor.'},
     shaman:{name:'Midrange Shaman', icon:'bolt', art:1, tone:'#75d9ff', ink:'#1e609e', tagline:'Totems & lightning',
-      tip:'Fill the lanes with Totems. Grow their attack with your power.',ability:'Call a basic Totem.'},
+      tip:'Build a row of Totems. Grow their attack with your power.',ability:'Call a basic Totem.'},
     druid:{name:'Malygos Druid', icon:'moon', art:2, tone:'#d9a2ff', ink:'#713aa0', tagline:'Growth & spellcraft',
       tip:'Grow your mana, then combine spell damage with cheap spells.',ability:'Gain 1 armor and +1 attack this turn.'},
     hunter:{name:'Secret Hunter', icon:'leaf', art:3, tone:'#95e69a', ink:'#337a40', tagline:'Secrets & beasts',
-      tip:'Set Secrets and fill empty lanes with Beasts.',ability:'Deal 2 damage to the enemy hero.'}
+      tip:'Set Secrets and summon Beasts.',ability:'Deal 2 damage to the enemy hero.'}
   };
   // Keep the list distinct from its hero class. Every Warrior can use Justicar.
   for(const [k,d] of Object.entries(decks)){
@@ -80,7 +80,7 @@ const CWData = (() => {
   cards.monkey.reference=cards.monkey.text;
   cards.monkey.text='Taunt. Battlecry: Fill hand and deck with random Legendaries from these lists.';
 
-  // The hero and minions can attack independently. Each lane holds two units.
+  // The hero and minions can attack independently.
   function assign(keys,options){for(const k of keys.split(' ')) Object.assign(cards[k],options);}
   assign('below misha wolfToken stone frog brave soggoth twins twin monkey',{guard:true});
   assign('horserider chosen',{shield:true});
@@ -113,7 +113,7 @@ const CWData = (() => {
   const adaptations={
     reaper:'Equip your hero. Drag the portrait to attack.',
     axe:'Equip your hero. Drag the portrait to attack.',
-    flameTotem:'The other ally in this lane gets +2 attack.',
+    flameTotem:'Give each adjacent ally +2 attack.',
     justicar:'Battlecry: Refresh your power. It now gives 4 armor.',
     idol:'Choose One: Discover a spell or minion from these lists.',
     ironforge:'Get 4 armor. Call a 4-cost minion from these lists.',
@@ -131,7 +131,7 @@ const CWData = (() => {
   const glossary={
     'Battlecry':'Happens when you play this minion from your hand. Summoning a copy does not trigger it.',
     'Deathrattle':'Happens when the minion dies.',
-    'Taunt':'Protects this lane. Enemy heroes must attack a visible Taunt before other targets.',
+    'Taunt':'Enemy heroes and minions must attack a visible Taunt first. Spells ignore Taunt.',
     'Charge':'This minion can attack on the turn it enters play.',
     'Enrage':'Applies only while this minion is below its maximum health.',
     'Divine Shield':'Prevents the first instance of damage to this minion.',

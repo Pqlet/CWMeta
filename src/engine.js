@@ -1,19 +1,21 @@
 // Plain serializable state. The same validated moves drive the UI and AI.
-// Each player has three fronts of two slots each. Units contest their own
-// front before they can attack a hero. Heroes can reach across all three.
+// board is ordered from left to right. Adjacency affects auras, never targeting.
 const CWRules=(()=>{
   const {cards,decks}=CWData;
-  const LANES=[0,1,2], LIMIT=6;
+  const LIMIT=7;
   const basic=['stone','fire','heal','air'];
   const has=(p,key)=>p.board.some(u=>u.key===key && u.hp>0);
-  const line=(p,lane)=>p.board.filter(u=>u.lane===lane);
   const visible=p=>p.board.filter(u=>!u.hidden);
   const magic=p=>p.board.reduce((s,u)=>s+(cards[u.key].magic||0),0);
   const animal=u=>cards[u.key].race==='BEAST';
   const totem=u=>cards[u.key].race==='TOTEM';
-  const attack=(p,u)=>u.atk+(u.hp<u.maxHp?cards[u.key].enrage||0:0)+
-    p.board.filter(v=>v!==u && v.hp>0 && v.key==='leokk').length+
-    2*line(p,u.lane).filter(v=>v!==u && v.hp>0 && v.key==='flameTotem').length;
+  function attack(p,u){
+    const i=p.board.indexOf(u);
+    const adjacent=v=>v?.key==='flameTotem' && v.hp>0?2:0;
+    return u.atk+(u.hp<u.maxHp?cards[u.key].enrage||0:0)+
+      p.board.filter(v=>v!==u && v.hp>0 && v.key==='leokk').length+
+      adjacent(p.board[i-1])+adjacent(p.board[i+1]);
+  }
   function roll(g,n) {
     g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;
     return Math.floor(g.seed / 4294967296*n);
@@ -50,9 +52,9 @@ const CWRules=(()=>{
     const hero=t.id<2;
     const owner=hero?t:g.players.find(p=>p.board.includes(t));
     if(hero)row.heroes[owner.id]=vitals(t);
-    // Name the lane only when two identical minions are on different fronts.
-    const lane=!hero && owner.board.some(u=>u.key===t.key && u.lane!==t.lane)?t.lane:undefined;
-    row.results.push({id:t.id,side:owner.id,key:t.key,lane,hp:Math.max(0,t.hp),type,amount,absorbed});
+    // Preserve the original seat of duplicate minions before the row closes up.
+    const slot=!hero && owner.board.some(u=>u!==t && u.key===t.key)?owner.board.indexOf(t)+1:undefined;
+    row.results.push({id:t.id,side:owner.id,key:t.key,slot,hp:Math.max(0,t.hp),type,amount,absorbed});
   }
   const event=(g,type,id,n)=>g.events.push({type,id,n});
   function exchange(g,choices=[[],[]]){
@@ -114,18 +116,13 @@ const CWRules=(()=>{
     p.board.forEach(u=>{u.ready=u.key!=='firelord';u.fresh=false;});
     draw(g,p);finish(g);
   }
-  function openLane(p,preferred){
-    if(LANES.includes(preferred) && line(p,preferred).length<2) return preferred;
-    return [1,0,2].filter(l=>line(p,l).length<2).sort((a,b)=>line(p,a).length-line(p,b).length)[0];
-  }
-  function summon(g,p,key,preferred,small=false){
-    const lane=openLane(p,preferred);
-    if(lane===undefined)return null;
+  function summon(g,p,key,position=p.board.length,small=false){
+    if(p.board.length>=LIMIT)return null;
     const c=cards[key],bonus=key==='cthun'?p.cthunPower-c.atk:0;
     const hp=small?1:c.hp+bonus;
-    const u={key,id:g.nextId++,lane,atk:small?1:c.atk+bonus,hp,maxHp:hp,guard:!!c.guard,
+    const u={key,id:g.nextId++,atk:small?1:c.atk+bonus,hp,maxHp:hp,guard:!!c.guard,
       shield:!!c.shield,hidden:key==='panther',ready:!!c.swift,fresh:true};
-    p.board.push(u);
+    p.board.splice(position,0,u);
     if(totem(u))p.totems++;
     event(g,'enter',u.id,1);
     return u;
@@ -139,14 +136,22 @@ const CWRules=(()=>{
     // Remove simultaneous losses before filling spaces with their effects.
     const lost=[];
     for(const p of g.players){
-      for(const u of p.board)if(u.hp<=0)lost.push([p,u]);
+      // Keep the surviving neighbors to the right as anchors. Several minions
+      // can die at once, and earlier summons may already have shifted the row.
+      p.board.forEach((u,i)=>{
+        if(u.hp<=0)lost.push([p,u,p.board.slice(i+1).filter(v=>v.hp>0)]);
+      });
       p.board=p.board.filter(u=>u.hp>0);
     }
-    for(const [p,u] of lost){
+    for(const [p,u,right] of lost){
       const q=g.players[1-p.id];
       event(g,'exit',u.id,1);
       if(cards[u.key].deathrattle)note(g,p,cards[u.key].name+' · Deathrattle',u.key);
-      const leave=(key,n)=>{for(let i=0;i<n;i++)summon(g,p,key,u.lane);};
+      const leave=(key,n)=>{
+        const next=right.find(v=>p.board.includes(v));
+        const start=next?p.board.indexOf(next):p.board.length;
+        for(let i=0;i<n;i++)summon(g,p,key,start+i);
+      };
       switch(u.key){
         case 'cthun':p.cthunDied=true;break;
         case 'thalnos':draw(g,p);break;
@@ -156,7 +161,7 @@ const CWRules=(()=>{
         case 'sylvanas':{
           if(!q.board.length || p.board.length===LIMIT)break;
           const [taken]=q.board.splice(roll(g,q.board.length),1);
-          taken.ready=false;taken.fresh=true;taken.lane=openLane(p,u.lane);
+          taken.ready=false;taken.fresh=true;
           p.board.push(taken);break;
         }
       }
@@ -191,7 +196,7 @@ const CWRules=(()=>{
     const key=typeof card==='string'?card:card.key;
     const d=cards[key];
     if(cost(p,card)>p.mana)return 'You need more mana.';
-    if((d.type==='Unit'||d.requiresSpace) && p.board.length>=LIMIT)return 'Your lanes are full.';
+    if((d.type==='Unit'||d.requiresSpace) && p.board.length>=LIMIT)return 'Your row is full. You can have seven minions.';
     if(d.type==='Trap' && p.traps.includes(key))return 'That Secret is already active.';
     if(key==='brawl' && p.board.length+q.board.length<2)return 'Brawl needs at least two minions.';
     if(['innervate','coin'].includes(key) && p.mana>=10)return 'You already have 10 mana.';
@@ -201,7 +206,6 @@ const CWRules=(()=>{
     }
     return '';
   }
-  const placeable=key=>cards[key].type==='Unit'||cards[key].requiresSpace;
   function heroAttack(p){
     return gearAttack(p)+p.tempAttack;
   }
@@ -211,11 +215,9 @@ const CWRules=(()=>{
     if(p.heroHits)return 'Your hero already attacked this turn.';
     return '';
   }
-  function heroTargets(p,q){
-    if(heroBlocked(p,q))return [];
+  function attackTargets(q){
     const enemies=visible(q),guards=enemies.filter(u=>u.guard);
-    if(guards.length)return guards;
-    return p.gear?.key==='bane'?enemies:[q,...enemies];
+    return guards.length?guards:[q,...enemies];
   }
   function legal(g){
     if(g.phase!=='play')return [];
@@ -237,13 +239,12 @@ const CWRules=(()=>{
     }
     const available=p.heroClass!=='shaman'||(p.board.length<LIMIT&&basic.some(k=>!has(p,k)));
     if(!p.powerUsed&&p.mana>=2&&available)moves.push({type:'power'});
-    for(const t of heroTargets(p,q))moves.push({type:'hit',id:p.id,target:t.id});
-    for(const u of p.board){
-      if(!u.ready || attack(p,u)<=0)continue;
-      const front=visible(q).filter(v=>v.lane===u.lane);
-      const guards=front.filter(v=>v.guard);
-      aim({type:'hit',id:u.id},guards.length?guards:front.length?front:[q,...visible(q)]);
+    const defenders=attackTargets(q);
+    if(!heroBlocked(p,q)){
+      for(const t of defenders)if(t!==q || p.gear?.key!=='bane')
+        moves.push({type:'hit',id:p.id,target:t.id});
     }
+    for(const u of p.board)if(u.ready && attack(p,u)>0)aim({type:'hit',id:u.id},defenders);
     moves.push({type:'end'});return moves;
   }
   function reveal(g,p,key){
@@ -293,10 +294,12 @@ const CWRules=(()=>{
     }
     row.results=combined;
   }
-  function resolve(g,p,q,key,t,body,lane,mode,row){
+  function resolve(g,p,q,key,t,body,mode,row){
     const all=[...p.board,...q.board],bonus=cards[key].type==='Spell'?magic(p):0;
     const hit=(v,n)=>damage(g,row,v,n+bonus);
-    const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,lane);};
+    // Minions summon beside themselves. Spells and powers add to the right.
+    const start=body?p.board.indexOf(body)+1:p.board.length;
+    const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,start+i);};
     const pool=cost=>Object.values(cards).filter(c=>!c.token && c.type==='Unit' && c.cost===cost);
     const both=has(p,'fandral'),use=option=>both || mode===option;
     switch(key){
@@ -400,7 +403,7 @@ const CWRules=(()=>{
       }
       case 'barnes':{
         const options=p.deck.filter(c=>cards[c.key].type==='Unit');
-        if(options.length)summon(g,p,pick(g,options).key,lane,true);
+        if(options.length)summon(g,p,pick(g,options).key,start,true);
         break;
       }
       case 'kill':hit(t,p.board.some(animal)?5:3);break;
@@ -461,7 +464,7 @@ const CWRules=(()=>{
         addToHand(g,p,{key:attacker.key,id:g.nextId++,delta:2});return;
       }
       if(trap==='snake' && t!==q && q.board.length<LIMIT && reveal(g,q,trap))
-        for(let i=0;i<3;i++)summon(g,q,'snakeToken',t.lane);
+        for(let i=0;i<3;i++)summon(g,q,'snakeToken');
     }
     const row=note(g,p,source+' attacked '+target,key);
     row.attackerId=attacker.id;row.source=source;
@@ -480,7 +483,6 @@ const CWRules=(()=>{
     const [instance]=p.hand.splice(p.hand.findIndex(c=>c.id===a.id),1);
     const {key}=instance,d=cards[key];
     p.mana-=cost(p,instance);
-    const lane=openLane(p,a.lane??(d.target==='beast'?t?.lane:null));
     const spell=d.type==='Spell'||d.type==='Trap';
     const msg=t?' → '+(t===q||t===p?decks[t.k].name:cards[t.key].name):'';
     if(d.type==='Trap'){
@@ -496,10 +498,10 @@ const CWRules=(()=>{
       if(d.type==='Weapon'){
         p.gear={key,uses:d.hp,atk:d.atk};
       }else{
-        const body=d.type==='Unit'?summon(g,p,key,lane):null;
-        const cry=d.battlecry?{type:'battlecry',id:body.id,key,n:times,count}:null;
+        const body=d.type==='Unit'?summon(g,p,key,a.position):null;
+        const cry=d.battlecry?{type:'battlecry',id:body.id,key,n:times,count,position:p.board.indexOf(body)}:null;
         if(cry)g.events.push(cry);
-        for(let i=0;i<times;i++)resolve(g,p,q,key,t,body,lane,a.mode,row);
+        for(let i=0;i<times;i++)resolve(g,p,q,key,t,body,a.mode,row);
         if(cry)cry.results=row.results;
         if(row.cthunPower)row.msg+=' · C’Thun '+row.cthunPower+'/'+row.cthunPower;
         finish(g);
@@ -512,7 +514,7 @@ const CWRules=(()=>{
     if(spell&&g.phase==='play'){
       p.spells++;
       draw(g,p,p.board.filter(u=>u.key==='auctioneer'&&u.hp>0).length);
-      if(q.board.length<LIMIT && reveal(g,q,'cat'))summon(g,q,'panther',lane);
+      if(q.board.length<LIMIT && reveal(g,q,'cat'))summon(g,q,'panther');
     }
   }
   function apply(g,a){
@@ -531,7 +533,7 @@ const CWRules=(()=>{
       switch(p.heroClass){
         case 'warrior':armor(g,row,p,p.upgraded?4:2);break;
         case 'shaman':
-          summon(g,p,pick(g,basic.filter(k=>!has(p,k))),a.lane);
+          summon(g,p,pick(g,basic.filter(k=>!has(p,k))));
           buff(p.board.filter(totem),2*p.board.filter(u=>u.key==='valiant').length,0);
           break;
         case 'druid':p.tempAttack++;armor(g,row,p,1);break;
@@ -541,17 +543,17 @@ const CWRules=(()=>{
     else play(g,p,q,a,t);
     finish(g);
   }
-  function laneOptions(g,action){
+  // A played minion can go in any gap. Omission means the rightmost gap.
+  function positions(g,action){
     const p=g.players[g.active];
-    if(action.type==='play'){
-      const key=p.hand.find(c=>c.id===action.id)?.key;
-      if(!key || (!placeable(key) && action.mode!=='saplings'))return [];
-    }else if(action.type!=='power'||p.heroClass!=='shaman')return [];
-    return LANES.filter(lane=>line(p,lane).length<2);
+    if(action.type!=='play' || p.board.length>=LIMIT)return [];
+    const card=p.hand.find(c=>c.id===action.id);
+    if(!card || cards[card.key].type!=='Unit')return [];
+    return Array.from({length:p.board.length+1},(_,i)=>i);
   }
   function act(g,a){
     if(!a || !legal(g).some(m=>m.type===a.type && m.id===a.id && m.target===a.target && m.mode===a.mode))return false;
-    if(a.lane!==undefined && !laneOptions(g,a).includes(a.lane))return false;
+    if(a.position!==undefined && !positions(g,a).includes(a.position))return false;
     apply(g,a);return true;
   }
   // Unknown draws are placeholders for scoring only, never actual cards in the game.
@@ -564,5 +566,5 @@ const CWRules=(()=>{
     });
     const view={...g,seed:42,players,history:[],events:[],offers:[...g.offers]};apply(view,a);return view;
   }
-  return {create,exchange,legal,act,cost,power,magic,blocked,preview,LIMIT,attack,gearAttack,heroAttack,heroBlocked,laneOptions,line};
+  return {create,exchange,legal,act,cost,power,magic,blocked,preview,LIMIT,attack,gearAttack,heroAttack,heroBlocked,positions};
 })();

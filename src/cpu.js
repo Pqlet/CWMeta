@@ -24,8 +24,8 @@ const CWBot=(()=>{
       (cards[u.key].magic||0)*1.3+(['tide','huntress','auctioneer','emperor','brann','firelord'].includes(u.key)?2:0);
   }
   function position(p,q){
-    return p.board.reduce((s,u)=>s+value(p,u)+
-      (!q.board.some(v=>v.lane===u.lane)?R.attack(p,u)*.26:0),0);
+    const open=!q.board.some(v=>v.guard&&!v.hidden);
+    return p.board.reduce((s,u)=>s+value(p,u)+(open?R.attack(p,u)*.26:0),0);
   }
   // Score one proposed move from public information and the bot's own hand.
   function choose(g){
@@ -43,9 +43,10 @@ const CWBot=(()=>{
     let best={type:'end'},top=0;
     for(const move of R.legal(g)){
       if(move.type==='end')continue;
-      const lanes=R.laneOptions(g,move);
-      for(const lane of lanes.length?lanes:[undefined]){
-        const a=lane===undefined?move:{...move,lane};
+      const gaps=R.positions(g,move);
+      // Compare placements for adjacency. Prefer the right end on a tie.
+      for(const gap of gaps.length?gaps.reverse():[undefined]){
+        const a=gap===undefined?move:{...move,position:gap};
         const view=R.preview(g,a),me=view.players[i],foe=view.players[j];
         if(view.winner===i)return a;
         if(view.winner===j)continue;

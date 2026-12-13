@@ -133,16 +133,17 @@
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
-      <h3>Choose a lane</h3>
-      <p>Each of the three lanes holds two allies. Drag a card to pick its lane. A click places it automatically. A minion must clear its lane to reach the enemy hero. If it is clear, you may also help a neighboring lane.</p>
+      <h3>Place your minions</h3>
+      <p>Drag a minion to either end of your row or between allies. The glowing preview shows where it will go. Release to place it. A click adds it on the right. Each row holds seven minions.</p>
+      <p>For a targeted Battlecry, drop onto a target to play at once. To pick a position first, drop in an empty gap in your row, then choose the target.</p>
       <h3>Attack with your hero</h3>
       <p>Play a weapon, then drag your glowing portrait onto a highlighted enemy. You can also click your portrait and then a target. A visible Taunt must be attacked first. Minions hit back. Armor absorbs this damage.</p>
       <p>Normally your hero can attack once per turn, even if you change weapons. The grey number shows durability. You may save it by ending your turn without attacking.</p>
       <h3>Read the keywords</h3>
       <p><b>Battlecry</b> triggers when a minion is played from hand. <b>Deathrattle</b> triggers when it dies. Open the card to read its keyword definitions.</p>
       <h3>Attack with your minions</h3>
-      <p>Drag a ready ally to an enemy or the enemy portrait. Both minions deal damage at once. Each side has six spaces.</p>
-      <p>Minions with <b>Taunt</b> protect their own lane. Spells ignore them. Minions with <b>Charge</b> can attack right away. The others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
+      <p>Drag a ready ally to the enemy hero or any visible enemy minion. When minions fight, both deal damage at once.</p>
+      <p>If any enemy has visible <b>Taunt</b>, you must attack a Taunt minion first. Spells ignore Taunt. Minions with <b>Charge</b> can attack right away. Others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
       <h3>Think ahead</h3>
       <p>End Turn lets the computer play. A draw from an empty deck deals 1 damage, then 2, then 3 and so on. Justicar Trueheart costs 6 mana. Playing it turns Armor Up! into Tank Up! and refreshes the power immediately.</p>
       </div><button class="primary small" data-action="close">Got it</button>`);
@@ -294,7 +295,7 @@
   }
   function historyResult(r,row){
     const who=(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
-    const lane=r.lane==null?'':' (lane '+['I','II','III'][r.lane]+')';
+    const slot=r.slot?' (#'+r.slot+' from left)':'';
     const counter=row.attackerId===r.id;
     const unhurt=counter && r.type==='damage' && r.amount===0;
     const gone=r.type==='returned'||r.type==='discarded';
@@ -308,7 +309,7 @@
       r.key&&!gone?`<span class="history-left">${r.hp} HP left</span>`:'';
     const marker=counter?'reply':row.attackerId!=null?'next':'';
     return `<div class="history-result">
-      ${marker?icon(marker):''}<span>${who}${lane}</span>
+      ${marker?icon(marker):''}<span>${who}${slot}</span>
       ${effect?`<span class="history-effect">${effect}</span>`:''}
       ${r.absorbed?`<span class="history-blocked">(${r.absorbed} absorbed by armor)</span>`:''}${end}
     </div>`;
@@ -416,21 +417,37 @@
   function fieldRow(p) {
     const them=!!p.id;
     return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} minions">
-      ${[0,1,2].map(lane=>{
-        return `<div class="front" data-lane="${lane}">
-        <span class="front-label">${['I','II','III'][lane]}</span>
-        ${R.line(p,lane).map(u=>{
-          const c=cards[u.key],atk=R.attack(p,u);
-          const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
-          const tag=u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-          return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${c.text}">
-            <span class="unit-frame">${tile(c.art)}</span>
-            <span class="unit-tag">${tag}</span>
-            <b class="stat atk ${atk>c.atk?'buffed':''}">${number(atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
-          </button>`;
-        }).join('')}</div>`;
+      ${p.board.map(u=>{
+        const c=cards[u.key],atk=R.attack(p,u);
+        const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
+        const tag=u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
+        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${c.text}">
+          <span class="unit-frame">${tile(c.art)}</span>
+          <span class="unit-tag">${tag}</span>
+          <b class="stat atk ${atk>c.atk?'buffed':''}">${number(atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
+        </button>`;
       }).join('')}
     </div>`;
+  }
+  function placement(key){
+    const ghost=document.createElement('span');
+    ghost.className='placement';
+    ghost.setAttribute('aria-hidden','true');
+    ghost.innerHTML=`<span class="unit-frame">${tile(cards[key].art)}</span>`;
+    return ghost;
+  }
+  function showPosition(ghost,position){
+    if(ghost.isConnected && ghost.dataset.position===String(position))return;
+    const row=$('.lower');
+    const units=[...row.querySelectorAll('.unit')];
+    const animate=ghost.isConnected && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const before=animate?units.map(el=>el.getBoundingClientRect().left):[];
+    ghost.dataset.position=position;
+    row.insertBefore(ghost,units[position]||null);
+    if(animate)units.forEach((el,i)=>{
+      const dx=before[i]-el.offsetLeft-row.getBoundingClientRect().left;
+      if(Math.abs(dx)>1)el.animate([{translate:dx+'px 0'},{translate:'0px 0'}],{duration:120,easing:'ease-out'});
+    });
   }
   function hand(p) {
     return `<div id="hand" class="hand" style="--count:${Math.max(p.hand.length,1)}">
@@ -441,11 +458,14 @@
       }).join('')||'<span class="empty-hand">Your hand is empty</span>'}
     </div>`;
   }
+  function attackPrompt(options){
+    if(options.some(m=>m.target===1))return 'Choose an enemy';
+    return g.players[1].board.some(u=>u.guard&&!u.hidden)?'Attack a Taunt minion first':'Choose an enemy minion';
+  }
   function instruction(){
     if(g.phase==='over') return 'Battle ended';
     if(g.active===1) return 'Opponent’s turn';
-    if(selected?.type==='hit' && selected.id===0)return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose a highlighted minion';
-    if(selected?.type==='hit') return selected.options.some(a=>a.target===1)?'Choose an enemy':'Clear the highlighted lane';
+    if(selected?.type==='hit')return attackPrompt(selected.options);
     if(selected?.options.some(a=>a.target===0))return 'Choose any highlighted character';
     if(selected?.options.some(a=>g.players[0].board.some(u=>u.id===a.target)))return 'Choose a highlighted minion';
     if(selected) return selected.options.some(a=>a.target===1)?'Choose an enemy':'Choose an enemy minion';
@@ -466,7 +486,7 @@
       ${portraitRow(q)}
       <div class="field">${corners}
         <div class="sigil"><i></i><b></b></div>
-        <div class="lanes">
+        <div class="battle-rows">
           ${fieldRow(q)}
           <div class="divider"><span>${instruction()}</span>${selected?`<button class="cancel" data-action="cancel" title="Cancel">${icon('close')}</button>`:''}</div>
           ${fieldRow(p)}
@@ -485,6 +505,7 @@
       ${hand(p)}
       <div class="last-action">${latest?`<span>${latest}</span>`:''}</div>
     </section>`;
+    if(selected?.position!==undefined)showPosition(placement(selected.key),selected.position);
     if(scroll) $('#hand').scrollLeft=scroll;
     $('#announce').textContent='Turn '+g.turn+'. '+instruction()+(latest?' · '+latest:'');
   }
@@ -499,9 +520,9 @@
     preview.innerHTML=fieldRow(actor);
     const source=preview.content.querySelector('[data-entity="'+cry.id+'"]');
     if(source){
-      const lane=source.closest('.front').dataset.lane;
+      const original=$('.'+row);
       source.classList.add('summoned','cry-source');
-      $('.'+row+' [data-lane="'+lane+'"]').append(source);
+      original.insertBefore(source,original.children[cry.position]||null);
     }
     $('.'+side+' .mana').outerHTML=manaDisplay(actor);
     if(actor.id){
@@ -657,6 +678,7 @@
   function target(id){
     const move=selected?.options.find(m=>m.target===id);
     if(move) doMove(move);
+    else if(selected?.type==='hit')showNotice(attackPrompt(selected.options));
     else showNotice(selected?'Choose a highlighted target.':'Choose an attacker or a card first.');
   }
   function activate(key){
@@ -733,7 +755,7 @@
         const chosen=options.filter(a=>a.mode===key);
         pendingChoice=null;dismiss();
         const aimed=chosen.find(a=>a.target===drop?.target);
-        if(aimed)doMove(drop?.lane===undefined?aimed:{...aimed,lane:drop.lane});
+        if(aimed)doMove(drop?.position===undefined?aimed:{...aimed,position:drop.position});
         else{selected={type:'play',id,options:chosen};board();}
         break;
       }
@@ -825,6 +847,7 @@
     d.field=$('.field');
     d.prompt=$('.divider span');
     $('.cancel')?.remove();
+    $('.placement')?.remove();
     d.overlay=document.createElement('div');
     d.overlay.className='drag-layer';
     d.overlay.setAttribute('aria-hidden','true');
@@ -842,16 +865,26 @@
     if(d.source.matches('.hero')){
       d.overlay.innerHTML=`<div class="flying-hero">${portrait(g.players[0].k)}<span class="hero-atk">${number(R.heroAttack(g.players[0]))}</span></div>`;
     }
+    if(R.positions(g,d.options[0]).length){
+      // Measure the stable row once. Making room for a ghost must not move
+      // the boundaries used to choose a gap under a stationary pointer.
+      d.centers=[...document.querySelectorAll('.lower .unit')].map(el=>{
+        const rect=el.getBoundingClientRect();
+        return rect.left+rect.width/2;
+      });
+      d.ghost=placement(d.source.dataset.key);
+    }
     if(d.aimed){
       d.saplings=d.options.find(a=>a.mode==='saplings');
       for(const m of d.options) if(m.target!==undefined)$('[data-entity="'+m.target+'"]').classList.add('target');
-      d.prompt.textContent=d.saplings?'Enemy for damage or lane for Saplings':d.options.some(m=>m.target===0)?'Drop on a highlighted character':d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
+      d.prompt.textContent=d.type==='hit'?attackPrompt(d.options):
+        d.ghost?'Choose a spot or a target':d.saplings?'Enemy for damage or row for Saplings':
+        d.options.some(m=>m.target===1)?'Drop on an enemy':'Drop on a highlighted minion';
     }else{
-      d.lanes=R.laneOptions(g,d.options[0]);
       d.field.classList.add('drop-zone');
       d.equip=d.type==='play' && cards[d.source.dataset.key].type==='Weapon';
       if(d.equip) $('.self .hero').classList.add('target');
-      d.prompt.textContent=d.equip?'Drop to equip your hero':d.lanes.length?'Drop in a lane':'Drop on the field';
+      d.prompt.textContent=d.equip?'Drop to equip your hero':d.ghost?'Choose a spot in your row':'Drop on the field';
     }
     if(d.aimed || d.type==='power'){
       d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');
@@ -860,27 +893,34 @@
   function dropAt(d,x,y){
     if(!d.options.length) return;
     const el=pointTarget(x,y);
+    const position=d.centers?.filter(cx=>cx<=x).length;
     if(d.aimed){
       const entity=el?.closest('[data-entity]');
       if(entity){
         const target=d.options.find(m=>m.target===Number(entity.dataset.entity));
-        if(target)return target;
+        if(target)return d.ghost && el.closest('.lower')?{...target,position}:target;
       }
-      if(d.saplings){
-        const front=el?.closest('.lower .front');
-        if(front && R.laneOptions(g,d.saplings).includes(Number(front.dataset.lane)))
-          return {...d.saplings,lane:Number(front.dataset.lane)};
+      if(el?.closest('.lower')){
+        if(d.saplings)return d.saplings;
+        if(d.ghost)return {position,needsTarget:true};
       }
     }else if(d.equip && el?.closest('.self .hero'))return d.options[0];
     else if(el && d.field.contains(el) && !el.closest('.end-area,.side-log')){
-      if(d.lanes?.length){
-        const rect=$('.lower').getBoundingClientRect();
-        const lane=Math.max(0,Math.min(2,Math.floor((x-rect.x)*3/rect.width)));
-        if(!d.lanes.includes(lane))return;
-        return {...d.options[0],lane};
-      }
-      return d.options[0];
+      return d.ghost?{...d.options[0],position}:d.options[0];
     }
+  }
+  function previewDrop(d,pick){
+    if(!d.ghost)return;
+    const show=pick?.position!==undefined && pick.target===undefined;
+    d.overlay.classList.toggle('placing',show);
+    if(!show){d.ghost.remove();return;}
+    if(!d.aimed)return showPosition(d.ghost,pick.position);
+    // Keep Battlecry targets still until the player commits to a gap.
+    const row=$('.lower'),rect=row.getBoundingClientRect(),at=pick.position;
+    const left=d.centers[at-1]??rect.left,right=d.centers[at]??rect.right;
+    d.ghost.classList.add('gap-guide');
+    d.ghost.style.left=(left+right)/2-rect.left+'px';
+    row.append(d.ghost);
   }
   function dragMove(e){
     const d=drag;
@@ -889,7 +929,15 @@
     if(!d.live){
       const dx=x-d.x,dy=y-d.y;
       if(Math.hypot(dx,dy)<(e.pointerType==='touch'?10:6)) return;
-      if(e.pointerType==='touch' && d.type==='play' && Math.abs(dx)>Math.abs(dy)*1.25) return;
+      // Handle a horizontal swipe ourselves so native panning cannot cancel a
+      // diagonal drag from one end of the hand to the opposite end of the row.
+      if(e.pointerType==='touch' && d.type==='play' && (d.scrolling || Math.abs(dx)>Math.abs(dy)*1.7)){
+        if(!d.scrolling){
+          d.scrolling=true;d.startScroll=$('#hand').scrollLeft;ignoreClick=true;
+        }
+        $('#hand').scrollLeft=d.startScroll-dx;
+        return;
+      }
       startDrag(d);
     }
     if(e.cancelable) e.preventDefault();
@@ -898,7 +946,8 @@
     d.overlay.classList.toggle('legal-drop',!!pick);
     d.field.classList.toggle('drop-ready',!!pick && !d.aimed);
     d.over?.classList.remove('under-pointer');
-    d.over=pick && d.aimed && pick.target!==undefined?$('[data-entity="'+pick.target+'"]'):pick?.lane!==undefined?$('.lower [data-lane="'+pick.lane+'"]'):null;
+    previewDrop(d,pick);
+    d.over=pick?.target!==undefined?$('[data-entity="'+pick.target+'"]'):null;
     d.over?.classList.add('under-pointer');
     const face=d.overlay.querySelector('.flying-card');
     if(face) {
@@ -927,13 +976,22 @@
     const pick=drop && d.match===g && !busy && !modal.open && g?.active===0
       ? dropAt(d,e.clientX,e.clientY) : null;
     document.body.classList.remove('carrying');
+    d.ghost?.remove();
     d.overlay.remove();
     d.source.classList.remove('drag-origin');
     d.field.classList.remove('drop-zone','drop-ready');
     stage.querySelectorAll('.target,.under-pointer').forEach(el=>el.classList.remove('target','under-pointer'));
     if(g?.phase==='play') d.prompt.textContent=instruction();
-    if(pick?.mode && !d.saplings)chooseBranch(d.options,pick);
+    if(pick?.needsTarget){
+      const position=pick.position;
+      selected={type:'play',id:d.options[0].id,key:d.source.dataset.key,position,
+        options:d.options.map(a=>({...a,position}))};
+      board();
+    }else if(pick?.mode && !d.saplings)chooseBranch(d.options,pick);
     else if(pick)doMove(pick);
+    else if(drop && d.type==='hit' && d.options.length && pointTarget(e.clientX,e.clientY)?.closest('.enemy .hero,.upper .unit')){
+      showNotice(attackPrompt(d.options));
+    }
   }
   document.addEventListener('pointerdown',armDrag);
   document.addEventListener('pointermove',dragMove,{passive:false});

@@ -15,9 +15,9 @@ function give(g,p,key) {
   p.hand.push({id,key});
   return id;
 }
-function cast(g,key,target,lane) {
+function cast(g,key,target,position) {
   const id=give(g,g.players[g.active],key);
-  assert.ok(R.act(g,{type:'play',id,target,lane}),key);
+  assert.ok(R.act(g,{type:'play',id,target,position}),key);
 }
 function end(g) { assert.ok(R.act(g,{type:'end'})); }
 
@@ -118,10 +118,10 @@ test('fatigue rises, consumes armor first and ends the match',()=>{
   assert.equal(q.fatigue,3);assert.equal(R.legal(g).length,0);
 });
 
-test('Brann doubles Coldlight Oracle across lanes. Fatigue can end both sides together',()=>{
+test('Brann doubles Coldlight Oracle on either side. Fatigue can end both sides together',()=>{
   const {g,p,q}=setup();
   p.deck=[];q.deck=[];p.hp=q.hp=10;
-  cast(g,'brann',undefined,2);cast(g,'oracle',undefined,0);
+  cast(g,'brann');cast(g,'oracle',undefined,0);
   assert.equal(p.fatigue,4);assert.equal(q.fatigue,4);
   assert.equal(g.phase,'over');assert.equal(g.winner,-1);
 });
@@ -137,7 +137,7 @@ test('secrets stay hidden, trigger once, and return a more expensive attacker',(
   cast(g,'trogg');assert.equal(q.board.length,0);
   cast(g,'bolt',p.id);assert.equal(p.board[1].key,'panther');
   assert.ok(p.board[1].hidden);
-  cast(g,'horserider',undefined,2);
+  cast(g,'horserider');
   assert.ok(R.act(g,{type:'hit',id:q.board[0].id,target:0}));
   assert.equal(q.board.length,0);assert.equal(p.hp,27);
   assert.equal(q.hand.at(-1).key,'horserider');assert.equal(R.cost(q,q.hand.at(-1)),5);
@@ -146,10 +146,10 @@ test('secrets stay hidden, trigger once, and return a more expensive attacker',(
 
 test('Snake Trap, Secretkeeper, and a friendly Beast target resolve in battle',()=>{
   const {g,p,q}=setup('hunter','shaman');
-  cast(g,'keeper',undefined,1);cast(g,'snake');
+  cast(g,'keeper');cast(g,'snake');
   assert.equal(p.board[0].hp,3);
   end(g);q.mana=10;
-  cast(g,'horserider',undefined,1);
+  cast(g,'horserider');
   assert.ok(R.act(g,{type:'hit',id:q.board[0].id,target:p.board[0].id}));
   assert.equal(p.board.filter(u=>u.key==='snakeToken').length,3);
   assert.equal(q.board[0].shield,false);
@@ -159,12 +159,12 @@ test('Snake Trap, Secretkeeper, and a friendly Beast target resolve in battle',(
   assert.ok(beast.guard);assert.equal(beast.atk,3);assert.equal(beast.hp,3);
 });
 
-test('attack rules enforce lane Taunt, rest, retaliation and no second hit',()=>{
+test('attack rules enforce Taunt across the board, rest, retaliation and no second hit',()=>{
   const {g,p,q}=setup('warrior','shaman');
-  cast(g,'brann',undefined,2);
+  cast(g,'brann');
   assert.ok(!R.legal(g).some(a=>a.type==='hit'));
   end(g);q.mana=10;
-  cast(g,'trogg',undefined,2);cast(g,'wolves',undefined,2);end(g);
+  cast(g,'trogg');cast(g,'wolves');end(g);
   const id=p.board[0].id;
   assert.equal(R.act(g,{type:'hit',id,target:1}),false);
   assert.equal(R.act(g,{type:'hit',id,target:q.board[0].id}),false);
@@ -173,10 +173,10 @@ test('attack rules enforce lane Taunt, rest, retaliation and no second hit',()=>
   assert.ok(!R.legal(g).some(a=>a.type==='hit'));
 });
 
-test('one Brawl survivor across all lanes, then two manual attacks on the survivor',()=>{
+test('one Brawl survivor across the board, then two manual attacks on the survivor',()=>{
   const {g,p,q}=setup('warrior','shaman');
   end(g);q.mana=10;
-  for(let lane=0;lane<3;lane++)cast(g,'golem',undefined,lane);
+  for(let i=0;i<3;i++)cast(g,'golem');
   end(g);
   cast(g,'brawl');assert.equal(q.board.length,1);
   cast(g,'bane');hit(g,0,q.board[0].id);hit(g,0,q.board[0].id);end(g);
@@ -198,14 +198,18 @@ test('armor fuels Shield Slam, damage opens Execute, and a hero hit spends durab
   assert.equal(q.hp,27);assert.equal(p.gear.uses,1);
 });
 
-test('overload lasts one turn, each lane holds two and the field caps at six',()=>{
+test('overload lasts one turn and seven minions fill the row',()=>{
   const {g,p}=setup('shaman','druid');
-  cast(g,'wolves',undefined,2);
+  cast(g,'wolves');
   const id=give(g,p,'golem');
-  assert.equal(R.act(g,{type:'play',id,lane:2}),false);
-  assert.ok(R.act(g,{type:'play',id,lane:1}));
+  assert.equal(R.act(g,{type:'play',id,position:3}),false);
+  assert.ok(R.act(g,{type:'play',id,position:1}));
   cast(g,'wolves');cast(g,'trogg');
-  assert.equal(p.board.length,6);assert.ok(!R.legal(g).some(a=>a.type==='power'));
+  assert.equal(p.board.length,6);p.mana=2;assert.ok(R.act(g,{type:'power'}));
+  assert.equal(R.LIMIT,7);assert.equal(p.board.length,7);
+  const extra=give(g,p,'trogg');p.mana=3;
+  assert.equal(R.act(g,{type:'play',id:extra}),false);
+  assert.match(R.blocked(p,g.players[1],'trogg'),/full/);
   end(g);end(g);assert.equal(p.mana,5);
   end(g);end(g);assert.equal(p.mana,10);
 });
@@ -230,7 +234,7 @@ test('invalid moves and previews leave state intact and the bot cannot see secre
   give(g,p,'brann');give(g,p,'justicar');give(g,p,'axe');
   const snapshot=JSON.stringify(g);
   assert.equal(R.act(g,{type:'play',id:666}),false);
-  assert.equal(R.act(g,{type:'play',id:p.hand[0].id,lane:3}),false);
+  assert.equal(R.act(g,{type:'play',id:p.hand[0].id,position:3}),false);
   for(const a of R.legal(g)) R.preview(g,a);
   assert.equal(snapshot,JSON.stringify(g));
   q.traps=['snipe'];const a=bot.choose(g);
@@ -275,7 +279,7 @@ test('the hero chooses a target, can pass, and can attack once even after replac
 test('visible Taunt protects against hero attacks. Armor absorbs counter damage',()=>{
   const {g,p,q}=setup('warrior','shaman');
   end(g);q.mana=10;
-  cast(g,'trogg',undefined,0);cast(g,'wolves',undefined,2);end(g);
+  cast(g,'trogg',undefined,0);cast(g,'wolves');end(g);
   cast(g,'axe');p.armor=1;
   assert.ok(!R.act(g,{type:'hit',id:0,target:1}));
   assert.ok(!R.act(g,{type:'hit',id:0,target:q.board[0].id}));
@@ -337,11 +341,11 @@ test('hero attacks can win, and attacking a minion can lose the match',()=>{
   }
 });
 
-test('Ravaging Ghoul emits Battlecry and hits all other minions across lanes, never heroes',()=>{
+test('Ravaging Ghoul emits Battlecry and hits all other minions on both sides, never heroes',()=>{
   const {g,p,q}=setup('warrior','shaman');
   cast(g,'violet',undefined,0);end(g);q.mana=10;
-  cast(g,'horserider',undefined,1);cast(g,'trogg',undefined,2);end(g);
-  cast(g,'ghoul',undefined,2);
+  cast(g,'horserider');cast(g,'trogg');end(g);
+  cast(g,'ghoul');
   assert.equal(p.board[0].hp,2);assert.equal(p.board[1].hp,3);
   assert.ok(!q.board[0].shield);assert.equal(q.board[0].hp,1);assert.equal(q.board[1].hp,2);
   assert.equal(p.hp,30);assert.equal(q.hp,30);
@@ -437,7 +441,7 @@ test('history keeps destruction and area damage separate from triggered effects'
   assert.equal(bash.heroes[0].armor,3);
   cast(g,'ghoul');
   assert.deepEqual(Array.from(g.history.at(-1).results,r=>[r.key,r.hp]),
-    [['keeper',1],['keeper',1],['spider',0],['spider',0]]);
+    [['spider',0],['spider',0],['keeper',1],['keeper',1]]);
   cast(g,'execute',q.board[0].id);
   assert.equal(g.history.at(-1).results[0].type,'destroy');
   assert.equal(g.history.at(-1).results[0].hp,0);
@@ -558,7 +562,7 @@ test('C’Thun grows separately for each side. Both ten-attack rewards switch on
   p.mana=10;cast(g,'disciple',q.id);cast(g,'shieldbearer');
   assert.equal(p.armor,10);assert.equal(p.cthunPower,10);assert.equal(q.hp,28);
   end(g);q.mana=10;cast(g,'chosen');assert.equal(q.cthunPower,8);assert.equal(q.board[0].shield,true);
-  end(g);cast(g,'twins');assert.equal(p.board.length,6,'no seventh minion on a full board');
+  end(g);cast(g,'twins');assert.equal(p.board.length,7,'the twin fills the last spot');
   const other=setup('cthun');cast(other.g,'brann');cast(other.g,'beckoner');other.p.mana=10;
   cast(other.g,'twins');
   assert.equal(other.p.board.filter(u=>u.key==='twin'&&u.guard).length,2);
@@ -592,6 +596,82 @@ test('Doomcaller returns a fallen C’Thun with bonuses, but never a transformed
       assert.equal(p.board.at(-1).hp,8);
     }
   }
+});
+
+test('a pair of Hyenas and Divine Shield cannot protect the enemy hero from a ready minion',()=>{
+  const {g,p,q}=setup();
+  cast(g,'emperor');end(g);q.mana=10;
+  cast(g,'horserider');cast(g,'lion');end(g);
+  cast(g,'axe');cast(g,'bash',q.board[1].id);cast(g,'execute',q.board[1].id);
+  assert.deepEqual(Array.from(q.board,u=>u.key),['horserider','hyena','hyena']);
+  assert.ok(q.board[0].shield);
+  for(const id of [p.id,p.board[0].id]){
+    const targets=R.legal(g).filter(a=>a.type==='hit' && a.id===id);
+    assert.deepEqual(Array.from(targets,a=>a.target),[q.id,...q.board.map(u=>u.id)]);
+  }
+  hit(g,p.board[0].id,q.id);
+  assert.equal(q.hp,25);assert.equal(p.gear.uses,2);
+  assert.ok(q.board.every(u=>u.hp===u.maxHp));
+});
+
+test('visible Taunt anywhere blocks all attackers, a hidden one does not',()=>{
+  const {g,p,q}=setup('warrior','hunter');
+  cast(g,'axe');cast(g,'oracle');end(g);q.mana=10;
+  cast(g,'panther');cast(g,'houndmaster',q.board[0].id);cast(g,'keeper');end(g);
+  assert.ok(q.board[0].hidden&&q.board[0].guard);
+  for(const id of [p.id,p.board[0].id])
+    assert.deepEqual(Array.from(R.legal(g).filter(a=>a.type==='hit' && a.id===id),a=>a.target),
+      [q.id,q.board[1].id,q.board[2].id]);
+  end(g);q.mana=10;cast(g,'brave');end(g);
+  const guard=q.board.at(-1);
+  const hits=R.legal(g).filter(a=>a.type==='hit');
+  assert.equal(hits.length,2);assert.ok(hits.every(a=>a.target===guard.id));
+  cast(g,'bash',q.id);assert.equal(q.hp,27);
+  cast(g,'bash',guard.id);cast(g,'execute',guard.id);
+  hit(g,p.board[0].id,1);assert.equal(q.hp,25);
+});
+
+test('insertions preserve order and Flametongue buffs only its current neighbors',()=>{
+  const {g,p}=setup('shaman','hunter');
+  cast(g,'keeper');cast(g,'trogg',undefined,0);cast(g,'oracle',undefined,2);
+  const id=give(g,p,'flameTotem'),move={type:'play',id};
+  assert.deepEqual([...R.positions(g,move)],[0,1,2,3]);
+  const before=JSON.stringify(g);
+  for(const position of [-1,1.5,4,null,'1'])assert.equal(R.act(g,{...move,position}),false);
+  assert.equal(JSON.stringify(g),before);
+  const sim=R.preview(g,{...move,position:1});
+  assert.equal(JSON.stringify(g),before);
+  assert.ok(R.act(g,{...move,position:1}));
+  assert.deepEqual(Array.from(p.board,u=>u.key),['trogg','flameTotem','keeper','oracle']);
+  assert.deepEqual(Array.from(p.board,u=>R.attack(p,u)),[3,0,3,2]);
+  assert.deepEqual(sim.players[0].board,p.board);
+  cast(g,'strikeSpell',p.board[2].id);
+  assert.deepEqual(Array.from(p.board,u=>R.attack(p,u)),[3,0,4]);
+});
+
+test('Battlecries summon beside the source, spells and powers add on the right',()=>{
+  const {g,p}=setup('shaman','hunter');
+  cast(g,'keeper');cast(g,'trogg');const mire=give(g,p,'mire');assert.ok(R.act(g,{type:'play',id:mire,mode:'slime',position:0}));
+  assert.deepEqual(Array.from(p.board,u=>u.key),['mire','slime','keeper','trogg']);
+  const id=give(g,p,'wolves');assert.equal(R.act(g,{type:'play',id,position:0}),false);
+  assert.ok(R.act(g,{type:'play',id}));assert.deepEqual(Array.from(p.board.slice(-2),u=>u.key),['wolfToken','wolfToken']);
+  p.mana=2;assert.ok(R.act(g,{type:'power'}));
+  assert.equal(cards[p.board.at(-1).key].race,'TOTEM');
+});
+
+test('simultaneous Deathrattles refill the original positions without displacing survivors',()=>{
+  const {g,p,q}=setup('hunter','warrior');
+  cast(g,'golem');cast(g,'infested');cast(g,'grandmother');cast(g,'golem');end(g);
+  q.hp=12;q.mana=10;cast(g,'revenge');
+  assert.deepEqual(Array.from(p.board,u=>u.key),['golem','spider','spider','wolf','golem']);
+});
+
+test('a full row opens exactly one spot when a Highmane dies',()=>{
+  const {g,p,q}=setup('hunter','warrior');
+  cast(g,'lion');p.mana=10;
+  for(let n=0;n<6;n++)cast(g,'keeper');
+  end(g);q.mana=10;cast(g,'bash',p.board[0].id);cast(g,'execute',p.board[0].id);
+  assert.equal(p.board.length,7);assert.equal(p.board[0].key,'hyena');
 });
 
 test('all 49 matchups finish with legal actions from either starting seat',()=>{

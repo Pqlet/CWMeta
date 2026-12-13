@@ -1,0 +1,134 @@
+// Drive the public interface with real cards and seeded shuffles. No board fixtures.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const pointer=require('./pointer.cjs');
+const shots=process.env.CW_SHOTS;
+if(shots)fs.mkdirSync(shots,{recursive:true});
+const url=process.argv[2]||pathToFileURL(path.resolve('docs/index.html')).href;
+const hands={
+  hyenas:['warrior','hunter',1988],
+  placement:['shaman','warrior',324],
+  targeted:['cthun','warrior',28],
+  full:['shaman','warrior',106]
+};
+async function run(browser,scenario,mobile){
+  const [deck,rival,seed]=hands[scenario];
+  const viewport=mobile?{width:390,height:844}:{width:1366,height:768};
+  const ctx=await browser.newContext({viewport,offline:url.startsWith('file:'),hasTouch:mobile,isMobile:mobile});
+  const page=await ctx.newPage(),errors=[];
+  page.setDefaultTimeout(9000);page.on('pageerror',e=>errors.push(e.message));
+  const tag=scenario+(mobile?'-phone':'-desk');
+  const capture=async name=>{if(shots)await page.screenshot({path:path.join(shots,tag+'-'+name+'.jpg'),quality:94});};
+  const {gesture}=await pointer(page,mobile,async()=>{});
+  const click=selector=>page.locator(selector).first().click();
+  const act=key=>click('[data-action='+key+']');
+  const next=async()=>{await act('end');await page.waitForSelector('.end-turn:not([disabled])');};
+  const power=async()=>{await click('.self .power.ready');if(mobile)await click('dialog[open] [data-confirm]');};
+  const hand=k=>'.hand-card.playable[data-key='+k+']';
+  const unit=k=>'.lower .unit[data-look='+k+']';
+  const order=()=>page.locator('.lower .unit').evaluateAll(els=>els.map(u=>u.dataset.look));
+  const drop=async(k,to,cancel=false,hold)=>{
+    await page.locator(hand(k)).first().scrollIntoViewIfNeeded();
+    const box=await page.locator('.lower').boundingBox();
+    if(['left','right','middle'].includes(to)){
+      const ratio={left:.08,middle:.5,right:.92}[to];
+      to={x:box.x+box.width*ratio,y:box.y+box.height/2};
+    }
+    await gesture(hand(k),to,cancel,hold);
+  };
+  async function centered(){
+    // Newly summoned minions briefly scale in. Measure them at their final size.
+    await page.locator('.row .unit').evaluateAll(els=>Promise.allSettled(
+      els.flatMap(el=>el.getAnimations().map(anim=>anim.finished))));
+    const problems=await page.evaluate(()=>{
+      const issues=[];
+      for(const row of document.querySelectorAll('.battle .row')){
+        const box=row.getBoundingClientRect();
+        const units=[...row.querySelectorAll('.unit,.placement')].map(e=>e.getBoundingClientRect());
+        if(!units.length)continue;
+        if(Math.abs((units[0].left+units.at(-1).right)/2-innerWidth/2)>1)issues.push('not centered');
+        if(units[0].left<box.left-1 || units.at(-1).right>box.right+1)issues.push('outside row');
+        for(let i=1;i<units.length;i++)if(units[i].left<units[i-1].right+2)issues.push('overlap');
+      }
+      return issues;
+    });
+    assert.deepEqual(problems,[]);
+  }
+  try{
+    await page.addInitScript(s=>{Math.random=()=>s/4294967296;},seed);
+    await page.goto(url,{timeout:40000});await act('sound');
+    await click('[data-action=pick][data-key='+deck+']');
+    await act('rivals');await click('[data-action=set-rival][data-key='+rival+']');
+    await act('start');await act('speed');await act('confirm');
+    if(scenario==='hyenas'){
+      for(let turn=1;turn<=5;turn++){if(turn>1)await power();await next();}
+      await drop('emperor','middle');await next();
+      await drop('bash','.upper .unit[data-look=lion]');
+      await drop('execute','.upper .unit[data-look=lion]');
+      assert.equal(await page.locator('.upper .unit[data-look=hyena]').count(),2);
+      assert.equal(await page.locator('.upper .guard').count(),0);
+      await centered();
+      await gesture(unit('emperor'),'.enemy .hero',false,async()=>{
+        assert.ok(await page.locator('.enemy .hero.target.under-pointer').isVisible());
+        await capture('attack');
+      });
+      await page.waitForSelector('.enemy .health:has-text("25")');
+      assert.equal(await page.locator('.upper .unit[data-look=hyena]').count(),2);
+      await capture('result');
+    }else if(scenario==='placement'){
+      await drop('trogg','right');await next();await centered();
+      await drop('kobold','left');assert.deepEqual(await order(),['kobold','trogg']);
+      await next();await centered();
+      const preview=async()=>{
+        await page.waitForTimeout(170);
+        assert.equal(await page.locator('.placement').getAttribute('data-position'),'1');
+        await centered();await capture('preview');
+      };
+      await drop('flameTotem','middle',true,preview);
+      assert.equal(await page.locator('.placement').count(),0);
+      assert.deepEqual(await order(),['kobold','trogg']);
+      await drop('flameTotem','middle',false,preview);
+      assert.deepEqual(await order(),['kobold','flameTotem','trogg']);
+      assert.deepEqual(await page.locator('.lower .unit .atk').allTextContents(),['4','0','3']);
+      await page.waitForTimeout(300);await centered();await capture('between');
+      await next();await drop('horserider','right');
+      assert.deepEqual(await order(),['kobold','trogg','horserider']);
+    }else if(scenario==='targeted'){
+      await next();await drop('beckoner','middle');await next();
+      await drop('disciple','left');
+      assert.equal(await page.locator('.placement').getAttribute('data-position'),'0');
+      assert.equal(await page.locator('.self .mana b').textContent(),'3');
+      await act('cancel');assert.deepEqual(await order(),['beckoner']);
+      await drop('disciple','left');await click('.enemy .hero.target');
+      assert.deepEqual(await order(),['disciple','beckoner']);
+      assert.equal(await page.locator('.enemy .health').textContent(),'28');
+    }else{
+      for(const key of ['trogg','kobold','wolves','golem','power','valiant']){
+        if(key==='power')await power();else await drop(key,'right');
+        await next();
+      }
+      await drop('wolves','right');await drop('flameTotem','right');await power();
+      assert.equal((await order()).length,7);
+      await page.waitForTimeout(300);
+      for(const width of mobile?[390,320,525]:[1366,1024,761]){
+        await page.setViewportSize({...viewport,width});
+        await centered();await capture(String(width));
+      }
+    }
+    assert.deepEqual(errors,[]);console.log(tag,'passed');
+  }catch(e){await capture('error');console.error(tag,errors);throw e;}
+  finally{await ctx.close();}
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {
+    for(const mobile of [false,true]){
+      const outcomes=await Promise.allSettled(Object.keys(hands).map(k=>run(browser,k,mobile)));
+      const fails=outcomes.filter(t=>t.status==='rejected');
+      if(fails.length)throw new AggregateError(fails.map(t=>t.reason),'Attack and placement checks');
+    }
+  }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

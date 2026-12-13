@@ -6,7 +6,7 @@ module.exports=async function pointer(page,mobile,capture){
     const b=await page.locator(sel).first().boundingBox();assert.ok(b,sel);
     return {x:b.x+b.width/2,y:b.y+b.height/2};
   }
-  async function gesture(from,to,cancel=false) {
+  async function gesture(from,to,cancel=false,hold) {
     const a=await point(from),b=typeof to==='string'?await point(to):to;
     const finger=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y,id:1}]});
     if(mobile) await finger('touchStart',a.x,a.y);
@@ -21,6 +21,7 @@ module.exports=async function pointer(page,mobile,capture){
     if(!cancel && typeof to==='string') {
       await page.waitForSelector('.legal-drop');await capture('drop');
     }
+    if(hold)await hold();
     if(mobile) await finger(cancel?'touchCancel':'touchEnd');
     else {if(cancel) await page.keyboard.press('Escape');await page.mouse.up();}
     await page.waitForSelector('.drag-layer',{state:'detached'});

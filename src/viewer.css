@@ -61,17 +61,18 @@
  .card-inspector{gap:13px}.focus-card .window{padding:20px 9px}.card-inspector .round{width:32px;height:32px}
 }
 @media(max-width:360px){.gallery-grid{gap:20px 14px}.gallery-info span:last-child{display:none}.select-list .icon{display:none}.mode-switch button{padding:0 6px}}
-/* Three contested lanes. */
-.battle .row{gap:0;min-height:0}
-.front{display:flex;justify-content:center;align-items:center;isolation:isolate;width:33.333%;height:100%;position:relative;gap:min(1.2vw,18px)}
-.front+.front{border-left:1px solid #c9c39948}
-.front-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:-1;font:700 clamp(24px,6vh,74px) Georgia,serif;color:#b2ddda15;pointer-events:none}
-.front.under-pointer{background:#88ffe51a;box-shadow:inset 0 0 0 1px #98ffdeaa;border-radius:10px}
-.front .unit{max-width:45%;flex-shrink:1}
-.front .unit.shielded .unit-frame{outline:2px solid #ffe582;outline-offset:3px}
+/* A single centered row. The placement preview takes the same space as a minion. */
+.unit.shielded .unit-frame{outline:2px solid #ffe582;outline-offset:3px}
 .unit.veiled .unit-frame{opacity:.64}
 .tile-wrap{display:block;position:relative;overflow:hidden;border-radius:4px}
-@media(max-width:760px){.front{gap:5%}.front .unit{max-width:43%}}
+.placement{pointer-events:none;z-index:3}
+.placement .unit-frame{background:#88ffda;outline:2px dashed #ceffe8;outline-offset:3px;box-shadow:0 0 16px 3px #4cfbb58a}
+.placement .tile{opacity:.79}
+.placement:before,.placement:after{content:'';position:absolute;left:50%;transform:translateX(-50%);border-inline:7px solid transparent;filter:drop-shadow(0 1px 3px #03241d)}
+.placement:before{bottom:calc(100% + 5px);border-top:5px solid #caffdf}
+.placement:after{top:calc(100% + 5px);border-bottom:5px solid #caffdf}
+.gap-guide{position:absolute;height:55%;width:4px;transform:translateX(-50%);background:#aaffdd;border-radius:3px;box-shadow:0 0 8px #61ffc9}
+.gap-guide .unit-frame,.placing .flying-card{visibility:hidden}
 .atlas6{background-image:ASSET(8)}
 .atlas7{background-image:ASSET(9)}
 .atlas8{background-image:ASSET(10)}

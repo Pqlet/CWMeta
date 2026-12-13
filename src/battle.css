@@ -151,14 +151,14 @@
 .sigil:after{transform:translate(-50%,-50%) rotate(0deg)}
 .sigil i{height:82%;background:repeating-conic-gradient(#d5c38b 0deg 1deg,transparent 1deg 7.5deg);mask-image:radial-gradient(circle,#fff 20%,transparent 23% 60%,#fff 62%)}
 .sigil b{height:58%;border:5px double #bcb688}
-.lanes{position:absolute;inset:12px var(--gutter);display:grid;grid-template-rows:1fr 25px 1fr}
-.row{gap:min(1.22vw,2.4vh);min-width:0}
+.battle-rows{position:absolute;inset:12px var(--gutter);display:grid;grid-template-rows:1fr 25px 1fr}
+.row{gap:min(1.22vw,2.4vh);min-width:0;min-height:0;position:relative}
 .divider{font-size:clamp(12px,1.58vh,18px);font-weight:500;gap:12px;text-align:center;line-height:1.15;z-index:1;color:#e3dac2;text-shadow:0 1px 5px #000}
 .divider>span{padding:4px 16px;background:#0b2128b3;border-radius:25px}
 .divider:before,.divider:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#ddd29f98)}
 .divider:after{transform:rotate(180deg)}
 .cancel{border-radius:50%;background:#763435;border:1px solid #dcb771;width:24px;height:24px}
-.unit{width:var(--uw);aspect-ratio:.96;position:relative;container-type:inline-size}
+.unit,.placement{flex:0 1 var(--uw);width:var(--uw);min-width:0;aspect-ratio:.96;position:relative;container-type:inline-size}
 .unit-frame{position:absolute;inset:0;border-radius:50%;background:var(--metal);box-shadow:0 4px 13px #0009,0 0 0 2px #321e14}
 .unit-frame .tile{width:93%;left:3.5%;top:3.5%;height:93%;border-radius:inherit;box-shadow:inset 0 0 0 2px #493721,inset 0 -7px 10px #0004}
 .guard .unit-frame{border-radius:22% 22% 45% 45%;background:linear-gradient(130deg,#d2f3ff,#6f879d,#b7e5ef 45%,#839cac 65%,#def4fe)}
@@ -301,7 +301,7 @@
  .traps{top:-13%;right:60%;gap:0}.traps button{min-width:21px}
  .hero .health,.hero .armor{font-size:15px}.hero .armor{font-size:13px}
  .field{margin:0 6px;border-width:3px;border-radius:14px}.field:after{inset:7px}.field>.edge{width:25px;height:25px}
- .lanes{inset:7px 8px;grid-template-rows:1fr 47px 1fr}.row{gap:min(1.47vw,10px)}
+ .battle-rows{inset:7px 8px;grid-template-rows:1fr 47px 1fr}.row{gap:min(1.47vw,10px)}
  .unit .stat{font-size:clamp(13px,3.3vw,18px);width:38%;border-width:1px}
  .unit-tag{font-size:12px;top:-10%}
  .sigil{max-height:70vw}.divider{padding:0 24%;gap:2px;line-height:1.13;font-size:12px}
@@ -324,6 +324,7 @@
 }
 /* Swipe sideways to browse a hand. A vertical gesture belongs to the board. */
 .hand-card{touch-action:pan-x pinch-zoom;-webkit-touch-callout:none}
+.battle:has(.end-turn:enabled) .hand-card{touch-action:pinch-zoom}
 .lower .unit,.self .power{touch-action:none;-webkit-touch-callout:none}
 .hand-card.playable,.lower .unit.ready,.self .power.ready{cursor:grab}
 .carrying,.carrying *{cursor:grabbing!important}

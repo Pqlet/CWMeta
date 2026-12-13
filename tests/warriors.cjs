@@ -23,7 +23,7 @@ async function run(browser,k,mobile){
   const act=key=>page.locator('[data-action='+key+']').first().click();
   const next=async()=>{await act('end');await page.waitForSelector('.end-turn:not([disabled])');};
   const card=key=>'.hand-card[data-key='+key+']';
-  const play=async(key,dest='.lower .front[data-lane="1"]')=>{
+  const play=async(key,dest='.lower')=>{
     const from=card(key)+'.playable';
     await page.locator(from).first().scrollIntoViewIfNeeded();
     await gesture(from,dest);
