@@ -1,34 +1,36 @@
-[![Play CWMeta with seven decks from autumn 2016](guide/images/cover.jpg)](https://pqlet.github.io/CWMeta/)
+[![CWMeta · Autumn 2016](guide/images/cover.jpg)](https://pqlet.github.io/CWMeta/)
 
 <p align="center">
-  <a href="https://pqlet.github.io/CWMeta/"><strong>Play now</strong></a> &nbsp;·&nbsp;
-  <a href="https://pqlet.github.io/CWMeta/?list=warrior">Decks</a> &nbsp;·&nbsp;
-  <a href="https://pqlet.github.io/CWMeta/?download" title="Open CWMeta.html in your browser to play offline">Download</a>
+  <a href="https://pqlet.github.io/CWMeta/"><strong>Open game</strong></a> &nbsp;·&nbsp;
+  <a href="https://pqlet.github.io/CWMeta/?list=warrior">Deck lists</a> &nbsp;·&nbsp;
+  <a href="https://pqlet.github.io/CWMeta/?download" title="Open CWMeta.html in a browser to play offline">Download</a>
 </p>
 
-## Play solo or with a friend
+CWMeta is a browser-based card game with seven Hearthstone decks from autumn 2016. All four Control Warrior lists include Justicar Trueheart.
 
-Choose a deck by clicking a portrait. For your first match, try **Control Warrior**.
+## Match setup
 
-![Main menu with the Opponent selector above the Battle and Play a friend buttons](guide/images/modes.jpg)
+Select a deck. **View deck** lists all 30 cards.
 
-- **Solo** — Pick the bot’s deck under **Opponent** or leave it on **Random**. Press **Battle**.
-- **With a friend** — Press **Play a friend** → **Copy link**. Send the link to your friend and keep the tab open. Your friend picks a deck and presses **Join match**.
+![The Opponent menu above the Battle and Play a friend buttons](guide/images/modes.jpg)
 
-[Select any cards you want to replace](guide/images/opening.jpg) and press **Swap**. Happy with your hand? Press **Keep all**.
+- **Single player** — Set **Opponent** to a deck or **Random**, then click **Battle**.
+- **Private match** — Select **Play a friend** → **Copy link**. Share the link and keep the tab open. Your opponent chooses a deck and clicks **Join match**.
 
-## Your turn
+To change the [opening hand](guide/images/opening.jpg), select cards and click **Swap**. Otherwise, click **Keep all**.
 
-Your hero is at the bottom. To win, bring the enemy hero’s health **from 30 to 0**.
+## Controls
+
+Both heroes start with 30 health. Reduce the opposing hero’s health to zero to win.
 
 <picture>
   <source media="(max-width: 600px)" srcset="guide/images/turn-mobile.jpg">
-  <img src="guide/images/turn.jpg" alt="Playable cards glow at the bottom. The dotted line shows a minion attacking the enemy hero at the top. End Turn is on the right.">
+  <img src="guide/images/turn.jpg" alt="Playable cards appear at the bottom. A dotted line shows a minion attacking the opposing hero. End Turn is on the right.">
 </picture>
 
-1. Drag a glowing card onto the board. The blue number is its mana cost.
-2. Drag a glowing minion onto an enemy to attack. If an enemy minion has **Taunt**, attack it first.
-3. When you’re done, press **End Turn**.
+1. Drag a highlighted card onto the board or a target. The blue number shows its mana cost.
+2. Drag a ready minion or hero onto an enemy. Attack minions with **Taunt** first.
+3. Click **End Turn** to pass.
 
 ---
 
