@@ -1,6 +1,6 @@
 # CWMeta · Player and developer guide
 
-[Quick start](../README.md) · [Rules](#combat-and-keywords) · [Decks](#original-october-2016-decks) · [Card pools](#october-2016-random-cards) · [Development](#development)
+[Quick start](../README.md) · [Computer opponent](bot.md) · [Rules](#combat-and-keywords) · [Decks](#original-october-2016-decks) · [Card pools](#october-2016-random-cards) · [Development](#development)
 
 [Play CWMeta](https://pqlet.github.io/CWMeta/) · [Open the deck gallery](https://pqlet.github.io/CWMeta/?list=warrior) · [Download CWMeta.html](https://pqlet.github.io/CWMeta/?download)
 
@@ -119,6 +119,7 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
 - `node --test tests/pools.test.mjs` checks IDs, base stats and every random result against archived list fingerprints. `node tests/pools.cjs` checks all eight lists and plays a Raven Idol sequence on desktop and phone.
 - `node tests/matches.mjs 64` runs 64 seeded games for each of the 49 pairings on Node.js 24.
+- [Bot testing](bot.md#reproducing-the-comparison) covers matched games, missed wins and offline performance. Some browser tests use a fixed opponent to reproduce exact board positions. Full matches in `tests/browser.cjs` use the current bot.
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline. Set `CW_WARRIORS=1` for three complete Warrior matches.
 - `node tests/warriors.cjs` plays the Acolyte, Golden Monkey and C’Thun sequences from seeded starting hands on desktop and phone.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
