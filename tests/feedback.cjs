@@ -68,7 +68,7 @@ async function check(browser,mobile){
     await page.unroute(endpoint);
     await message.fill('');
     await act('close');
-    await tap('[data-action=pick][data-key=hunter]');
+    await tap('.hero-card[data-key=hunter]');
     await act('rivals');await tap('[data-action=set-rival][data-key=warrior]');
     await act('start');
     for(const [width,height] of sizes){await page.setViewportSize({width,height});await fit('opening');}

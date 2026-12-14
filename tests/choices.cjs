@@ -81,7 +81,10 @@ async function check(browser,mobile,tracking){
         assert.equal(await mana(),7);
         assert.equal(await page.locator('.hand-card').count(),10);
       }
-      const target='.upper .unit[data-look=brann]';
+      // The remaining fatigue list has two 2/2 Oracles on this turn.
+      const oracle=page.locator('.upper .unit[data-look=oracle]').first();
+      const target='.upper .unit[data-id="'+await oracle.getAttribute('data-id')+'"]';
+      assert.equal(await page.locator(target+' .life').textContent(),'2');
       if(mobile){
         await use(hand('wrath'));await act('branch','damage');
         await use(target+'.target');
@@ -92,7 +95,8 @@ async function check(browser,mobile,tracking){
         assert.equal(await modal.locator(':focus').getAttribute('data-key'),'cycle');
         await page.keyboard.press('Enter');
       }
-      assert.equal(await page.locator(target+' .life').textContent(),mobile?'1':'3');
+      if(mobile)await page.locator(target).waitFor({state:'detached'});
+      else assert.equal(await page.locator(target+' .life').textContent(),'1');
       assert.equal(await mana(),5);
       assert.equal(await page.locator('.hand-card').count(),mobile?9:10);
       await use(hand('idol'));await act('branch','spell');

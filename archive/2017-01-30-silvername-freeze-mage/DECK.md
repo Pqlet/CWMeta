@@ -4,7 +4,7 @@
 
 [SilverName’s video at 7:12](https://www.youtube.com/watch?v=PEvG02Nk4yg&t=432s) was published on January 30, 2017. The tracker shows 25 cards. The five in hand are Alexstrasza, Loot Hoarder, Bloodmage Thalnos, Forgotten Torch and Fireball.
 
-[Volcanic Potion](https://hearthstone.wiki.gg/wiki/Volcanic_Potion) came with [Mean Streets of Gadgetzan](https://hearthstone.blizzard.com/en-gb/news/20382983) in December 2016. This list falls outside CWMeta’s October 2016 season. The game and the match server do not load this folder.
+[Volcanic Potion](https://hearthstone.wiki.gg/wiki/Volcanic_Potion) came with [Mean Streets of Gadgetzan](https://hearthstone.blizzard.com/en-gb/news/20382983) in December 2016. This list falls outside CWMeta’s October 2016 season. The game uses the illustration sheet for Breath’s October Mage. The January list, prototype code and Volcanic Potion stay outside the active roster.
 
 | Mana | Card | Copies |
 | ---: | --- | ---: |

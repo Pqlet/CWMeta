@@ -95,7 +95,9 @@ async function run(browser,mobile){
   };
   const start=async (scene,deck='soggoth')=>{
     if(await page.locator('.battle').count()){await act('leave');await act('menu');}
-    await use('[data-action=pick][data-key='+deck+']');
+    const hero=await page.evaluate(key=>CWData.decks[key].heroClass,deck);
+    await use('.hero-card[data-key='+hero+']');
+    await use('[data-deck='+deck+'] [data-action=pick]');
     await act('rivals');await require('./select-hero.cjs')(page,'cthun');
     await act('start');await page.evaluate(preparePosition,scene);await act('confirm');
     assert.equal(await mana(),'10');

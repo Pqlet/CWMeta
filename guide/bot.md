@@ -6,7 +6,7 @@ The trained bot won **3,390 of 6,272 games (54.05%)** against the [previous rele
 
 ## Results by deck
 
-These are historical results from the [seven-deck build](https://github.com/Pqlet/CWMeta/tree/ea19f3e14df60bc064feff43392f5d8305ce568f). The current game uses the same learned weights for the six remaining decks. Use the linked build to reproduce the original totals.
+These are historical results from the [seven-deck build](https://github.com/Pqlet/CWMeta/tree/ea19f3e14df60bc064feff43392f5d8305ce568f). The current game keeps the six retained decks’ learned weights. The nine additions use hand-tuned starting profiles. They have no results in this historical comparison. Use the linked build to reproduce the original totals.
 
 Each bot played each deck 896 times against the same seven opposing lists. Both win totals use the same starting seats and shuffles. The last column shows how often the trained bot won when both sides played that deck.
 

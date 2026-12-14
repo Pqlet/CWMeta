@@ -4,7 +4,7 @@
 
 [Play CWMeta](https://pqlet.github.io/CWMeta/) · [Open the deck gallery](https://pqlet.github.io/CWMeta/?list=shtan) · [Download CWMeta.html](https://pqlet.github.io/CWMeta/?download)
 
-CWMeta is a card game for two friends online or a solo player against the computer. Both modes use the same six autumn 2016 lists. Each deck has 30 cards. Across the six decks there are 80 distinct cards.
+Play against the computer or a friend. Both modes use the same 15 decks and 8 heroes, with 30 cards per deck and 173 distinct cards across the lists.
 
 ## Feedback
 
@@ -20,7 +20,7 @@ Open **Portraits** in the main menu. On small screens, tap the face with the pen
 
 [Hunter](https://pqlet.github.io/CWMeta/?portraits=hunter) offers **Falconer**, **Snow Tracker** and **Cowboy**. Select **Cowboy** for the wide-brimmed hat and dark glasses.
 
-[Preview](https://pqlet.github.io/CWMeta/?portraits=preview) shows the shaved Warlock and the bandaged portrait. Warlock has no deck in this rotation. The bandaged portrait has no class assigned.
+[Warlock](https://pqlet.github.io/CWMeta/?portraits=warlock) offers **Felcaller** and **Shaved**. The bandaged portrait stays in [Preview](https://pqlet.github.io/CWMeta/?portraits=preview) until it has a class.
 
 The game remembers one choice per class in this browser when local storage is available. Solo opponents use the same local artwork. In friend matches, each player brings their own portrait. A rematch keeps both choices. Portraits have no effect on the cards or hero powers.
 
@@ -36,7 +36,7 @@ Choose your deck, then press **Play a friend**. Press **Copy link** and send tha
 
 ## First battle
 
-1. Select **Control Warrior** and choose one of the three decks below. Choose an opposing hero or keep **Random**. Press **Battle**.
+1. Select **Warrior**, then **ShtanUdachi**. Choose an opposing hero or keep **Random**. Press **Battle**.
 2. Select the cards you want to exchange. Press **Swap** or **Keep all**.
 3. Drag a minion to either end of your row or between two allies. The glowing preview shows its final spot. Click to play on the right. You can have up to [seven minions](https://hearthstone.wiki.gg/wiki/Minion).
 4. Drag a ready minion onto the enemy hero or any visible enemy minion. If an enemy has visible [Taunt](https://hearthstone.wiki.gg/wiki/Taunt), you must attack a Taunt minion first. A regular Hyena cannot block your path.
@@ -71,19 +71,33 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 - **Portals** grant armor, deal damage, buff a minion or heal even with seven allies. Only the summon needs room. **The Coin** and **Innervate** still count as spells at 10 mana. A friendly Gadgetzan Auctioneer still draws a card.
 - **Discover** adds one offered card to your hand. **Tracking** keeps one of the top three cards and discards the others. Once you see these cards, you must choose one.
 
-## Three Control Warrior decks
+## Deck sources
 
-Choose **Control Warrior** to show three decks below the four heroes. Choose a different hero to hide the row. Returning to Warrior restores your last choice in this session. **View deck** on the Warrior portrait opens that list. Each deck has one Justicar Trueheart.
+Choose a hero. Warrior has five decks. Mage, Druid and Hunter each have two. Shaman, Rogue, Warlock and Paladin each have one. Returning to a hero restores your last choice until you reload the page. **View deck** opens that list. An orange frame marks a Legendary card.
 
-**Random** gives each of the four heroes a 25% chance. The game then picks one of that hero’s decks with equal odds. Each Warrior list has a 1 in 12 chance overall, or a 1 in 3 chance if you pick Garrosh. You can face your own deck. A rematch keeps the same lists.
+**Random** gives each hero a 1 in 8 chance. Decks for that hero are equally likely. A specific Warrior deck has a 1 in 40 chance overall and a 1 in 5 chance if you pick Garrosh. You can face your own deck. A rematch keeps both lists.
 
 | Playable list | Historical source | What to try |
 | --- | --- | --- |
 | [ShtanUdachi’s Control Warrior](https://pqlet.github.io/CWMeta/?list=shtan) | [September 22, 2016, Fatigue Warrior attributed to ShtanUdachi](https://www.hearthpwn.com/decks/639337-writeup-fatigue-warrior-by-shtanudachi) | Hit your Acolyte of Pain with Blood To Ichor to draw a card and summon a Slime. Save Coldlight Oracle for the last draws. |
 | [Soggoth Control Warrior](https://pqlet.github.io/CWMeta/?list=soggoth) | [November 3, 2016, community record of SilverName’s deck](https://www.hearthpwn.com/decks/662059-legend-silvername-soggoth-control-warrior) | Soggoth can block attacks and evade targeted spells. Elise puts a Map into your deck. Play it to shuffle in the Golden Monkey. |
 | [C’Thun Control Warrior](https://pqlet.github.io/CWMeta/?list=cthun) | [Pavel’s BlizzCon 2016 group stage deck](https://www.hearthpwn.com/decks/654838-pavels-cthun-warrior-blizzcon-2016-group-stage) | Watch the purple counter. At 10 attack, Ancient Shieldbearer grants 10 armor and Twin Emperor summons another Taunt. If C’Thun dies, Doomcaller can put it back in the deck. |
+| [N’Zoth Control Warrior](https://pqlet.github.io/CWMeta/?list=nzoth) | [JasonZhou](https://www.hearthpwn.com/decks/654744-jasonzhous-nzoth-control-warrior-blizzcon-2016) | Bring back your fallen Deathrattle minions with N’Zoth. |
+| [Dragon Warrior](https://pqlet.github.io/CWMeta/?list=dragon) | [OmegaZero](https://www.hearthpwn.com/decks/654869-omegazeros-dragon-warrior-blizzcon-2016-group) | Keep a Dragon in hand to activate your Battlecries. |
+| [Midrange Shaman](https://pqlet.github.io/CWMeta/?list=shaman) | [Amnesiac](https://www.hearthpwn.com/decks/654766-amnesiacs-midrange-shaman-blizzcon-2016-group) | Play Flametongue Totem between two ready minions. |
+| [Malygos Druid](https://pqlet.github.io/CWMeta/?list=druid) | [Thijs](https://www.hearthpwn.com/decks/654715-thijs-malygos-druid-blizzcon-2016-group-stage) | Save Moonfire and Living Roots for Malygos. |
+| [Token Druid](https://pqlet.github.io/CWMeta/?list=token) | [OmegaZero](https://www.hearthpwn.com/decks/654837-omegazeros-yogg-token-druid-blizzcon-2016-group) | Fill the board with Violet Apprentices and boost them with Power of the Wild. |
+| [Secret Hunter](https://pqlet.github.io/CWMeta/?list=hunter) | [Thijs](https://www.hearthpwn.com/decks/654731-thijs-midrange-secret-hunter-blizzcon-2016-group) | Play Cloaked Huntress before your Secrets. |
+| [Face Hunter](https://pqlet.github.io/CWMeta/?list=face) | [Ranked · October 7](https://www.hearthpwn.com/decks/647735-face-hunter) | Push early damage with cheap Beasts and finish with Kill Command. |
+| [Freeze Mage](https://pqlet.github.io/CWMeta/?list=freeze) | [Breath](https://www.hearthpwn.com/decks/654819-breaths-freeze-mage-blizzcon-2016-group-stage) | Freeze enemy minions and save your burst for the last turn. |
+| [Tempo Mage](https://pqlet.github.io/CWMeta/?list=tempo) | [Pavel](https://www.hearthpwn.com/decks/654832-pavels-tempo-mage-blizzcon-2016-group-stage) | Use cheap spells to trigger Flamewaker and grow Mana Wyrm. |
+| [Malygos Miracle Rogue](https://pqlet.github.io/CWMeta/?list=rogue) | [Pavel](https://www.hearthpwn.com/decks/654840-pavels-malygos-miracle-rogue-blizzcon-2016-group) | Draw with Gadgetzan Auctioneer, then finish with Malygos and cheap spells. |
+| [Discard Zoo Warlock](https://pqlet.github.io/CWMeta/?list=warlock) | [Thijs](https://www.hearthpwn.com/decks/654733-thijs-discardlock-blizzcon-2016-group-stage) | Build a board. Discard Silverware Golem with an Imp in play. |
+| [Anyfin Paladin](https://pqlet.github.io/CWMeta/?list=paladin) | [ShtanUdachi](https://www.hearthpwn.com/decks/653853-shtanudachis-curator-murloc-paladin) | Trade your Murlocs and bring them back with Anyfin Can Happen. |
 
-The ShtanUdachi entry uses his September fatigue build so that it stays distinct from the November Soggoth deck. The November 3 list includes one Slam. Each deck uses the October card values below, including the 6-mana version of Justicar.
+The two October ladder lists are [ShtanUdachi’s Curator Paladin](https://www.hearthpwn.com/decks/650784-shtanudachi-ladder-murloc-paladin) and [Face Hunter](https://www.hearthpwn.com/decks/647735-face-hunter). The [Group C image](https://games.sina.com.cn/o/z/hs/2016-10-24/fxwztrt0278111.shtml) shows one Ice Barrier and one Bloodmage Thalnos for Breath. The [alternate upload](https://www.hearthpwn.com/decks/654753-breath-2016-blizzcon-mage) shows two Barriers and omits Thalnos. CWMeta follows the tournament image.
+
+Justicar appears in all four Control Warrior lists. Dragon Warrior relies on early attacks. The September and November Warrior lists use October card values.
 
 ## October 2016 tournament decks
 
@@ -123,7 +137,7 @@ The reference is [HearthstoneJSON build 15181, October 2016](https://api.hearths
 - Golden Monkey rolls independently for each remaining card in hand and deck. Duplicates are possible.
 - Raven Idol offers three distinct choices. It can offer another Raven Idol. Each Druid minion has four times the weight of an individual neutral minion, using the [class bonus before 2019](https://hearthstone.blizzard.com/en-gb/news/23097372).
 
-The table covers direct results. Further random effects on generated cards, such as the spells cast by Yogg-Saron, use the cards supported by CWMeta. Some secondary effects and timing interactions are simplified.
+The table covers direct results. Random spells and other effects outside these eight pools use the cards implemented in CWMeta. This limits the possibilities for Yogg-Saron, Babbling Book, Swashburglar, Ivory Knight and Faceless Summoner. Some trigger timing is simplified.
 
 ## Run locally
 
@@ -132,21 +146,22 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 ## Development
 
 - [Private feedback backlog](feedback.md) covers reading reports, closing completed items and testing the form.
-- `src/archive.js` lists the six decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
+- `src/archive.js` lists the 15 decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
 - `src/pool-cards.js` registers secondary cards and choices. `src/pool-rules.js` handles effects for generated cards.
-- `src/engine.js` validates actions and resolves effects. `src/cpu.js` scores moves with the six sets of learned weights in `src/strategy.js`. It cannot see opposing hands or future draws.
+- `src/engine.js` validates actions and resolves effects. `src/cpu.js` scores moves with six learned profiles and nine hand-tuned profiles in `src/strategy.js`. It cannot see opposing hands or future draws.
 - `pnpm install` installs the optional browser and server tools. Use Node.js 24 and a local Chrome installation for browser checks.
 - `pnpm dev:rooms` starts the local Worker on 127.0.0.1:8794. In a second terminal, `pnpm test:friends` builds `work/rooms.html` and runs a complete two-browser match with a reconnect, rematch and concession.
-- `node --test tests/rooms.test.mjs` checks private views, valid actions and the 36 player pairings. `server/build.mjs` assembles the server from the same rules as the offline game.
+- `node --test tests/rooms.test.mjs` checks private views, valid actions and the 225 player pairings. `server/build.mjs` assembles the server from the same rules as the offline game.
 - `pnpm deploy:rooms` publishes the backend with Wrangler. For a fork, set your own Workers URL in `build.mjs` and your Pages address in `src/online.js` and `server/worker.mjs` before building. Keep credentials and the account ID out of the repository.
 - `node build.mjs` packs both standalone files. GitHub Pages serves the `docs` directory on `main`.
-- [Card behavior report](card-checks.md) covers all 626 entries, with a [per-card comparison](card-audit.csv) and commands to repeat the checks.
+- [Card behavior report](card-checks.md) explains the original 626-entry comparison. The [current tests](../tests/card-effects.test.mjs) cover 665 entries.
 - `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
 - `node --test tests/pools.test.mjs` checks IDs, base stats and every random result against archived list fingerprints. `node tests/pools.cjs` checks all eight lists and plays a Raven Idol sequence on desktop and phone.
-- `node tests/matches.mjs 64` runs 64 seeded games for each of the 36 pairings on Node.js 24.
+- `node tests/matches.mjs 64` runs 64 seeded games for each of the 225 pairings on Node.js 24.
 - [Bot training and testing](bot.md#reproducing-the-comparison) covers self-play, matched games, missed wins and offline performance. Some browser tests use a fixed opponent to reproduce exact board positions. Full matches in `tests/browser.cjs` use the current bot.
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline. Set `CW_WARRIORS=1` for three complete Warrior matches.
 - `node tests/warriors.cjs` plays the Acolyte, Golden Monkey and C’Thun sequences from seeded starting hands on desktop and phone.
+- `node tests/roster.cjs` starts all 15 decks and uses all eight hero powers. `node tests/roster-rooms.cjs` pairs all nine additions across five private rooms on the local server.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
 - `node tests/silvername.cjs` checks the steal, a second Justicar from Golden Monkey, King Mukla, full-board Portals, friendly spells and Fandral in desktop and mobile Chrome. Each test supplies the initial position in an isolated tab and plays through the regular controls.
 - `node tests/position.cjs` checks a hero attack past two Hyenas, insertion previews, targeted Battlecries and centered rows of up to seven minions on desktop and phone.

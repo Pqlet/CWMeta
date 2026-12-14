@@ -45,12 +45,12 @@ async function run(browser,k,mobile){
     });
     assert.ok(art.startsWith('data:image/webp;base64,'));
     await capture('menu');
-    await act('rivals');assert.equal(await page.locator('.rival-list button').count(),5);
+    await act('rivals');assert.equal(await page.locator('.rival-list button').count(),9);
     await capture('rivals');
     await require('./select-hero.cjs')(page,rival);
     await act('start');await act('speed');await act('confirm');
     assert.match(await page.locator('.self .power').getAttribute('aria-label'),/Armor Up!/);
-    // All three Warrior lists share the lobby portrait on both sides of the board.
+    // All Warrior lists share the lobby portrait on both sides of the board.
     const portraits=await page.locator('.fighter .hero .portrait').evaluateAll((els,src)=>
       els.map(el=>getComputedStyle(el).backgroundImage.includes(src)),art);
     assert.deepEqual(portraits,[true,true]);

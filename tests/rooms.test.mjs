@@ -90,7 +90,7 @@ test('targets, Discover offers, clock expiry and surrender are resolved by the s
   assert.equal(view(g,1).winner,0);
   assert.equal(server.action(room,1,{type:'rematch'},now),false);
 });
-test('all 36 deck pairings complete using moves from both player perspectives',()=>{
+test('all 225 deck pairings complete using moves from both player perspectives',()=>{
   const keys=Object.keys(data.decks);
   for(const a of keys)for(const b of keys){
     const room=start(a,b),g=room.game;
@@ -115,7 +115,7 @@ test('all 36 deck pairings complete using moves from both player perspectives',(
     assert.equal(room.game.history.length,0);
   }
 });
-test('rival identity is public by hero only for all six lists and both seats',()=>{
+test('rival identity is public by hero only for all fifteen lists and both seats',()=>{
   for(const a of Object.keys(data.decks))for(const b of Object.keys(data.decks)){
     const room=start(a,b),g=room.game;
     const check=()=>{
@@ -192,8 +192,8 @@ test('legacy clients and invalid or wrong-class portraits get the default artwor
 });
 
 test('class portraits stay with their heroes and previews stay out of matches',()=>{
-  assert.equal(Object.keys(data.decks).length,6);
-  assert.equal(data.decks.warlock,undefined);
+  assert.equal(Object.keys(data.decks).length,15);
+  assert.equal(data.decks.warlock.heroClass,'warlock');
   assert.equal(data.decks.warrior,undefined);
   assert.equal(server.enter(null,hello(0,'warrior'),now).error,'invalid');
   const host=server.enter(null,hello(0,'shtan'),now);
@@ -206,7 +206,7 @@ test('class portraits stay with their heroes and previews stay out of matches',(
     assert.equal(Object.hasOwn(d.portraits,'cowboy'),d.heroClass==='hunter');
     for(const portrait of ['shaved','bandages']){
       const {room}=server.enter(null,{...hello(0,k),portrait},now);
-      assert.equal(server.snapshot(room,0).portrait,'classic');
+      assert.equal(server.snapshot(room,0).portrait,portrait==='shaved'&&d.heroClass==='warlock'?'shaved':'classic');
     }
   }
 });

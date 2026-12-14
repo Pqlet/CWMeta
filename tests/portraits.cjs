@@ -35,7 +35,7 @@ async function check(browser,mobile){
     await page.goto(url,{timeout:55000});
     await act('sound');
     const card='[data-hero=warrior]';
-    assert.deepEqual(await page.locator('.hero-card').evaluateAll(nodes=>nodes.map(el=>el.dataset.key)),['warrior','shaman','druid','hunter']);
+    assert.deepEqual(await page.locator('.hero-card').evaluateAll(nodes=>nodes.map(el=>el.dataset.key)),["warrior","shaman","druid","hunter","mage","rogue","warlock","paladin"]);
     assert.equal(await page.locator('.meta-plaque time').textContent(),'October 2016');
     assert.equal(await page.locator('.meta-plaque span').textContent(),'Karazhan');
     assert.equal(await page.locator('[data-deck=warrior]').count(),0);
@@ -51,8 +51,8 @@ async function check(browser,mobile){
         return nav.left>=brand.right-1&&nav.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1;
       });
       assert.ok(fit,'Header at '+width);
-      const menuFits=await page.locator('.meta-plaque,.hero-card,.variant-pick,.setup button').evaluateAll(nodes=>
-        nodes.length===11&&nodes.every(el=>{
+      const menuFits=await page.locator('.meta-plaque,.hero-card,.variant-pick:visible,.setup button').evaluateAll(nodes=>
+        nodes.length===17&&nodes.every(el=>{
           const box=el.getBoundingClientRect();
           return box.width>0&&box.height>0&&box.top>=0&&box.bottom<=innerHeight+1;
         }));
@@ -70,13 +70,13 @@ async function check(browser,mobile){
     await tap('[data-action=pick][data-key=soggoth]');
     for(const hero of ['shaman','druid','hunter']){
       await tap('[data-action=pick][data-key='+hero+']');
-      assert.equal(await page.locator('.warrior-lists').isVisible(),false);
+      assert.equal(await page.locator('#warrior-lists').isVisible(),false);
       assert.equal(await page.locator('.deck.chosen').getAttribute('data-deck'),hero);
       assert.equal(await page.locator(card+' .hero-card').getAttribute('aria-expanded'),'false');
     }
     await shoot('hunter-only');
     await tap(card+' .hero-card');
-    assert.equal(await page.locator('.variant:visible').count(),3);
+    assert.equal(await page.locator('.variant:visible').count(),5);
     assert.equal(await page.locator('.variant.chosen').getAttribute('data-deck'),'soggoth');
     assert.equal(await page.locator(card+' .tagline').textContent(),'Soggoth');
     await tap(card+' .inspect');
@@ -90,9 +90,13 @@ async function check(browser,mobile){
     await act('portraits');
     await tap('[data-action=portrait-class][data-key=preview]');
     assert.equal(await page.locator('[data-action=set-portrait]').count(),0);
-    assert.equal(await skin('[data-class=warlock]'),'shaved');
+
     assert.equal(await skin('[data-class=unassigned]'),'bandages');
     await shoot('preview');
+    await tap('[data-action=portrait-class][data-key=warlock]');
+    await pick('shaved');
+    assert.equal(await skin('[data-hero=warlock]'),'shaved');
+    await act('portraits');
     await tap('[data-action=portrait-class][data-key=warrior]');
     await pick('watermelon');
     assert.equal(await skin(card),'watermelon');
@@ -109,12 +113,12 @@ async function check(browser,mobile){
       await tap('[data-action=portrait-class][data-key='+k+']');
       assert.equal(await page.locator('.portrait-option').count(),k==='hunter'?3:2);
       await pick(id);
-      assert.equal(await skin('[data-deck='+k+']'),id);
+      assert.equal(await skin('[data-hero='+k+']'),id);
     }
-    await checkSquare('[data-deck=hunter]');
+    await checkSquare('[data-hero=hunter]');
     await page.reload({timeout:55000});await act('sound');await shoot('saved');
     for(const [k,id] of [['shaman','tempest'],['druid','oak'],['hunter','cowboy']]){
-      assert.equal(await skin('[data-deck='+k+']'),id);
+      assert.equal(await skin('[data-hero='+k+']'),id);
     }
     assert.equal(await skin(card),'watermelon');
     await act('portraits');
@@ -134,7 +138,7 @@ async function check(browser,mobile){
     assert.equal(await skin(card),'lion');
     await act('portraits');await pick('classic');
     assert.equal(await skin(card),'classic');
-    assert.equal(await skin('[data-deck=druid]'),'oak');
+    assert.equal(await skin('[data-hero=druid]'),'oak');
     const direct=new URL(url);direct.searchParams.set('portraits','warrior');
     await page.goto(direct.href,{timeout:55000});
     assert.ok(await page.locator('dialog.portraits[open]').isVisible());
@@ -155,8 +159,8 @@ async function check(browser,mobile){
     await shoot('hunter-game');
     direct.searchParams.set('portraits','preview');
     await page.goto(direct.href,{timeout:55000});
-    assert.equal(await skin('[data-class=warlock]'),'shaved');
-    assert.equal(await page.locator('.deck').count(),6);
+    assert.equal(await skin('[data-hero=warlock]'),'shaved');
+    assert.equal(await page.locator('.deck').count(),15);
     await act('close');
     assert.equal(await skin(card),'classic');
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));

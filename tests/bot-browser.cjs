@@ -7,15 +7,15 @@ const assert=require('node:assert/strict');
 const url=process.argv.find(s=>s.startsWith('https://'))||pathToFileURL('CWMeta.html').href;
 async function positions(){
   const {data,rules:R,bot}=await import('./load.mjs');
-  const {old,scenario}=await import('./baseline.mjs');
+  const {scenario}=await import('./baseline.mjs');
   const keys=Object.keys(data.decks),states=[];
   for(const a of keys)for(const b of keys){
     const g=scenario(a,b,0);
-    R.exchange(g,g.players.map(old.opening));
+    R.exchange(g,g.players.map(bot.opening));
     const group=[];
     while(g.phase==='play'){
       group.push({g:structuredClone(bot.observe(g)),n:R.legal(g).length});
-      assert.ok(R.act(g,old.choose(g)));
+      assert.ok(R.act(g,bot.choose(g,{nodes:55})));
     }
     for(let i=0;i<6;i++)states.push({...group[Math.floor((i+.5)*group.length/6)],set:'regular'});
     states.push({...group.reduce((x,y)=>x.n>y.n?x:y),set:'busiest'});
@@ -110,7 +110,7 @@ async function check(browser,disabled){
     await page.goto(url,{timeout:45000});
     const click=key=>page.locator('[data-action='+key+']').first().click();
     await click('sound');
-    await page.locator('[data-action=pick][data-key=hunter]').click();
+    await page.locator('.hero-card[data-key=hunter]').click();
     await click('rivals');await page.locator('[data-action=set-rival][data-key=warrior]').click();
     await click('start');await click('speed');
     if(!disabled&&process.argv.includes('--bench'))await bench(page);

@@ -20,7 +20,8 @@ async function check(browser,deck,mobile){
     await page.addInitScript(seed=>{Math.random=()=>seed/4294967296;},{hunter:5,druid:16,shtan:14}[deck]);
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await action('sound');
-    await page.locator('[data-action="pick"][data-key="'+deck+'"]').click();
+    if(deck!=='shtan')await page.locator('.hero-card[data-key="'+deck+'"]').click();
+    await page.locator('[data-deck="'+deck+'"] [data-action=pick]').click();
     await action('rivals');await page.locator('[data-action="set-rival"][data-key="warrior"]').click();
     await action('start');await action('speed');
     if(deck==='shtan'){

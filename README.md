@@ -1,4 +1,4 @@
-[![CWMeta · Autumn 2016](guide/images/cover.jpg)](https://pqlet.github.io/CWMeta/)
+[![CWMeta · October 2016](guide/images/cover.jpg)](https://pqlet.github.io/CWMeta/)
 
 <p align="center">
   <a href="https://pqlet.github.io/CWMeta/"><strong>Open game</strong></a> &nbsp;·&nbsp;
@@ -10,24 +10,28 @@
 
 This browser game uses Hearthstone’s **October 2016 Standard** card values from the *One Night in Karazhan* era. At the [World Championship group stage](https://www.hearthpwn.com/news/1810-blizzcon-2016-group-stage-decklists-groups), all 16 players brought Midrange Shaman and 13 brought Malygos Druid.
 
-## Six playable decks
+## 15 decks · 8 heroes
 
-In all three Warrior decks, Justicar Trueheart upgrades **Armor Up!** (2 armor) to **Tank Up!** (4 armor).
-
-| Deck | Game plan |
+| Hero | Decks |
 | --- | --- |
-| [ShtanUdachi’s Control Warrior](https://pqlet.github.io/CWMeta/?list=shtan) | Force extra draws with Brann and Coldlight Oracle. |
-| [SilverName’s Soggoth Warrior](https://pqlet.github.io/CWMeta/?list=soggoth) | Use Soggoth to buy time for Elise’s Golden Monkey. |
-| [Pavel’s C’Thun Warrior](https://pqlet.github.io/CWMeta/?list=cthun) | Build up C’Thun for a late-game Battlecry. |
-| [Amnesiac’s Midrange Shaman](https://pqlet.github.io/CWMeta/?list=shaman) | Boost Totem attack with Thunder Bluff Valiant. |
-| [Thijs’s Malygos Druid](https://pqlet.github.io/CWMeta/?list=druid) | Pair Malygos with Moonfire and Living Roots. |
-| [Thijs’s Secret Hunter](https://pqlet.github.io/CWMeta/?list=hunter) | Play Secrets for 0 mana with Cloaked Huntress. |
+| Warrior | [ShtanUdachi](https://pqlet.github.io/CWMeta/?list=shtan) · [Soggoth](https://pqlet.github.io/CWMeta/?list=soggoth) · [C’Thun](https://pqlet.github.io/CWMeta/?list=cthun) · [N’Zoth](https://pqlet.github.io/CWMeta/?list=nzoth) · [Dragon](https://pqlet.github.io/CWMeta/?list=dragon) |
+| Shaman | [Midrange](https://pqlet.github.io/CWMeta/?list=shaman) |
+| Druid | [Malygos](https://pqlet.github.io/CWMeta/?list=druid) · [Token](https://pqlet.github.io/CWMeta/?list=token) |
+| Hunter | [Secret](https://pqlet.github.io/CWMeta/?list=hunter) · [Face](https://pqlet.github.io/CWMeta/?list=face) |
+| Mage | [Freeze](https://pqlet.github.io/CWMeta/?list=freeze) · [Tempo](https://pqlet.github.io/CWMeta/?list=tempo) |
+| Rogue | [Malygos Miracle](https://pqlet.github.io/CWMeta/?list=rogue) |
+| Warlock | [Discard Zoo](https://pqlet.github.io/CWMeta/?list=warlock) |
+| Paladin | [Anyfin](https://pqlet.github.io/CWMeta/?list=paladin) |
+
+The four Control Warrior decks run Justicar Trueheart. She upgrades **Armor Up!** from 2 armor to 4 with **Tank Up!**. Dragon Warrior plays for early attacks.
 
 ## Match setup
 
-Select a hero. For **Control Warrior**, choose **ShtanUdachi**, **Soggoth** or **C’Thun** in the row below. **Random** gives each hero a 25% chance, then picks one of that hero’s decks with equal odds.
+Select a hero. If several decks are available, choose one below the portraits. **View deck** shows all 30 cards. An orange frame marks a Legendary.
 
-Open [**Portraits**](https://pqlet.github.io/CWMeta/?portraits=warrior) in the top bar to change a hero’s picture. On a phone, tap the small portrait with a pencil. All three Warrior decks share your choice.
+**Random** gives each hero a 12.5% chance, then picks one of that hero’s decks with equal odds.
+
+Open [**Portraits**](https://pqlet.github.io/CWMeta/?portraits=warrior) in the top bar to change a hero’s picture. On a phone, tap the small portrait with a pencil. All decks for that hero share your choice.
 
 ![The Opponent menu above the Battle and Play a friend buttons](guide/images/modes.jpg)
 
@@ -53,4 +57,4 @@ Use [**Feedback**](https://pqlet.github.io/CWMeta/?feedback) in the top bar to s
 
 ---
 
-[Rules](guide/reference.md#combat-and-keywords) · [Deck sources](guide/reference.md#three-control-warrior-decks) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)
+[Rules](guide/reference.md#combat-and-keywords) · [Deck sources](guide/reference.md#deck-sources) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)

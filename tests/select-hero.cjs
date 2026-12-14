@@ -1,5 +1,5 @@
-// Choose through the same four hero options as a player. Pin only the hidden
-// deck roll, so the existing fixtures still exercise each of the Warrior lists.
+// Choose through the same eight hero options as a player. Pin only the hidden
+// deck roll, so the existing fixtures still exercise the exact deck requested.
 module.exports=async function selectHero(page,key){
   const hero=await page.evaluate(k=>CWData.decks[k].heroClass,key);
   await page.locator('[data-action=set-rival][data-key='+hero+']').click();

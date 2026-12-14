@@ -23,26 +23,24 @@ function cast(g,key,target,position) {
 function end(g) { assert.ok(R.act(g,{type:'end'})); }
 
 test('Random draws a hero first and then one of its decks with an independent roll',()=>{
-  const results={};
-  for(let hero=0;hero<4;hero++){
-    for(let list=0;list<3;list++){
-      const rolls=[(hero+.5)/4,(list+.5)/3];
-      const id=data.opponentDeck('random',()=>rolls.shift());
-      assert.equal(decks[id].heroClass,Object.keys(data.classes)[hero]);
-      results[id]=(results[id]||0)+1;
+  const groups={"warrior":["shtan","soggoth","cthun","nzoth","dragon"],"shaman":["shaman"],"druid":["druid","token"],"hunter":["hunter","face"],"mage":["freeze","tempo"],"rogue":["rogue"],"warlock":["warlock"],"paladin":["paladin"]};
+  assert.deepEqual(Object.keys(data.classes),Object.keys(groups));
+  for(const [i,[hero,lists]] of Object.entries(groups).entries()){
+    for(const [j,key] of lists.entries()){
+      const listRoll=(j+.5)/lists.length;
+      const rolls=[(i+.5)/8,listRoll];
+      assert.equal(data.opponentDeck('random',()=>rolls.shift()),key);
+      assert.equal(data.opponentDeck(hero,()=>listRoll),key);
+      assert.equal(decks[key].heroClass,hero);
     }
   }
-  assert.deepEqual(results,{shtan:1,soggoth:1,cthun:1,shaman:3,druid:3,hunter:3});
-  for(const [i,id] of ['shtan','soggoth','cthun'].entries())
-    assert.equal(data.opponentDeck('warrior',()=>(i+.5)/3),id);
-  for(const k of ['shaman','druid','hunter'])assert.equal(data.opponentDeck(k,()=>0.99),k);
 });
 
-test('the gallery and both shuffled decks contain exactly the six autumn lists',()=>{
-  assert.deepEqual(Object.keys(decks),['shaman','druid','hunter','shtan','soggoth','cthun']);
+test('the gallery and both shuffled decks contain exactly the fifteen autumn lists',()=>{
+  assert.deepEqual(Object.keys(decks),["shaman","druid","hunter","shtan","soggoth","cthun","freeze","tempo","rogue","warlock","nzoth","paladin","dragon","token","face"]);
   assert.deepEqual(Object.keys(decks).sort(),Object.keys(history).sort());
   const keys=new Set();
-  for(const [k,n] of Object.entries({shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})){
+  for(const [k,n] of Object.entries({"shaman":17,"druid":18,"hunter":18,"shtan":19,"soggoth":20,"cthun":20,"freeze":18,"tempo":17,"rogue":18,"warlock":16,"nzoth":21,"paladin":20,"dragon":20,"token":19,"face":17})){
     const expected=history[k].cards.flatMap(([name,copies])=>Array(copies).fill(name)).sort();
     assert.equal(expected.length,30);
     assert.equal(new Set(expected).size,n);
@@ -53,11 +51,11 @@ test('the gallery and both shuffled decks contain exactly the six autumn lists',
     }
     for(const key of decks[k].list)keys.add(key);
   }
-  assert.equal(keys.size,80);
+  assert.equal(keys.size,173);
   // The combat archive still covers two weapons from the retired list.
   assert.deepEqual([...keys,'reaper','bane'].sort(),Object.keys(cards).filter(k=>!cards[k].token && !cards[k].generatedOnly).sort());
-  assert.equal(Object.values(cards).filter(c=>c.generatedOnly).length,449);
-  assert.equal(new Set(Array.from(keys,k=>cards[k].art)).size,80);
+  assert.equal(Object.values(cards).filter(c=>c.generatedOnly).length,395);
+  assert.equal(new Set(Array.from(keys,k=>cards[k].art)).size,173);
   assert.equal(new Set(Object.values(cards).map(c=>c.id)).size,Object.keys(cards).length);
   for(const key of keys){
     const c=cards[key];
@@ -91,6 +89,11 @@ test('card rules and Choose One options match the October 2016 records by ID',()
       }
     }
   }
+  const newIds=["AT_004","BRM_001","BRM_002","BRM_006","CS2_022","CS2_023","CS2_026","CS2_028","CS2_031","CS2_032","CS2_072","CS2_075","CS2_084","CS2_093","CS2_097","CS2_tk1","EX1_124","EX1_129","EX1_134","EX1_145","EX1_278","EX1_289","EX1_295","EX1_308","EX1_538","EX1_538t","EX1_581","EX1_596","EX1_604","EX1_610","EX1_619","KAR_205","LOE_002","LOE_002t","LOE_022","LOE_026","OG_113","OG_176","OG_198"];
+  const additions=newIds.map(id=>[id,texts.get(id)]);
+  assert.equal(createHash('sha256').update(JSON.stringify(additions)).digest('hex'),
+    'd26fb150d8582667cfb555687c219cb99269b5e8c906fdbe8854c1849afc5e9b');
+  for(const id of newIds)texts.delete(id);
   assert.equal(texts.size,660);
   assert.equal(createHash('sha256').update(JSON.stringify([...texts].sort())).digest('hex'),
     '47f85b5f6558c6f08a12c1de51f19515f0a15be0174f60ea296d4ff51d1a8379');
@@ -291,10 +294,11 @@ function hit(g,id,target){
 }
 test('all pool and starting minions have distinct portraits, including the two Spider tokens',()=>{
   const units=Object.values(cards).filter(c=>c.type==='Unit'&&!c.secondary);
-  assert.equal(units.filter(c=>!c.generatedOnly).length,64);
-  assert.equal(units.length,493);
+  assert.equal(units.filter(c=>!c.generatedOnly).length,122);
+  assert.equal(units.length,500);
   assert.equal(new Set(units.map(c=>c.art)).size,units.length);
-  assert.ok(units.every(c=>c.generatedOnly?(c.art>=176 && c.art<=178 || c.art>=192 && c.art<=617):c.art>=96 && c.art<=160));
+  assert.ok(units.every(c=>c.art>=96&&c.art<=160 || c.art>=176&&c.art<=178 ||
+    c.art>=192&&c.art<=617 || [691,702,705,706,707,714,715].includes(c.art)));
   assert.equal(cards.spider.art,127);assert.equal(cards.infested.art,123);
   const {g,p,q}=setup('hunter','shtan');
   cast(g,'infested');end(g);q.mana=10;
@@ -524,9 +528,10 @@ test('end-of-turn damage and lethal fatigue have separate snapshots, even across
   assert.equal(fatigue.heroes[1].hp,0);assert.equal(g.winner,0);
 });
 
-test('three distinct Warrior lists have the same permanent armor upgrade and power refresh',()=>{
-  const keys=['shtan','soggoth','cthun'];
-  assert.equal(new Set(keys.map(k=>[...decks[k].list].sort().join(','))).size,3);
+test('four control Warrior lists have the same permanent armor upgrade and power refresh',()=>{
+  const keys=['shtan','soggoth','cthun','nzoth'];
+  assert.equal(decks.dragon.list.includes('justicar'),false);
+  assert.equal(new Set(keys.map(k=>[...decks[k].list].sort().join(','))).size,4);
   for(const k of keys){
     const {g,p}=setup(k);
     assert.equal(p.heroClass,'warrior');assert.equal(decks[k].list.filter(x=>x==='justicar').length,1);
@@ -779,8 +784,8 @@ test('a full row opens exactly one spot when a Highmane dies',()=>{
   assert.equal(p.board.length,7);assert.equal(p.board[0].key,'hyena');
 });
 
-test('all 36 matchups finish with legal actions from either starting seat',()=>{
+test('all 225 matchups finish with legal actions from either starting seat',()=>{
   const rows=Object.values(simulate(8));
-  assert.equal(rows.length,6);
-  for(const row of rows)assert.equal(Object.keys(row).length,6);
+  assert.equal(rows.length,15);
+  for(const row of rows)assert.equal(Object.keys(row).length,15);
 });

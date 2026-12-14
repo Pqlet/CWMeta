@@ -18,13 +18,19 @@ async function check(browser,width,height){
     await pg.locator('.gallery-card').first().waitFor();
     // The old public link opens ShtanUdachi; the retired deck has no tab.
     assert.equal(await pg.locator('.archive-tabs [aria-pressed=true]').getAttribute('data-key'),'shtan');
-    assert.equal(await pg.locator('.archive-tabs button').count(),6);
+    assert.equal(await pg.locator('.archive-tabs button').count(),15);
     assert.equal(await pg.locator('.archive-tabs [data-key=warrior]').count(),0);
     await shot('archive');
+    const rim=await pg.locator('.gallery-card[data-key=justicar] .card-face').evaluate(el=>({
+      top:getComputedStyle(el.querySelector('.card-image'),'::after').content,
+      frame:getComputedStyle(el).backgroundImage.includes('conic-gradient'),
+      edge:getComputedStyle(el,'::before').boxShadow.includes('inset')
+    }));
+    assert.deepEqual(rim,{top:'none',frame:true,edge:true});
     const seen=new Set(),overflow=[];
-    for(const [k,num] of Object.entries({shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})){
+    for(const [k,num] of Object.entries({"shaman":17,"druid":18,"hunter":18,"shtan":19,"soggoth":20,"cthun":20,"freeze":18,"tempo":17,"rogue":18,"warlock":16,"nzoth":21,"paladin":20,"dragon":20,"token":19,"face":17})){
       await pg.locator('.archive-tabs [data-key='+k+']').click();
-      if(k==='cthun')await shot('cthun');
+      if(['cthun','freeze','rogue','dragon'].includes(k))await shot(k);
       assert.ok(await pg.locator('.archive-tabs button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)));
       const rows=await pg.locator('.gallery-card').evaluateAll(nodes=>nodes.map(el=>{
         const text=el.querySelector('.effect'),title=el.querySelector('strong');
@@ -44,7 +50,7 @@ async function check(browser,width,height){
         if(row.wide>1||row.tall>3||row.clipName>1)overflow.push(row);
       }
     }
-    assert.equal(seen.size,80);
+    assert.equal(seen.size,173);
     await pg.locator('.archive-tabs [data-key=soggoth]').click();
     await pg.locator('.gallery-card[data-key=elise]').click();
     await pg.locator('.linked-card[data-key=monkey]').click();

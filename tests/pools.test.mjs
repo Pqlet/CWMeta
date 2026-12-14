@@ -40,7 +40,7 @@ test('all eight October pools match the archived IDs and printed stats',()=>{
     assert.ok(pool.every(c=>!c.token && Number.isInteger(c.art)));
   });
   assert.equal(new Set(groups.flat().map(c=>c.id)).size,497);
-  assert.equal(new Set(Object.values(decks).flatMap(d=>d.list)).size,80);
+  assert.equal(new Set(Object.values(decks).flatMap(d=>d.list)).size,173);
 });
 
 // Find initial states which cover every possible first ticket, without

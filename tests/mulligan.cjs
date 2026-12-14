@@ -15,7 +15,7 @@ async function check(browser,mobile){
   page.setDefaultTimeout(7500);
   page.on('pageerror',e=>issues.push(e.message));
   const act=(action,key)=>page.locator('[data-action='+action+']'+(key?'[data-key='+key+']':'')).first().click();
-  const faces={warrior:'Garrosh Hellscream',druid:'Malfurion Stormrage',shaman:'Thrall',hunter:'Rexxar'};
+  const faces={"warrior":"Garrosh Hellscream","shaman":"Thrall","druid":"Malfurion Stormrage","hunter":"Rexxar","mage":"Jaina Proudmoore","rogue":"Valeera Sanguinar","warlock":"Gul'dan","paladin":"Uther Lightbringer"};
   const sizes=mobile?[[390,844],[320,568],[360,640],[412,720],[568,320],[667,375]]:[[1366,768],[1024,600],[1280,720],[844,390],[1920,1080]];
   try{
     await page.goto(url,{timeout:55000});
@@ -28,22 +28,21 @@ async function check(browser,mobile){
         return create(me,other,...args);
       };
     });
-    // Cover all combinations of a hero roll and a separate Warrior list roll.
+    // Cover all combinations of a hero roll and a separate deck roll.
     const rolls=await page.evaluate(()=>{
       const sample=[];
       const click=k=>document.querySelector('[data-action='+k+']').click();
       const original=Math.random;
       try{
-        for(let i=0;i<12;i++){
-          const rolls=[(Math.floor(i/3)+.5)/4,(i%3+.5)/3];
+        for(const [i,lists] of Object.values(CWData.byHero).entries())for(let j=0;j<lists.length;j++){
+          const rolls=[(i+.5)/8,(j+.5)/lists.length];
           Math.random=()=>rolls.shift()??0.3;
           click('start');sample.push(window.testEnemy);click('leave');click('menu');
         }
       }finally{Math.random=original;}
       return sample;
     });
-    assert.deepEqual(rolls,['shtan','soggoth','cthun','shaman','shaman','shaman',
-      'druid','druid','druid','hunter','hunter','hunter']);
+    assert.deepEqual(rolls,["shtan","soggoth","cthun","nzoth","dragon","shaman","druid","token","hunter","face","freeze","tempo","rogue","warlock","paladin"]);
     const hands=new Set();
     for(const [i,key] of ['random',...Object.keys(decks)].entries()){
       // Alternate first and second player, including the default random rival.
@@ -51,7 +50,7 @@ async function check(browser,mobile){
       if(i){
         await act('rivals');
         const options=await page.locator('.rival-list button').allTextContents();
-        assert.deepEqual(options.map(s=>s.trim()),['Random opponent','Garrosh Hellscream','Thrall','Malfurion Stormrage','Rexxar']);
+        assert.deepEqual(options.map(s=>s.trim()),['Random opponent',...Object.values(faces)]);
         await require('./select-hero.cjs')(page,key);
         assert.equal(await page.locator('.opponent strong').textContent(),faces[decks[key].heroClass]);
       }
@@ -96,7 +95,7 @@ async function check(browser,mobile){
     }
     assert.deepEqual([...hands].sort(),[3,4]);
     assert.deepEqual(issues,[]);
-    console.log(mobile?'Phone':'Desktop','all six decks and random rival, both hand sizes, swap and board match.');
+    console.log(mobile?'Phone':'Desktop','all fifteen decks and random rival, both hand sizes, swap and board match.');
   }finally{await ctx.close();}
 }
 (async()=>{
