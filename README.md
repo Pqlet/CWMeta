@@ -2,15 +2,31 @@
 
 <p align="center">
   <a href="https://pqlet.github.io/CWMeta/"><strong>Open game</strong></a> &nbsp;·&nbsp;
-  <a href="https://pqlet.github.io/CWMeta/?list=warrior">Deck lists</a> &nbsp;·&nbsp;
+  <a href="https://pqlet.github.io/CWMeta/?list=warrior">Deck gallery</a> &nbsp;·&nbsp;
   <a href="https://pqlet.github.io/CWMeta/?download" title="Open CWMeta.html in a browser to play offline">Download</a>
 </p>
 
-CWMeta is a browser-based card game with seven Hearthstone decks from autumn 2016. All four Control Warrior lists include Justicar Trueheart.
+**CWMeta** stands for **Control Warrior Meta**. Control Warrior (CW) builds armor and clears the board to outlast opponents. *Meta* is short for *metagame*, the mix of decks and strategies players expect to face.
+
+This browser game uses Hearthstone’s **October 2016 Standard** card values from the *One Night in Karazhan* era. At the [World Championship group stage](https://www.hearthpwn.com/news/1810-blizzcon-2016-group-stage-decklists-groups), all 16 players brought Midrange Shaman and 13 brought Malygos Druid.
+
+## Seven playable decks
+
+In all four Warrior decks, Justicar Trueheart upgrades **Armor Up!** (2 armor) to **Tank Up!** (4 armor).
+
+| Deck | Game plan |
+| --- | --- |
+| [Control Warrior (Fatigue)](https://pqlet.github.io/CWMeta/?list=warrior) | Survive fatigue with armor and Violet Illusionist. |
+| [ShtanUdachi’s Control Warrior](https://pqlet.github.io/CWMeta/?list=shtan) | Force extra draws with Brann and Coldlight Oracle. |
+| [SilverName’s Soggoth Warrior](https://pqlet.github.io/CWMeta/?list=soggoth) | Use Soggoth to buy time for Elise’s Golden Monkey. |
+| [Pavel’s C’Thun Warrior](https://pqlet.github.io/CWMeta/?list=cthun) | Build up C’Thun for a late-game Battlecry. |
+| [Amnesiac’s Midrange Shaman](https://pqlet.github.io/CWMeta/?list=shaman) | Boost Totem attack with Thunder Bluff Valiant. |
+| [Thijs’s Malygos Druid](https://pqlet.github.io/CWMeta/?list=druid) | Pair Malygos with Moonfire and Living Roots. |
+| [Thijs’s Secret Hunter](https://pqlet.github.io/CWMeta/?list=hunter) | Play Secrets for 0 mana with Cloaked Huntress. |
 
 ## Match setup
 
-Select a deck. **View deck** lists all 30 cards.
+Select a deck from the main menu, or open a 30-card list above and click **Use deck**.
 
 ![The Opponent menu above the Battle and Play a friend buttons](guide/images/modes.jpg)
 
@@ -34,4 +50,4 @@ Both heroes start with 30 health. Reduce the opposing hero’s health to zero to
 
 ---
 
-[Rules](guide/reference.md#combat-and-keywords) · [2016 decks](guide/reference.md#original-october-2016-decks) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)
+[Rules](guide/reference.md#combat-and-keywords) · [Deck sources](guide/reference.md#three-more-control-warrior-decks) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)
