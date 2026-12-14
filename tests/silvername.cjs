@@ -181,6 +181,11 @@ async function run(browser,mobile){
     assert.ok(await hasRim(foe('brave')));
     assert.ok(await hasRim(foe('soggoth')));
     assert.equal(await read(foe('soggoth')+' .unit-tag'),'❄');
+    const inset=sel=>page.locator(sel+' .unit-frame .tile').evaluate(el=>parseFloat(getComputedStyle(el).left));
+    const [round,shield]=await Promise.all([inset(foe('ghoul')),inset(foe('brave'))]);
+    assert.ok(round>0 && round<=2.5);
+    assert.equal(shield,round);
+    assert.equal(await page.locator('.unit.guard .unit-tag .icon').count(),0);
     await shot('taunt');
     await drag('ironbeakOwl',foe('brave'));
     assert.equal(await hasRim(foe('brave')),false);

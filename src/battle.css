@@ -176,8 +176,11 @@
 .cancel{border-radius:50%;background:#763435;border:1px solid #dcb771;width:24px;height:24px}
 .unit,.placement{flex:0 1 var(--uw);width:var(--uw);min-width:0;aspect-ratio:.96;position:relative;container-type:inline-size}
 .unit:focus-visible{border-radius:50%}
-.unit-frame{position:absolute;inset:0;border-radius:50%;background:var(--metal);box-shadow:0 4px 13px #0009,0 0 0 2px #321e14}
-.unit-frame .tile{width:93%;left:3.5%;top:3.5%;height:93%;border-radius:inherit;box-shadow:inset 0 0 0 2px #493721,inset 0 -7px 10px #0004}
+.unit-frame{position:absolute;inset:0;border-radius:50%;background:var(--metal);box-shadow:0 4px 13px #0009,0 0 0 1px #321e14}
+.unit-frame .tile{
+  inset:clamp(1.25px,2.1cqw,2.5px);width:auto;aspect-ratio:auto;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #37230db3,inset 0 -7px 10px #0004
+}
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
 /* A glass shell sits outside the portrait, behind all of its badges. */
@@ -466,20 +469,18 @@
   content:'';position:absolute;inset:0;clip-path:var(--shield-shape);z-index:-1
 }
 .guard .unit-frame:before{
-  inset:calc(-1 * var(--edge-width,1.8cqw));background:var(--edge,#0b1821)
+  inset:calc(-1 * var(--edge-width,1px));background:var(--edge,#0b1821)
 }
 .guard .unit-frame:after{
   background:linear-gradient(#e2f0f7,#adc4d2 60%,#90acbd)
 }
-.guard .unit-frame .tile{
-  width:90%;height:89%;left:5%;top:4.6%;clip-path:var(--shield-shape)
-}
+.guard .unit-frame .tile{clip-path:var(--shield-shape)}
 .guard.ready:hover .tile{filter:brightness(1.15)}
-.guard.ready{--edge:#80f4d2;--edge-width:2.5cqw}
-.guard.armed{--edge:#ffefac;--edge-width:3cqw}
-.guard.target{--edge:#ff7953;--edge-width:3cqw;cursor:crosshair}
-.guard.under-pointer{--edge:#a5ffe9;--edge-width:4cqw}
-.guard.cry-source{--edge:#ffc063;--edge-width:3cqw}
+.guard.ready{--edge:#80f4d2;--edge-width:clamp(1px,1.6cqw,2px)}
+.guard.armed{--edge:#ffefac;--edge-width:clamp(1.5px,2.2cqw,2.5px)}
+.guard.target{--edge:#ff7953;--edge-width:clamp(1.5px,2.2cqw,2.5px);cursor:crosshair}
+.guard.under-pointer{--edge:#a5ffe9;--edge-width:clamp(2px,3cqw,3px)}
+.guard.cry-source{--edge:#ffc063;--edge-width:clamp(1.5px,2.2cqw,2.5px)}
 .volley .guard.cry-source{--edge:#dc99ff}
 .unit.guard:is(.ready,.armed,.target,.under-pointer,.cry-source) .unit-frame{
   box-shadow:none;
