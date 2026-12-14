@@ -77,7 +77,9 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 
 Choose a hero. Warrior has five decks. Mage, Druid and Hunter each have two. Shaman, Rogue, Warlock and Paladin each have one. Returning to a hero restores your last choice until you reload the page. **View deck** opens that list. An orange frame marks a Legendary card.
 
-**Random** gives each hero a 1 in 8 chance. Decks for that hero are equally likely. A specific Warrior deck has a 1 in 40 chance overall and a 1 in 5 chance if you pick Garrosh. You can face your own deck. A rematch keeps both lists.
+**Random** gives each hero a 1 in 8 chance. Decks for that hero are equally likely. A specific Warrior deck has a 1 in 40 chance overall and a 1 in 5 chance if you pick Garrosh. You can face your own deck.
+
+**Play again** keeps your deck and rolls a new opponent in solo games. **Random** rolls both the hero and the deck. If you picked an opposing hero, only their deck is rolled again. The same matchup can happen twice. A private rematch keeps both players’ decks.
 
 | Playable list | Historical source | What to try |
 | --- | --- | --- |

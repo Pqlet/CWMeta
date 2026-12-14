@@ -637,10 +637,10 @@
       </div>
     </div>`;
   }
-  function begin(enemy=CWData.opponentDeck(rival)){
+  function begin(){
     preparePlanner();
     clearTimeout(botTimer);busy=false;selected=null;discards=new Set();previousCard=null;
-    g=R.create(picked,enemy);
+    g=R.create(picked,CWData.opponentDeck(rival));
     showOpening();
   }
   function showOpening(){
@@ -1103,7 +1103,7 @@
   }
   function finishScreen(){
     const won=g.winner===0, tied=g.winner===-1;
-    const rematchText=remote?.again?'Waiting…':remote?.invitedAgain?'Accept rematch':'Rematch';
+    const rematchText=!link?'Play again':remote?.again?'Waiting…':remote?.invitedAgain?'Accept rematch':'Rematch';
     const heading=tied?'Draw':won?'Victory':'Defeat';
     const winner=g.players[tied?0:g.winner];
     const rivalHero=classes[g.players[1].heroClass].hero;
@@ -1350,7 +1350,7 @@
       case 'menu':exitRoom();break;
       case 'rematch':{
         if(link){roomSend({type:'rematch'});break;}
-        dismiss();begin(g.players[1].k);break;
+        dismiss();begin();break;
       }
       case 'branch':{
         const {id,options,drop}=pendingChoice;

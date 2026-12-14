@@ -24,8 +24,8 @@ async function check(browser,mobile){
     await page.evaluate(()=>{
       const create=CWRules.create;
       CWRules.create=(me,other,...args)=>{
-        window.testEnemy=other;
-        return create(me,other,...args);
+        window.testGame=create(me,other,...args);
+        return window.testGame;
       };
     });
     // Cover all combinations of a hero roll and a separate deck roll.
@@ -37,7 +37,7 @@ async function check(browser,mobile){
         for(const [i,lists] of Object.values(CWData.byHero).entries())for(let j=0;j<lists.length;j++){
           const rolls=[(i+.5)/8,(j+.5)/lists.length];
           Math.random=()=>rolls.shift()??0.3;
-          click('start');sample.push(window.testEnemy);click('leave');click('menu');
+          click('start');sample.push(window.testGame.players[1].k);click('leave');click('menu');
         }
       }finally{Math.random=original;}
       return sample;
@@ -56,7 +56,7 @@ async function check(browser,mobile){
       }
       await act('start');
       const rival=page.locator('.opening-rival');
-      const selected=await page.evaluate(()=>window.testEnemy);
+      const selected=await page.evaluate(()=>window.testGame.players[1].k);
       if(key!=='random')assert.equal(selected,key);
       const deck=decks[selected],name=faces[deck.heroClass];
       assert.equal(await rival.locator('.rival-identity>span').count(),0);
@@ -93,9 +93,29 @@ async function check(browser,mobile){
       assert.equal(await page.locator('.self .who strong').textContent(),decks.shtan.name);
       await act('leave');await act('menu');
     }
+    // End the first game by fatigue. Force opposite ends of the draw range
+    // so reusing the previous opponent cannot pass by coincidence.
+    await act('pick','mage');await act('pick','tempo');
+    for(const [setting,nextDeck] of [['random','paladin'],['warrior','dragon']]){
+      await act('rivals');await act('set-rival',setting);
+      await page.evaluate(()=>{Math.random=()=>0;});
+      await act('start');
+      assert.equal(await page.evaluate(()=>window.testGame.players[1].k),'shtan');
+      await page.evaluate(()=>{
+        const player=window.testGame.players[0];
+        player.hp=1;player.deck=[];
+        Math.random=()=>0.99;
+      });
+      await act('confirm');
+      const again=page.locator('.outcome [data-action=rematch]');
+      if(mobile)await again.tap();else await again.click();
+      assert.deepEqual(await page.evaluate(()=>window.testGame.players.map(p=>p.k)),['tempo',nextDeck]);
+      assert.equal(await page.locator('.opening-rival strong').textContent(),faces[decks[nextDeck].heroClass]);
+      await act('leave');await act('menu');
+    }
     assert.deepEqual([...hands].sort(),[3,4]);
     assert.deepEqual(issues,[]);
-    console.log(mobile?'Phone':'Desktop','all fifteen decks and random rival, both hand sizes, swap and board match.');
+    console.log(mobile?'Phone':'Desktop','all fifteen decks and random rival, both hand sizes, swap, board and solo rerolls passed.');
   }finally{await ctx.close();}
 }
 (async()=>{
