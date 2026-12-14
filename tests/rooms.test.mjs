@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {roomRules,view,lifetime} from '../server/room.mjs';
+import {rules as R,data,bot} from './load.mjs';
+
+const server=roomRules(R,data.decks);
+const now=1000;
+const hello=(seat,deck)=>({mode:seat?'join':'create',token:String(seat+1).repeat(64),deck});
+const swap=(room,seat,ids=[])=>server.action(room,seat,{type:'swap',ids},now);
+const submit=(room,seat,move,v=room.v)=>server.action(room,seat,{type:'move',move,v},now);
+function start(a='warrior',b='hunter'){
+  const {room}=server.enter(null,hello(0,a),now);
+  assert.equal(server.enter(room,hello(1,b),now).seat,1);
+  return room;
+}
+test('invitations, reconnect, membership and expiry',()=>{
+  const host=hello(0,'shaman'),guest=hello(1,'warrior');
+  assert.equal(server.enter(null,guest,now).error,'expired');
+  assert.equal(server.enter(null,{...host,deck:'constructor'},now).error,'invalid');
+  const {room}=server.enter(null,host,now);
+  assert.equal(server.enter(room,host,now).seat,0);
+  assert.equal(room.seats.length,1);
+  assert.equal(server.enter(room,guest,now).seat,1);
+  assert.equal(server.enter(room,hello(2,'hunter'),now).error,'full');
+  assert.equal(server.enter(room,{...guest,mode:'resume'},now).seat,1);
+  assert.equal(server.enter(room,guest,now+lifetime).error,'expired');
+});
+test('mulligans are private, simultaneous and lock independently',()=>{
+  const room=start(),g=room.game;
+  const [a,b]=g.players.map(p=>p.hand[0].id);
+  assert.equal(swap(room,0,[b]),false);
+  assert.equal(swap(room,0,[a,a]),false);
+  assert.ok(swap(room,0,[a]));
+  assert.equal(swap(room,0),false);
+  assert.equal(g.phase,'swap');
+  const peer=server.snapshot(room,1);
+  assert.equal(peer.swapped,false);
+  assert.equal(peer.swaps,undefined);
+  assert.equal(peer.game.players[1].hand.every(c=>c===null),true);
+  assert.ok(swap(room,1,[b]));
+  assert.equal(g.phase,'play');
+  assert.ok(g.players[0].hand.every(c=>c.id!==a));
+  assert.ok(g.players[1].hand.every(c=>c.id!==b));
+});
+test('a guest sees only its own cards and cannot act twice or for the host',()=>{
+  const room=start(),g=room.game;
+  g.active=g.first=1;
+  swap(room,0);swap(room,1);
+  const hunter=g.players[1],v=room.v;
+  hunter.mana=hunter.maxMana=10;
+  const id=g.nextId++;
+  hunter.hand.push({key:'snipe',id});
+  assert.equal(submit(room,0,{type:'end'}),false);
+  assert.equal(submit(room,1,{type:'play',id:9000}),false);
+  assert.ok(submit(room,1,{type:'play',id}));
+  assert.equal(submit(room,1,{type:'power'},v),false);
+  const host=server.snapshot(room,0),guest=server.snapshot(room,1);
+  assert.ok(!JSON.stringify(host).includes('snipe'));
+  assert.ok(!JSON.stringify(guest).includes(room.seats[0].token));
+  assert.equal(host.game.players[1].traps[0],null);
+  assert.equal(guest.game.players[0].traps[0],'snipe');
+  assert.equal(host.game.players[1].deck.every(c=>c===null),true);
+  assert.equal(guest.game.players[0].deck.every(c=>Object.keys(c).join()==='key'),true);
+  assert.equal(guest.game.seed,undefined);assert.equal(host.game.nextId,undefined);
+  assert.ok(submit(room,1,{type:'power'}));
+  assert.equal(view(g,0).players[0].hp,28);
+  assert.equal(view(g,1).players[1].hp,28);
+  assert.equal(view(g,1).history.at(-1).side,0);
+  assert.equal(view(g,1).history.at(-1).heroes[1].hp,28);
+});
+test('targets, Discover offers, clock expiry and surrender are resolved by the server',()=>{
+  const room=start('hunter','druid'),g=room.game;
+  g.active=g.first=1;swap(room,0);swap(room,1);
+  const hero=g.players[1];hero.mana=hero.maxMana=10;
+  hero.hand=['moonfire','idol','nozdormu'].map(key=>({id:g.nextId++,key}));
+  const play=(move={})=>submit(room,1,{type:'play',id:hero.hand[0].id,...move});
+  assert.ok(play({target:1}));assert.equal(g.players[0].hp,29);
+  assert.ok(play({mode:'spell'}));
+  assert.equal(view(g,0).offers.length,0);
+  const opts=view(g,1).offers[0].cards;assert.equal(opts.length,3);
+  assert.ok(submit(room,1,{type:'take',id:opts[0].id}));
+  assert.ok(play());assert.equal(room.timer,now+15000);
+  assert.equal(server.timeout(room,now+14999),false);
+  assert.ok(server.timeout(room,now+15000));assert.equal(g.active,0);
+  server.leave(room,0);
+  assert.equal(view(g,1).winner,0);
+  assert.equal(server.action(room,1,{type:'rematch'},now),false);
+});
+test('all 49 deck pairings complete using moves from both player perspectives',()=>{
+  const keys=Object.keys(data.decks);
+  for(const a of keys)for(const b of keys){
+    const room=start(a,b),g=room.game;
+    swap(room,0);swap(room,1);
+    let steps=0;
+    while(g.phase==='play'){
+      assert.ok(++steps<1000);
+      const seat=g.active,local=view(g,seat);
+      assert.equal(local.active,0);
+      const move=bot.choose(g);
+      for(const field of ['id','target'])if(seat===1&&[0,1].includes(move[field]))move[field]=1-move[field];
+      const available=R.legal(local).some(m=>['id','type','target','mode'].every(k=>m[k]===move[k]));
+      assert.ok(available,a+' against '+b+' '+JSON.stringify(move));
+      assert.ok(submit(room,seat,move));
+    }
+    assert.equal(view(g,0).winner,g.winner);
+    assert.equal(view(g,1).winner,g.winner===-1?-1:1-g.winner);
+    assert.ok(server.action(room,1,{type:'rematch'},now));
+    assert.equal(server.snapshot(room,0).invitedAgain,true);
+    assert.ok(server.action(room,0,{type:'rematch'},now));
+    assert.equal(room.game.phase,'swap');
+    assert.equal(room.game.history.length,0);
+  }
+});

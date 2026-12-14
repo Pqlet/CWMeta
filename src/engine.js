@@ -23,6 +23,9 @@ const CWRules=(()=>{
       (u.hp<u.maxHp&&!u.silenced?cards[u.key].enrage||0:0);
   }
   function roll(g,n) {
+    // Network matches use private server randomness. Local games and bot
+    // previews retain the repeatable seeded sequence used by replays.
+    if(g.seed===null)return Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n);
     g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;
     return Math.floor(g.seed / 4294967296*n);
   }
