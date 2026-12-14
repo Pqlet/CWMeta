@@ -24,6 +24,9 @@ async function check(browser,width,height){
       assert.ok(await pg.locator('.archive-tabs button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)));
       const rows=await pg.locator('.gallery-card').evaluateAll(nodes=>nodes.map(el=>{
         const text=el.querySelector('.effect'),title=el.querySelector('strong');
+        const printed=CWData.cards[el.dataset.key].text;
+        if(text.textContent!==printed||!el.getAttribute('aria-label').endsWith(printed))
+          throw Error('Deck description mismatch for '+el.dataset.key);
         const range=document.createRange();range.selectNodeContents(text);
         return {key:el.dataset.key,count:Number(el.querySelector('.copies').textContent.slice(1)),
           wide:title.scrollWidth-title.clientWidth,tall:Math.ceil(range.getBoundingClientRect().height-text.clientHeight),

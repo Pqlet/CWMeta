@@ -333,7 +333,7 @@
   function showPool(k,restore=false){
     const pool=poolLists[k],weighted=k==='minions';
     const items=pool.items.map(c=>c.key).sort(byPrice);
-    if(!restore)gallery={k,y:0,filter:'',historical:true};
+    if(!restore)gallery={k,y:0,filter:''};
     const hint=weighted?'Three distinct choices. Each Druid minion has four times the weight of a neutral one.':
       k==='spells'?'Three distinct Druid spells. Raven Idol can offer another copy of itself.':
       k==='monkey'?'One independent roll per card in hand and deck. Duplicates are possible.':
@@ -354,7 +354,7 @@
         <div class="list-grid gallery-grid">${items.map(key=>{
           const c=cards[key],weight=c.deck==='druid'?4:1;
           return `<button class="gallery-card" data-action="detail" data-key="${key}" data-return="${k}"
-            aria-label="${c.name}. ${c.cost} mana. ${c.cls}. ${c.text}">
+            aria-label="${c.name}. ${c.cost} mana. ${c.cls}. ${escapeText(c.text)}">
             ${cardFace(key,c.cost,true)}
             <span class="pool-class">${c.cls}${weighted?' · '+weight+'×':''}</span></button>`;
         }).join('')}</div>
@@ -363,9 +363,13 @@
     setupFilter(true,restore);
   }
   const termPattern=new RegExp('\\b('+Object.keys(glossary).join('|')+')\\b','g');
-  const keywordText=value=>value.replace(termPattern,'<b>$1</b>');
+  const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  // Only bold and italic tags from the archive may become markup. Give the
+  // narrow hand layout a wrap opportunity after non-breaking spaces.
+  const ruleMarkup=rules=>escapeText(CWData.printed(rules))
+    .replace(/&lt;(\/?[bi])&gt;/g,'<$1>').replaceAll('\u00a0','\u00a0<wbr>');
   function definitions(card){
-    const words=new Set((card.text+' '+(card.reference||'')).match(termPattern)||[]);
+    const words=new Set(card.text.match(termPattern)||[]);
     if(card.key==='brann')words.add('Battlecry');
     return [...words].map(term=>`<p class="definition"><b>${term}</b>: ${glossary[term]}</p>`).join('');
   }
@@ -387,24 +391,23 @@
     return `<span class="attack-source"><span class="tile-wrap">${tile(c.art)}</span>
       <span>${c.name}<b>+${bonus} Attack</b></span></span>`;
   }
-  function battleText(c,owner=g?.players[0]){
-    const power=owner?R.powerKind(owner):decks[gallery?.k]?.heroClass;
-    if(c.key==='justicar' && power==='warrior')return 'Battlecry: Your power grants 4 armor. Refresh it on every play.';
-    return c.text;
+  function battleNote(c,owner){
+    const hero=owner?R.powerKind(owner):decks[gallery?.k]?.heroClass;
+    if(c.key==='justicar'&&hero==='warrior')return 'Tank Up! grants 4 Armor. Playing Justicar refreshes your Hero Power.';
+    if(c.key==='wrath'&&owner?.board.some(u=>u.key==='fandral'&&!u.silenced))
+      return 'Fandral combines both choices into one hit for '+(4+R.magic(owner))+' damage. Draw a card.';
+    return '';
   }
-  function cardFace(key,price=cards[key].cost,historical=false,owner=g?.players[0],unit=null){
-    const c=cards[key],weapon=c.type==='Weapon';
-    const combined=key==='wrath' && !historical && owner?.board.some(u=>u.key==='fandral');
-    const value=combined?'Fandral: Deal '+(4+R.magic(owner))+' damage in one hit and draw a card.':
-      historical && c.reference?c.reference:battleText(c,owner);
-    const power=key==='cthun' && !historical?owner?.cthunPower:null;
+  function cardFace(key,price=cards[key].cost,baseStats=false,owner=g?.players[0],unit=null){
+    const c=cards[key],weapon=c.type==='Weapon',value=c.text;
+    const power=key==='cthun' && !baseStats?owner?.cthunPower:null;
     const atk=unit?R.attack(owner,unit):power??c.atk;
     const hp=unit?.hp??power??c.hp;
     return `<span class="card-face ${c.rarity==='Legendary'?'legendary':''}" style="${setTheme(c.deck)}">
       <span class="card-image">${tile(c.art)}</span>
       <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
       <strong class="${c.name.length>14?'long-title':''}">${c.name}</strong>
-      <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''}"><span>${keywordText(value)}</span></span>
+      <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''} ${value.length>76?'extra-long':''}"><span>${ruleMarkup(c.rules)}</span></span>
       <span class="kind">${c.race==='MECHANICAL'?'Mech':c.race||cardType(c)}</span>
       ${c.atk!=null?`<b class="stat atk ${unit && atk>c.atk?'buffed':''}" title="Attack">${number(atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(hp)}</b>`:''}
     </span>`;
@@ -413,8 +416,7 @@
     if(Object.hasOwn(poolLists,k))return showPool(k,restore);
     const item=deckHistory[k],list=remaining?g.players[0].deck.map(c=>c.key):decks[k].list;
     const items=[...new Set(list)].sort(byPrice);
-    if(!restore)gallery={k,remaining,y:0,filter:'',historical:!g};
-    const ref=gallery.historical;
+    if(!restore)gallery={k,remaining,y:0,filter:''};
     const tabs=`<div class="archive-tabs" role="group" aria-label="Deck">
       ${[false,true].map(extra=>`<div>${keys.filter(key=>!!decks[key].feature===extra).map(key=>`
         <button data-action="archive" data-key="${key}" aria-pressed="${key===k}">${icon(decks[key].icon)}${decks[key].tab}</button>`).join('')}</div>`).join('')}
@@ -426,20 +428,16 @@
         </div>
         ${remaining?'':tabs}
         <div class="gallery-tools">
-          <div class="mode-switch" role="group" aria-label="Card effects">
-            <button data-action="effects" data-key="history" aria-pressed="${ref}">2016 rules</button>
-            <button data-action="effects" data-key="game" aria-pressed="${!ref}">CWMeta</button>
-          </div>
           <input type="search" id="find-card" placeholder="Find a card" aria-label="Find a card" maxlength="64" autocomplete="off">
           ${!g?`<button class="select-list" data-action="choose" data-key="${k}">${picked===k?icon('tick'):''}Use deck</button>`:''}
         </div>
-        <div class="gallery-meta">${ref?'Historical effects':'Battle effects'} · ${remaining?'Draw order hidden':`${item.by} · <a target="_blank" rel="noopener noreferrer" href="${item.source}">HearthPwn</a>`}</div>
+        <div class="gallery-meta">October 2016 · ${remaining?'Draw order hidden':`${item.by} · <a target="_blank" rel="noopener noreferrer" href="${item.source}">HearthPwn</a>`}</div>
         ${!g?'<button class="text-btn browse-pools" data-action="pool">Browse random card pools →</button>':''}
         <div class="list-grid gallery-grid">${items.map(key=>{
           const c=cards[key],count=list.filter(n=>n===key).length;
           return `<button class="gallery-card" data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}"
-            aria-label="${c.name}. ${c.cost} mana. ${count} ${count===1?'copy':'copies'}. ${ref?c.reference:battleText(c)}">
-            ${cardFace(key,c.cost,ref)}
+            aria-label="${c.name}. ${c.cost} mana. ${count} ${count===1?'copy':'copies'}. ${escapeText(c.text)}">
+            ${cardFace(key,c.cost,!g)}
             <span class="copies">×${count}</span></button>`;
         }).join('')}</div>
         <p id="no-results" hidden>${items.length?'No matching cards.':'Your next draw causes fatigue.'}</p>
@@ -475,9 +473,8 @@
       if(modalKind==='archive')gallery.y=modal.scrollTop;
       gallery.focus=parent||key;
     }
-    const ref=inside && gallery.historical;
     const group=inside && !parent?gallery.filtered:[key],index=group.indexOf(key);
-    const other=ref?battleText(c,owner):c.reference;
+    const note=battleNote(c,owner);
     const nav=`data-return="${back||''}" data-left="${left||0}"`;
     const links=(c.related||[]).map(k=>{
       const token=cards[k];
@@ -490,11 +487,11 @@
     openPanel('detail',c.name,`
       <div class="card-inspector">
       ${group.length>1?utility('previous-card','back','Previous card'):''}
-      <div class="detail">${cardFace(key,c.cost,ref,owner,unit)}</div>
+      <div class="detail">${cardFace(key,c.cost,!g,owner,unit)}</div>
       ${group.length>1?utility('next-card','next','Next card'):''}</div>
       ${auraNote(owner,unit)}
-      <p class="card-caption">${ref?'2016 rules':'CWMeta'}${extras?' · '+extras:''}</p>
-      ${other && other!==(ref?c.reference:battleText(c,owner))?`<p class="also"><b>${ref?'CWMeta battle':'2016 rules'}</b> ${other}</p>`:''}
+      <p class="card-caption">October 2016${extras?' · '+extras:''}</p>
+      ${note?`<p class="also"><b>In play</b> ${note}</p>`:''}
       ${links?`<div class="related-cards">${links}</div>`:''}
       ${!g?sources.map(([k,p])=>`<button class="text-btn browse-pools" data-action="pool" data-key="${k}">${p.tag} · ${p.items.length} cards →</button>`).join(''):''}
       ${definitions(c)}
@@ -749,9 +746,9 @@
         const deathrattle=u.trees||(!u.silenced&&c.deathrattle);
         const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
-        const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield.','Divine Shield spent.'):c.text;
+        const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield','Divine Shield spent'):c.text;
         const tag=u.frozen?'❄':u.silenced?'×':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${shield}${text}">
+        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${shield}${escapeText(text)}">
           <span class="unit-frame">${tile(c.art)}</span>
           ${u.shield?CWArt.divineShield:''}
           <span class="unit-tag">${tag}</span>
@@ -787,7 +784,7 @@
       ${p.hand.map((c,i)=>{
         const ready=moves.some(a=>a.type==='play' && a.id===c.id);
         const price=R.cost(p,c);
-        return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${cards[c.key].text}">${cardFace(c.key,price)}</button>`;
+        return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${escapeText(cards[c.key].text)}">${cardFace(c.key,price)}</button>`;
       }).join('')||'<span class="empty-hand">Your hand is empty</span>'}
     </div>`;
   }
@@ -1008,8 +1005,9 @@
   };
   function branchCard(c,mode){
     const [art,name=c.name]=branchArt[c.key][mode];
-    const text=c.choices[mode].replace(/(\d+) damage/,(_,n)=>(Number(n)+(c.type==='Spell'?R.magic(g.players[0]):0))+' damage')+'.';
-    const effect=keywordText(text).replace(/\+?\d+(?:\/\d+)?/g,'<b>$&</b>').replace('. ','.<br>');
+    const rules=c.choiceRules[mode].replace(/\$(\d+)/g,(_,n)=>String(Number(n)+R.magic(g.players[0])));
+    const text=escapeText(CWData.plain(rules));
+    const effect=ruleMarkup(rules).replace(/\+?\d+(?:\/\d+)?/g,'<b>$&</b>');
     return `<button data-action="branch" data-key="${mode}" aria-label="${name}. ${text}">
       <span class="choice-face">
         <span class="choice-image">${tile(art)}</span>
@@ -1126,7 +1124,9 @@
     }else if(button.dataset.look) {
       const key=button.dataset.look;
       const {owner,unit}=inspection(button);
-      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit)+auraNote(owner,unit);
+      const note=battleNote(cards[key],owner);
+      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit)+auraNote(owner,unit)+
+        (note?`<span class="hint">${note}</span>`:'');
     } else if(button.dataset.hint) {
       peek.innerHTML='<span class="hint">'+button.dataset.hint+'</span>';
     } else return;
@@ -1165,7 +1165,6 @@
     switch(action){
       case 'pick': activate(key);break;
       case 'list': showList(key,left==='1',b.dataset.restore==='yes');break;
-      case 'effects': gallery.historical=key==='history';gallery.y=modal.scrollTop;gallery.focus=null;showList(gallery.k,gallery.remaining,true);break;
       case 'next-card':flipCard(1);break;
       case 'previous-card':flipCard(-1);break;
       case 'archive': showArchive(key||picked);break;

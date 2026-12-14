@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {data,rules as R,bot,history} from './load.mjs';
 import {simulate} from './matches.mjs';
@@ -41,7 +42,8 @@ test('the gallery and both shuffled decks contain exactly the seven autumn lists
   assert.equal(new Set(Object.values(cards).map(c=>c.id)).size,Object.keys(cards).length);
   for(const key of keys){
     const c=cards[key];
-    assert.ok(c.id && c.reference && c.text && c.set && c.rarity && c.cls,c.name);
+    assert.ok(c.id && c.set && c.rarity && c.cls,c.name);
+    assert.equal(c.text==='',key==='axe'||key==='reaper',c.name);
   }
   for(const [key,id,mana,atk,hp] of [
     ['justicar','AT_132',6,6,3],['brann','LOE_077',3,2,4],
@@ -52,14 +54,36 @@ test('the gallery and both shuffled decks contain exactly the seven autumn lists
   }
 });
 
-test('card effects use a colon after trigger and choice labels in both views',()=>{
+// Fingerprints from HearthstoneJSON build 15181, enUS. The printed field
+// includes punctuation, markup, nonbreaking spaces and explicit line breaks.
+test('card rules and Choose One options match the October 2016 records by ID',()=>{
+  const texts=new Map();
+  const reversed=new Set(['ancient','mire','idol','powerOfTheWild','starfall']);
   for(const c of Object.values(cards)){
-    const label=c.battlecry?'Battlecry':c.deathrattle?'Deathrattle':c.choices?'Choose One':
-      c.type==='Trap'?'Secret':c.key==='valiant'?'Inspire':null;
-    if(label)for(const description of [c.reference,c.text]){
-      assert.ok(description.includes(label+': '),c.name+' / '+description);
+    assert.equal(c.text,c.reference,c.name);
+    assert.equal(c.text,c.rules.replace(/<\/?[bi]>|\[x\]|[$#](?=\d)/g,''),c.id);
+    texts.set(c.id,c.rules);
+    if(c.choices){
+      const ids=reversed.has(c.key)?['b','a']:['a','b'];
+      for(const [i,mode] of Object.keys(c.choices).entries()){
+        const raw=c.choiceRules[mode];
+        assert.equal(c.choices[mode],data.plain(raw));
+        texts.set(c.id+ids[i],raw);
+      }
     }
   }
+  assert.equal(texts.size,660);
+  assert.equal(createHash('sha256').update(JSON.stringify([...texts].sort())).digest('hex'),
+    '47f85b5f6558c6f08a12c1de51f19515f0a15be0174f60ea296d4ff51d1a8379');
+});
+
+test('all nine Justicar upgrades use the archived power names and effect lines',()=>{
+  const powers=['warrior','hunter','druid','shaman','paladin','priest','warlock','mage','rogue'].map(heroClass=>{
+    const {name,text}=R.power({heroClass,upgraded:true});
+    return ['AT_132_'+heroClass.toUpperCase(),name,text];
+  });
+  assert.equal(createHash('sha256').update(JSON.stringify(powers.sort())).digest('hex'),
+    'e3660ce8c8e19bbe2eb55e413e11b7472bca3d5ac5fd327d4f076257f4c4cebb');
 });
 
 test('Justicar is one normally shuffled card, sometimes early and sometimes late',()=>{

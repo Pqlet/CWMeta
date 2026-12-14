@@ -77,9 +77,9 @@ Use **View deck** to see illustrations, costs and copy counts. Type a name to fi
 
 The counts group similar decks among the 80 submissions from 16 players at the [2016 World Championship group stage](https://www.hearthpwn.com/news/1810-blizzcon-2016-group-stage-decklists-groups). Control Warrior includes the C’Thun and N’Zoth variants. The original Control Warrior is a separate ranked fatigue list that includes one Justicar Trueheart.
 
-**2016 rules** shows historical effect summaries and numerical values from [HearthstoneJSON build 15181](https://api.hearthstonejson.com/v1/15181/enUS/cards.collectible.json). The enlarged view includes the archive ID. The [full archive](https://api.hearthstonejson.com/v1/15181/enUS/cards.json) includes the pieces summoned during play.
+The deck viewer and the board use the same English card text from [HearthstoneJSON build 15181](https://api.hearthstonejson.com/v1/15181/enUS/cards.json), dated October 20, 2016. Select a card to see its archive ID. The game shows the original emphasis and leaves the rules area empty on cards with no printed text. Extra notes appear below the card.
 
-**CWMeta** shows how cards work on this board. The [hero attack rules](https://hearthstone.wiki.gg/wiki/Attack), [Battlecry damage](https://hearthstone.wiki.gg/wiki/Ravaging_Ghoul) and [Wolf summons](https://www.hearthpwn.com/cards/35215) follow the historical examples. The game uses independent rules, original illustrations and its own effect summaries. This project is unaffiliated with Blizzard Entertainment.
+The [hero attack rules](https://hearthstone.wiki.gg/wiki/Attack), [Battlecry damage](https://hearthstone.wiki.gg/wiki/Ravaging_Ghoul) and [Wolf summons](https://www.hearthpwn.com/cards/35215) follow the historical examples. The game uses independent rules and original illustrations. This project is unaffiliated with Blizzard Entertainment.
 
 ## October 2016 random cards
 

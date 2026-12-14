@@ -32,6 +32,9 @@ async function visit(browser,mobile){
         for(const e of els)e.style.contentVisibility='visible';
         return els.map(e=>{
           const title=e.querySelector('strong'),text=e.querySelector('.effect'),art=e.querySelector('.tile');
+          const printed=CWData.cards[e.dataset.key].text;
+          if(text.textContent!==printed||!e.getAttribute('aria-label').endsWith(printed))
+            throw Error('Pool description mismatch for '+e.dataset.key);
           const r=document.createRange();r.selectNodeContents(text);
           return [e.dataset.key,getComputedStyle(art).backgroundImage.startsWith('url('),
             Math.max(0,title.scrollHeight-title.clientHeight,title.scrollWidth-title.clientWidth),

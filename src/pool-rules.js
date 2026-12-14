@@ -237,20 +237,22 @@ function poolRules(api){
   // A generated Justicar improves the current basic power, including one
   // chosen through Finley. Special hero replacements keep their own powers.
   const upgrades={
-    warrior:['Tank Up!','Gain 4 armor.'],
-    shaman:['Totemic Slam','Choose a basic Totem to summon.'],
-    druid:['Dire Shapeshift','Gain 2 armor and +2 Attack this turn.'],
-    hunter:['Ballista Shot','Deal 3 to the opposing hero.'],
-    priest:['Heal','Restore 4 Health.'],
-    mage:['Fireblast Rank 2','Deal 2 damage.'],
-    paladin:['The Silver Hand','Call two 1/1 Recruits.'],
-    warlock:['Soul Tap','Draw one card.'],
-    rogue:['Poisoned Daggers','Equip a 2/2 dagger.']
+    warrior:["Tank Up!","<b>Hero Power</b>\nGain 4 Armor."],
+    shaman:["Totemic Slam","<b>Hero Power</b>\nSummon a Totem of your choice."],
+    druid:["Dire Shapeshift","<b>Hero Power</b>\nGain 2 Armor and +2 Attack this turn."],
+    hunter:["Ballista Shot","<b>Hero Power</b>\nDeal $3 damage to the enemy hero."],
+    priest:["Heal","<b>Hero Power</b>\nRestore #4 Health."],
+    mage:["Fireblast Rank 2","<b>Hero Power</b>\nDeal $2 damage."],
+    paladin:["The Silver Hand","<b>Hero Power</b>\nSummon two 1/1 Recruits."],
+    warlock:["Soul Tap","<b>Hero Power</b>\nDraw a card."],
+    rogue:["Poisoned Daggers","<b>Hero Power</b>\nEquip a 2/2 Weapon."]
   };
   const canUpgrade=p=>Object.hasOwn(upgrades,powerKind(p));
   function powerInfo(p){
     const k=powerKind(p),c=cards[powerKey(k)];
-    const [name,text]=p.upgraded&&canUpgrade(p)?upgrades[k]:[c.name,c.text];
+    const [name,rules]=p.upgraded&&canUpgrade(p)?upgrades[k]:[c.name,c.rules];
+    // The power button already has a title. The full card retains the heading.
+    const text=CWData.plain(rules).replace(/^Hero Power\n/,'');
     return {name,text,target:c.target};
   }
   function powerCost(p){return Math.max(0,(has(p,'maidenOfTheLake')?1:2)+(p.tax||0)-(p.coach||0));}
