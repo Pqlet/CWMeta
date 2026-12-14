@@ -47,6 +47,7 @@ async function check(browser,mobile,tracking){
   try{
     await page.addInitScript(seed=>{Math.random=()=>seed/4294967296;},tracking?2:227);
     await page.goto(url,{timeout:40000});await act('sound');
+    if(!tracking)await require('./replay-opponent.cjs')(page);
     await act('pick',tracking?'hunter':'druid');
     await act('rivals');await act('set-rival','warrior');
     await act('start');await act('speed');await act('confirm');

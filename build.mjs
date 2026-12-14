@@ -11,9 +11,13 @@ const [shell, style, match, viewer, choices, poolCards, cards, poolRules, engine
 const local=process.argv.includes('--local-rooms');
 const css = [style,match,viewer,choices,rooms].join('\n').replace(/ASSET\((\d+)\)/g, (_, i) => 'url("data:image/webp;base64,' + textures[i] + '")');
 const endpoint=local?'ws://127.0.0.1:8794':'wss://cwmeta-rooms.pqlet-cwmeta.workers.dev';
-const script = [archive, records, poolCards, cards, poolRules, engine, cpu, icons, net.replace('__CW_ENDPOINT__',endpoint), ui].join('\n').replace(/<\/script/gi, '<\\/script');
+// The page and the offline Worker share one embedded copy of the rules.
+const inline = (id,parts) => '<script id="'+id+'">\n"use strict";\n' +
+  parts.join('\n').replace(/<\/script/gi,'<\\/script') + '\n</script>';
+const rules = inline('cw-rules',[archive,records,poolCards,cards,poolRules,engine,cpu]);
+const app = inline('cw-app',[icons,net.replace('__CW_ENDPOINT__',endpoint),ui]);
 const game = shell.replace('<!--STYLE-->', () => '<style>' + css + '</style>')
-  .replace('<!--GAME-->', () => '<script>\n"use strict";\n' + script + '\n</script>');
+  .replace('<!--GAME-->', () => rules + '\n' + app);
 await mkdir(local?'work':'docs', { recursive: true });
 await Promise.all((local?['work/rooms.html']:['docs/index.html','CWMeta.html']).map(path => writeFile(path, game)));
 console.log('Packed ' + (Buffer.byteLength(game)/1024).toFixed(0) + ' KiB per standalone game.');

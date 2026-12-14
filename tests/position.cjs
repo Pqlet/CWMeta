@@ -70,6 +70,7 @@ async function run(browser,scenario,mobile,side=''){
         [...Array(7).fill('end'),'flameTotem','kobold','end','firelord','end']:
         ['end','grandmother','end','snipe','end','end','houndmaster','hit','end'];
       await page.evaluate(steps=>{
+        window.Worker=undefined;
         const normal=CWBot.choose;
         CWBot.choose=g=>{
           if(!steps.length)return normal(g);
@@ -81,6 +82,8 @@ async function run(browser,scenario,mobile,side=''){
           return move;
         };
       },script);
+    }else{
+      await require('./replay-opponent.cjs')(page);
     }
     await click('[data-action=pick][data-key='+deck+']');
     await act('rivals');await click('[data-action=set-rival][data-key='+rival+']');

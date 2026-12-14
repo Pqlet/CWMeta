@@ -35,6 +35,7 @@ async function run(browser,tag,mobile){
   try{
     await page.addInitScript(s=>{Math.random=()=>s/4294967296;},seed);
     await page.goto(url,{timeout:30000});
+    if(['taunt','pulse','history'].includes(tag))await require('./replay-opponent.cjs')(page);
     await act('sound');
     await click('[data-action=pick][data-key='+deck+']');
     await act('rivals');await click('[data-action=set-rival][data-key='+rival+']');

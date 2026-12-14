@@ -31,6 +31,7 @@ async function run(browser,k,mobile){
   try{
     await page.addInitScript(s=>{Math.random=()=>s/4294967296;},seed);
     await page.goto(base.href,{timeout:35000});
+    if(k==='shtan')await require('./replay-opponent.cjs')(page);
     assert.equal(await page.locator('.archive-tabs [aria-pressed=true]').getAttribute('data-key'),k);
     assert.equal(await page.locator('.gallery-info b').textContent(),'30 cards');
     assert.equal(await page.locator('.gallery-card[data-key=justicar] .copies').textContent(),'×1');

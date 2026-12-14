@@ -204,7 +204,7 @@
     return `<div class="heading"><div class="eyebrow"><i></i>${small}<i></i></div><h1>${big}</h1></div>`;
   }
   function renderMenu() {
-    clearTimeout(botTimer);
+    stopPlanner();
     stopClock();busy=false;g=null;selected=null;previousCard=null;
     document.body.className='lobby';topbar();
     const invited=CWOnline.invite();
@@ -529,6 +529,7 @@
     </div>`;
   }
   function begin(){
+    preparePlanner();
     clearTimeout(botTimer);busy=false;selected=null;discards=new Set();previousCard=null;
     const enemy=rival==='random'?keys[Math.floor(Math.random()*keys.length)]:rival;
     g=R.create(picked,enemy);
@@ -850,12 +851,44 @@
       }
     }
   }
+  // Compute during the existing animation delay. The worker sees only the
+  // public board and the bot's own cards. Never give it the network client.
+  let planner=null,request=0;
+  function stopPlanner(){
+    clearTimeout(botTimer);
+    request++;
+    planner?.terminate();
+    planner=null;
+  }
+  function preparePlanner(){
+    if(planner||!globalThis.Worker)return;
+    const run='\nself.onmessage=({data})=>self.postMessage({id:data.id,move:CWBot.choose(data.state,{ms:25})});';
+    let url;
+    try{
+      url=URL.createObjectURL(new Blob([$('#cw-rules').textContent,run],{type:'text/javascript'}));
+      const worker=new Worker(url);
+      planner=worker;
+      worker.onerror=()=>{
+        worker.terminate();
+        if(planner===worker)planner=null;
+      };
+    }catch{planner=null;}finally{if(url)URL.revokeObjectURL(url);}
+  }
   function planBot(){
     clearTimeout(botTimer);
-    if(link || modal.open || g?.phase!=='play' || g.active!==1 || busy) return;
+    const id=++request;
+    if(link||modal.open||g?.phase!=='play'||g.active!==1||busy)return;
+    const snapshot=g,turn=g.turn;
+    let choice=null;
+    if(planner){
+      planner.onmessage=({data})=>{if(data.id===id&&id===request)choice=data.move;};
+      try{planner.postMessage({id,state:CWBot.observe(g)});}
+      catch{planner.terminate();planner=null;}
+    }
     botTimer=setTimeout(()=>{
-      if(g?.phase!=='play' || g.active!==1 || modal.open) return;
-      doMove(CWBot.choose(g));
+      if(id!==request||link||g!==snapshot||g.turn!==turn||g.phase!=='play'||g.active!==1||busy||modal.open)return;
+      // Browsers that disallow blob workers still have a bounded offline bot.
+      doMove(choice??CWBot.choose(g,{ms:8,nodes:80}));
     },fast?230:1050);
   }
   function finishScreen(){

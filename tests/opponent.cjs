@@ -56,6 +56,7 @@ async function run(browser,seed,rival,mobile){
   try{
     await page.addInitScript(s=>{Math.random=()=>s/4294967296;},seed);
     await page.goto(url,{timeout:35000});
+    if(seed!==1||rival!=='warrior')await require('./replay-opponent.cjs')(page);
     await act('sound');await act('rivals');await page.locator('[data-action=set-rival][data-key='+rival+']').click();
     await act('start');await act('speed');await act('confirm');
     await check(5,26,false);
