@@ -1,6 +1,8 @@
 // Shared path set for the interface, including one sigil for each deck.
 const CWArt = (() => {
   const paths = {
+    friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2c2.6.7 4 2.4 4 5v1"/>',
+    copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H4a1 1 0 0 0-1 1v11h2"/>',
     cards:'<path d="M8 3H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h1M9 5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="m14 9 3 4-3 4-3-4Z" fill="currentColor" stroke="none"/>',
     shield:'<path d="M12 1 3 5v6c0 5 5 10 9 12 4-2 9-7 9-12V5L12 1Zm0 3 6.5 3v4c0 3-3.5 7-6.5 9V4Z" fill="currentColor" stroke="none"/>',
     tankUp:`<g stroke="none">

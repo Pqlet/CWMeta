@@ -1,0 +1,25 @@
+/* Friend matches share the regular deck picker and battlefield. */
+.game-modes{gap:clamp(12px,1.3vw,20px)}
+.friend-btn,.room-status,.invite-room .waiting{display:flex;align-items:center;justify-content:center;gap:9px}
+.friend-btn{height:clamp(52px,7dvh,70px);min-width:clamp(200px,16vw,275px);font:700 clamp(19px,1.6vw,27px)/1 var(--serif);border:2px solid #d6ae6e;border-radius:10px;background:linear-gradient(#275865,#143644 55%,#0a1f2c);box-shadow:inset 0 0 0 3px #142531,0 3px 6px #000b;text-shadow:0 2px 3px #000}
+.friend-btn:is(:hover,:focus-visible){filter:brightness(1.25)}
+.friend-btn .icon{color:#91f5de}
+.room-host{position:relative;width:82px;height:82px;border-radius:50%;box-shadow:0 0 0 3px #dcb875,0 3px 20px #0009;margin:17px auto 10px;overflow:hidden}
+.host-deck{font:700 21px var(--serif);display:block;color:#ffdc95;margin-bottom:12px}
+#friend-link{width:100%;border:1px solid #947043;background:#07141e;color:#b5eee7;font:14px 'Segoe UI',sans-serif;padding:12px;border-radius:7px;user-select:text}
+.invite-room .waiting{font-size:14px;margin:17px auto 0;color:#8ce4d0}
+.invite-room .waiting:before,.room-status:before{content:'';border-radius:50%;width:8px;height:8px;display:inline-block;background:currentColor;box-shadow:0 0 8px currentColor;flex:none}
+.room-status{font-size:14px;color:#ffbd75}
+.room-status.connected{color:#88f5cf}
+.opening-inner [disabled]{cursor:default}
+.opening-inner .primary:disabled,.outcome .primary:disabled{filter:saturate(.38)}
+@media(max-width:760px){
+ .game-modes{gap:9px}.game-modes .orn{display:none}
+ .game-modes button{min-width:0;width:min(42vw,194px);font-size:clamp(15px,4.35vw,21px);height:45px;gap:6px}
+ .game-modes .friend-btn{height:41px}
+ .room-status{font-size:11px;gap:4px}.room-status:before{width:6px;height:6px}
+}
+@media(max-width:450px){
+ body:has(.room-status) .brand strong{display:none}
+ body:has(.room-status) nav{gap:6px}
+}

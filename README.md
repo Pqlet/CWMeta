@@ -2,7 +2,17 @@
 
 [Play against the computer](https://pqlet.github.io/CWMeta/) · [Open the deck gallery](https://pqlet.github.io/CWMeta/?list=warrior) · [Download CWMeta.html](https://pqlet.github.io/CWMeta/?download)
 
-CWMeta is a single-player card game with one centered row of minions per side. The deck gallery, your hand and the computer's hand all use the same seven autumn 2016 lists. Each deck has 30 cards. Across the seven decks there are 82 distinct cards.
+CWMeta is a card game for two friends online or a solo player against the computer. Both modes use the same seven autumn 2016 lists. Each deck has 30 cards. Across the seven decks there are 82 distinct cards.
+
+## Play a friend
+
+Choose your deck, then press **Play a friend**. Press **Copy link** and send that link privately. Keep the tab open. Your friend opens the link, chooses a deck and presses **Join match**. No player accounts are required.
+
+- The first guest to join takes the second seat. Each player can change their opening hand once. The match starts when both players confirm.
+- The server checks every move and keeps the draw order, opposing hand, Secrets and Discover options private. Each player sees their own hero at the bottom.
+- Reload the same tab to reconnect. The private key for your seat stays in that tab’s session storage. Leaving through the flag concedes. A rematch starts when both players accept.
+- Rooms use Cloudflare Workers and SQLite-backed Durable Objects. The server deletes the room after four hours of inactivity or once both players leave through the menu.
+- **Battle** still plays against the computer offline. Playing a friend always needs an internet connection. Invitations from the downloaded game open the GitHub Pages version.
 
 ## First battle
 
@@ -99,6 +109,10 @@ Open `CWMeta.html` or `docs/index.html` in a browser. All art and game logic are
 - `src/archive.js` lists the seven decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
 - `src/pool-cards.js` registers secondary cards and choices. `src/pool-rules.js` handles effects for generated cards.
 - `src/engine.js` validates actions and resolves effects. `src/cpu.js` chooses moves without seeing the opponent's hidden cards.
+- `pnpm install` installs the optional browser and server tools. Use Node.js 24 and a local Chrome installation for browser checks.
+- `pnpm dev:rooms` starts the local Worker on 127.0.0.1:8794. In a second terminal, `pnpm test:friends` builds `work/rooms.html` and runs a complete two-browser match with a reconnect, rematch and concession.
+- `node --test tests/rooms.test.mjs` checks private views, valid actions and the 49 player pairings. `server/build.mjs` assembles the server from the same rules as the offline game.
+- `pnpm deploy:rooms` publishes the backend with Wrangler. For a fork, set your own Workers URL in `build.mjs` and your Pages address in `src/online.js` and `server/worker.mjs` before building. Keep credentials and the account ID out of the repository.
 - `node build.mjs` packs both standalone files. GitHub Pages serves the `docs` directory on `main`.
 - `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
 - `node --test tests/pools.test.mjs` checks IDs, base stats and every random result against archived list fingerprints. `node tests/pools.cjs` checks all eight lists and plays a Raven Idol sequence on desktop and phone.

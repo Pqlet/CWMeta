@@ -1,0 +1,91 @@
+// No connection is opened for a solo game. Invitations contain the room
+// address only. The private seat key stays in this tab across a reload.
+const CWOnline=(()=>{
+  const endpoint='__CW_ENDPOINT__';
+  const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
+  const invite=()=>/^#room=([a-f0-9]{32})$/.exec(location.hash)?.[1];
+  function remember(id,seat){
+    try{
+      if(seat)sessionStorage.setItem('cw-room-'+id,JSON.stringify(seat));
+      else sessionStorage.removeItem('cw-room-'+id);
+    }catch{} // A private browsing context can disable storage.
+  }
+  function stored(id){
+    try{return JSON.parse(sessionStorage.getItem('cw-room-'+id));}catch{return null;}
+  }
+  function address(id){
+    const hash=id?'#room='+id:'';
+    try{history.replaceState(null,'',location.href.split('#')[0]+hash);}
+    catch{location.replace(hash||'#');}
+  }
+  function invitation(id){
+    const site=location.protocol==='file:'&&!endpoint.startsWith('ws:')?
+      'https://pqlet.github.io/CWMeta/':location.href.split(/[?#]/)[0];
+    return site+(site.startsWith('http')?'?play=1':'')+'#room='+id;
+  }
+  function connect(id,deck,handlers){
+    const host=!id;
+    if(host)id=hex(16);
+    const saved=stored(id);
+    const token=saved?.token||hex(32);
+    let mode=saved?'resume':host?'create':'join';
+    let socket,retry,heartbeat,watchdog,stopped=false,attempt=0,lastSeen=0;
+    const client={id,url:invitation(id),ready:false,online:false,send,close,reconnect:()=>socket?.close()};
+    if(host)address(id);
+    function send(data){
+      if(!client.ready||socket?.readyState!==WebSocket.OPEN)return false;
+      socket.send(JSON.stringify(data));return true;
+    }
+    function close(leave=true,forget=true){
+      if(stopped)return;
+      stopped=true;
+      if(leave)send({type:'leave'});
+      clearTimeout(retry);clearTimeout(watchdog);clearInterval(heartbeat);
+      socket?.close();client.ready=false;
+      if(forget){remember(id,null);address(null);}
+    }
+    function fail(code){
+      close(false,code!=='replaced');handlers.error(code);
+    }
+    function dial(){
+      if(stopped)return;
+      const ws=socket=new WebSocket(endpoint+'/v1/'+id);
+      watchdog=setTimeout(()=>ws.close(),12000);
+      ws.onopen=()=>ws.send(JSON.stringify({type:'hello',token,deck,mode}));
+      ws.onmessage=e=>{
+        if(stopped||ws!==socket)return;
+        lastSeen=Date.now();
+        if(e.data==='pong')return;
+        const packet=JSON.parse(e.data);
+        if(packet.type==='error')return fail(packet.error);
+        if(packet.type==='presence'){
+          client.online=packet.online;handlers.presence();return;
+        }
+        if(packet.type!=='state')return;
+        const resumed=!client.ready;
+        if(resumed){
+          clearTimeout(watchdog);
+          client.ready=true;attempt=0;mode='resume';
+          remember(id,{token,deck:packet.deck});
+          heartbeat=setInterval(()=>{
+            if(Date.now()-lastSeen>55000)ws.close();
+            else if(ws.readyState===WebSocket.OPEN)ws.send('ping');
+          },20000);
+        }
+        client.online=packet.online;
+        handlers.state(packet,resumed);
+      };
+      ws.onclose=()=>{
+        if(stopped||ws!==socket)return;
+        clearInterval(heartbeat);clearTimeout(watchdog);
+        client.ready=false;
+        if(++attempt>3 && mode!=='resume')return fail('unavailable');
+        handlers.presence();
+        retry=setTimeout(dial,Math.min(8000,500*2**attempt));
+      };
+    }
+    dial();
+    return client;
+  }
+  return {invite,stored,connect,clear:()=>address(null)};
+})();

@@ -30,11 +30,11 @@
     clock.last=now;
     if(document.hidden||busy||clock.turn!==g.turn)return;
     if(modal.open&&!['branch','tap','offer'].includes(modalKind))return;
-    clock.left-=elapsed;
+    clock.left=link?roomDeadline-Date.now():clock.left-elapsed;
     const label=Math.max(0,Math.ceil(clock.left/1000))+'s';
     const indicator=$('.turn-limit');
     if(indicator&&indicator.textContent!==label)indicator.textContent=label;
-    if(clock.left>0)return;
+    if(link||clock.left>0)return;
     endDrag();
     if(modal.open)dismiss();
     // Complete a pending choice before passing. Its first option is random.
@@ -68,12 +68,133 @@
     clearTimeout(noticeTimer);
     noticeTimer=setTimeout(()=>n.classList.remove('on'),1900);
   }
+  // A room is authoritative. Both browsers receive their own bottom seat.
+  let link=null,remote=null,roomDeadline=0,replyTimer=0;
+  function roomStatus(){
+    if(!link)return '';
+    const status=!link.ready?'Reconnecting':remote?.left?'Friend left':link.online?'Connected':'Friend offline';
+    return `<span class="room-status ${link.ready&&link.online?'connected':''}" role="status">${status}</span>`;
+  }
+  function waitForFriend(){
+    const ready=link.ready && remote;
+    openPanel('room',ready?'Invite a friend':'Connecting…',`
+      <div class="room-host">${portrait(picked)}</div>
+      <strong class="host-deck">${decks[picked].name}</strong>
+      ${ready?`<p>Send this private link to one friend. Keep this tab open.</p>
+        <input id="friend-link" aria-label="Private invitation link" readonly>
+        <button class="primary small" data-action="copy-link">${icon('copy')}Copy link</button>
+        <p class="waiting" role="status">Waiting for your friend…</p>`:'<p>Opening your match…</p>'}
+      <button class="text-btn" data-action="close">Cancel</button>`,'narrow invite-room');
+    if(ready)$('#friend-link').value=link.url;
+  }
+  async function copyInvite(button){
+    const field=$('#friend-link');
+    try{
+      await navigator.clipboard.writeText(field.value);
+      button.innerHTML=icon('tick')+'Copied';
+      setTimeout(()=>{if(button.isConnected)button.innerHTML=icon('copy')+'Copy link';},1700);
+    }catch{
+      field.focus();field.select();
+      $('.waiting').textContent='Copy the selected link and send it to your friend.';
+    }
+  }
+  function exitRoom(){
+    clearTimeout(replyTimer);clearTimeout(botTimer);
+    const prev=link;link=remote=null;
+    prev?.close();
+    if(modal.open)dismiss();
+    renderMenu();
+  }
+  function startRoom(id){
+    if(link)return;
+    const saved=id&&CWOnline.stored(id);
+    if(saved&&decks[saved.deck])picked=saved.deck;
+    selected=null;discards=new Set();previousCard=null;
+    link=CWOnline.connect(id,picked,{
+      state:receiveRoom,
+      presence(){
+        if(!link)return;
+        if(!link.ready){clearTimeout(replyTimer);busy=false;}
+        if(g)topbar();
+        else if(modalKind==='room')waitForFriend();
+      },
+      error(code){
+        const errors={full:'Two players have already joined this room.',expired:'This invitation has expired or was cancelled.',
+          left:'You already left this room.',replaced:'Your seat is open in another tab.',invalid:'This invitation is invalid.'};
+        exitRoom();
+        openPanel('room-error','Cannot connect',`<p>${errors[code]||'The match server is unavailable. Check your connection and try again.'}</p>
+          <button class="primary small" data-action="close">Main menu</button>`,'narrow');
+      }
+    });
+    waitForFriend();
+  }
+  function roomSend(packet){
+    if(!link.send(packet)){showNotice('Reconnecting…');return false;}
+    busy=true;
+    // A socket can appear open after Wi-Fi is lost. A fresh snapshot is the
+    // acknowledgement: never replay a move with a possibly stale result.
+    clearTimeout(replyTimer);
+    replyTimer=setTimeout(()=>{if(link)link.reconnect();},9000);
+    return true;
+  }
+  function receiveRoom(packet,resumed){
+    if(!link)return;
+    const prior=remote,old=g;
+    if(!resumed && prior?.v===packet.v && !packet.invalid){
+      link.online=packet.online;
+      if(g)topbar();
+      return;
+    }
+    clearTimeout(replyTimer);clearTimeout(botTimer);
+    endDrag();selected=null;busy=false;
+    remote=packet;picked=packet.deck;
+    roomDeadline=packet.until?Date.now()+packet.until-packet.now:0;
+    if(!packet.game){waitForFriend();return;}
+    if(modal.open && (['room','offer','branch','tap','finish'].includes(modalKind) ||
+        packet.game.phase!=='play'||old?.phase==='swap'))dismiss();
+    g=packet.game;
+    if(packet.invalid)showNotice('Position updated. Please try again.');
+    if(g.phase==='swap'){
+      if(old?.phase!=='swap')discards=new Set();
+      previousCard=null;showOpening();
+      for(const b of document.querySelectorAll('.opening-card')){
+        b.setAttribute('aria-pressed',String(discards.has(Number(b.dataset.id))));
+        b.disabled=packet.swapped;
+      }
+      const confirm=$('[data-action=confirm]');
+      confirm.disabled=packet.swapped;
+      confirm.textContent=packet.swapped?'Waiting…':discards.size?'Swap '+discards.size:'Keep all';
+      if(packet.swapped)$('.opening-inner p').textContent='Waiting for your friend to choose cards…';
+      return;
+    }
+    document.body.className='playing';topbar();
+    if(g.history.length!==(old?.history.length||0)){
+      const row=g.history.at(-1);
+      previousCard=row?label(row.side)+' · '+row.msg:null;
+    }else if(packet.change==='end')previousCard=null;
+    if(!packet.change||resumed||packet.invalid)g.events=[];
+    if(packet.change&&!packet.invalid)soundFX(packet.change);
+    const cry=g.events.find(ev=>ev.type==='battlecry'&&['ghoul','cthun'].includes(ev.key));
+    if(cry && $('.field') && g.phase==='play' && !modal.open){
+      busy=true;
+      const snapshot=g, flashed=battlecryPulse(cry);
+      setTimeout(()=>{if(g===snapshot)afterMove(flashed);},950);
+    }else{
+      afterMove();
+      // Only a published play can be shown to the other seat. In particular,
+      // an unrevealed Secret has no public key in the history.
+      if(packet.change==='play' && old?.active===1 && !resumed && !packet.invalid && g.phase==='play'){
+        const first=g.history[old.history.length];
+        if(first?.key&&!first.hidden)showRivalPlay(first.key);
+      }
+    }
+  }
   function topbar(){
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
       ${g?'':`<button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
-        <button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`:''}
+        ${link?roomStatus():`<button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`}`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
       ${utility('sound',sound?'volume':'mute',sound?'Mute game sounds':'Turn on game sounds')}
       ${document.fullscreenEnabled?utility('full',document.fullscreenElement?'exitfull':'full',document.fullscreenElement?'Exit full screen':'Full screen'):''}
@@ -86,8 +207,9 @@
     clearTimeout(botTimer);
     stopClock();busy=false;g=null;selected=null;previousCard=null;
     document.body.className='lobby';topbar();
+    const invited=CWOnline.invite();
     stage.innerHTML=`<section class="lobby-inner">
-      ${title('Autumn 2016','Choose Your Deck')}
+      ${title(invited?'Friend match':'Autumn 2016','Choose Your Deck')}
       <div class="decks" role="group" aria-label="Your deck">
         ${keys.filter(k=>!decks[k].feature).map(k=>{
           const d=decks[k];
@@ -122,11 +244,16 @@
         </div>
       </section>
       <div class="setup">
-        <button class="opponent" data-action="rivals">
-          <span>Opponent</span>${icon(rival==='random'?'dice':decks[rival].icon)}
-          <strong>${rival==='random'?'Random':decks[rival].name}</strong>${icon('down')}
-        </button>
-        <div class="cta">${ornament}<button class="primary" data-action="start">${icon('battle')}Battle</button>${ornament}</div>
+        ${invited?`<button class="text-btn" data-action="cancel-invite">${icon('back')}Main menu</button>
+          <div class="cta">${ornament}<button class="primary" data-action="join">${icon('friends')}Join match</button>${ornament}</div>`:`
+          <button class="opponent" data-action="rivals">
+            <span>Opponent</span>${icon(rival==='random'?'dice':decks[rival].icon)}
+            <strong>${rival==='random'?'Random':decks[rival].name}</strong>${icon('down')}
+          </button>
+          <div class="cta game-modes">${ornament}
+            <button class="primary" data-action="start">${icon('battle')}Battle</button>
+            <button class="friend-btn" data-action="friend">${icon('friends')}Play a friend</button>
+          ${ornament}</div>`}
       </div>
     </section>
     ${location.protocol.startsWith('http')?`<button class="savegame text-btn" data-action="download">${icon('download')}<span>Offline game</span></button>`:''}`;
@@ -159,7 +286,8 @@
   function help(){
     openPanel('help','How to Play',`<div class="rules">
       <h3>Bring your rival to 0 health</h3>
-      <p>Pick a deck. Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
+      <p>Pick a deck. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
+      <p>Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>Open History to see who attacked, who died and both heroes’ health and armor after each action. The newest action is first.</p>
       <h3>Warrior decks</h3>
@@ -379,6 +507,7 @@
     detail(group[(i+step+group.length)%group.length],gallery.k,gallery.remaining?'1':'0');
   }
   function closePanel(){
+    if(modalKind==='room')return exitRoom();
     if(modalKind==='offer')return;
     if(modalKind==='log' && g?.phase==='over')return finishScreen();
     if(modalKind==='detail' && modal.querySelector('.to-parent')){
@@ -403,6 +532,9 @@
     clearTimeout(botTimer);busy=false;selected=null;discards=new Set();previousCard=null;
     const enemy=rival==='random'?keys[Math.floor(Math.random()*keys.length)]:rival;
     g=R.create(picked,enemy);
+    showOpening();
+  }
+  function showOpening(){
     document.body.className='opening';
     topbar();
     stage.innerHTML=`<section class="opening-inner">
@@ -720,7 +852,7 @@
   }
   function planBot(){
     clearTimeout(botTimer);
-    if(modal.open || g?.phase!=='play' || g.active!==1 || busy) return;
+    if(link || modal.open || g?.phase!=='play' || g.active!==1 || busy) return;
     botTimer=setTimeout(()=>{
       if(g?.phase!=='play' || g.active!==1 || modal.open) return;
       doMove(CWBot.choose(g));
@@ -728,13 +860,13 @@
   }
   function finishScreen(){
     const won=g.winner===0, tied=g.winner===-1;
-    const rematchText='Rematch';
+    const rematchText=remote?.again?'Waiting…':remote?.invitedAgain?'Accept rematch':'Rematch';
     const heading=tied?'Draw':won?'Victory':'Defeat';
     const winDeck=g.players[tied?0:g.winner].k;
     openPanel('finish',heading,`<div class="victor" style="${setTheme(winDeck)}">${portrait(winDeck)}</div>
-      <p>${tied?'Both heroes fell.':won?'You defeated '+decks[g.players[1].k].name+'.':decks[g.players[1].k].name+' won this battle.'}</p>
+      <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+decks[g.players[1].k].name+'.':decks[g.players[1].k].name+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
-      <button class="primary small" data-action="rematch">${icon('replay')}${rematchText}</button>
+      ${remote?.left?'':`<button class="primary small" data-action="rematch" ${remote?.again?'disabled':''}>${icon('replay')}${rematchText}</button>`}
       <div class="outcome-links">
         <button class="text-btn" data-action="log">${icon('log')}History</button>
         <button class="text-btn" data-action="menu">${icon('back')}Main menu</button>
@@ -805,6 +937,10 @@
     else if(g.active===0 && g.offers.length)showOffer();
     else planBot();
   }
+  function showRivalPlay(key){
+    const popup=document.createElement('div');popup.className='cpu-card';
+    popup.innerHTML=cardFace(key,cards[key].cost,false,g.players[1]);stage.append(popup);
+  }
   function doMove(a){
     if(busy || modal.open || g?.phase!=='play') return;
     if(!a || !R.legal(g).some(m=>m.id===a.id && m.type===a.type && m.target===a.target && m.mode===a.mode)) return;
@@ -812,6 +948,10 @@
     const actor=g.active;
     busy=true;
     const run=()=>{
+      if(link){
+        if(!roomSend({type:'move',move:a,v:remote.v}))busy=false;
+        return;
+      }
       const before=g.history.at(-1);
       const played=a.type==='play'?g.players[actor].hand.find(c=>c.id===a.id):null;
       if(!R.act(g,a)){busy=false;return;}
@@ -827,10 +967,7 @@
         return;
       }
       afterMove();
-      if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over' && !fast){
-        const popup=document.createElement('div');popup.className='cpu-card';
-        popup.innerHTML=cardFace(played.key,cards[played.key].cost,false,g.players[actor]);stage.append(popup);
-      }
+      if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over' && !fast)showRivalPlay(played.key);
     };
     if(a.type==='hit' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       const source=$('[data-entity="'+a.id+'"]'), to=$('[data-entity="'+a.target+'"]');
@@ -840,7 +977,8 @@
         const n=el.getBoundingClientRect(),m=to.getBoundingClientRect();
         source.style.zIndex='15';
         el.animate([{transform:'translate(0,0)'},{transform:'translate('+(m.left-n.left)*.8+'px,'+(m.top-n.top)*.8+'px) scale(1.09)'},{transform:'translate(0,0)'}],{duration:fast?125:230,easing:'ease-in-out'});
-        setTimeout(run,fast?112:215);return;
+        const current=g;
+        setTimeout(()=>{if(g===current)run();},fast?112:215);return;
       }
     }
     run();
@@ -902,8 +1040,8 @@
     }catch{showNotice('Check your connection and try again.');}
   }
   function leave() {
-    if(g.phase==='over'){renderMenu();return;}
-    openPanel('leave','Leave Battle?',`<p>This game will end and your hand will be lost.</p>
+    if(g.phase==='over'){exitRoom();return;}
+    openPanel('leave','Leave Battle?',`<p>${link?'Leaving concedes this match to your friend.':'This game will end and your hand will be lost.'}</p>
       <button class="primary small" data-action="close">Keep playing</button>
       <button class="text-btn" data-action="menu">Leave battle</button>`,'narrow');
   }
@@ -912,6 +1050,8 @@
     if(busy && !['sound','full','speed'].includes(action)) return;
     peek.hidden=true;
     if(action!=='sound') soundFX('click');
+    if(link&&!link.ready && ['play','hero','power','confirm','swap','rematch','take','branch','end'].includes(action))
+      return showNotice('Reconnecting…');
     switch(action){
       case 'pick': activate(key);break;
       case 'list': showList(key,left==='1',b.dataset.restore==='yes');break;
@@ -924,15 +1064,21 @@
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
       case 'detail':detail(key,b.dataset.return,left,b.dataset.parent,g?.players[b.closest('.record.foe')?1:0]);break;
+      case 'friend':startRoom();break;
+      case 'join':startRoom(CWOnline.invite());break;
+      case 'copy-link':copyInvite(b);break;
+      case 'cancel-invite':CWOnline.clear();renderMenu();break;
       case 'start':begin();break;
       case 'swap':toggleSwap(b,id);break;
       case 'confirm':
+        if(link){roomSend({type:'swap',ids:[...discards]});break;}
         R.exchange(g,[[...discards],CWBot.opening(g.players[1])]);
         document.body.className='playing';afterMove();break;
       case 'log':logView();break;
       case 'leave':leave();break;
-      case 'menu':dismiss();renderMenu();break;
+      case 'menu':exitRoom();break;
       case 'rematch':{
+        if(link){roomSend({type:'rematch'});break;}
         const saved=rival;rival=g.players[1].k;dismiss();begin();rival=saved;break;
       }
       case 'branch':{
@@ -1013,7 +1159,7 @@
   function armDrag(e){
     if(!e.isPrimary || e.button!==0) return;
     ignoreClick=false;
-    if(drag || busy || modal.open || g?.phase!=='play' || g.active!==0) return;
+    if(drag || busy || modal.open || g?.phase!=='play' || g.active!==0 || (link&&!link.ready)) return;
     const source=e.target.closest('.hand-card,.lower .unit,.self .hero,.self .power');
     if(!source) return;
     const type=source.matches('.unit,.hero')?'hit':source.dataset.action;
@@ -1290,11 +1436,13 @@
   $('#sparks').innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*47)%100}%;top:${(i*31)%96+4}%;animation-delay:-${i%11}s;animation-duration:${6+i%8}s"></i>`).join('');
   renderMenu();
   const query=new URLSearchParams(location.search);
-  if(Object.hasOwn(poolLists,query.get('pool'))){
+  const roomId=CWOnline.invite();
+  if(roomId&&CWOnline.stored(roomId))startRoom(roomId);
+  else if(!roomId&&Object.hasOwn(poolLists,query.get('pool'))){
     const k=query.get('pool');showPool(k);
     const key=gallery.filtered.find(n=>cards[n].id===query.get('card'));
     if(key)detail(key,k,'0');
-  }else if(keys.includes(query.get('list'))){
+  }else if(!roomId&&keys.includes(query.get('list'))){
     const k=query.get('list');showArchive(k);
     const key=gallery.filtered.find(n=>cards[n].id===query.get('card'));
     if(key)detail(key,k,'0');
