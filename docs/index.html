@@ -414,7 +414,7 @@ dialog.portraits{width:min(94vw,850px)}
 .power-medal .cost{width:46%;top:auto;bottom:-9%;left:64%;font-size:calc(var(--avatar)*.17);border-width:1px}
 .power-medal>.tile{border-radius:50%;box-shadow:inset 0 0 0 2px #321704}
 .traps.mage button{background:radial-gradient(ellipse at 50% 10%,#f391ff,#662291 72%)}
-.hero.frozen .portrait,.hero.immune .portrait{box-shadow:inset 0 0 0 2px #bcfaff,inset 0 0 calc(.32 * var(--avatar)) #28c5ff,0 0 8px #2ce3ff}
+.hero.immune .portrait{box-shadow:inset 0 0 0 2px #bcfaff,inset 0 0 calc(.32 * var(--avatar)) #28c5ff,0 0 8px #2ce3ff}
 .hero.immune .portrait{filter:brightness(1.3) saturate(.5)}
 .ice-state{position:absolute;top:3%;right:0;width:33%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#073f70;color:#ceffff;box-shadow:0 0 0 2px #9ffaff,0 0 7px #49f5ff;font-size:calc(.21 * var(--avatar));pointer-events:none}
 .power.used .power-medal{filter:grayscale(.95) brightness(.7)}
@@ -526,6 +526,25 @@ dialog.portraits{width:min(94vw,850px)}
 }
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
+/* Frost stays inside the existing portrait. Leave the centre and stats clear. */
+.frost-shell{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:50%;
+  background:radial-gradient(ellipse closest-side,#48769742 38%,#6097b773 68%,#aad5e7cc 89%,#e0f6ff 98%,#779caf);
+  box-shadow:inset 0 0 0 1px #bfddea
+}
+.guard .frost-shell{
+  inset:-1% 0 auto;height:108%;border-radius:0;clip-path:url(#taunt-rim);
+  background:
+    linear-gradient(#def4ff,#a6cfe780 10%,transparent 23% 69%,#95b9d1a1 86%,#d4ebfa),
+    linear-gradient(90deg,#d9f4ff,#80b2ce90 10%,#48769742 30% 70%,#80b2ce90 90%,#d9f4ff)
+}
+.guard.shielded .frost-shell{inset:0 6% auto;width:88%;height:103%}
+.frozen .unit-frame .tile,.hero.frozen .portrait{filter:saturate(.55)}
+@media(prefers-reduced-motion:no-preference){
+  .frost-shell.icing{animation:frost-in .32s ease-out}
+  .frost-shell.thawing{animation:frost-in .3s ease-in reverse both}
+  @keyframes frost-in{from{opacity:0}to{opacity:1}}
+}
 /* A glass shell sits outside the portrait, behind all of its badges. */
 .divine-shield,.shield-burst{
   position:absolute;left:-5.5%;top:-5.5%;width:111%;height:111%;border-radius:50%;pointer-events:none
@@ -4801,6 +4820,11 @@ const CWArt = (() => {
       <circle cx="30" cy="17" r="1.5"/><circle cx="13" cy="59" r="1.2"/><circle cx="85" cy="68" r="1.3"/>
     </g>
   </svg>`;
+  // Fine fractures stay near the rim, clear of the face and the stat badges.
+  const frostShell=`<svg class="frost-shell" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M15 5 21 20 33 25 36 33M21 20 30 17 35 6M102 39 88 47 79 46 72 53M88 47 85 57 93 65M48 101 54 88 51 77M54 88 63 84"
+      fill="none" stroke="#f1fbff" stroke-width=".92" opacity=".77"/>
+  </svg>`;
   const crest = `<svg class="crest" width="54" height="56" viewBox="0 0 60 64" aria-hidden="true">
     <defs>
       <linearGradient id="gold" x2="0.15" y2="1"><stop stop-color="#fff5c3"/><stop offset=".46" stop-color="#bf863b"/><stop offset=".7" stop-color="#ffdf84"/><stop offset="1" stop-color="#886031"/></linearGradient>
@@ -4883,7 +4907,7 @@ const CWArt = (() => {
     <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
     <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
   </svg>`;
-  return {icon,crest,ornament,corners,portrait,paintedPortrait,tile,number,choiceBanner,divineShield};
+  return {icon,crest,ornament,corners,portrait,paintedPortrait,tile,number,choiceBanner,divineShield,frostShell};
 })();
 
 // Solo gameplay stays offline. A feedback request is sent only on submit.
@@ -5478,7 +5502,7 @@ const CWFeedback=(()=>{
       <p>Open Card pools to see the October 2016 options for all five Portals, Golden Monkey and Raven Idol. Summons skip Battlecry. A minion played from your hand triggers it.</p>
       <p>For C’Thun, cultists give different bonuses. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
       <h3>Spells and combos</h3>
-      <p>Drag Fireblast to a character. A snowflake means Frozen. Ice Block stops a lethal hit during your opponent’s turn. Activate Combo by playing another card first.</p>
+      <p>Drag Fireblast to a character. Frost around a portrait means the character is Frozen and cannot attack. Ice Block stops a lethal hit during your opponent’s turn. Activate Combo by playing another card first.</p>
       <p>With Discard Zoo, put Malchezaar’s Imp in play before discarding. With Anyfin Paladin, let your Murlocs die before bringing them back.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
@@ -5937,7 +5961,6 @@ const CWFeedback=(()=>{
     const ready=!them && heroReady();
     const powerMove=them?null:moves.find(a=>a.type==='power');
     const status=them?powerStatus(p):null;
-    const ice=p.iceImmune?'Immune':p.frozen?'Frozen':'';
     const kind=R.powerKind(p);
     const emblem=kind==='mage'?tile(p.upgraded?686:685):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
     const hint=them?status.detail+' · '+power.text:power.text;
@@ -5948,9 +5971,9 @@ const CWFeedback=(()=>{
       ${equipment(p)}
       </div>
       <div class="hero-anchor">
-        <button class="hero ${ice.toLowerCase()} ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
+        <button class="hero ${p.frozen?'frozen':''} ${p.iceImmune?'immune':''} ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${p.frozen?'. Frozen':''}${p.iceImmune?'. Immune':''}${ready?'. Drag your hero to attack.':''}">
           ${playerPortrait(p)}
-          ${ice?`<span class="ice-state" title="${ice}">${icon(p.iceImmune?'shield':'frost')}</span>`:''}
+          ${p.iceImmune?`<span class="ice-state" title="Immune">${icon('shield')}</span>`:''}
           ${atk?`<span class="hero-atk">${number(atk)}</span>`:''}
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
@@ -5981,8 +6004,8 @@ const CWFeedback=(()=>{
         const taunt=u.guard&&(!c.guard||u.silenced)?'Taunt. ':'';
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
         const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield','Divine Shield spent'):c.text;
-        const tag=u.frozen?'❄':u.silenced?'×':u.hidden?'◌':c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${taunt}${shield}${escapeText(text)}">
+        const tag=u.silenced?'×':u.hidden?'◌':c.magic?'+'+c.magic:!u.frozen&&!u.ready&&u.fresh?'z':'';
+        return `<button class="unit ${u.frozen?'frozen':''} ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${u.frozen?'Frozen. ':''}${source}${granted}${taunt}${shield}${escapeText(text)}">
           <span class="unit-frame">${tile(c.art)}</span>
           ${u.shield?CWArt.divineShield:''}
           <span class="unit-tag">${tag}</span>
@@ -6040,7 +6063,24 @@ const CWFeedback=(()=>{
     if(g.turn<=4) return moves.some(a=>a.type==='play')?'Drag a glowing card to play':'Use your hero power';
     return 'Your turn';
   }
+  // The board is rebuilt even on selection. Only animate real state changes.
+  function renderFrost(previous){
+    const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for(const slot of stage.querySelectorAll('[data-entity]')){
+      const frozen=slot.classList.contains('frozen'),was=previous.has(slot.dataset.entity);
+      if(!frozen && !(was && motion))continue;
+      const face=slot.querySelector('.unit-frame,.portrait');
+      face.insertAdjacentHTML('afterend',CWArt.frostShell);
+      const shell=face.nextElementSibling;
+      if(frozen && !was && motion)shell.classList.add('icing');
+      if(!frozen){
+        shell.classList.add('thawing');
+        setTimeout(()=>shell.remove(),400);
+      }
+    }
+  }
   function board(){
+    const frozenBefore=new Set(Array.from(stage.querySelectorAll('.frozen[data-entity]'),el=>el.dataset.entity));
     peek.hidden=true;
     const scroll=$('#hand')?.scrollLeft || 0;
     moves=g.active===0?R.legal(g):[];
@@ -6068,6 +6108,7 @@ const CWFeedback=(()=>{
       ${hand(p)}
       <div class="last-action">${latest?`<span>${latest}</span>`:''}</div>
     </section>`;
+    renderFrost(frozenBefore);
     if(selected?.position!==undefined)showPosition(placement(selected.key),selected.position);
     if(scroll) $('#hand').scrollLeft=scroll;
     syncClock();

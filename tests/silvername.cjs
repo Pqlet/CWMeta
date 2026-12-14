@@ -34,6 +34,10 @@ function preparePosition(name){
       g.seed=CWRules.create('soggoth','cthun',name==='replay'?23:354,0).seed;
       if(name==='replay')hand('justicar','monkey','block');
       else hand('monkey','block');
+    }else if(name==='freeze'){
+      hand('frostNova','iceLance','iceLance','frostbolt','ironbeakOwl');
+      add(p,'ghoul');
+      for(const key of ['ghoul','brave','chosen','tirionFordring','infestedTauren','azure','soggoth'])add(q,key);
     }else if(name==='taunt'){
       hand('ironbeakOwl');
       add(p,'ghoul');add(p,'brave');add(p,'horserider');
@@ -180,7 +184,8 @@ async function run(browser,mobile){
     assert.equal(await hasRim(foe('ghoul')),false);
     assert.ok(await hasRim(foe('brave')));
     assert.ok(await hasRim(foe('soggoth')));
-    assert.equal(await read(foe('soggoth')+' .unit-tag'),'❄');
+    assert.equal(await read(foe('soggoth')+' .unit-tag'),'');
+    assert.equal(await page.locator(foe('soggoth')+'.frozen .frost-shell').count(),1);
     const inset=sel=>page.locator(sel+' .unit-frame .tile').evaluate(el=>parseFloat(getComputedStyle(el).left));
     const [round,shield]=await Promise.all([inset(foe('ghoul')),inset(foe('brave'))]);
     assert.ok(round>0 && round<=2.5);
@@ -189,6 +194,44 @@ async function run(browser,mobile){
     await shot('taunt');
     await drag('ironbeakOwl',foe('brave'));
     assert.equal(await hasRim(foe('brave')),false);
+    // Exercise the real freeze and thaw transitions, including a full enemy row.
+    await start('freeze','freeze');
+    const ice='.frozen .frost-shell';
+    await drag('frostNova','.lower');
+    assert.equal(await page.locator('.upper '+ice).count(),7);
+    assert.equal(await page.locator('.lower '+ice).count(),0);
+    assert.equal(await page.locator('.frost-shell.icing').count(),7);
+    assert.equal(await page.locator(foe('tirionFordring')+'.shielded.guard.frozen .deathrattle').count(),1);
+    assert.equal(await read(foe('azure')+' .unit-tag'),'+1');
+    assert.ok(await page.locator(ice).evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).pointerEvents==='none')));
+    await use(mine('ghoul'));
+    assert.equal(await page.locator('.frost-shell.icing').count(),0);
+    assert.equal(await page.locator('.upper .guard.frozen.target').count(),4);
+    await act('cancel');
+    await drag('iceLance','.enemy .hero');
+    assert.equal(await page.locator('.enemy .hero.frozen .frost-shell.icing').count(),1);
+    await drag('iceLance','.enemy .hero');
+    assert.equal(await read('.enemy .health'),'26');
+    assert.equal(await page.locator('.frost-shell.icing').count(),0);
+    await drag('frostbolt','.self .hero');
+    assert.equal(await page.locator('.hero.frozen').count(),2);
+    assert.equal(await page.locator('.frozen .ice-state').count(),0);
+    assert.equal(await page.locator('.frozen[aria-label*="Frozen"]').count(),9);
+    await shot('frozen');
+    await drag('ironbeakOwl',foe('brave'));
+    assert.equal(await page.locator(foe('brave')+'.frozen').count(),0);
+    await page.waitForSelector(foe('brave')+' .frost-shell',{state:'detached'});
+    await act('end');
+    await page.waitForSelector('.end-turn:not([disabled])');
+    await page.waitForSelector('.frost-shell',{state:'detached'});
+    assert.equal(await page.locator('.frozen').count(),0);
+
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await start('freeze','freeze');
+    await drag('frostNova','.lower');
+    assert.equal(await page.locator(ice).count(),7);
+    assert.equal(await page.locator('.frost-shell.icing').count(),0);
+    await page.emulateMedia({reducedMotion:'no-preference'});
     await start('deathrattle','druid');
     const marked=row=>page.locator(row+' .unit .deathrattle').evaluateAll(
       marks=>marks.map(m=>m.closest('.unit').dataset.look));
@@ -280,7 +323,7 @@ async function run(browser,mobile){
     await drag('wrath',foe('doomcaller'));assert.equal(await read(foe('doomcaller')+' .life'),'4');
     assert.equal(await page.locator('.hand-card').count(),6);
     assert.deepEqual(errors,[]);
-    console.log(tag,'passed the steal, Justicar replay, Mukla, full board, Deathrattle icons, Divine Shield, friendly casts, mana cap and live Spell Damage.');
+    console.log(tag,'passed the steal, Justicar replay, Mukla, full board, Deathrattle icons, Freeze, Divine Shield, friendly casts, mana cap and live Spell Damage.');
   }catch(e){await shot('error');console.error(tag,errors);throw e;}
   finally{await ctx.close();}
 }

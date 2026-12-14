@@ -1,6 +1,14 @@
 # CWMeta illustrations
 
-Made with the built-in ImageGen tool. The WebP files in this folder include both the current assets and earlier illustrations. The game selects cells from the card sheets and portrait sheet in CSS. The prompts below describe each original generated sheet.
+## Art direction
+
+Keep the fantasy grounded and restrained. Use natural proportions, expressive faces, worn materials and a limited palette. Give each scene a clear silhouette. Vary the distance and viewpoint across a deck, from portraits to full figures and wider scenes. Check the main action in both the wide card crop and the small board portrait.
+
+Show status through the portrait itself when possible. Keep numbers and the Taunt silhouette clear. A brief transition should settle into a quiet, readable state. Frozen uses a cool tint and frost along the edge.
+
+## Existing sheets
+
+Made with the built-in ImageGen tool. The WebP files in this folder include both the current assets and earlier illustrations. The game selects cells from the card sheets and portrait sheet in CSS. The prompts below document how the original sheets were made.
 
 ## pool1.webp through pool7.webp
 

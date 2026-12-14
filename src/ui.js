@@ -363,7 +363,7 @@
       <p>Open Card pools to see the October 2016 options for all five Portals, Golden Monkey and Raven Idol. Summons skip Battlecry. A minion played from your hand triggers it.</p>
       <p>For C’Thun, cultists give different bonuses. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
       <h3>Spells and combos</h3>
-      <p>Drag Fireblast to a character. A snowflake means Frozen. Ice Block stops a lethal hit during your opponent’s turn. Activate Combo by playing another card first.</p>
+      <p>Drag Fireblast to a character. Frost around a portrait means the character is Frozen and cannot attack. Ice Block stops a lethal hit during your opponent’s turn. Activate Combo by playing another card first.</p>
       <p>With Discard Zoo, put Malchezaar’s Imp in play before discarding. With Anyfin Paladin, let your Murlocs die before bringing them back.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
@@ -822,7 +822,6 @@
     const ready=!them && heroReady();
     const powerMove=them?null:moves.find(a=>a.type==='power');
     const status=them?powerStatus(p):null;
-    const ice=p.iceImmune?'Immune':p.frozen?'Frozen':'';
     const kind=R.powerKind(p);
     const emblem=kind==='mage'?tile(p.upgraded?686:685):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
     const hint=them?status.detail+' · '+power.text:power.text;
@@ -833,9 +832,9 @@
       ${equipment(p)}
       </div>
       <div class="hero-anchor">
-        <button class="hero ${ice.toLowerCase()} ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
+        <button class="hero ${p.frozen?'frozen':''} ${p.iceImmune?'immune':''} ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${p.frozen?'. Frozen':''}${p.iceImmune?'. Immune':''}${ready?'. Drag your hero to attack.':''}">
           ${playerPortrait(p)}
-          ${ice?`<span class="ice-state" title="${ice}">${icon(p.iceImmune?'shield':'frost')}</span>`:''}
+          ${p.iceImmune?`<span class="ice-state" title="Immune">${icon('shield')}</span>`:''}
           ${atk?`<span class="hero-atk">${number(atk)}</span>`:''}
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
@@ -866,8 +865,8 @@
         const taunt=u.guard&&(!c.guard||u.silenced)?'Taunt. ':'';
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
         const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield','Divine Shield spent'):c.text;
-        const tag=u.frozen?'❄':u.silenced?'×':u.hidden?'◌':c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${taunt}${shield}${escapeText(text)}">
+        const tag=u.silenced?'×':u.hidden?'◌':c.magic?'+'+c.magic:!u.frozen&&!u.ready&&u.fresh?'z':'';
+        return `<button class="unit ${u.frozen?'frozen':''} ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${u.frozen?'Frozen. ':''}${source}${granted}${taunt}${shield}${escapeText(text)}">
           <span class="unit-frame">${tile(c.art)}</span>
           ${u.shield?CWArt.divineShield:''}
           <span class="unit-tag">${tag}</span>
@@ -925,7 +924,24 @@
     if(g.turn<=4) return moves.some(a=>a.type==='play')?'Drag a glowing card to play':'Use your hero power';
     return 'Your turn';
   }
+  // The board is rebuilt even on selection. Only animate real state changes.
+  function renderFrost(previous){
+    const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for(const slot of stage.querySelectorAll('[data-entity]')){
+      const frozen=slot.classList.contains('frozen'),was=previous.has(slot.dataset.entity);
+      if(!frozen && !(was && motion))continue;
+      const face=slot.querySelector('.unit-frame,.portrait');
+      face.insertAdjacentHTML('afterend',CWArt.frostShell);
+      const shell=face.nextElementSibling;
+      if(frozen && !was && motion)shell.classList.add('icing');
+      if(!frozen){
+        shell.classList.add('thawing');
+        setTimeout(()=>shell.remove(),400);
+      }
+    }
+  }
   function board(){
+    const frozenBefore=new Set(Array.from(stage.querySelectorAll('.frozen[data-entity]'),el=>el.dataset.entity));
     peek.hidden=true;
     const scroll=$('#hand')?.scrollLeft || 0;
     moves=g.active===0?R.legal(g):[];
@@ -953,6 +969,7 @@
       ${hand(p)}
       <div class="last-action">${latest?`<span>${latest}</span>`:''}</div>
     </section>`;
+    renderFrost(frozenBefore);
     if(selected?.position!==undefined)showPosition(placement(selected.key),selected.position);
     if(scroll) $('#hand').scrollLeft=scroll;
     syncClock();

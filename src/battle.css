@@ -71,7 +71,7 @@
 .power-medal .cost{width:46%;top:auto;bottom:-9%;left:64%;font-size:calc(var(--avatar)*.17);border-width:1px}
 .power-medal>.tile{border-radius:50%;box-shadow:inset 0 0 0 2px #321704}
 .traps.mage button{background:radial-gradient(ellipse at 50% 10%,#f391ff,#662291 72%)}
-.hero.frozen .portrait,.hero.immune .portrait{box-shadow:inset 0 0 0 2px #bcfaff,inset 0 0 calc(.32 * var(--avatar)) #28c5ff,0 0 8px #2ce3ff}
+.hero.immune .portrait{box-shadow:inset 0 0 0 2px #bcfaff,inset 0 0 calc(.32 * var(--avatar)) #28c5ff,0 0 8px #2ce3ff}
 .hero.immune .portrait{filter:brightness(1.3) saturate(.5)}
 .ice-state{position:absolute;top:3%;right:0;width:33%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#073f70;color:#ceffff;box-shadow:0 0 0 2px #9ffaff,0 0 7px #49f5ff;font-size:calc(.21 * var(--avatar));pointer-events:none}
 .power.used .power-medal{filter:grayscale(.95) brightness(.7)}
@@ -183,6 +183,25 @@
 }
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
+/* Frost stays inside the existing portrait. Leave the centre and stats clear. */
+.frost-shell{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:50%;
+  background:radial-gradient(ellipse closest-side,#48769742 38%,#6097b773 68%,#aad5e7cc 89%,#e0f6ff 98%,#779caf);
+  box-shadow:inset 0 0 0 1px #bfddea
+}
+.guard .frost-shell{
+  inset:-1% 0 auto;height:108%;border-radius:0;clip-path:url(#taunt-rim);
+  background:
+    linear-gradient(#def4ff,#a6cfe780 10%,transparent 23% 69%,#95b9d1a1 86%,#d4ebfa),
+    linear-gradient(90deg,#d9f4ff,#80b2ce90 10%,#48769742 30% 70%,#80b2ce90 90%,#d9f4ff)
+}
+.guard.shielded .frost-shell{inset:0 6% auto;width:88%;height:103%}
+.frozen .unit-frame .tile,.hero.frozen .portrait{filter:saturate(.55)}
+@media(prefers-reduced-motion:no-preference){
+  .frost-shell.icing{animation:frost-in .32s ease-out}
+  .frost-shell.thawing{animation:frost-in .3s ease-in reverse both}
+  @keyframes frost-in{from{opacity:0}to{opacity:1}}
+}
 /* A glass shell sits outside the portrait, behind all of its badges. */
 .divine-shield,.shield-burst{
   position:absolute;left:-5.5%;top:-5.5%;width:111%;height:111%;border-radius:50%;pointer-events:none

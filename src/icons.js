@@ -64,6 +64,11 @@ const CWArt = (() => {
       <circle cx="30" cy="17" r="1.5"/><circle cx="13" cy="59" r="1.2"/><circle cx="85" cy="68" r="1.3"/>
     </g>
   </svg>`;
+  // Fine fractures stay near the rim, clear of the face and the stat badges.
+  const frostShell=`<svg class="frost-shell" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M15 5 21 20 33 25 36 33M21 20 30 17 35 6M102 39 88 47 79 46 72 53M88 47 85 57 93 65M48 101 54 88 51 77M54 88 63 84"
+      fill="none" stroke="#f1fbff" stroke-width=".92" opacity=".77"/>
+  </svg>`;
   const crest = `<svg class="crest" width="54" height="56" viewBox="0 0 60 64" aria-hidden="true">
     <defs>
       <linearGradient id="gold" x2="0.15" y2="1"><stop stop-color="#fff5c3"/><stop offset=".46" stop-color="#bf863b"/><stop offset=".7" stop-color="#ffdf84"/><stop offset="1" stop-color="#886031"/></linearGradient>
@@ -146,5 +151,5 @@ const CWArt = (() => {
     <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
     <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
   </svg>`;
-  return {icon,crest,ornament,corners,portrait,paintedPortrait,tile,number,choiceBanner,divineShield};
+  return {icon,crest,ornament,corners,portrait,paintedPortrait,tile,number,choiceBanner,divineShield,frostShell};
 })();
