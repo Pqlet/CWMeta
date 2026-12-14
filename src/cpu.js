@@ -1,13 +1,15 @@
+// The same policy runs in an offline Worker and in replay tests.
+// All utilities below use public board information and our own hand only.
 const CWBot=(()=>{
-  const {cards}=CWData,R=CWRules;
+  const {cards,decks}=CWData,R=CWRules;
   const plans={
-    warrior:{face:0.66,control:1.26,life:1.04,fill:1},
-    shtan:{face:0.54,control:1.28,life:1.14,fill:1},
-    soggoth:{face:0.77,control:1.19,life:1.02,fill:1.06},
-    cthun:{face:0.88,control:1.13,life:0.98,fill:1.05},
-    shaman:{face:0.94,control:1.10,life:0.58,fill:1.13},
-    druid:{face:0.85,control:1.07,life:0.77,fill:0.99},
-    hunter:{face:1.24,control:0.96,life:0.56,fill:1.01}
+    warrior:{face:.82,control:1.19,life:.80},
+    shtan:{face:.74,control:1.23,life:.85},
+    soggoth:{face:.88,control:1.16,life:.77},
+    cthun:{face:.96,control:1.13,life:.75},
+    shaman:{face:1.13,control:1.08,life:.53},
+    druid:{face:1.04,control:1.10,life:.57},
+    hunter:{face:1.56,control:.89,life:.46}
   };
   function opening(p){
     const seen=new Set();
@@ -17,115 +19,374 @@ const CWBot=(()=>{
       return twice||cards[c.key].cost>3||['execute','slam','moonfire','wrath','hex','revenge'].includes(c.key);
     }).map(c=>c.id);
   }
+
+  // Strip private information before it crosses the Worker boundary. Neither
+  // simulation nor tie-breaking may depend on the match RNG or a future draw.
+  const secrets=['freezing','cat','snipe','snake'];
+  function observe(g){
+    const unknown=()=>({key:'coin',id:-1});
+    const players=g.players.map(p=>({...p,deck:p.deck.map(unknown),
+      hand:p.id===g.active?p.hand:p.hand.map(unknown),
+      traps:p.id===g.active?p.traps:Array(p.traps.length).fill(null)}));
+    const seen=g.revealed??g.history.filter(row=>row.side!==g.active&&!row.hidden&&
+      secrets.includes(row.key)&&row.msg.startsWith('Revealed ')).map(row=>row.key);
+    const last=g.history.findLastIndex(row=>row.side!==g.active&&row.hidden);
+    const tested=g.tested??(g.history.slice(last+1).some(row=>row.side===g.active&&(row.attackerId>=2||row.cancelled))
+      ?['freezing']:[]);
+    return {...g,players,seed:42,history:[],events:[],revealed:seen,tested};
+  }
   const life=p=>p.hp+p.armor;
-  const threat=p=>p.board.reduce((s,u)=>s+R.attack(p,u),0)+R.gearAttack(p);
-  function value(p,u){
-    return R.attack(p,u)*1.13+u.hp*.8+(u.guard ? .7 : 0)+(u.shield?1.4:0)+
-      (cards[u.key].magic||0)*1.3+(['tide','huntress','auctioneer','emperor','brann','firelord'].includes(u.key)?2:0);
-  }
-  function position(p,q){
-    const open=!q.board.some(v=>v.guard&&!v.hidden);
-    return p.board.reduce((s,u)=>s+value(p,u)+(open?R.attack(p,u)*.26:0),0);
-  }
-  // Score one proposed move from public information and the bot's own hand.
-  function choose(g){
-    if(g.phase!=='play')return null;
-    const i=g.active,j=1-i,p=g.players[i],q=g.players[j],s=plans[p.k];
-    if(g.offers.length){
-      const quality=c=>{
-        const d=cards[c.key],wait=Math.max(0,d.cost-p.maxMana-1);
-        return (d.atk||0)+(d.hp||0)*.62+d.cost*.48+(d.type==='Spell'?2:0)-wait*2.7;
-      };
-      const best=[...g.offers[0].cards].sort((a,b)=>quality(b)-quality(a))[0];
-      return {type:'take',id:best.id};
-    }
-    const risk=life(p)<=threat(q)+5,race=life(q)<=threat(p)+3;
-    let best={type:'end'},top=0;
-    for(const move of R.legal(g)){
-      if(move.type==='end')continue;
-      const gaps=R.positions(g,move);
-      // Compare placements for adjacency. Prefer the right end on a tie.
-      for(const gap of gaps.length?gaps.reverse():[undefined]){
-        const a=gap===undefined?move:{...move,position:gap};
-        const view=R.preview(g,a),me=view.players[i],foe=view.players[j];
-        if(view.winner===i)return a;
-        if(view.winner===j)continue;
-        let score=(position(me,foe)-position(p,q))*s.fill+(position(q,p)-position(foe,me))*(s.control+(risk ? .46 : 0));
-        score+=(life(me)-life(p))*(s.life+(risk ? .7 : 0));
-        score+=(life(q)-life(foe))*(s.face+(race ? .66 : 0));
-        score+=(me.hand.length-p.hand.length)*(p.deck.length>3?1.6:.25);
-        // A nonlethal preview should never encourage attacking our own hero.
-        if(a.type==='play' && a.target===p.id)continue;
-        if(a.type==='hit'){
-          if(a.target!==q.id&&me.board.some(u=>u.id===a.id)&&!foe.board.some(u=>u.id===a.target))score+=2;
-          if(a.id===p.id){
-            // Preserve a charge for removal when playing a slow fatigue game.
-            if(a.target===q.id && !race && p.heroClass==='warrior' && p.gear?.key!=='reaper')score-=2.2;
-            if(a.target!==q.id && !foe.board.some(u=>u.id===a.target))score+=1.3;
-          }else if(a.target===q.id&&q.traps.length)score+=1.4-.5*p.board.find(u=>u.id===a.id).atk;
-        }else if(a.type==='play'){
-          const card=p.hand.find(c=>c.id===a.id),{key}=card,d=cards[key];
-          score+=R.cost(p,card)*.18;
-          if(d.type==='Trap')score+=4.4+(me.mana===p.mana?1:0);
-          if(d.type==='Weapon'){
-            const defenders=q.board.filter(u=>!u.hidden);
-            if(key==='bane'&&!defenders.length)continue;
-            if(p.gear && !p.heroHits && R.heroAttack(p)>0 && key!=='bane')continue;
-            if(p.gear && p.gear.uses>1 && p.gear.atk>=d.atk && key!=='bane')continue;
-            score+=R.gearAttack(me)*1.3+Math.min(d.hp,3)+
-             (defenders.length?(defenders.some(u=>u.hp<=R.gearAttack(me))?3:1.8):(race?4:0));
-            if(key==='bane')score+=Math.min(4,defenders.reduce((n,u)=>n+Math.ceil(u.hp/3),0))*2;
-            if(p.gear)score-=R.gearAttack(p)+p.gear.uses;
-          }
-          if(p.k==='shtan' && !risk){
-            const brann=p.board.some(u=>u.key==='brann');
-            if(key==='oracle')score+=q.deck.length<=3||q.hand.length>=9||brann?6:-8;
-            if(key==='brann' && !p.hand.some(c=>c.key==='oracle'&&R.cost(p,c)<=me.mana))score-=8;
-            if(key==='violet')score+=p.deck.length<4?12:-4;
-          }
-          if(p.k==='soggoth'){
-            if(key==='harrison')score+=q.gear?4:-2;
-            if(key==='elise'||key==='map')score+=3;
-            if(key==='monkey')score+=p.hand.some(c=>c.key==='justicar')?-24:p.deck.length<12?4:-5;
-            if(key==='geddon' && foe.board.length<q.board.length)score+=3;
-          }
-          if(p.k==='cthun'){
-            if(me.cthunPower>p.cthunPower)score+=p.cthunPower<10?5:2;
-            if(!risk && p.cthunPower<10 && (key==='shieldbearer'||key==='twins'||key==='cthun'))score-=18;
-            if(!risk && key==='doomcaller')score+=p.cthunDied?8:-22;
-          }
-          if((key==='ichor'||key==='strikeSpell')&&p.board.some(u=>u.id===a.target && u.key==='acolyte'))score+=2;
-          if(key==='coin'||key==='innervate'){
-            const unlock=me.hand.filter(c=>R.cost(me,c)>p.mana && !R.blocked(me,foe,c));
-            if(unlock.length)score=Math.max(...unlock.map(c=>R.cost(me,c)))+2;
-            else if(p.board.some(u=>u.key==='auctioneer') && p.deck.length)score+=1.5;
-            else continue;
-          }
-          if(key==='justicar')score+=12;
-          if(key==='rage' && me.tempAttack>p.tempAttack && !p.heroHits)score+=race?14:5;
-          if(key==='violet' && p.gear && !p.heroHits && q.board.length)score+=5;
-          if(['growth','mire','nourish'].includes(key))score+=(me.maxMana-p.maxMana)*6.5;
-          if(['idol','tracking'].includes(key)&&p.deck.length>5)score+=2.1;
-          if(key==='moonfire'&&R.magic(p)<2&&a.target===q.id&&!race)score-=4;
-          if(key==='malygos'&&p.hand.some(c=>c.key==='moonfire'))score+=10;
-          if(key==='brawl'){
-            const n=p.board.length+q.board.length;
-            const theirs=q.board.reduce((z,u)=>z+value(q,u),0);
-            const ours=p.board.reduce((z,u)=>z+value(p,u),0);
-            score=n>1?(theirs*s.control-ours)*(1-1/n)-2:0;
-          }
-          if(['revenge','storm'].includes(key)&&q.board.length<2&&!risk)score-=3;
-          if(key==='oracle'&&p.deck.length<q.deck.length&&p.deck.length<6)score-=5;
+  const held=(p,key)=>p.hand.some(c=>c.key===key&&c.id>=0);
+  const has=(p,key)=>p.board.some(u=>u.key===key&&!u.silenced);
+  const keyOf=(p,a)=>a.type==='play'?p.hand.find(c=>c.id===a.id)?.key:undefined;
+  const burn=new Set(['bash','kill','quick','bolt','moonfire','roots','swipe','disciple','archer','frostbolt']);
+  const setup=new Set(['coin','innervate','rage','malygos','horserider','grom','huffer','boar','flameTotem']);
+
+  // Search direct damage before applying any strategy bonuses. Taking the
+  // biggest ready attack first avoids exploring permutations of equal hits.
+  // Never rely on a favorable random roll, a hidden draw or a missed trap.
+  function lethal(g,moves,expired){
+    const i=g.active,j=1-i;
+    let left=72;
+    function search(t,actions,depth){
+      const p=t.players[i],q=t.players[j];
+      const mightFreeze=q.traps.length&&!t.tested.includes('freezing');
+      let swing=null;
+      const damage=[],enablers=[];
+      for(const a of actions){
+        if(a.id<0)continue;
+        if(a.type==='hit'&&a.target===j){
+          const bait=a.id!==i&&mightFreeze;
+          const n=a.id===i?R.heroAttack(p):R.attack(p,p.board.find(u=>u.id===a.id));
+          // If Freezing Trap is possible, prove the line even if the
+          // smallest minion returns to hand. Prefer a safe hero hit.
+          const rank=bait?-n:n;
+          if(!swing||rank>swing.rank)swing={a,rank,bait};
         }else if(a.type==='power'){
-          if(p.k==='druid'&&!p.heroHits)score+=1.8;
-          if(p.heroClass==='warrior' && p.board.length<R.LIMIT &&
-            p.hand.some(c=>c.key==='justicar' && R.cost(p,c)+4<=p.mana))score+=40;
-          else score-=.5;
+          const k=R.powerKind(p);
+          if(k==='hunter'||(k==='mage'&&a.target===j))damage.push(a);
+          if(k==='druid'&&!p.heroHits)enablers.push(a);
+        }else if(a.type==='play'){
+          const key=keyOf(p,a);
+          if(a.target===j&&burn.has(key))damage.push(a);
+          else if(a.target==null&&a.mode!=='armor'&&(setup.has(key)||cards[key].type==='Weapon'&&!p.heroHits))
+            enablers.push(a);
         }
-        if(score>top){top=score;best=a;}
       }
+      if(swing?.bait)damage.push(swing.a);
+      else if(swing)damage.unshift(swing.a);
+      // Avoid spending the search budget on setups without a damage source.
+      if(!damage.length&&!enablers.length)return null;
+      const branches=[];
+      for(const a of [...damage,...enablers]){
+        if(left<=0||expired())break;
+        left--;
+        const bait=swing?.bait&&a===swing.a;
+        const minion=a.type==='play'&&cards[keyOf(p,a)].type==='Unit';
+        const snipe=minion&&q.traps.length&&!t.tested.includes('snipe');
+        const test=bait?'freezing':snipe?'snipe':null;
+        const v=R.preview(t,a,42,test?[test]:[]);
+        if(test)v.tested=t.tested.concat(test);
+        if(v.seed!==42)continue;
+        if(v.winner===i)return a;
+        if(v.phase==='play'&&!v.offers.length&&depth<10){
+          // Keep the other possible Secrets in play. A probe that
+          // didn't trigger could leave them all active.
+          v.players[j].traps=q.traps;
+          branches.push([a,v]);
+        }
+      }
+      for(const [a,v] of branches){
+        if(left<=0||expired())break;
+        if(search(v,R.legal(v),depth+1))return a;
+      }
+      return null;
+    }
+    return search(g,moves,1);
+  }
+
+  // Approximate the opponent's next attack with visible attackers only.
+  // A Taunt consumes whole hits, including one hit for Divine Shield. Direct
+  // damage from a hero power can still get past a wall of Taunts.
+  function incoming(p,q,nextTurn){
+    const swings=[];
+    const mana=nextTurn?q.mana:Math.min(10,q.maxMana+1)-q.nextLock;
+    const power=mana>=R.powerCost(q)&&!q.frozenPower?R.powerKind(q):null;
+    let direct=0,hero=R.gearAttack(q);
+    if(power==='hunter'||power==='mage'){
+      direct=((power==='hunter'?2:1)+Number(q.upgraded)+Number(has(q,'fallenHero')))*(has(q,'prophetVelen')?2:1);
+    }
+    if(power==='druid')hero+=q.upgraded?2:1;
+    for(const u of q.board){
+      if(u.frozen)continue;
+      if(!u.silenced&&(u.key==='firelord'||u.key==='icehowl'||cards[u.key].stationary))continue;
+      const n=R.attack(q,u);
+      if(n>0)swings.push(n);
+      if(n>0&&!u.silenced&&(u.windfury||cards[u.key].windfury))swings.push(n);
+    }
+    // Freezing Trap only stops a minion. The opponent can lead with
+    // the smallest attacker and still attack with the hero afterwards.
+    if(p.traps.includes('freezing')&&swings.length)swings.splice(swings.indexOf(Math.min(...swings)),1);
+    if(hero>0&&q.gear?.key!=='bane'&&!q.frozen)swings.push(hero);
+    for(const blocker of p.board){
+      if(!blocker.guard||blocker.hidden)continue;
+      swings.sort((a,b)=>a-b);
+      if(blocker.shield)swings.shift();
+      let hp=blocker.hp;
+      while(hp>0&&swings.length){
+        const index=swings.findIndex(n=>n>=hp);
+        hp-=swings.splice(index<0?swings.length-1:index,1)[0];
+      }
+    }
+    if(has(q,'firelord')&&!p.board.length)direct+=8;
+    return swings.reduce((sum,n)=>sum+n,direct);
+  }
+
+  const extra={brann:3,emperor:4.5,tide:4,auctioneer:4,huntress:2,acolyte:1.6,
+    sylvanas:5.5,thalnos:2,lion:7,infested:3.5,grandmother:4.5,flameTotem:1.5,
+    firelord:4,keeper:1,trogg:1,valiant:3,fandral:3,geddon:2,leokk:1.5};
+  function board(p){
+    let n=0;
+    for(const u of p.board){
+      const atk=R.attack(p,u);
+      n+=atk*1.35+Math.min(atk,u.hp)*.25+u.hp*.76+(u.guard?1.15:0)+(u.shield?1.75:0)+(u.hidden?1:0);
+      if(!u.silenced)n+=(extra[u.key]||0)+(cards[u.key].magic||0)*1.32;
+    }
+    if(p.gear)n+=R.gearAttack(p)*(.8+.34*Math.min(3,p.gear.uses));
+    return n+p.traps.length*4.3;
+  }
+
+  // Hand value is relative to each deck's win condition. These are soft
+  // reserves: a winning turn or preventing a loss outweighs any combo.
+  function resources(p,q,style){
+    let n=0;
+    const fatigue=q.deck.length<=4||q.hand.length>=9;
+    for(const c of p.hand){
+      n+=p.deck.length<3?1.1:2.05;
+      if(c.id<0)continue;
+      const key=c.key;
+      if(key==='coin'||key==='innervate')n-=.9;
+      if(key==='brawl'||key==='hex'||key==='execute'||key==='slam')n+=1.2;
+      if(c.delta<0)n+=Math.min(-c.delta,3)*.65;
+      if(p.heroClass==='warrior'){
+        if(key==='oracle'&&!fatigue)n+=p.k==='shtan'?7:4;
+        if(key==='brann'&&['warrior','shtan'].includes(p.k)&&!fatigue)n+=p.k==='shtan'?10:7;
+        if(key==='violet'&&p.deck.length>3)n+=p.k==='shtan'?7:3;
+        if(key==='harrison'&&!q.gear)n+=3;
+        if(key==='monkey'&&(held(p,'justicar')||p.deck.length>12))n+=8;
+      }else if(p.k==='druid'){
+        if(key==='moonfire')n+=has(p,'malygos')?0:held(p,'malygos')?5:1.9;
+        if(key==='roots'&&held(p,'malygos'))n+=2;
+      }else if(p.k==='hunter'){
+        if(key==='kill'&&!p.board.some(u=>cards[u.key].race==='BEAST'))n+=2.6;
+        if(cards[key].type==='Trap'&&held(p,'huntress')&&!has(p,'huntress'))n+=1.4;
+      }else if(key==='storm'||key==='maelstrom')n+=q.board.length<2?2:0;
+    }
+    if(p.k==='cthun')n+=Math.min(p.cthunPower-6,4)*2+Math.max(p.cthunPower-10,0)*.8;
+    if(p.k==='druid')n+=p.maxMana*4;
+    if(p.k==='shaman')n+=Math.min(6,p.totems)*Number(held(p,'below'));
+    if(p.upgraded)n+=8;
+    return n-q.hand.length*(style.control+.42)-p.nextLock*.86;
+  }
+
+  function evaluate(g,i){
+    if(g.winner!==null)return g.winner===-1?0:g.winner===i?1000:-1000;
+    const p=g.players[i],q=g.players[1-i],s=plans[p.k],passed=g.active!==i;
+    const danger=incoming(p,q,passed),hp=life(p),enemy=life(q);
+    const risk=hp<=danger+5;
+    let score=board(p)-board(q)*(s.control+(risk ? .25 : 0))+resources(p,q,s);
+    score+=hp*s.life-enemy*s.face+Math.max(0,13-enemy)*.72;
+    if(hp<=danger)score-=passed?230:65;
+    else if(risk)score-=Math.max(0,6+danger-hp)*1.3;
+    if(!passed){
+      // A pending offer is a decision boundary. Replan when the actual
+      // cards are visible, even if a simulation produced an ideal choice.
+      score+=g.offers.length*2.7;
+      if(has(p,'emperor'))score+=p.hand.length*.4;
+    }
+    return score;
+  }
+
+  // Incentives for spending a resource at the right moment. Apply once per
+  // action rather than paying a bonus again at every depth of the search.
+  function adjustment(g,a,v){
+    const p=g.players[g.active],q=g.players[1-g.active],me=v.players[p.id];
+    if(a.type==='hit'&&a.id===p.id&&a.target===q.id&&p.heroClass==='warrior'&&
+       life(q)>12&&p.gear?.key!=='reaper'&&!p.hand.some(c=>cards[c.key].type==='Weapon'))return -2;
+    if(a.type!=='play')return 0;
+    const key=keyOf(p,a);
+    if(key==='elise'||key==='map')return 3;
+    if(key==='monkey')return held(p,'justicar')?-26:p.deck.length<12?4:-6;
+    if(key==='doomcaller')return p.cthunDied?7:-24;
+    if(p.cthunPower<10&&['shieldbearer','twins','cthun'].includes(key))return -27;
+    if(key==='oracle'&&q.deck.length<=3&&has(p,'brann'))return 5;
+    if(key==='brann'&&p.k==='shtan'&&!held(p,'oracle'))return -10;
+    if(key==='violet'&&p.k==='shtan'&&p.deck.length<=4&&!held(p,'oracle')&&!p.gear)return -8;
+    if(key==='malygos'&&!held(p,'moonfire')&&!held(p,'roots'))return -12;
+    if(key==='moonfire'&&R.magic(p)<2){
+      if(a.target===q.id)return -4;
+      if(held(p,'malygos'))return -3;
+    }
+    if(key==='kill'&&a.target===q.id&&life(q)>10)return -3;
+    if(key==='growth'&&p.maxMana===10)return 1;
+    if(cards[key].type==='Weapon'&&p.gear&&!p.heroHits&&R.heroAttack(p))return -3;
+    if(key==='bane'&&!q.board.length)return -8;
+    if(key==='barnes'&&me.board.length<R.LIMIT)return 3; // Unknown 1/1 copy.
+    if(key==='tracking'&&p.deck.length>4)return 1;
+    if(key==='idol')return 1;
+    return 0;
+  }
+
+  // Each set of distinct active Secrets is weighted by the remaining
+  // copies in the public list. Only actual reveals remove copies.
+  function hypotheses(g,n){
+    const deck=decks[g.players[1-g.active].k].list;
+    const copies=secrets.map(k=>Math.max(0,deck.filter(key=>key===k).length-g.revealed.filter(key=>key===k).length));
+    const groups=[];
+    function add(start,list,weight){
+      if(list.length===n){groups.push({list,weight});return;}
+      for(let k=start;k<secrets.length;k++)add(k+1,[...list,secrets[k]],weight*copies[k]);
+    }
+    add(0,[],1);
+    const possible=groups.filter(o=>!o.list.some(k=>g.tested.includes(k)));
+    const candidates=possible.length?possible:groups;
+    if(candidates.some(o=>o.weight))return candidates.filter(o=>o.weight);
+    return candidates.map(o=>({...o,weight:1}));
+  }
+  function probes(g,a){
+    const checked=[],q=g.players[1-g.active];
+    if(a.type==='hit'){
+      if(a.id!==g.active)checked.push('freezing');
+      if(a.target!==q.id&&q.board.length<R.LIMIT)checked.push('snake');
+    }else if(a.type==='play'){
+      const d=cards[keyOf(g.players[g.active],a)];
+      if(d.type==='Unit')checked.push('snipe');
+      if((d.type==='Spell'||d.type==='Trap')&&q.board.length<R.LIMIT)checked.push('cat');
+    }
+    return checked.filter(key=>!g.tested.includes(key));
+  }
+
+  // Average plausible outcomes. Continue the branch from a representative
+  // state and carry the difference so a lucky roll cannot dominate the turn.
+  function simulate(g,a,ctx){
+    const i=g.active,j=1-i,q=g.players[j],n=q.traps.length;
+    const tested=n?probes(g,a):[];
+    const worlds=tested.length?hypotheses(g,n):null;
+    const samples=[];
+    function sample(index,traps,weight){
+      const seed=(301+index*0x40000000)>>>0;
+      const t=R.preview(g,a,seed,traps);
+      // A minion that attacked successfully has ruled out Freezing Trap
+      // until another Secret is played. Don't charge that risk a second time.
+      if(tested.length)t.tested=g.tested.concat(tested);
+      const bonus=adjustment(g,a,t);
+      const score=evaluate(t,i)+bonus;
+      samples.push({t,score,weight,bonus});
+      ctx.used++;
+      return t.seed!==seed;
+    }
+    if(worlds?.length){
+      for(const {list,weight} of worlds)sample(samples.length,list,weight);
+    }else if(sample(0,q.traps,1)){
+      for(let k=1;k<4;k++)sample(k,q.traps,1);
+    }
+    if(samples.length===1)return {...samples[0],offset:0};
+    const sum=samples.reduce((s,x)=>s+x.weight,0);
+    const mean=samples.reduce((s,x)=>s+x.score*x.weight,0)/sum;
+    const middle=samples.reduce((b,x)=>Math.abs(x.score-mean)<Math.abs(b.score-mean)?x:b);
+    return {t:middle.t,score:mean,offset:mean-middle.score,bonus:middle.bonus};
+  }
+
+  function options(g,moves){
+    const p=g.players[g.active],out=[],seen=new Set();
+    const adjacent=has(p,'flameTotem')||has(p,'direWolfAlpha');
+    for(const a of moves){
+      if(a.type==='end'||a.id<0)continue;
+      if(a.type!=='play'){out.push(a);continue;}
+      const c=p.hand.find(c=>c.id===a.id);
+      if(a.target===p.id&&burn.has(c.key))continue;
+      const signature=[c.key,c.delta,c.boost,c.small,c.free,a.target,a.mode].join('/');
+      if(seen.has(signature))continue;
+      seen.add(signature);
+      if(cards[c.key].type==='Unit'&&(adjacent||['flameTotem','direWolfAlpha','defenderOfArgus','sunfuryProtector'].includes(c.key))){
+        for(const position of R.positions(g,a).reverse())out.push({...a,position});
+      }else out.push(a);
+    }
+    return out;
+  }
+
+  function offer(g,moves,expired){
+    const p=g.players[g.active],q=g.players[1-g.active];
+    let best=moves[0],high=-Infinity;
+    for(const a of moves){
+      const v=R.preview(g,a),c=g.offers[0].cards.find(c=>c.id===a.id),d=cards[c.key];
+      if(v.winner===p.id||v.phase==='play'&&!v.offers.length&&!q.traps.length&&lethal(v,R.legal(v),expired))return a;
+      const wait=Math.max(0,d.cost-p.maxMana-1);
+      const score=(d.atk||0)+(d.hp||0)*.62+d.cost*.48+(d.type==='Spell'?2:0)-wait*2.7+
+        (life(p)<=incoming(p,q,false)+4&&d.guard?8:0)+(c.key==='moonfire'&&held(p,'malygos')?10:0);
+      if(score>high){high=score;best=a;}
     }
     return best;
   }
-  return {choose,opening};
+
+  // Keep the most promising turn sequences, including the option to stop
+  // after any prefix. Recalculate after each real action, draw or reveal.
+  function choose(state,{ms=Infinity,nodes=240}={}){
+    if(state.phase!=='play')return null;
+    // Deterministic node limits for replays. In a browser reserve most of
+    // the time for planning even if there are many direct damage permutations.
+    const clock=()=>globalThis.performance?.now()??Date.now();
+    const start=ms===Infinity?0:clock();
+    const expired=()=>ms!==Infinity&&clock()-start>=ms;
+    const stopLethal=()=>ms!==Infinity&&clock()-start>=ms*.4;
+    const g=observe(state),i=g.active,moves=R.legal(g);
+    if(moves.length===1)return moves[0];
+    if(g.offers.length)return offer(g,moves,stopLethal);
+    const win=lethal(g,moves,stopLethal);
+    if(win)return win;
+    const ctx={used:0};
+    const end={type:'end'};
+    let frontier=[{g,offset:0}],best={score:-Infinity,a:end};
+    // Preserve move order when scores differ by floating-point noise.
+    const consider=(score,a)=>{if(score>best.score+1e-7)best={score,a};};
+    const finish=node=>{
+      const result=simulate(node.g,end,ctx);
+      consider(result.score+node.offset,node.first??end);
+    };
+    for(let depth=0;depth<10&&frontier.length;depth++){
+      const branch=[];
+      for(const node of frontier){
+        if(expired()&&best.score!==-Infinity)break;
+        finish(node);
+        if(best.score>=900)return best.a;
+        const t=node.g;
+        for(const a of options(t,depth?R.legal(t):moves)){
+          if(ctx.used>=nodes||expired())break;
+          const {t:v,score,offset,bonus}=simulate(t,a,ctx);
+          const first=node.first??a;
+          const total=score+node.offset;
+          if(v.phase!=='play'||v.offers.length){
+            consider(total,first);
+            if(total>=900)return first;
+            continue;
+          }
+          // Preserve the actual positional score at the next depth, including
+          // only one-off incentives and the adjustment for sampled outcomes.
+          const rank=total+v.players[i].mana*.22;
+          branch.push({g:v,first,offset:node.offset+offset+bonus,rank});
+        }
+      }
+      branch.sort((a,b)=>Math.round(b.rank*1e6)-Math.round(a.rank*1e6));
+      frontier=branch.slice(0,4);
+      if(ctx.used>=nodes||expired()||depth===9){
+        for(const node of frontier){
+          if(expired())consider(node.rank-node.g.players[i].mana*.22,node.first);
+          else finish(node);
+        }
+        break;
+      }
+    }
+    return best.a;
+  }
+  return {choose,opening,observe};
 })();

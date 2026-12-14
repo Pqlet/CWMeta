@@ -669,14 +669,15 @@ const CWRules=(()=>{
     apply(g,a);return true;
   }
   // Unknown draws are placeholders for scoring only, never actual cards in the game.
-  function preview(g,a){
+  function preview(g,a,seed=42,secrets=[]){
     const players=g.players.map(p=>{
       const hidden=()=>({key:'coin',id:-1});
       return {...p,grave:[...p.grave],fallen:[...p.fallen],board:p.board.map(u=>({...u})),gear:p.gear?{...p.gear}:null,
         hand:p.id===g.active?p.hand.map(c=>({...c})):p.hand.map(hidden),
-        deck:p.deck.map(hidden),traps:p.id===g.active?[...p.traps]:[]};
+        deck:p.deck.map(hidden),traps:p.id===g.active?[...p.traps]:[...secrets]};
     });
-    const view={...g,seed:42,players,history:[],events:[],offers:[...g.offers]};apply(view,a);return view;
+    // Only hypothetical Secrets and a synthetic roll stream are used in simulations.
+    const view={...g,seed,players,history:[],events:[],offers:[...g.offers]};apply(view,a);return view;
   }
   const E=poolRules({roll,pick,shuffle,draw,damage,destroy,armor,buff,event,note,result,addToHand,summon,
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger});
