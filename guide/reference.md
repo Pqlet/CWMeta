@@ -8,7 +8,9 @@ CWMeta is a card game for two friends online or a solo player against the comput
 
 ## Hero portraits
 
-Open **Portraits** in the main menu. On small screens, tap the face with the pencil. Choose a class and select a picture. For SilverName in a blue swimming cap, select **Warrior → Swim Cap**. Choose **SilverName** to restore the original painting.
+Open **Portraits** in the main menu. On small screens, tap the face with the pencil. Choose a class and select a picture. Open [Warrior](https://pqlet.github.io/CWMeta/?portraits=warrior) and choose **Swim Cap** or **Watermelon**. Choose **Classic** to restore the original painting.
+
+[Preview](https://pqlet.github.io/CWMeta/?portraits=preview) shows the shaved Warlock and the bandaged portrait. Warlock has no deck in this rotation. The bandaged portrait has no class assigned.
 
 The game remembers one choice per class in this browser when local storage is available. Solo opponents use the same local artwork. In friend matches, each player brings their own portrait. A rematch keeps both choices. Portraits have no effect on the cards or hero powers.
 

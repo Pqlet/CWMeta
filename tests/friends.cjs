@@ -38,7 +38,7 @@ async function run(){
     a=await participant(browser,url);
     await click(a,'pick','cthun');
     await click(a,'portraits');
-    await a.locator('[data-action=set-portrait][data-skin=swim]').click();
+    await a.locator('[data-action=set-portrait][data-skin=watermelon]').click();
     await shot(a,'game-menu');
     await click(a,'friend');
     await see(a,'#friend-link');
@@ -63,7 +63,7 @@ async function run(){
     assert.equal(await b.locator('.rival-identity>span').count(),0);
     const skin=(pg,selector)=>pg.locator(selector+' .portrait').getAttribute('data-portrait');
     assert.equal(await skin(a,'.rival-medal'),'snow');
-    assert.equal(await skin(b,'.rival-medal'),'swim');
+    assert.equal(await skin(b,'.rival-medal'),'watermelon');
     const c=await participant(browser,invite);
     await click(c,'join');await see(c,'dialog .window p:has-text("Two players")');await c.close();
     await click(a,'swap');await click(b,'swap');await click(a,'confirm');
@@ -75,7 +75,7 @@ async function run(){
     const before=await hand(b);
     await b.reload({timeout:55000});await see(b,'.battle');
     assert.deepEqual(await hand(b),before);
-    for(const [pg,me,other] of [[a,'swim','snow'],[b,'snow','swim']]){
+    for(const [pg,me,other] of [[a,'watermelon','snow'],[b,'snow','watermelon']]){
       assert.equal(await skin(pg,'.self .hero'),me);
       assert.equal(await skin(pg,'.enemy .hero'),other);
     }
@@ -115,7 +115,7 @@ async function run(){
     assert.equal(await b.locator('dialog.outcome p').first().textContent(),'You defeated Garrosh Hellscream.');
     await click(a,'rematch');await see(b,'[data-action=rematch]:has-text("Accept")');
     await click(b,'rematch');await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
-    assert.equal(await skin(b,'.rival-medal'),'swim');
+    assert.equal(await skin(b,'.rival-medal'),'watermelon');
     await click(a,'leave');await click(a,'menu');
     await see(b,'dialog.outcome');assert.equal(await b.locator('dialog h2').textContent(),'Victory');
     await click(b,'menu');await Promise.all([see(a,'.lobby-inner'),see(b,'.lobby-inner')]);

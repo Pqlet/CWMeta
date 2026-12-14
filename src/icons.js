@@ -1,6 +1,7 @@
 // Shared path set for the interface, including one sigil for each deck.
 const CWArt = (() => {
   const paths = {
+    eye:'<path d="M1.5 12S5.4 4.8 12 4.8 22.5 12 22.5 12 18.6 19.2 12 19.2 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.3"/>',
     pencil:'<path d="m4 15 11-11 5 5L9 20l-6 1 1-6ZM13 6l5 5M4 15l5 5" stroke-width="2.1"/>',
     friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2c2.6.7 4 2.4 4 5v1"/>',
     copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H4a1 1 0 0 0-1 1v11h2"/>',
@@ -69,9 +70,14 @@ const CWArt = (() => {
     <path fill="url(#gold)" d="m30 0 4 6-4 5-4-5Zm0 53 4 5-4 6-4-6Z"/></svg>`;
   const ornament='<span class="orn" aria-hidden="true"><i></i><b></b><i></i></span>';
   const corners='<i class="edge tl"></i><i class="edge tr"></i><i class="edge bl"></i><i class="edge br"></i>';
+  function paintedPortrait(id){
+    const x={watermelon:0,shaved:50,bandages:100}[id];
+    return `<span class="portrait painted-portrait" data-portrait="${id}" style="--px:${x}%"></span>`;
+  }
   function portrait(k,id='classic') {
     const {heroClass,art:n,portraits}=CWData.decks[k];
     if(!Object.hasOwn(portraits,id))id='classic';
+    if(id==='watermelon')return paintedPortrait(id);
     const original=heroClass==='warrior'&&id==='classic';
     const alternate=id!=='classic'&&id!=='lion';
     const classes=original?'warrior-portrait':alternate?'alternate-portrait':'';
@@ -132,5 +138,5 @@ const CWArt = (() => {
     <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
     <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
   </svg>`;
-  return {icon,crest,ornament,corners,portrait,tile,number,choiceBanner,divineShield};
+  return {icon,crest,ornament,corners,portrait,paintedPortrait,tile,number,choiceBanner,divineShield};
 })();

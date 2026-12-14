@@ -190,3 +190,15 @@ test('legacy clients and invalid or wrong-class portraits get the default artwor
     }
   }
 });
+
+test('only the watermelon belongs to the active Warrior portraits',()=>{
+  assert.equal(Object.keys(data.decks).length,7);
+  assert.equal(data.decks.warlock,undefined);
+  for(const [k,d] of Object.entries(data.decks)){
+    assert.equal(Object.hasOwn(d.portraits,'watermelon'),d.heroClass==='warrior');
+    for(const portrait of ['shaved','bandages']){
+      const {room}=server.enter(null,{...hello(0,k),portrait},now);
+      assert.equal(server.snapshot(room,0).portrait,'classic');
+    }
+  }
+});

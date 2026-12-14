@@ -48,6 +48,7 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .warrior-portrait{background:ASSET(13) center top/124% auto no-repeat}
 .hero-card .warrior-portrait{background-size:100% auto}
 .alternate-portrait{background-image:ASSET(23)}
+.painted-portrait{background:ASSET(24) var(--px) center/300% 100% no-repeat}
 .portrait[data-portrait=swim]{background-size:237% 237%;background-position:6.7% 0}
 .hero-card .portrait[data-portrait=swim],.portrait-art .portrait[data-portrait=swim]{background-size:200% 200%;background-position:0 0}
 .tile{background-size:410.4% 410.4%;background-position:var(--tx) var(--ty);background-repeat:no-repeat}
@@ -79,7 +80,7 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .chosen .portrait{filter:none}
 .chosen:before{box-shadow:0 0 6px #ffbb32,0 0 23px 4px #f7a30c88,0 0 52px 7px #ff8c1352,0 13px 24px #000a}
 @media(hover:hover){
-  .deck:hover .portrait:not(.warrior-portrait,[data-portrait=swim]){transform:scale(1.045)}
+  .deck:hover .portrait:not(.warrior-portrait,.painted-portrait,[data-portrait=swim]){transform:scale(1.045)}
   .deck:not(.chosen):hover:before{box-shadow:0 0 22px var(--ink),0 13px 24px #0009}
   .deck:hover .hero-card{filter:brightness(1.09)}
 }
@@ -216,19 +217,25 @@ nav .portrait-link{position:relative;gap:12px}
 .portrait-slot{position:relative;display:block;width:32px;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px #f4cd7b,0 2px 6px #000}
 .portrait-link>.icon{position:absolute;top:51%;left:21px;width:16px;height:16px;background:#172b3a;padding:2px;border-radius:50%;box-shadow:0 0 0 1px #e9c77f;color:#ffe1a3}
 .portrait-link:hover .portrait-slot{box-shadow:0 0 0 2px #ffe3a2,0 0 12px #ec962f88}
-dialog.portraits{width:min(94vw,750px)}
+dialog.portraits{width:min(94vw,850px)}
 .portraits .window{background:radial-gradient(ellipse at 50% 12%,#224257,#101f2a 63%,#07111d)}
 .portrait-classes,.portrait-options{display:flex;justify-content:center;gap:12px}
 .portrait-classes{margin:21px auto 26px;gap:7px}
 .portrait-classes button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:11px 0;border-radius:6px;border:1px solid #816c48;background:#08121b9c;font-size:15px;font-weight:600;color:#f1dcb7}
 .portrait-classes button[aria-pressed=true]{color:white;border-color:var(--tone);background:linear-gradient(180deg,var(--ink),#101d27 150%)}
 .portrait-option{position:relative;width:calc((100% - 24px)/3);min-width:0;background:#0b1520;border-radius:11px;color:#eddfc5;border:2px solid #9a8157;box-shadow:0 6px 12px #0007}
+.portraits-warrior .portrait-option{width:calc((100% - 36px)/4)}
+.portrait-preview{margin:0;width:min(47%,290px)}
+.portrait-preview[data-class=warlock]{border-color:#b596e9;background:linear-gradient(0deg,#281941,#101527 31%)}
+.portrait-preview[data-class=unassigned]{border-color:#719cb5;background:linear-gradient(0deg,#132d43,#101527 31%)}
+.portrait-preview small{display:block;margin-top:6px;color:#c1d0df;font:500 13px/1.1 'Segoe UI',sans-serif;letter-spacing:.3px}
+.portrait-preview[data-class=warlock] small{color:#d4b8ff}
 .portrait-art{display:block;position:relative;aspect-ratio:1;border-radius:9px 9px 0 0;overflow:hidden}
 .portrait-art .warrior-portrait{background-size:100%}
 .portrait-name{display:block;padding:13px 1px;border-top:1px solid #bb935e85;font:600 clamp(14px,2.4vw,20px)/1.2 var(--serif)}
 .portrait-option[aria-pressed=true]{border-color:#ffe097;background:linear-gradient(0deg,#563118,#161821 30%);color:#fff3d4;box-shadow:0 0 0 1px #ffba37,0 0 18px #ffa72e55}
 .portrait-tick{position:absolute;top:7px;right:7px;display:grid;place-items:center;background:linear-gradient(#fff4bf,#ecb038);width:26px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px #764713,0 2px 8px #0008;color:#301903}
-.portrait-classes button:hover,.portrait-option:hover{border-color:#ffe293;filter:brightness(1.13)}
+.portrait-classes button:hover,button.portrait-option:hover{border-color:#ffe293;filter:brightness(1.13)}
 .portrait-picker p{font-size:14px;color:#cbdbde;margin:23px 0 0}
 @media(max-width:980px){
   .portrait-link .portrait-label{display:none}
@@ -246,9 +253,17 @@ dialog.portraits{width:min(94vw,750px)}
   .portrait-classes button{flex-direction:column;gap:4px;font-size:clamp(11px,3vw,14px);padding:7px 0}
   .portrait-classes .icon{font-size:17px}
   .portrait-option{width:calc((100% - 14px)/3)}
+  .portraits-warrior .portrait-option{width:calc((100% - 21px)/4)}
+  .portrait-options .portrait-preview{width:min(47%,250px)}
   .portrait-name{font-size:clamp(12px,3.55vw,18px);padding:10px 0;letter-spacing:-.3px}
   .portrait-tick{width:19px;font-size:12px;top:5px;right:5px}
   .portrait-picker p{font-size:13px;margin-top:18px}
+}
+@media(max-width:560px){
+  .portraits-warrior{flex-wrap:wrap;max-width:380px;margin:auto}
+  .portraits-warrior .portrait-option{width:calc((100% - 8px)/2)}
+  .portrait-classes button{font-size:clamp(10px,2.95vw,13px)}
+  .portrait-preview small{font-size:12px}
 }
 @media(max-width:410px){
   .portrait-options{flex-wrap:wrap}

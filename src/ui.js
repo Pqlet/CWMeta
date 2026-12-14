@@ -284,13 +284,28 @@
     modal.close();modalKind='';
     if(g?.phase==='play' && g.active===1 && !busy) planBot();
   }
+  // Keep the reserved portraits outside the deck roster and the multiplayer allowlist.
+  const previewPortraits=[
+    {id:'shaved',name:'Shaved',heroClass:'warlock'},
+    {id:'bandages',name:'Bandages',heroClass:null}
+  ];
+  function portraitPreviews(){
+    return previewPortraits.map(({id,name,heroClass})=>{
+      const label=heroClass?heroClass[0].toUpperCase()+heroClass.slice(1):'Unassigned';
+      return `<figure class="portrait-option portrait-preview" data-class="${heroClass||'unassigned'}">
+        <span class="portrait-art">${CWArt.paintedPortrait(id)}</span>
+        <figcaption class="portrait-name">${name}<small>${label}</small></figcaption>
+      </figure>`;
+    }).join('');
+  }
   function choosePortrait(k=decks[picked].heroClass){
+    const preview=k==='preview';
     const d=decks[k];
     const tabs=heroes.map(key=>{
       const hero=decks[key];
       return `<button data-action="portrait-class" data-key="${key}" aria-pressed="${key===k}">${icon(hero.icon)}${hero.tab}</button>`;
-    }).join('');
-    const choices=Object.entries(d.portraits).map(([id,name])=>{
+    }).join('')+`<button data-action="portrait-class" data-key="preview" aria-pressed="${preview}">${icon('eye')}Preview</button>`;
+    const choices=preview?portraitPreviews():Object.entries(d.portraits).map(([id,name])=>{
       const active=preferred[k]===id;
       return `<button class="portrait-option" data-action="set-portrait" data-key="${k}" data-skin="${id}" aria-pressed="${active}">
         <span class="portrait-art">${portrait(k,id)}</span>
@@ -298,11 +313,13 @@
         ${active?`<span class="portrait-tick">${icon('tick')}</span>`:''}
       </button>`;
     }).join('');
+    const note=preview?'Preview only. These portraits have no playable deck yet.':
+      k==='warrior'?'One portrait for all four Warrior decks.':'Choose a portrait for your '+d.tab+'.';
     openPanel('portraits','Hero Portraits',`
       <div class="portrait-picker" style="${setTheme(k)}">
         <div class="portrait-classes" role="group" aria-label="Hero class">${tabs}</div>
-        <div class="portrait-options" role="group" aria-label="${d.tab} portraits">${choices}</div>
-        <p>${k==='warrior'?'One portrait for all four Warrior decks.':'Choose a portrait for your '+d.tab+'.'}</p>
+        <div class="portrait-options portraits-${k}" role="group" aria-label="${preview?'Preview':d.tab} portraits">${choices}</div>
+        <p>${note}</p>
       </div>`,'portraits');
   }
   function selectPortrait(key,id){
@@ -1639,7 +1656,7 @@
   const query=new URLSearchParams(location.search);
   const roomId=CWOnline.invite();
   if(roomId&&CWOnline.stored(roomId))startRoom(roomId);
-  else if(!roomId&&heroes.includes(query.get('portraits')))choosePortrait(query.get('portraits'));
+  else if(!roomId&&[...heroes,'preview'].includes(query.get('portraits')))choosePortrait(query.get('portraits'));
   else if(!roomId&&Object.hasOwn(poolLists,query.get('pool'))){
     const k=query.get('pool');showPool(k);
     const key=gallery.filtered.find(n=>cards[n].id===query.get('card'));

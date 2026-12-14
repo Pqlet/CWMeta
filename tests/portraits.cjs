@@ -41,7 +41,10 @@ async function check(browser,mobile){
       await act('portraits');await shoot('picker');
       const fits=await page.locator('.portrait-option,.portrait-classes button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1));
       assert.ok(fits,'Portrait labels at '+width);
-      assert.equal(await page.locator('.portrait-option').count(),3);
+      assert.equal(await page.locator('.portrait-option').count(),4);
+      assert.equal(await page.locator('[data-skin=watermelon]').count(),1);
+      assert.equal(await page.locator('[data-skin=classic] .portrait-name').textContent(),'Classic');
+      assert.equal(await page.locator('dialog.portraits').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
       await act('close');
     }
     await tap('[data-action=pick][data-key=soggoth]');
@@ -56,6 +59,23 @@ async function check(browser,mobile){
       return img.naturalWidth===img.naturalHeight&&img.naturalWidth>=1024;
     });
     assert.ok(artwork);
+    await act('portraits');
+    await tap('[data-action=portrait-class][data-key=preview]');
+    assert.equal(await page.locator('[data-action=set-portrait]').count(),0);
+    assert.equal(await skin('[data-class=warlock]'),'shaved');
+    assert.equal(await skin('[data-class=unassigned]'),'bandages');
+    await shoot('preview');
+    await tap('[data-action=portrait-class][data-key=warrior]');
+    await pick('watermelon');
+    assert.equal(await skin(card),'watermelon');
+    assert.equal(await skin('.portrait-link'),'watermelon');
+    const strip=await page.locator(card+' .portrait').evaluate(async el=>{
+      const img=new Image();
+      img.src=getComputedStyle(el).backgroundImage.slice(5,-2);
+      await img.decode();
+      return img.naturalWidth===3*img.naturalHeight&&img.naturalHeight>=500;
+    });
+    assert.ok(strip);
     for(const [k,id] of [['shaman','tempest'],['druid','oak'],['hunter','snow']]){
       await act('portraits');
       await tap('[data-action=portrait-class][data-key='+k+']');
@@ -64,19 +84,19 @@ async function check(browser,mobile){
       assert.equal(await skin('[data-deck='+k+']'),id);
     }
     await page.reload({timeout:55000});await act('sound');await shoot('saved');
-    for(const [k,id] of [['warrior','swim'],['shaman','tempest'],['druid','oak'],['hunter','snow']]){
+    for(const [k,id] of [['warrior','watermelon'],['shaman','tempest'],['druid','oak'],['hunter','snow']]){
       assert.equal(await skin('[data-deck='+k+']'),id);
     }
     await act('portraits');
-    assert.equal(await page.locator('.portrait-option[aria-pressed=true]').getAttribute('data-skin'),'swim');
+    assert.equal(await page.locator('.portrait-option[aria-pressed=true]').getAttribute('data-skin'),'watermelon');
     await shoot('chosen');await act('close');
     await tap('[data-action=pick][data-key=cthun]');
     await act('rivals');await tap('[data-action=set-rival][data-key=warrior]');
     await act('start');
-    assert.equal(await skin('.rival-medal'),'swim');
+    assert.equal(await skin('.rival-medal'),'watermelon');
     await act('confirm');
-    assert.equal(await skin('.self .hero'),'swim');
-    assert.equal(await skin('.enemy .hero'),'swim');
+    assert.equal(await skin('.self .hero'),'watermelon');
+    assert.equal(await skin('.enemy .hero'),'watermelon');
     assert.equal(await page.locator('.enemy .who strong').textContent(),'Garrosh Hellscream');
     await shoot('game');
     await act('leave');await act('menu');
@@ -90,6 +110,12 @@ async function check(browser,mobile){
     assert.ok(await page.locator('dialog.portraits[open]').isVisible());
     assert.equal(await page.locator('.portrait-classes button[aria-pressed=true]').getAttribute('data-key'),'warrior');
     await act('close');
+    direct.searchParams.set('portraits','preview');
+    await page.goto(direct.href,{timeout:55000});
+    assert.equal(await skin('[data-class=warlock]'),'shaved');
+    assert.equal(await page.locator('.deck').count(),7);
+    await act('close');
+    assert.equal(await skin(card),'classic');
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));
     await page.goto(url,{timeout:55000});
     await act('portraits');await pick('swim');assert.equal(await skin(card),'swim');
