@@ -4,22 +4,23 @@ const CWRules=(()=>{
   const {cards,decks,pools}=CWData;
   const LIMIT=7;
   const basic=['stone','fire','heal','air'];
-  const has=(p,key)=>p.board.some(u=>u.key===key && u.hp>0);
+  const has=(p,key)=>p.board.some(u=>u.key===key && u.hp>0 && !u.silenced);
   const visible=p=>p.board.filter(u=>!u.hidden);
-  const magic=p=>p.board.reduce((s,u)=>s+(cards[u.key].magic||0),0);
-  const animal=u=>cards[u.key].race==='BEAST';
-  const totem=u=>cards[u.key].race==='TOTEM';
+  const magic=p=>p.board.reduce((s,u)=>s+(u.silenced?0:(cards[u.key].magic||0)+(u.magic||0)),p.otherMagic||0);
+  const animal=u=>E.tribe(u)==='BEAST';
+  const totem=u=>E.tribe(u)==='TOTEM';
   // Keep the aura out of the stored stats. Moving a neighbor or losing
   // a Totem changes the bonus immediately, including on the rival's turn.
   function flametongueBonus(p,u){
     const i=p.board.indexOf(u);
     if(i<0)return 0;
-    const adjacent=v=>v?.key==='flameTotem' && v.hp>0?2:0;
+    const adjacent=v=>v?.key==='flameTotem' && v.hp>0 && !v.silenced?2:0;
     return adjacent(p.board[i-1])+adjacent(p.board[i+1]);
   }
   function attack(p,u){
-    return u.atk+flametongueBonus(p,u)+(u.hp<u.maxHp?cards[u.key].enrage||0:0)+
-      p.board.filter(v=>v!==u && v.hp>0 && v.key==='leokk').length;
+    if(u.key==='lightspawn'&&!u.silenced)return u.hp;
+    return u.atk+flametongueBonus(p,u)+E.auraAttack(p,u)+
+      (u.hp<u.maxHp&&!u.silenced?cards[u.key].enrage||0:0);
   }
   function roll(g,n) {
     g.seed=(Math.imul(g.seed,1664525)+1013904223)>>>0;
@@ -38,7 +39,7 @@ const CWRules=(()=>{
     g.active=g.first=first??roll(g,2);
     for(const [id,k] of [one,two].entries()){
       const deck=shuffle(g,decks[k].list.map(key=>({key,id:g.nextId++})));
-      g.players.push({id,k,heroClass:decks[k].heroClass,deck,hp:30,armor:0,
+      g.players.push({id,k,heroClass:decks[k].heroClass,deck,grave:[],fallen:[],maxHp:30,hp:30,armor:0,
         cthunPower:cards.cthun.atk,cthunDied:false,pendingDraws:0,mana:0,maxMana:0,locked:0,nextLock:0,
         powerUsed:false,powerUses:0,upgraded:false,fatigue:0,spells:0,totems:0,board:[],traps:[],gear:null,heroHits:0,tempAttack:0,
         hand:deck.splice(0,id===g.first?3:4)});
@@ -77,6 +78,11 @@ const CWRules=(()=>{
     const alive=t.hp>0;
     if(amount<=0)return result(g,row,t,'damage');
     if(t.id===g.active && has(t,'violet'))return result(g,row,t,'immune');
+    if(t.id<2){
+      if(has(t,'animatedArmor'))amount=Math.min(1,amount);
+      const guard=t.board.find(u=>u.key==='bolfRamshield'&&u.hp>0&&!u.silenced);
+      if(guard)return damage(g,row,guard,amount);
+    }
     if(t.shield){
       t.shield=false;event(g,'shield',t.id,0);
       return result(g,row,t,'shield');
@@ -89,11 +95,12 @@ const CWRules=(()=>{
     if(alive){
       result(g,row,t,'damage',amount,block);
       // Resolve draws after the whole hit, including lethal damage and retaliation.
-      if(t.key==='acolyte')g.players.find(p=>p.board.includes(t)).pendingDraws++;
+      if(t.key==='acolyte'&&!t.silenced)g.players.find(p=>p.board.includes(t)).pendingDraws++;
+      if(t.key)E.onDamage(g,row,t,amount);
     }
   }
   function destroy(g,row,t){
-    t.hp=0;result(g,row,t,'destroy');
+    if(t && t.hp>0){t.hp=0;result(g,row,t,'destroy');}
   }
   function armor(g,row,p,n){
     p.armor+=n;event(g,'armor',p.id,n);
@@ -105,7 +112,7 @@ const CWRules=(()=>{
   }
   function draw(g,p,n=1){
     for(let i=0;i<n;i++){
-      if(p.deck.length)addToHand(g,p,p.deck.shift());
+      if(p.deck.length)E.drawn(g,p,p.deck.shift());
       else{
         p.fatigue++;
         const row=note(g,p,'Fatigue · '+p.fatigue+' damage');
@@ -118,19 +125,47 @@ const CWRules=(()=>{
     // Only the active side resets. Justicar refreshes availability but keeps the count.
     g.turn++;p.powerUsed=false;p.powerUses=0;p.heroHits=0;p.maxMana=Math.min(10,p.maxMana+1);
     p.locked=Math.min(p.maxMana,p.nextLock);p.nextLock=0;p.mana=p.maxMana-p.locked;
-    p.board.forEach(u=>{u.ready=u.key!=='firelord';u.fresh=false;});
-    draw(g,p);finish(g);
+    p.board.forEach(u=>{u.ready=u.key!=='firelord'||!!u.silenced;u.fresh=false;u.hits=0;});
+    E.start(g,p,g.players[1-p.id]);finish(g);
+    if(g.phase==='play'){draw(g,p);finish(g);}
   }
   function summon(g,p,key,position=p.board.length,small=false){
     if(p.board.length>=LIMIT)return null;
     const c=cards[key],bonus=key==='cthun'?p.cthunPower-c.atk:0;
     const hp=small?1:c.hp+bonus;
-    const u={key,id:g.nextId++,atk:small?1:c.atk+bonus,hp,maxHp:hp,guard:!!c.guard,
-      shield:!!c.shield,hidden:key==='panther',ready:!!c.swift,fresh:true};
+    const u={key,id:g.nextId++,atk:small?1:c.atk+bonus,hp,maxHp:hp,guard:!!c.guard||key==='cthun'&&!!p.cthunTaunt,
+      shield:!!c.shield,hidden:key==='panther'||!!c.hidden,ready:!!c.swift,fresh:true};
     p.board.splice(position,0,u);
     if(totem(u))p.totems++;
     event(g,'enter',u.id,1);
+    E.onSummon(g,p,u);
     return u;
+  }
+  function trigger(g,p,u,right=p.board.slice(p.board.indexOf(u)+1)){
+    if(u.silenced&&!u.trees)return;
+    const q=g.players[1-p.id];
+    const death=(!u.silenced&&cards[u.key].deathrattle||u.trees)&&note(g,p,cards[u.key].name+' · Deathrattle',u.key);
+    const leave=(key,n)=>{
+      const next=right.find(v=>p.board.includes(v));
+      const start=next?p.board.indexOf(next):p.board.length;
+      for(let i=0;i<n;i++)summon(g,p,key,start+i);
+    };
+    if(!u.silenced)switch(u.key){
+      case 'thalnos':draw(g,p);break;
+      case 'lion':leave('hyena',2);break;
+      case 'infested':leave('spider',2);break;
+      case 'grandmother':leave('wolf',1);break;
+      case 'sylvanas':{
+        const options=q.board.filter(v=>v.hp>0);
+        if(!options.length || p.board.length===LIMIT)break;
+        const taken=pick(g,options);q.board.splice(q.board.indexOf(taken),1);
+        taken.ready=false;taken.fresh=true;p.board.push(taken);
+        result(g,death,taken,'stolen');
+        break;
+      }
+      default:if(death)E.death(g,p,u,death,leave);
+    }
+    if(u.trees)leave('treant',u.trees);
   }
   function finish(g){
     for(const p of g.players)if(p.pendingDraws){
@@ -148,31 +183,15 @@ const CWRules=(()=>{
       });
       p.board=p.board.filter(u=>u.hp>0);
     }
-    for(const [p,u,right] of lost){
-      const q=g.players[1-p.id];
+    for(const [p,u] of lost){
       event(g,'exit',u.id,1);
-      const death=cards[u.key].deathrattle && note(g,p,cards[u.key].name+' · Deathrattle',u.key);
-      const leave=(key,n)=>{
-        const next=right.find(v=>p.board.includes(v));
-        const start=next?p.board.indexOf(next):p.board.length;
-        for(let i=0;i<n;i++)summon(g,p,key,start+i);
-      };
-      switch(u.key){
-        case 'cthun':p.cthunDied=true;break;
-        case 'thalnos':draw(g,p);break;
-        case 'lion':leave('hyena',2);break;
-        case 'infested':leave('spider',2);break;
-        case 'grandmother':leave('wolf',1);break;
-        case 'sylvanas':{
-          if(!q.board.length || p.board.length===LIMIT)break;
-          const [taken]=q.board.splice(roll(g,q.board.length),1);
-          taken.ready=false;taken.fresh=true;
-          p.board.push(taken);
-          result(g,death,taken,'stolen');
-          break;
-        }
-      }
+      if(u.key==='cthun')p.cthunDied=true;
+      E.fallen(g,p,u);
     }
+    for(const [p,u,right] of lost)trigger(g,p,u,right);
+    E.sync(g);
+    // Area Deathrattles can start another simultaneous wave.
+    if(g.players.some(p=>p.pendingDraws||p.board.some(u=>u.hp<=0)))return finish(g);
     const [a,b]=g.players;
     if(a.hp<=0 || b.hp<=0){
       g.winner=a.hp<=0 && b.hp<=0?-1:a.hp<=0?1:0;g.phase='over';
@@ -182,30 +201,32 @@ const CWRules=(()=>{
     const key=typeof card==='string'?card:card.key;
     if(cards[key].type==='Trap' && has(p,'huntress'))return 0;
     const cut=key==='below'?p.totems:key==='arcaneGiant'?p.spells:0;
-    return Math.max(0,cards[key].cost+(card.delta||0)-cut);
+    return E.price(p,cards[key],card,cards[key].cost+(card.delta||0)-cut);
   }
   function power(p){
-    return p.upgraded?{name:'Tank Up!',text:'Gain 4 armor.'}:{name:decks[p.k].power,text:decks[p.k].ability};
+    return E.powerInfo(p);
   }
-  function targets(d,p,q){
-    const tag=d.target;
-    const valid=u=>d.type!=='Spell'||!cards[u.key].spellproof;
+  function targets(d,p,q,mode){
+    const tag=E.allowed(d,p,q,mode);
+    const valid=u=>!['Spell','Power'].includes(d.type)||u.silenced||!cards[u.key].spellproof;
     const enemy=visible(q).filter(valid);
     if(tag==='minion')return [...enemy,...p.board.filter(valid)];
     if(tag==='character')return [q,...enemy,...p.board.filter(valid),p];
     if(tag==='enemy')return [q,...enemy];
     if(tag==='hurt')return enemy.filter(u=>u.hp<u.maxHp);
     if(tag==='beast')return p.board.filter(animal);
-    return [];
+    return E.specializedTargets(tag,p,q,enemy);
   }
   function blocked(p,q,card){
     const key=typeof card==='string'?card:card.key;
     const d=cards[key];
-    if(cost(p,card)>p.mana)return 'You need more mana.';
+    if(p.bloodSpell && d.type==='Spell'){
+      if(cost(p,card)>=p.hp)return 'You need more health.';
+    }else if(cost(p,card)>p.mana)return 'You need more mana.';
     if((d.type==='Unit'||d.requiresSpace) && p.board.length>=LIMIT)return 'Your row is full. You can have seven minions.';
     if(d.type==='Trap' && p.traps.includes(key))return 'That Secret is already active.';
     if(key==='brawl' && p.board.length+q.board.length<2)return 'Brawl needs at least two minions.';
-    if(d.target && !d.optional && !targets(d,p,q).length){
+    if(d.target && key!=='starfall' && !d.optional && !targets(d,p,q).length){
       if(d.target==='hurt')return 'Damage a targetable enemy minion first.';
       return d.target==='minion'?'You need a targetable minion.':'You need a targetable enemy minion.';
     }
@@ -215,6 +236,7 @@ const CWRules=(()=>{
     return gearAttack(p)+p.tempAttack;
   }
   function heroBlocked(p,q){
+    if(p.frozen)return 'Your hero is frozen.';
     if(!heroAttack(p))return 'Equip a weapon or gain attack first.';
     if(p.gear?.key==='bane')return visible(q).length?'':'Fool’s Bane needs an enemy minion.';
     if(p.heroHits)return 'Your hero already attacked this turn.';
@@ -224,6 +246,7 @@ const CWRules=(()=>{
     const enemies=visible(q),guards=enemies.filter(u=>u.guard);
     return guards.length?guards:[q,...enemies];
   }
+  const turnLimit=g=>g.phase==='play' && g.players.some(p=>has(p,'nozdormu'))?15:0;
   function legal(g){
     if(g.phase!=='play')return [];
     const p=g.players[g.active],q=g.players[1-g.active],moves=[];
@@ -237,19 +260,24 @@ const CWRules=(()=>{
       const d=cards[c.key],play={type:'play',id:c.id};
       if(d.choices && !has(p,'fandral')){
         for(const mode of Object.keys(d.choices)){
-          if(mode==='saplings' && p.board.length===LIMIT)continue;
-          aim({...play,mode},mode==='saplings'?[]:targets(d,p,q));
+          if(['saplings','panther','wisps'].includes(mode)&&p.board.length>=LIMIT)continue;
+          const choices=mode==='saplings'?[]:targets(d,p,q,mode);
+          if(!choices.length&&d.target&&!d.optional&&E.allowed(d,p,q,mode)!=='none'&&mode!=='saplings')continue;
+          aim({...play,mode},choices);
         }
       }else aim(play,targets(d,p,q));
     }
-    const available=p.heroClass!=='shaman'||(p.board.length<LIMIT&&basic.some(k=>!has(p,k)));
-    if(!p.powerUsed&&p.mana>=2&&available)moves.push({type:'power'});
+    const available=E.powerKind(p)!=='shaman'||p.upgraded||basic.some(k=>!has(p,k));
+    if(E.powerReady(p)&&available)aim({type:'power'},targets({...power(p),type:'Power'},p,q));
     const defenders=attackTargets(q);
     if(!heroBlocked(p,q)){
       for(const t of defenders)if(t!==q || p.gear?.key!=='bane')
         moves.push({type:'hit',id:p.id,target:t.id});
     }
-    for(const u of p.board)if(u.ready && attack(p,u)>0)aim({type:'hit',id:u.id},defenders);
+    for(const u of p.board)if(E.canSwing(p,u)&&attack(p,u)>0){
+      const options=u.key==='icehowl'&&!u.silenced?defenders.filter(v=>v!==q):defenders;
+      if(options.length)aim({type:'hit',id:u.id},options);
+    }
     moves.push({type:'end'});return moves;
   }
   function reveal(g,p,key){
@@ -265,7 +293,7 @@ const CWRules=(()=>{
   }
   function lock(p,n){
     p.nextLock+=n;
-    for(const u of p.board)if(u.key==='trogg')u.atk+=n;
+    for(const u of p.board)if(u.key==='trogg'&&!u.silenced)u.atk+=n;
   }
   function grow(p,n,ready=false){
     const gain=Math.min(10-p.maxMana,n);
@@ -291,9 +319,9 @@ const CWRules=(()=>{
     const position=roll(g,p.deck.length+1);
     p.deck.splice(position,0,{key,id:g.nextId++});
   }
-  function empower(p,row){
-    p.cthunPower+=2;
-    buff(p.board.filter(u=>u.key==='cthun'),2,2);
+  function empower(p,row,n=2){
+    p.cthunPower+=n;
+    buff(p.board.filter(u=>u.key==='cthun'&&!u.silenced),n,n);
     row.cthunPower=p.cthunPower;
   }
   // Resolve each point individually so a shield stops one and a dead minion
@@ -313,7 +341,7 @@ const CWRules=(()=>{
   }
   function resolve(g,p,q,key,t,body,mode,row){
     const all=[...p.board,...q.board],bonus=cards[key].type==='Spell'?magic(p):0;
-    const hit=(v,n)=>damage(g,row,v,n+bonus);
+    const hit=(v,n)=>damage(g,row,v,(n+bonus)*2**E.count(p,'prophetVelen'));
     // Minions summon beside themselves. Spells and powers add to the right.
     const start=body?p.board.indexOf(body)+1:p.board.length;
     const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,start+i);};
@@ -376,12 +404,15 @@ const CWRules=(()=>{
       case 'revenge':all.forEach(u=>hit(u,p.hp<=12?3:1));break;
       case 'oracle':draw(g,p,2);draw(g,q,2);break;
       case 'ironforge':armor(g,row,p,4);openPortal();break;
+      case 'silvermoonPortal':buff([t],2,2);result(g,row,t,'buff',2);openPortal();break;
+      case 'firelandsPortal':hit(t,5);openPortal();break;
+      case 'moongladePortal':E.heal(g,row,p,t,6*2**E.count(p,'prophetVelen'));openPortal();break;
       case 'justicar':
-        if(p.heroClass==='warrior' && (!p.upgraded || p.powerUsed)){
-          if(p.powerUsed)row.msg+=' · Tank Up! refreshed';
+        if(E.canUpgrade(p) && (!p.upgraded || p.powerUsed)){
           p.upgraded=true;
-          p.powerUsed=false;
-          event(g,'upgrade',p.id,4);
+          if(p.powerUsed)row.msg+=' · '+power(p).name+' refreshed';
+          p.powerUsed=false;p.powerChain=0;
+          event(g,'upgrade',p.id,E.powerKind(p)==='warrior'?4:1);
         }
         break;
       case 'bolt':hit(t,3);lock(p,1);break;
@@ -389,7 +420,7 @@ const CWRules=(()=>{
       case 'wolves':spawn('wolfToken',2);lock(p,2);break;
       case 'storm':q.board.forEach(v=>hit(v,2+roll(g,2)));lock(p,2);break;
       case 'maelstrom':q.board.forEach(v=>hit(v,1));openPortal();break;
-      case 'hex':Object.assign(t,{key:'frog',atk:0,hp:1,maxHp:1,guard:true,shield:false,hidden:false,ready:false});break;
+      case 'hex':E.transform(g,t,'frog');break;
       case 'azure':draw(g,p);break;
       case 'moonfire':hit(t,1);break;
       case 'roots':
@@ -437,17 +468,19 @@ const CWRules=(()=>{
       case 'companion':spawn(pick(g,['misha','huffer','leokk']));break;
       case 'houndmaster':if(t){buff([t],2,2);t.guard=true;}break;
       case 'quick':hit(t,3);if(!p.hand.length)draw(g,p);break;
+      default:E.cast(g,p,q,key,t,body,mode,row,both);
     }
   }
   function gearAttack(p){
-    return p.gear?p.gear.atk+(p.gear.key==='claws'&&magic(p)>0?2:0):0;
+    const smiths=p.board.filter(v=>v.key==='spitefulSmith'&&!v.silenced&&v.hp<v.maxHp).length;
+    return p.gear?p.gear.atk+(p.gear.key==='claws'&&magic(p)>0?2:0)+smiths*2:0;
   }
   function endTurn(g,p,q){
     // Ending the turn never forces an attack or spends durability.
     p.tempAttack=0;
     for(const u of [...p.board]){
       if(g.phase!=='play')return;
-      if(!p.board.includes(u))continue;
+      if(!p.board.includes(u)||u.silenced)continue;
       switch(u.key){
         case 'emperor':p.hand.forEach(c=>{if(cost(p,c)>0)c.delta=(c.delta||0)-1;});break;
         case 'tide':draw(g,p);break;
@@ -455,7 +488,7 @@ const CWRules=(()=>{
           const hurt=p.board.filter(v=>v.hp<v.maxHp);
           if(!hurt.length)break;
           const row=note(g,p,cards[u.key].name+' · End of turn',u.key);
-          for(const v of hurt){v.hp++;result(g,row,v,'heal',1);}
+          for(const v of hurt)E.heal(g,row,p,v,1);
           break;
         }
         case 'geddon':{
@@ -468,9 +501,11 @@ const CWRules=(()=>{
           damage(g,row,pick(g,[q,...q.board]),8);
           break;
         }
+        default:E.end(g,p,q,u);
       }
       finish(g);
     }
+    E.expire(g,p,q);
     if(g.phase==='play'){g.active=1-g.active;start(g);}
   }
   function strike(g,p,q,a,t){
@@ -478,8 +513,11 @@ const CWRules=(()=>{
     const attacker=hero?p:p.board.find(v=>v.id===a.id);
     const key=hero?p.gear?.key:attacker.key;
     const source=hero?'Hero'+(key?' ('+cards[key].name+')':''):cards[key].name;
+    if(!hero&&cards[attacker.key].key==='mogorsChampion'&&!attacker.silenced&&roll(g,2)){
+      const others=[q,...visible(q)].filter(v=>v!==t);if(others.length)t=pick(g,others);
+    }
     const target=t===q?decks[q.k].name:cards[t.key].name;
-    if(!hero){attacker.ready=false;attacker.hidden=false;}
+    if(!hero){attacker.ready=false;attacker.hidden=false;attacker.hits=(attacker.hits||0)+1;}
     // Secrets respond in play order. A hero is never a Freezing Trap target.
     for(const trap of [...q.traps]){
       if(trap==='freezing' && !hero){
@@ -496,8 +534,14 @@ const CWRules=(()=>{
     const row=note(g,p,source+' attacked '+target,key);
     row.attackerId=attacker.id;row.source=source;
     const counter=t===q?0:attack(q,t);
-    damage(g,row,t,hero?heroAttack(p):attack(p,attacker));
+    const n=hero?heroAttack(p):attack(p,attacker),shield=t.shield,returnShield=attacker.shield;
+    damage(g,row,t,n);
     if(counter || !hero)damage(g,row,attacker,counter);
+    E.onCombat(g,row,attacker,t,n,shield);E.onCombat(g,row,t,attacker,counter,returnShield);
+    if(!hero){
+      E.attackExtras(g,p,q,row,attacker,t,n);
+      attacker.ready=attacker.hits<E.swings(attacker);
+    }
     if(hero){
       p.heroHits++;
       if(!p.gear)return;
@@ -507,40 +551,63 @@ const CWRules=(()=>{
     }
   }
   function play(g,p,q,a,t){
-    const [instance]=p.hand.splice(p.hand.findIndex(c=>c.id===a.id),1);
+    const index=p.hand.findIndex(c=>c.id===a.id),instance=p.hand[index],price=cost(p,instance);
+    p.hand.splice(index,1);
     const {key}=instance,d=cards[key];
-    p.mana-=cost(p,instance);
-    const spell=d.type==='Spell'||d.type==='Trap';
+    const spell=d.type==='Spell'||d.type==='Trap',blood=p.bloodSpell&&d.type==='Spell';
+    if(!blood)p.mana-=price;
     const msg=t?' → '+(t===q||t===p?decks[t.k].name:cards[t.key].name):'';
+    // Only minions already present when play began can react to this card.
+    const listeners=p.board.slice();
+    let body=null,row;
     if(d.type==='Trap'){
       p.traps.push(key);
-      note(g,p,'Played a Secret.',null,true);
+      row=note(g,p,'Played a Secret.',null,true);
       buff([...p.board,...q.board].filter(u=>u.key==='keeper'),1,1);
     }else{
       const times=d.battlecry && has(p,'brann')?2:1;
       const count=p.board.length+q.board.length;
       const effect=key==='ghoul'?(count?': 1 damage to '+count+' other minion'+(count===1?'':'s'):': No other minions'):'';
       const action=d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
-      const row=note(g,p,d.name+action+msg,key);
+      row=note(g,p,d.name+action+msg,key);
+      if(blood){p.bloodSpell=false;damage(g,row,p,price);}
       if(d.type==='Weapon'){
-        p.gear={key,uses:d.hp,atk:d.atk};
+        E.weapon(p,key);
       }else{
-        const body=d.type==='Unit'?summon(g,p,key,a.position):null;
+        if(d.race==='DRAGON')p.dragonDiscount=0;
+        body=d.type==='Unit'?summon(g,p,key,a.position,instance.small):null;
+        if(body && instance.boost)buff([body],instance.boost,instance.boost);
+        if(spell){
+          row.branch=a.mode;
+          E.spellHooks(g,p,q,key,t,row,price,false,listeners);
+        }
         const cry=d.battlecry?{type:'battlecry',id:body.id,key,n:times,count,position:p.board.indexOf(body)}:null;
         if(cry)g.events.push(cry);
-        for(let i=0;i<times;i++)resolve(g,p,q,key,t,body,a.mode,row);
+        for(let i=0;i<times;i++){
+          if(i&&t?.key&&![...p.board,...q.board].includes(t))break;
+          resolve(g,p,q,key,t,body,a.mode,row);
+        }
+        if(d.overload)lock(p,d.overload);
+        if(spell){
+          if(listeners.some(u=>u.key==='hallazealTheAscended' && !u.silenced && p.board.includes(u))){
+            const dealt=row.results.reduce((n,r)=>n+(r.type==='damage'?r.amount:0),0);
+            E.heal(g,row,p,p,dealt);
+          }
+          E.spellHooks(g,p,q,key,t,row,price,true,listeners);
+        }
         if(cry)cry.results=row.results;
         if(row.cthunPower)row.msg+=' · C’Thun '+row.cthunPower+'/'+row.cthunPower;
         finish(g);
-        if(g.phase==='play' && body && body.hp>0){
+        if(g.phase==='play' && body && body.hp>0 && p.board.includes(body)){
           const trap=reveal(g,q,'snipe');
           if(trap)damage(g,trap,body,4);
         }
       }
     }
+    E.played(g,p,q,d,listeners,row);
     if(spell&&g.phase==='play'){
       p.spells++;
-      draw(g,p,p.board.filter(u=>u.key==='auctioneer'&&u.hp>0).length);
+      draw(g,p,listeners.filter(u=>u.key==='auctioneer'&&u.hp>0&&!u.silenced&&p.board.includes(u)).length);
       if(q.board.length<LIMIT && reveal(g,q,'cat'))summon(g,q,'panther');
     }
   }
@@ -550,22 +617,37 @@ const CWRules=(()=>{
     g.events=[];
     if(a.type==='take'){
       const offer=g.offers.shift();
-      addToHand(g,p,offer.cards.find(c=>c.id===a.id));
+      const selected=offer.cards.find(c=>c.id===a.id);
+      if(offer.key==='hpShaman'){
+        const row=note(g,p,power(p).name+' → '+cards[selected.key].name,selected.key);
+        summon(g,p,selected.key);
+        E.inspire(g,p,q,row);
+      }else if(selected.power)E.newPower(p,selected.power);
+      else {
+        addToHand(g,p,selected);
+        if(offer.key==='ivoryKnight')E.heal(g,note(g,p,'Ivory Knight',offer.key),p,p,cards[selected.key].cost);
+      }
+      finish(g);
       return;
     }
     if(a.type==='end')return endTurn(g,p,q);
     if(a.type==='power'){
-      p.mana-=2;p.powerUsed=true;p.powerUses++;
+      p.mana-=E.powerCost(p);p.powerUsed=true;p.powerUses++;
       const row=note(g,p,power(p).name);
-      switch(p.heroClass){
+      switch(E.powerKind(p)){
         case 'warrior':armor(g,row,p,p.upgraded?4:2);break;
         case 'shaman':
+          if(p.upgraded){
+            offer(g,'hpShaman',basic.map(key=>({key,id:g.nextId++})));
+            return;
+          }
           summon(g,p,pick(g,basic.filter(k=>!has(p,k))));
-          buff(p.board.filter(totem),2*p.board.filter(u=>u.key==='valiant').length,0);
           break;
-        case 'druid':p.tempAttack++;armor(g,row,p,1);break;
-        case 'hunter':damage(g,row,q,2);break;
+        case 'druid':p.tempAttack+=p.upgraded?2:1;armor(g,row,p,p.upgraded?2:1);break;
+        case 'hunter':damage(g,row,q,((p.upgraded?3:2)+E.count(p,'fallenHero'))*2**E.count(p,'prophetVelen'));break;
+        default:E.usePower(g,p,q,t,row);
       }
+      E.inspire(g,p,q,row);
     }else if(a.type==='hit')strike(g,p,q,a,t);
     else play(g,p,q,a,t);
     finish(g);
@@ -587,11 +669,13 @@ const CWRules=(()=>{
   function preview(g,a){
     const players=g.players.map(p=>{
       const hidden=()=>({key:'coin',id:-1});
-      return {...p,board:p.board.map(u=>({...u})),gear:p.gear?{...p.gear}:null,
+      return {...p,grave:[...p.grave],fallen:[...p.fallen],board:p.board.map(u=>({...u})),gear:p.gear?{...p.gear}:null,
         hand:p.id===g.active?p.hand.map(c=>({...c})):p.hand.map(hidden),
         deck:p.deck.map(hidden),traps:p.id===g.active?[...p.traps]:[]};
     });
     const view={...g,seed:42,players,history:[],events:[],offers:[...g.offers]};apply(view,a);return view;
   }
-  return {create,exchange,legal,act,cost,power,magic,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
+  const E=poolRules({roll,pick,shuffle,draw,damage,destroy,armor,buff,event,note,result,addToHand,summon,
+    has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger});
+  return {create,exchange,legal,act,turnLimit,cost,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
 })();

@@ -158,7 +158,7 @@ test('Justicar returned by Freezing Trap resets the power even with zero mana le
 });
 
 test('Portal rolls both 1/1s, skips Battlecry, preserves Charge and appends on the right',()=>{
-  for(const [seed,key] of [[2,'archer'],[3,'boar']]){
+  for(const [seed,key] of [[0,'archer'],[23,'boar']]){
     const {p,q,play}=setup('shaman','hunter',seed);
     play('trogg');play('maelstrom');
     const u=p.board[1];
@@ -169,7 +169,7 @@ test('Portal rolls both 1/1s, skips Battlecry, preserves Charge and appends on t
 });
 
 test('Golden Monkey can actually roll King Mukla. His two Bananas are playable',()=>{
-  const {g,p,q,play,give,act,end}=setup('soggoth','hunter',3);
+  const {g,p,q,play,give,act,end}=setup('soggoth','hunter',354);
   give('bash');play('monkey');
   assert.equal(p.hand[0].key,'mukla');
   act({type:'play',id:p.hand[0].id});

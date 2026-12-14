@@ -35,7 +35,7 @@ const CWData = (() => {
       deck:cls.toLowerCase(),reference,text:reference};
     byName.set(name,key);
   }
-  for(const [key] of generated2016)cards[key].generatedOnly=true;
+  for(const row of generated2016)Object.assign(cards[row[0]],{generatedOnly:true},row[13]);
   for(const [k,d] of Object.entries(decks)){
     const source=deckHistory[k];
     d.power=source.power.split(' → ')[0];
@@ -117,7 +117,7 @@ const CWData = (() => {
     reaper:'Equip your hero. Drag the portrait to attack.',
     axe:'Equip your hero. Drag the portrait to attack.',
     flameTotem:'Give each adjacent ally +2 attack.',
-    justicar:'Battlecry: Your power grants 4 armor. Refresh it on every play.',
+    justicar:'Battlecry: Upgrade your basic power. Refresh it on every play.',
     slam:'Deal damage equal to your armor to any minion.',
     hex:'Transform any minion into a 0/1 Frog with Taunt.',
     idol:'Choose One: Discover a Druid spell or a Druid or neutral minion.',
@@ -149,11 +149,13 @@ const CWData = (() => {
     'Choose One':'Pick one option as you play the card. With Fandral you get both.',
     'Discover':'Pick a card from three offered choices and add it to your hand.'
   };
-  // Use only implemented collectables for random effects. Tokens never roll directly.
+  registerPoolCards(cards,assign,glossary);
+  // One entry per collectible ID, independent of how often the decks run it.
   const collectible=Object.values(cards).filter(c=>!c.token);
   const minions=collectible.filter(c=>c.type==='Unit');
   const pools={
-    portals:Object.fromEntries([1,4].map(n=>[n,minions.filter(c=>c.cost===n)])),
+    portals:Object.fromEntries([1,2,4,5,6].map(n=>[n,minions.filter(c=>c.cost===n)])),
+    minions,collectible,
     legendary:minions.filter(c=>c.rarity==='Legendary'),
     idol:{
       minion:minions.filter(c=>c.deck==='neutral'||c.deck==='druid'),
