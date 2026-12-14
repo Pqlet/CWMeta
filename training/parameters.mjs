@@ -36,7 +36,20 @@ export function checkpoints(history){
   }))]));
   return {average,final:history[19].weights,early:history[7].weights};
 }
+// The saved six-deck run predates these lists. Keep their starting profiles on export.
+const expansion={
+  freeze: {"face":0.93,"control":1.08,"life":0.88,"hand":2.95,"finish":1.05,"develop":0.82,"gear":0.8,"vsArmor":0.86},
+  tempo: {"face":0.99,"control":1.02,"life":0.52,"hand":1.94,"finish":0.92,"develop":1.22,"gear":0.9,"vsArmor":1.05},
+  rogue: {"face":0.85,"control":1.07,"life":0.59,"hand":2.72,"finish":0.92,"develop":1.1,"gear":1.14,"vsArmor":1.04},
+  warlock: {"face":0.98,"control":0.97,"life":0.45,"hand":1.95,"finish":0.76,"develop":1.38,"gear":0.88,"vsArmor":1.1},
+  nzoth: {"face":0.61,"control":1.22,"life":0.87,"hand":2.3,"finish":0.57,"develop":1.1,"gear":1.09,"vsArmor":0.77},
+  paladin: {"face":0.65,"control":1.19,"life":0.88,"hand":2.38,"finish":0.93,"develop":1.01,"gear":1.08,"vsArmor":0.92},
+  dragon: {"face":1.12,"control":1.01,"life":0.55,"hand":1.9,"finish":0.92,"develop":1.2,"gear":1.24,"vsArmor":1.1},
+  token: {"face":0.96,"control":1.06,"life":0.55,"hand":2.22,"finish":0.93,"develop":1.36,"gear":0.96,"vsArmor":1.08},
+  face: {"face":1.61,"control":0.76,"life":0.38,"hand":1.65,"finish":1.2,"develop":1.08,"gear":1.3,"vsArmor":1.16}
+};
 export function render(weights){
-  return '// Generated locally by the self-play pipeline. Only these coefficients ship with the game.\nconst CWStrategy = {\n'+
-    keys.map(key=>'  '+key+': '+JSON.stringify(weights[key])).join(',\n')+'\n};\n';
+  const all={...expansion,...weights};
+  return '// Six self-play checkpoints followed by nine hand-tuned October profiles.\nconst CWStrategy = {\n'+
+    [...keys,...Object.keys(expansion)].map(key=>'  '+key+': '+JSON.stringify(all[key])).join(',\n')+'\n};\n';
 }

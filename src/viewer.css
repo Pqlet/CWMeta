@@ -26,8 +26,18 @@
 .gallery-card{display:block;width:100%;container-type:inline-size}
 .gallery-card:hover,.gallery-card:focus-visible{transform:translateY(-3px);filter:brightness(1.09)}
 .gallery-card .card-face{box-shadow:0 0 0 2px #241706,0 6px 13px #000b,inset 0 0 0 1.4cqw #372519,inset 0 0 7cqw #401f09}
-.legendary .card-image:after{content:'';position:absolute;top:4%;left:50%;width:7cqw;height:7cqw;transform:translateX(-50%) rotate(45deg);background:linear-gradient(130deg,#fff69a,#ffac27,#ff6d22);border:1.2cqw solid #fff2aa;box-shadow:0 1px 5px 2px #652501}
-.gallery-card .legendary{box-shadow:0 0 0 2px #db9f43,0 0 18px #ee9e395e,inset 0 0 0 1.4cqw #372519,inset 0 0 5cqw #401f09}
+.card-face.legendary{
+  background:linear-gradient(112deg,#ceb788,#ffefc2 35%,#e1c68e 85%,#bca16b) padding-box,
+    conic-gradient(from 25deg,#ffcb4b,#fff1ad 3%,#fa7f0e 9%,#b23105 16%,#ffb124 24%,#ff6814 31%,#fff5b4 35%,#bf3909 45%,#ff9013 52%,#fff3aa 58%,#e24803 65%,#ff9b0a 74%,#af2805 80%,#ffc842 90%,#ff7b05 97%,#ffcb4b) border-box;
+  outline:1px solid #ffb643;
+}
+/* The inner rim stays visible while the outer glow signals a playable card. */
+.card-face.legendary:before{
+  content:'';position:absolute;inset:0;border-radius:6cqw;pointer-events:none;
+  box-shadow:inset 0 0 0 1.15cqw #732305,inset 0 0 0 2cqw #ffdb74,inset 0 0 0 3cqw #f57912,inset 0 0 8cqw #e26200;
+}
+.card-face.legendary strong{border-color:#ffb337}
+.gallery-card .legendary{box-shadow:0 0 0 2px #6c2606,0 0 16px #fc7a178c,inset 0 0 7cqw #401f09}
 .card-face strong{font-size:8.9cqw;padding:0 2cqw;letter-spacing:-.24cqw}
 .card-face strong.long-title{white-space:normal;line-height:.98;font-size:7.8cqw;top:41.5%;height:15%;text-wrap:balance}
 .card-face .effect.dense{font-size:7.55cqw;line-height:1.11}
@@ -82,6 +92,8 @@
 .atlas16{background-image:ASSET(19)}
 .atlas17{background-image:ASSET(20)}
 .atlas18{background-image:ASSET(21)}
+.atlas20{background-image:ASSET(26);background-size:410.4% 410.4%}
+.atlas21{background-image:ASSET(27);background-size:615.6% 615.6%}
 .atlas19{background-image:ASSET(22);background-size:513% 513%}
 .pool-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:940px;margin:17px auto 13px}
 .pool-tabs button{display:flex;align-items:center;gap:11px;padding:7px 12px;border:1px solid #816441;border-radius:7px;background:#0b1924;color:#eedbbb;font-size:15px;font-weight:600;min-width:0}
@@ -166,12 +178,13 @@
 .linked-card .tile-wrap{width:38px;aspect-ratio:1;border-radius:6px;box-shadow:0 0 0 1px #ddb573}
 .linked-card .icon{margin-left:auto;color:#f3d09a}
 .linked-card:hover{background:#1b3341}
-.archive-tabs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-block:12px}
+.archive-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-block:12px}
+@media(max-width:670px){.archive-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .volley .cry-label{border-color:#e5b3ff;background:linear-gradient(110deg,#5b3275,#181329 80%);box-shadow:0 0 17px #e586e36e}
 .volley .cry-source .unit-frame{box-shadow:0 0 0 2px #dc99ff,0 0 18px 5px #be5cedaa}
 .volley .pulse-damage:not(.pulse-shield):before{background:radial-gradient(#65247c 45%,#dc73f3)}
-.archive-tabs>div{display:flex;gap:7px}
-.archive-tabs button{min-width:0}
+.archive-tabs button{min-width:0;font-size:clamp(12px,1.65vw,15px)}
+@media(max-width:760px){.archive-tabs button .icon{display:none}}
 .ritual{position:absolute;display:flex;align-items:center;gap:5px;right:80%;top:0;white-space:nowrap;border:1px solid #ae7add;border-radius:20px;padding:2px 8px 2px 2px;color:#f1ddff;background:#241937;box-shadow:0 2px 8px #0009;font-size:14px;font-weight:700;z-index:2}
 .ritual .tile-wrap{width:24px;aspect-ratio:1;border-radius:50%}
 .ritual.awakened{border-color:#fddd8c;color:#ffe5a7;box-shadow:0 0 9px #ed91ed80}
@@ -185,6 +198,5 @@
 }
 @media(max-width:640px){
  .archive-tabs{gap:5px;margin-block:9px}
- .archive-tabs>div{gap:4px}
  .archive-tabs button{font-size:clamp(11px,3.35vw,13px);padding:3px 1px}
 }

@@ -355,3 +355,14 @@ A fictional human adventurer with a mere family resemblance to the man on the LE
 His HUNTER identity: deep emerald ranger mantle with big folded collar, tawny stitched leather shoulder armor, a sun-faded dull red neckerchief with a small gold leaf clasp. On the right edge beside his shoulder, behind him, a small russet and cream kestrel with sharp eyes in side profile, a subtle animal companion; no other human. Backlit pine woods, saturated emerald and teal shadows, shafts of honey-gold light through leaves, soft highlights on the hat and feather, painterly flecks of dust. Give the main silhouette a bold light/dark separation. Carve warm skin planes with chunky visible gouache strokes, ochre, russet and violet shadows, accents of bright brass. Detailed at the face and hat with a softer atmospheric background.
 Make it beautifully readable in a tiny circular 70 px portrait. Center the HEAD within the central 65% of the square. Hat crown top at y=5%, eyes around y=44%, chin around y=73%, shoulders at bottom. Leave the entire crown and both lenses inside the central circular crop. NO weapons, words, numbers, letters, UI, logos, frame, watermark, or signature anywhere. Just one static square illustration.
 ```
+
+## October roster
+
+The new 6 × 6 sheet in `october.webp` uses original illustrations generated with ImageGen. Cells are numbered left to right from 688. The final two are unused. The Mage portrait and frost spells reuse the original 4 × 4 art in [frost.webp](../archive/2017-01-30-silvername-freeze-mage/frost.webp). No January deck is enabled.
+
+- Row 1 · `rogue`, `paladin`, `warlock`, `flamewaker`, `arcaneBlast`, `sheep`
+- Row 2 · `backstab`, `preparation`, `sinisterStrike`, `eviscerate`, `fanOfKnives`, `sap`
+- Row 3 · `shiv`, `shadowStrike`, `si7Agent`, `soulfire`, `demonfire`, `darkshireCouncilman`
+- Row 4 · `impGangBoss`, `silverwareGolem`, `forbiddenHealing`, `equality`, `consecration`, `truesilver`
+- Row 5 · `solemnVigil`, `anyfin`, `fierceMonkey`, `frothingBerserker`, `huntersMark`, `explosiveTrap`
+- Row 6 · `unleash`, `hound`, `polymorph`, `missiles`, `wisp`, `portal`

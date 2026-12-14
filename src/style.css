@@ -42,10 +42,10 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .badge-row i,.orn i{position:relative;width:6em;height:1px;background:linear-gradient(90deg,transparent,#dfb268)}
 .badge-row i:after,.orn i:after{content:'';position:absolute;right:0;top:50%;background:#e2bf7b;width:5px;height:5px;transform:translate(0,-50%) rotate(45deg)}
 .badge-row i:last-child,.orn i:last-child{transform:rotate(180deg)}
-.decks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--deck-gap);align-items:center;margin-top:8px}
+.decks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--deck-gap);align-items:center;margin-top:8px}
 .hero-choice,.variant{position:relative;isolation:isolate;container-type:inline-size}
 .hero-choice:before{content:'';position:absolute;inset:1px;z-index:-1;border-radius:22px;box-shadow:0 13px 28px 5px #000a;transition:.3s}
-.hero-card{width:100%;aspect-ratio:.74;display:block;padding:3px;clip-path:var(--chamfer);background:linear-gradient(140deg,#a98147,#e3c586 17%,#5f4c38 38%,#b98146 61%,#785d35 80%,#c1975a);isolation:isolate}
+.hero-card{width:100%;aspect-ratio:.61;display:block;padding:3px;clip-path:var(--chamfer);background:linear-gradient(140deg,#a98147,#e3c586 17%,#5f4c38 38%,#b98146 61%,#785d35 80%,#c1975a);isolation:isolate}
 .hero-card .inner{display:block;position:relative;height:100%;width:100%;clip-path:var(--chamfer);background:#09141c;overflow:hidden}
 .portrait,.tile{position:absolute;display:block;aspect-ratio:1;width:100%;top:0;left:0;pointer-events:none}
 .portrait{background:ASSET(1) var(--px) var(--py)/200% 200% no-repeat}
@@ -142,7 +142,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
   .round{width:34px;height:34px;font-size:14px}
   .lobby-inner{padding:10px 10px 25px;gap:18px}
   .heading{gap:6px}.meta-plaque{font-size:10px}h1{font-size:clamp(29px,8vw,42px);letter-spacing:-.6px}
-  .decks{grid-template-columns:repeat(2,minmax(0,1fr));margin:2px 0 0}
+  .decks{margin:2px 0 0}
   .hero-card{padding:2px}.chosen .hero-card{padding:3px}.hero-choice.chosen{transform:none}
   .deck-title{gap:1.5cqw;bottom:15%}.deck-title strong{font-size:9cqw}.tagline{font-size:6.25cqw}
   .inspect{font-size:6cqw;padding:2cqw 0 1.5cqw;bottom:3.6%}
@@ -156,13 +156,22 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
   *,:before,:after{animation-duration:.01ms!important;transition:none!important;animation-iteration-count:1!important}
   #sparks{display:none}
 }
-/* Four heroes, with a matching row of decks when Warrior is selected. */
-.lobby-inner{--row-width:min(86vw,124vh,1400px);--deck-gap:clamp(12px,1.45vw,27px);padding:4px 18px clamp(10px,1.6vh,22px);gap:clamp(12px,2.1vh,28px)}
-.decks,.warrior-lists{width:var(--row-width)}
-.warrior-lists h2{display:flex;align-items:center;gap:14px;color:#ebce90;letter-spacing:1.55px;font:600 clamp(11px,1.44vh,15px)/1.4 'Segoe UI',sans-serif;text-align:center;text-transform:uppercase;margin-bottom:10px;text-shadow:0 2px 4px #000}
-.warrior-lists h2:before,.warrior-lists h2:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#dfb268a6)}
-.warrior-lists h2:after{transform:rotate(180deg)}
-.warrior-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--deck-gap)}
+/* Show a second row only for heroes with multiple lists. */
+.lobby-inner{--row-width:min(94vw,169vh,1790px);--deck-gap:clamp(8px,1vw,22px);padding:4px 18px clamp(10px,1.6vh,22px);gap:clamp(12px,2.1vh,28px)}
+.decks,.class-lists{width:var(--row-width)}
+.hero-choice .deck-title{gap:2.5cqw;bottom:17%}
+.hero-choice .deck-title strong{font-size:11.2cqw;letter-spacing:-.25cqw}
+.hero-choice .tagline{font-size:7.7cqw;line-height:1.15;letter-spacing:0}
+.hero-choice .inspect{padding:3cqw 0 2cqw;font-size:7.1cqw;bottom:3.4%;gap:3px}
+.hero-choice .badge-row b{width:21cqw;font-size:10cqw}
+.hero-choice .check{height:16cqw;font-size:8cqw}
+.hero-choice .mist{background:linear-gradient(transparent 35%,#0710174a 48%,#081119fa 64%,#061019 98%),linear-gradient(0deg,var(--ink),transparent 55%)}
+.hero-choice .edge{width:min(21cqw,30px);height:min(21cqw,30px)}
+.class-lists h2{display:flex;align-items:center;gap:14px;color:#ebce90;letter-spacing:1.55px;font:600 clamp(11px,1.44vh,15px)/1.4 'Segoe UI',sans-serif;text-align:center;text-transform:uppercase;margin-bottom:10px;text-shadow:0 2px 4px #000}
+.class-lists h2:before,.class-lists h2:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#dfb268a6)}
+.class-lists h2:after{transform:rotate(180deg)}
+.deck-options{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--deck-gap)}
+.deck-options .variant{flex:1 1 0;max-width:clamp(240px,24vw,390px);min-width:0}
 .variant{border:2px solid #937342;border-radius:10px;overflow:hidden;background:#0b1c28;box-shadow:0 6px 16px #000a}
 .variant.chosen{transform:none;border-color:#ffe08b;box-shadow:0 0 16px #ffae3566}
 .variant-pick{display:block;width:100%;height:clamp(78px,11.7vh,135px);background:linear-gradient(110deg,#3b2119,#142735 58%,#07131d)}
@@ -170,9 +179,9 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .variant-pick .check{width:22px;height:22px;right:auto;left:8px;top:7px;box-shadow:0 0 0 2px #75421f,0 1px 5px #000;font-size:12px}
 .variant-text,.view-variant{width:62%;left:38%;position:absolute}
 .variant-text{top:9%;height:52%;display:grid;place-content:center;gap:2px}
-.variant-text strong{font:700 clamp(15px,6.6cqw,26px)/1.05 var(--serif);color:var(--cream)}
-.variant-text span{font-size:clamp(11px,4cqw,16px);color:#e3c697}
-.view-variant{display:flex;align-items:center;justify-content:center;bottom:0;height:35%;font-size:clamp(12px,4.2cqw,16px);color:#d6e0e9;border-top:1px solid #d5bd8738;gap:7px}
+.variant-text strong{font:700 clamp(14px,7.2cqw,24px)/1.05 var(--serif);color:var(--cream)}
+.variant-text span{font-size:clamp(11px,5.25cqw,15px);color:#e3c697}
+.view-variant{display:flex;align-items:center;justify-content:center;bottom:0;height:35%;font-size:clamp(11px,5.15cqw,15px);color:#d6e0e9;border-top:1px solid #d5bd8738;gap:7px}
 .variant-pick:hover,.view-variant:hover{filter:brightness(1.25)}
 .variant-pick:focus-visible,.view-variant:focus-visible{outline-offset:-3px}
 .rival-list{display:grid;margin:16px auto 0;gap:6px;width:100%}
@@ -181,65 +190,74 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .rival-list .current,.rival-list button:hover{background:#1d3745;border-color:#f6cb82}
 .rival-list button>.icon{margin-left:auto;color:#ffd782}
 @media(min-width:761px) and (max-height:680px){
- .lobby-inner{--row-width:min(88vw,max(540px,112vh));gap:10px;padding-bottom:15px}
- .warrior-lists h2{margin-bottom:6px}
+ .lobby-inner{--row-width:min(94vw,172vh);gap:10px;padding-bottom:15px}
+ .class-lists h2{margin-bottom:6px}
 }
-@media(max-width:760px){
- .lobby-inner{--row-width:min(93vw,40dvh,480px);padding:4px 8px 12px;gap:clamp(9px,1.55dvh,17px)}
- .decks{gap:10px}
- .hero-card{aspect-ratio:.816}
- .warrior-lists h2{font-size:10px;letter-spacing:1px;gap:6px;margin-bottom:6px}
- .warrior-options{gap:7px}
+@media(max-width:1020px) and (min-height:586px), (max-width:519px){
+ .lobby-inner{--row-width:min(94vw,70dvh,720px);--deck-gap:clamp(5px,1dvh,12px);padding:3px 6px 12px;gap:clamp(6px,1.6dvh,16px)}
+ .decks{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hero-card{aspect-ratio:.8;padding:2px}.chosen .hero-card{padding:3px}
+ .hero-choice.chosen{transform:none}
+ .hero-choice .deck-title{bottom:19%;gap:1cqw}
+ .hero-choice .badge-row{margin-bottom:1.2cqw}
+ .hero-choice .badge-row b{width:18cqw;font-size:9cqw}
+ .hero-choice .tagline{display:none}
+ .hero-choice .inspect{font-size:clamp(9px,7.4cqw,13px);padding:1.5cqw 0 1cqw;gap:2px;bottom:4%}
+ .hero-choice .check{border:1px solid #fff1ad;box-shadow:0 0 0 2px #75421f,0 1px 5px #000}
+ .class-lists h2{font-size:10px;letter-spacing:1px;gap:6px;margin-bottom:6px}
  .variant{border-radius:7px}
- .variant-pick{height:clamp(102px,14.6dvh,150px)}
+ .variant-pick{height:clamp(77px,14.4dvh,164px)}
  .variant-pick .tile{width:100%;top:0;transform:none;mask-image:linear-gradient(#000 38%,transparent 73%)}
  .variant-pick .check{width:18px;height:18px;font-size:10px;top:5px;left:auto;right:5px}
  .variant-text{left:0;width:100%;top:auto;height:23%;bottom:26%;text-shadow:0 2px 4px #000}
  .variant-text span{display:none}
- .variant-text strong{font-size:clamp(11px,14.2cqw,17px);letter-spacing:-.4px}
- .view-variant{left:0;width:100%;height:27%;gap:3px;font-size:clamp(11px,11.4cqw,13px)}
+ .variant-text strong{font-size:clamp(10px,13cqw,17px);letter-spacing:-.4px}
+ .view-variant{left:0;width:100%;height:27%;gap:3px;font-size:clamp(10px,11cqw,13px)}
  .setup{gap:6px}.setup .primary{height:49px}
  .lobby .savegame{bottom:2px;left:8px;padding:3px}
 }
-@media(max-width:760px) and (max-height:720px){
- .lobby{--head:48px}
- .lobby-inner{--row-width:min(93vw,41dvh);padding:0 8px 10px;gap:8px}
- .decks{gap:7px}.heading{gap:2px}
- .hero-card{aspect-ratio:.87}
- .lobby h1{font-size:26px}
- .variant-pick{height:96px}
- .variant-text strong{font-size:13.6cqw}
+@media(max-width:560px) and (min-height:586px), (max-width:519px){
+ .lobby-inner{--row-width:min(94vw,58dvh)}
+ .deck-options .variant{flex:0 0 calc((100% - 2*var(--deck-gap))/3)}
+ .hero-choice .deck-title strong{font-size:11.8cqw}
+ .hero-choice .inspect .icon{display:none}
+ .hero-choice .inspect{bottom:4.7%}
+ .hero-choice .hero-card{aspect-ratio:.68}
+ .hero-choice .deck-title{bottom:22%;gap:3cqw}
+ .hero-choice .check{height:19cqw;font-size:10cqw}
+ .hero-choice .badge-row b{width:22cqw;font-size:11cqw}
+}
+@media(max-width:760px) and (max-height:740px){
+ .lobby{--head:46px}
+ .lobby-inner{--row-width:min(94vw,54dvh);padding:0 6px 9px;gap:6px}
+ .heading{gap:2px}
+ .lobby h1{font-size:25px}
+ .hero-choice .hero-card{aspect-ratio:.79}
+ .hero-choice .deck-title{bottom:21%;gap:1.6cqw}
+ .hero-choice .inspect{bottom:3%}
+ .variant-pick{height:clamp(74px,13dvh,99px)}
  .view-variant .icon{display:none}
 }
-@media(max-height:620px){
- .hero-card .tagline{display:none}
- .deck-title{bottom:19%;gap:1cqw}
- .deck-title strong{font-size:9cqw}
- .hero-choice .inspect{font-size:clamp(9px,7cqw,13px);padding:1cqw 0;bottom:4%}
-}
-@media(max-width:519px) and (max-height:610px){
+@media(max-height:610px) and (max-width:519px){
  .lobby h1{position:absolute;clip-path:inset(100%)}
- .lobby-inner{gap:6px}
+ .lobby-inner{gap:5px}
 }
 @media(min-width:520px) and (max-height:585px){
  .lobby{--head:47px}
- .lobby-inner{--row-width:min(93vw,150dvh,760px);gap:clamp(4px,1.8dvh,10px);padding:0 6px 6px}
+ .lobby-inner{--row-width:min(96vw,223dvh);--deck-gap:6px;gap:clamp(4px,1.8dvh,10px);padding:0 6px 6px}
  .lobby .heading{flex-direction:row-reverse;gap:20px}
  .lobby h1{font-size:clamp(19px,5.4dvh,28px);letter-spacing:-.6px}
  .meta-plaque{font-size:10px}
- .decks{grid-template-columns:repeat(4,1fr);margin:0;gap:9px}
- .hero-card{aspect-ratio:1.04}
- .hero-card .portrait{width:100%;left:0;top:-5%}
- .hero-choice .inspect{bottom:6%}
- .deck-title .badge-row b{width:15cqw;font-size:7cqw}
+ .decks{margin:0}
+ .hero-choice .hero-card{aspect-ratio:.68;padding:2px}
  .hero-choice.chosen{transform:none}
- .warrior-lists h2{font-size:10px;margin-bottom:4px}
- .warrior-options .variant-pick{height:clamp(50px,15dvh,72px)}
- .variant-pick .tile{width:43%;top:50%;transform:translateY(-46%);mask-image:linear-gradient(to right,#000 63%,transparent)}
- .variant-text,.view-variant{width:62%;left:38%}
+ .hero-choice .tagline,.hero-choice .inspect .icon,.view-variant .icon,.variant-text span{display:none}
+ .hero-choice .deck-title{bottom:22%;gap:2cqw}
+ .hero-choice .inspect{font-size:clamp(9px,8cqw,13px);padding:1cqw 0;bottom:5%}
+ .class-lists h2{font-size:10px;margin-bottom:4px}
+ .deck-options .variant-pick{height:clamp(50px,15dvh,72px)}
  .variant-text{top:0;height:55%}
- .variant-text strong{font-size:clamp(12px,7.3cqw,17px)}
- .variant-text span{display:none}
+ .variant-text strong{font-size:clamp(10px,7.65cqw,16px)}
  .view-variant{height:45%;font-size:11px}
  .variant-pick .check{width:16px;height:16px;left:4px;top:4px;font-size:9px}
  .setup{flex-direction:row;gap:16px}
@@ -247,7 +265,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .lobby .orn,.opponent span{display:none}
 }
 @media(min-width:520px) and (max-height:374px){
- .warrior-lists h2{position:absolute;clip-path:inset(100%)}
+ .class-lists h2{position:absolute;clip-path:inset(100%)}
 }
 
 /* The menu portrait always reflects the currently selected class. */
@@ -258,16 +276,14 @@ nav .portrait-link{position:relative;gap:12px}
 dialog.portraits{width:min(94vw,850px)}
 .portraits .window{background:radial-gradient(ellipse at 50% 12%,#224257,#101f2a 63%,#07111d)}
 .portrait-classes,.portrait-options{display:flex;justify-content:center;gap:12px}
-.portrait-classes{margin:21px auto 26px;gap:7px}
+.portrait-classes{display:grid;grid-template-columns:repeat(3,1fr);margin:18px auto;gap:6px}
 .portrait-classes button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:11px 0;border-radius:6px;border:1px solid #816c48;background:#08121b9c;font-size:15px;font-weight:600;color:#f1dcb7}
 .portrait-classes button[aria-pressed=true]{color:white;border-color:var(--tone);background:linear-gradient(180deg,var(--ink),#101d27 150%)}
 .portrait-option{position:relative;width:calc((100% - 24px)/3);min-width:0;background:#0b1520;border-radius:11px;color:#eddfc5;border:2px solid #9a8157;box-shadow:0 6px 12px #0007}
 .portraits-warrior .portrait-option{width:calc((100% - 36px)/4)}
 .portrait-preview{margin:0;width:min(47%,290px)}
-.portrait-preview[data-class=warlock]{border-color:#b596e9;background:linear-gradient(0deg,#281941,#101527 31%)}
 .portrait-preview[data-class=unassigned]{border-color:#719cb5;background:linear-gradient(0deg,#132d43,#101527 31%)}
 .portrait-preview small{display:block;margin-top:6px;color:#c1d0df;font:500 13px/1.1 'Segoe UI',sans-serif;letter-spacing:.3px}
-.portrait-preview[data-class=warlock] small{color:#d4b8ff}
 .portrait-art{display:block;position:relative;aspect-ratio:1;border-radius:9px 9px 0 0;overflow:hidden}
 .portrait-art .warrior-portrait{background-size:100%}
 .portrait-name{display:block;padding:13px 1px;border-top:1px solid #bb935e85;font:600 clamp(14px,2.4vw,20px)/1.2 var(--serif)}
@@ -288,7 +304,7 @@ dialog.portraits{width:min(94vw,850px)}
   .portraits .window h2{font-size:clamp(21px,5.9vw,27px)}
   .portrait-options{gap:7px}
   .portrait-classes{gap:4px;margin:17px auto 21px}
-  .portrait-classes button{flex-direction:column;gap:4px;font-size:clamp(11px,3vw,14px);padding:7px 0}
+  .portrait-classes button{gap:4px;font-size:clamp(11px,3vw,14px);padding:7px 0}
   .portrait-classes .icon{font-size:17px}
   .portrait-option{width:calc((100% - 14px)/3)}
   .portraits-warrior .portrait-option{width:calc((100% - 21px)/4)}

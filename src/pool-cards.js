@@ -58,9 +58,9 @@ function registerPoolCards(cards,assign,glossary){
     ["lantern","Lantern of Power","LOEA16_3",10,null,null,null,"SPELL",14,"minion","Give a minion +10/+10."],
     ["mirror","Mirror of Doom","LOEA16_5",10,null,null,null,"SPELL",10,"-","Fill your board with 3/3 Mummy Zombies."],
     ["timepiece","Timepiece of Horror","LOEA16_4",10,null,null,null,"SPELL",41,"-","Deal $10 damage randomly split among all enemies."],
-    ["fireball","Fireball","CS2_029",4,null,null,null,"SPELL",658,"character","Deal $6 damage."],
-    ["frostbolt","Frostbolt","CS2_024",2,null,null,null,"SPELL",659,"character","Deal $3 damage to a character and <b>Freeze</b> it."],
-    ["missiles","Arcane Missiles","EX1_277",1,null,null,null,"SPELL",660,"-","Deal $3 damage randomly split among all enemies."],
+    ["roaringTorch","Roaring Torch","LOE_002t",3,null,null,null,"SPELL",682,"character","Deal $6 damage."],
+    ["sheep","Sheep","CS2_tk1",1,1,1,"BEAST","MINION",693,"",""],
+    ["hound","Hound","EX1_538t",1,1,1,"BEAST","MINION",719,"swift","<b>Charge</b>"],
     ["blessing","Blessing of Kings","CS2_092",4,null,null,null,"SPELL",661,"minion","Give a minion +4/+4. <i>(+4 Attack/+4 Health)</i>"],
     ["holyLight","Holy Light","CS2_089",2,null,null,null,"SPELL",662,"character","Restore #6 Health."],
     ["hpDruid","Shapeshift","CS2_017",2,null,null,null,"HERO_POWER",32,"-","<b>Hero Power</b>\n+1 Attack this turn.    +1 Armor."],
@@ -85,7 +85,7 @@ function registerPoolCards(cards,assign,glossary){
     }
   }
   // Class checks also apply to cards generated during a match.
-  assign('fireball missiles frostbolt hpMage',{deck:'mage'});
+  assign('roaringTorch hpMage',{deck:'mage'});
   assign('wolfToken hpShaman',{deck:'shaman'});
   assign('slime sapling wildPanther treant treeGuard hpDruid',{deck:'druid'});
   assign('frog coin',{deck:'neutral'});
@@ -94,7 +94,7 @@ function registerPoolCards(cards,assign,glossary){
   assign('recruit fishRecruit ash hpPaladin',{deck:'paladin'});
   assign('emeraldDrake laughingSister dream nightmare awakens',{deck:'dream'});
   assign('battleAxe hook hpWarrior',{deck:'warrior'});
-  assign('hpHunter',{deck:'hunter'});
+  assign('hound hpHunter',{deck:'hunter'});
   assign('hpPriest',{deck:'priest'});
   assign('blessing holyLight',{deck:'paladin'});
   assign('moongladePortal',{portalCost:6});

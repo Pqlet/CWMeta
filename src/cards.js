@@ -2,38 +2,64 @@
 // A deck is expanded from the actual counts. No substitutions or sample cards.
 const CWData = (() => {
   const classes = {
-    warrior:{name:'Control Warrior', icon:'shield', art:0, tone:'#fa8760', ink:'#9e351e', tagline:'Armor & endurance',
-      tip:'Choose one of three Control Warrior decks below.'},
+    warrior:{name:'Warrior', icon:'shield', art:0, tone:'#fa8760', ink:'#9e351e', tagline:'Armor & endurance',
+      tip:'Choose a Warrior deck below.'},
     shaman:{name:'Midrange Shaman', icon:'bolt', art:1, tone:'#75d9ff', ink:'#1e609e', tagline:'Totems & lightning',
       tip:'Build a row of Totems. Grow their attack with your power.'},
     druid:{name:'Malygos Druid', icon:'moon', art:2, tone:'#d9a2ff', ink:'#713aa0', tagline:'Growth & spellcraft',
       tip:'Grow your mana, then combine spell damage with cheap spells.'},
     hunter:{name:'Secret Hunter', icon:'leaf', art:3, tone:'#95e69a', ink:'#337a40', tagline:'Secrets & beasts',
-      tip:'Set Secrets and summon Beasts.'}
+      tip:'Set Secrets and summon Beasts.'},
+    mage:{name:'Mage',icon:'frost',art:672,tone:'#89d9ff',ink:'#1665a0',tagline:'Frost & fire',tip:'Choose Freeze Mage or Tempo Mage.'},
+    rogue:{name:'Miracle Rogue',icon:'mask',art:688,tone:'#b4edf0',ink:'#2b616f',tagline:'Spells & combos',tip:'Chain cards to activate Combo.'},
+    warlock:{name:'Discard Zoo',icon:'fel',art:690,tone:'#deb5ff',ink:'#67428a',tagline:'Demons & discard',tip:'Trade health for cards and swarm the board.'},
+    paladin:{name:'Anyfin Paladin',icon:'sun',art:689,tone:'#ffe591',ink:'#a36321',tagline:'Murlocs & healing',tip:'Revive fallen Murlocs and attack.'},
   };
   // Shared class options. Private rooms exchange only one of these IDs per player.
   const portraits={
     warrior:{classic:'Classic',swim:'Swim Cap',watermelon:'Watermelon',lion:'Lion Guard'},
     shaman:{classic:'Stormcaller',tempest:'Thunderweaver'},
     druid:{classic:'Moonkeeper',oak:'Oakwarden'},
+    mage:{classic:'Frostweaver'},rogue:{classic:'Nightblade'},
+    warlock:{classic:'Felcaller',shaved:'Shaved'},paladin:{classic:'Dawnkeeper'},
     hunter:{classic:'Falconer',snow:'Snow Tracker',cowboy:'Cowboy'}
   };
   // Hero identity is shared by the opponent picker, portraits and class powers.
   // Only entries in decks can be dealt, chosen by the bot or submitted to a room.
   for(const [k,d] of Object.entries(classes)){
     d.heroClass=k;d.portraits=portraits[k];d.tab=k[0].toUpperCase()+k.slice(1);
-    const source=deckHistory[k==='warrior'?'shtan':k];
+    const source=deckHistory[{warrior:'shtan',mage:'freeze'}[k]||k];
     d.hero=source.hero;
     d.power=source.power.split(' → ')[0];
   }
   const decks={
-    shaman:{...classes.shaman},druid:{...classes.druid},hunter:{...classes.hunter},
+    shaman:{...classes.shaman,tab:'Midrange'},
+    druid:{...classes.druid,tab:'Malygos',feature:'malygos',tagline:'Thijs'},
+    hunter:{...classes.hunter,tab:'Secret',feature:'huntress',tagline:'Thijs'},
     shtan:{...classes.warrior,name:'ShtanUdachi',tab:'ShtanUdachi',feature:'brave',
       tagline:'Fatigue combo',tip:'Hold Brann and Coldlight Oracle for the last draws. Violet keeps you safe.'},
     soggoth:{...classes.warrior,name:'Soggoth Warrior',tab:'Soggoth',feature:'soggoth',
       tagline:'SilverName · Control',tip:'Defend with Soggoth. Use Elise to fill your deck with Legendaries.'},
     cthun:{...classes.warrior,name:'C’Thun Warrior',tab:'C’Thun',feature:'cthun',
-      tagline:'Pavel · C’Thun',tip:'Build C’Thun to 10 attack to power up your Shieldbearers and Twin Emperor.'}
+      tagline:'Pavel · C’Thun',tip:'Build C’Thun to 10 attack to power up your Shieldbearers and Twin Emperor.'},
+    freeze:{...classes.mage,name:'Freeze Mage',tab:'Freeze',feature:'iceBlock',tagline:'Breath',
+      tip:'Freeze enemy minions and save your burst for the last turn.'},
+    tempo:{...classes.mage,name:'Tempo Mage',tab:'Tempo',feature:'flamewaker',tagline:'Pavel',
+      tip:'Use cheap spells to trigger Flamewaker and grow Mana Wyrm.'},
+    rogue:{...classes.rogue,name:'Malygos Miracle Rogue',tab:'Miracle',feature:'edwinVanCleef',tagline:'Pavel',
+      tip:'Draw with Gadgetzan Auctioneer, then finish with Malygos and cheap spells.'},
+    warlock:{...classes.warlock,name:'Discard Zoo Warlock',tab:'Discard Zoo',feature:'silverwareGolem',tagline:'Thijs',
+      tip:'Build a board. Discard Silverware Golem with an Imp in play.'},
+    nzoth:{...classes.warrior,name:'N’Zoth Control Warrior',tab:'N’Zoth',feature:'nzothTheCorruptor',tagline:'JasonZhou',
+      tip:'Bring back your fallen Deathrattle minions with N’Zoth.'},
+    paladin:{...classes.paladin,name:'Anyfin Paladin',tab:'Anyfin',feature:'anyfin',tagline:'ShtanUdachi',
+      tip:'Trade your Murlocs and bring them back with Anyfin Can Happen.'},
+    dragon:{...classes.warrior,name:'Dragon Warrior',tab:'Dragon',feature:'azure',tagline:'OmegaZero',
+      tip:'Keep a Dragon in hand to activate your Battlecries.'},
+    token:{...classes.druid,name:'Token Druid',tab:'Token',feature:'violetTeacher',tagline:'OmegaZero',
+      tip:'Fill the board with Violet Apprentices and boost them with Power of the Wild.'},
+    face:{...classes.hunter,name:'Face Hunter',tab:'Face',feature:'leeroyJenkins',tagline:'Ranked',
+      tip:'Push early damage with cheap Beasts and finish with Kill Command.'}
   };
   // Choose the hero first, so adding a list never changes a class's odds.
   const heroKeys=Object.keys(classes);
@@ -47,7 +73,7 @@ const CWData = (() => {
   const sets={CORE:'Basic',EXPERT1:'Classic',TGT:'The Grand Tournament',KARA:'One Night in Karazhan',
     BRM:'Blackrock Mountain',OG:'Whispers of the Old Gods',LOE:'League of Explorers'};
   const cards={};
-  const secrets=new Set(['snipe','cat','snake','freezing']);
+  const secrets=new Set(['snipe','cat','snake','freezing','iceBarrier','iceBlock','explosiveTrap']);
   const title=s=>s[0]+s.slice(1).toLowerCase();
   const byName=new Map();
   for(const [key,name,id,cls,kind,cost,atk,hp,rarity,set,race,art,text] of [...records2016,...generated2016]){
@@ -63,6 +89,7 @@ const CWData = (() => {
       if(!key) throw Error('Missing 2016 record for '+name);
       return Array(n).fill(key);
     });
+    for(const key of d.list)delete cards[key].generatedOnly;
     if(d.list.length!==30) throw Error('Expected 30 entries for '+d.name);
   }
   // Existing non-collectible records used for the second-player bonus and generated pieces.
@@ -156,6 +183,18 @@ const CWData = (() => {
     'Discover':'Pick a card from three offered choices and add it to your hand.'
   };
   registerPoolCards(cards,assign,glossary);
+  assign('iceLance frostbolt forgottenTorch fireball eviscerate shiv soulfire forbiddenHealing',{target:'character'});
+  assign('polymorph arcaneBlast demonfire huntersMark',{target:'minion'});
+  assign('shadowStrike',{target:'undamaged'});
+  assign('backstab',{target:'undamagedMinion'});
+  assign('si7Agent',{target:'comboCharacter',optional:true});
+  assign('sap',{target:'foeMinion'});
+  assign('unleash',{requiresSpace:true});
+  assign('fierceMonkey',{guard:true});
+  assign('forgottenTorch',{related:['roaringTorch']});
+  assign('unleash',{related:['hound']});
+  assign('polymorph',{related:['sheep']});
+  assign('impGangBoss',{related:['littleImp']});
 
   // The archive uses [x] for layout and $ or # for dynamic values. Keep
   // the source unchanged and derive both the face and its accessible text.
@@ -182,5 +221,5 @@ const CWData = (() => {
       spell:collectible.filter(c=>c.type==='Spell' && c.deck==='druid')
     }
   };
-  return {classes,decks,opponentDeck,cards,glossary,pools,printed,plain};
+  return {classes,decks,byHero,opponentDeck,cards,glossary,pools,printed,plain};
 })();

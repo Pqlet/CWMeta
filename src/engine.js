@@ -97,9 +97,16 @@ const CWRules=(()=>{
     if(amount<=0)return result(g,row,t,'damage');
     if(t.id===g.active && has(t,'violet'))return result(g,row,t,'immune');
     if(t.id<2){
+      if(t.iceImmune)return result(g,row,t,'immune');
       if(has(t,'animatedArmor'))amount=Math.min(1,amount);
       const guard=t.board.find(u=>u.key==='bolfRamshield'&&u.hp>0&&!u.silenced);
       if(guard)return damage(g,row,guard,amount,wave);
+      // A Secret can only trigger on the other player's turn. Prevent
+      // the entire lethal hit, including any armor it would have spent.
+      if(alive && t.id!==g.active && amount>=t.hp+t.armor && reveal(g,t,'iceBlock')){
+        t.iceImmune=true;
+        return result(g,row,t,'immune');
+      }
     }
     if(t.shield){
       t.shield=false;event(g,'shield',t.id,0);
@@ -122,7 +129,7 @@ const CWRules=(()=>{
   // its values, even if the first hit removes a source of Spell Damage.
   function spellPower(p){
     const bonus=magic(p),multiplier=2**E.count(p,'prophetVelen');
-    return {bonus,multiplier,damage:n=>(n+bonus)*multiplier};
+    return {bonus,multiplier,damage:(n,scale=1)=>(n+scale*bonus)*multiplier};
   }
   // The damage log also contains retaliations, triggers and costs. Hallazeal
   // only sees damage from the spell itself, after shields and prevention.
@@ -250,7 +257,7 @@ const CWRules=(()=>{
   function cost(p,card){
     const key=typeof card==='string'?card:card.key;
     if(cards[key].type==='Trap' && has(p,'huntress'))return 0;
-    const cut=key==='below'?p.totems:key==='arcaneGiant'?p.spells:0;
+    const cut=key==='below'?p.totems:key==='arcaneGiant'?p.spells:key==='solemnVigil'?(p.losses||0):0;
     return E.price(p,cards[key],card,cards[key].cost+(card.delta||0)-cut);
   }
   function power(p){
@@ -258,14 +265,16 @@ const CWRules=(()=>{
   }
   function targets(d,p,q,mode){
     const tag=E.allowed(d,p,q,mode);
-    const valid=u=>u.hp>0&&(!['Spell','Power'].includes(d.type)||u.silenced||!cards[u.key].spellproof);
+    const valid=u=>u.hp>0&&(u.id<2||!['Spell','Power'].includes(d.type)||u.silenced||!cards[u.key].spellproof);
     const enemy=visible(q).filter(valid);
     if(tag==='minion')return [...enemy,...p.board.filter(valid)];
-    if(tag==='character')return [q,...enemy,...p.board.filter(valid),p];
-    if(tag==='enemy')return [q,...enemy];
+    if(tag==='character'||tag==='enemy'){
+      const foes=q.iceImmune?enemy:[q,...enemy];
+      return tag==='enemy'?foes:[...foes,...p.board.filter(valid),p];
+    }
     if(tag==='hurt')return enemy.filter(u=>u.hp<u.maxHp);
     if(tag==='beast')return p.board.filter(animal);
-    return E.specializedTargets(tag,p,q,enemy).filter(valid);
+    return E.specializedTargets(tag,p,q,enemy).filter(u=>u===q?!q.iceImmune:valid(u));
   }
   function blocked(p,q,card){
     const key=typeof card==='string'?card:card.key;
@@ -275,6 +284,8 @@ const CWRules=(()=>{
     }else if(cost(p,card)>p.mana)return 'You need more mana.';
     if((d.type==='Unit'||d.requiresSpace) && p.board.length>=LIMIT)return 'Your row is full. You can have seven minions.';
     if(d.type==='Trap' && p.traps.includes(key))return 'That Secret is already active.';
+    if(d.type==='Trap' && p.traps.length>=5)return 'You already have five Secrets.';
+    if(key==='unleash'&&!q.board.length)return 'Your opponent has no minions.';
     if(key==='brawl' && p.board.length+q.board.length<2)return 'Brawl needs at least two minions.';
     if(d.target && key!=='starfall' && !d.optional && !targets(d,p,q).length){
       if(d.target==='hurt')return 'Damage a targetable enemy minion first.';
@@ -294,7 +305,7 @@ const CWRules=(()=>{
   }
   function attackTargets(q){
     const enemies=visible(q),guards=enemies.filter(u=>u.guard);
-    return guards.length?guards:[q,...enemies];
+    return guards.length?guards:q.iceImmune?enemies:[q,...enemies];
   }
   const turnLimit=g=>g.phase==='play' && g.players.some(p=>has(p,'nozdormu'))?15:0;
   function legal(g){
@@ -406,6 +417,17 @@ const CWRules=(()=>{
     switch(key){
       case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+(key==='coin'?1:2));break;
       case 'excess':draw(g,p);break;
+      case 'arcaneIntellect':draw(g,p,2);break;
+      case 'forgottenTorch':hit(t,3);shuffleIn(g,p,'roaringTorch');break;
+      case 'roaringTorch':hit(t,6);break;
+      case 'iceLance':if(t.frozen)hit(t,4);else t.frozen=true;break;
+      case 'frostNova':case 'blizzard':{
+        const enemies=q.board.slice();
+        if(key==='blizzard')damageAll(g,row,enemies,2,p);
+        for(const v of enemies)if(v.hp>0)v.frozen=true;
+        break;
+      }
+      case 'flamestrike':damageAll(g,row,q.board,4,p);break;
       case 'strikeSpell':hit(t,2);if(t.hp>0)draw(g,p);break;
       case 'ichor':hit(t,1);if(t.hp>0)spawn('ichorSlime');break;
       case 'harrison':
@@ -556,6 +578,7 @@ const CWRules=(()=>{
       finish(g);
     }
     E.expire(g,p,q);
+    if(q.iceImmune)delete q.iceImmune;
     if(g.phase==='play'){g.active=1-g.active;start(g);}
   }
   function strike(g,p,q,a,t){
@@ -564,12 +587,26 @@ const CWRules=(()=>{
     const key=hero?p.gear?.key:attacker.key;
     const source=hero?'Hero'+(key?' ('+cards[key].name+')':''):cards[key].name;
     if(!hero&&cards[attacker.key].key==='mogorsChampion'&&!attacker.silenced&&roll(g,2)){
-      const others=[q,...visible(q)].filter(v=>v!==t);if(others.length)t=pick(g,others);
+      const others=[q,...visible(q)].filter(v=>v!==t&&!v.iceImmune);
+      if(others.length)t=pick(g,others);
     }
     const target=t===q?classes[q.heroClass].hero:cards[t.key].name;
     if(!hero){attacker.ready=false;attacker.hidden=false;attacker.hits=(attacker.hits||0)+1;}
+    // Resolve the attacking hero's trigger before combat damage.
+    if(hero&&key==='truesilver')E.heal(g,note(g,p,cards[key].name,key),p,p,2);
     // Secrets respond in play order. A hero is never a Freezing Trap target.
     for(const trap of [...q.traps]){
+      if(trap==='iceBarrier' && t===q)armor(g,reveal(g,q,trap),q,8);
+      if(trap==='explosiveTrap' && t===q){
+        const blast=reveal(g,q,trap);
+        damageAll(g,blast,[p,...p.board],2,q);
+        finish(g);
+        if(g.phase!=='play'||!hero&&!p.board.includes(attacker)){
+          blast.cancelled=true;
+          blast.msg+=' · Stopped '+source;
+          return;
+        }
+      }
       if(trap==='freezing' && !hero){
         const attempt=note(g,p,source+' tried to attack '+target,key);
         attempt.cancelled=true;
@@ -606,6 +643,7 @@ const CWRules=(()=>{
     const {key}=instance,d=cards[key];
     const spell=d.type==='Spell'||d.type==='Trap',blood=p.bloodSpell&&spell;
     if(!blood)p.mana-=price;
+    if(spell)p.prepared=false;
     const msg=t?' → '+(t===q||t===p?classes[t.heroClass].hero:cards[t.key].name):'';
     // Only minions already present when play began can react to this card.
     const listeners=p.board.slice();
@@ -613,7 +651,8 @@ const CWRules=(()=>{
     const times=d.battlecry && has(p,'brann')?2:1;
     const count=p.board.length+q.board.length;
     const effect=key==='ghoul'?(count?': 1 damage to '+count+' other minion'+(count===1?'':'s'):': No other minions'):'';
-    const action=d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
+    const combo=p.played&&d.rules.includes('Combo:');
+    const action=combo?' · Combo':d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
     const row=d.type==='Trap'?note(g,p,'Played a Secret.',null,true):note(g,p,d.name+action+msg,key);
     if(blood){p.bloodSpell=false;damage(g,row,p,price);}
     if(d.race==='DRAGON')p.dragonDiscount=0;

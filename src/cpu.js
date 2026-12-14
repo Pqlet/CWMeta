@@ -2,18 +2,30 @@
 // All utilities below use public board information and our own hand only.
 function createCWBot(plans){
   const {cards,decks}=CWData,R=CWRules;
+  const keep={
+    freeze:'doomsayer lootHoarder noviceEngineer frostbolt arcaneIntellect acolyte',
+    tempo:'manaWyrm babblingBook frostbolt sorcerersApprentice cultSorcerer missiles flamewaker arcaneBlast',
+    rogue:'backstab swashburglar edwinVanCleef si7Agent eviscerate tombPillager',
+    warlock:'flameImp voidwalker malchezaarsImp possessedVillager knifeJuggler darkPeddler impGangBoss darkshireCouncilman',
+    nzoth:'axe acolyte ghoul bash strikeSpell',
+    paladin:'doomsayer bluegillWarrior lootHoarder acolyte truesilver equality',
+    dragon:'axe faerieDragon alexstraszasChampion fierceMonkey frothingBerserker sirFinleyMrrgglton twilightGuardian',
+    token:'growth innervate idol roots wrath violetTeacher mire',
+    face:'keeper fieryBat argentSquire grandmother huntress bow quick'
+  };
   function opening(p){
     const seen=new Set();
     return p.hand.filter(c=>{
       const twice=seen.has(c.key);seen.add(c.key);
       if(c.key==='justicar')return false;
+      if(keep[p.k])return twice||!keep[p.k].split(' ').includes(c.key);
       return twice||cards[c.key].cost>3||['execute','slam','moonfire','wrath','hex','revenge'].includes(c.key);
     }).map(c=>c.id);
   }
 
   // Strip private information before it crosses the Worker boundary. Neither
   // simulation nor tie-breaking may depend on the match RNG or a future draw.
-  const secrets=['freezing','cat','snipe','snake'];
+  const secrets=['freezing','cat','snipe','snake','explosiveTrap','iceBarrier','iceBlock'];
   function observe(g){
     const unknown=()=>({key:'coin',id:-1});
     const players=g.players.map(p=>({...p,deck:p.deck.map(unknown),
@@ -30,8 +42,8 @@ function createCWBot(plans){
   const held=(p,key)=>p.hand.some(c=>c.key===key&&c.id>=0);
   const has=(p,key)=>p.board.some(u=>u.key===key&&!u.silenced);
   const keyOf=(p,a)=>a.type==='play'?p.hand.find(c=>c.id===a.id)?.key:undefined;
-  const burn=new Set(['bash','kill','quick','bolt','moonfire','roots','swipe','disciple','archer','frostbolt']);
-  const setup=new Set(['coin','innervate','rage','malygos','horserider','grom','huffer','boar','flameTotem']);
+  const burn=new Set(['bash','kill','quick','bolt','moonfire','roots','swipe','disciple','archer','frostbolt','iceLance','forgottenTorch','roaringTorch','fireball','eviscerate','shiv','shadowStrike','si7Agent','soulfire']);
+  const setup=new Set(['coin','innervate','rage','malygos','horserider','grom','huffer','boar','flameTotem','preparation','leeroyJenkins','bluegillWarrior','doomguard','argentCommander','korkronElite','unleash','alexstraszasChampion','sorcerersApprentice']);
 
   // Search direct damage before applying any strategy bonuses. Taking the
   // biggest ready attack first avoids exploring permutations of equal hits.
@@ -45,6 +57,7 @@ function createCWBot(plans){
     const exhausted=()=>used>=72||(used>=minimumPreviews&&expired());
     function search(t,actions,depth){
       const p=t.players[i],q=t.players[j];
+      if(q.heroClass==='mage'&&q.traps.length)return null;
       const mightFreeze=q.traps.length&&!t.tested.includes('freezing');
       let swing=null;
       const damage=[],enablers=[];
@@ -63,7 +76,7 @@ function createCWBot(plans){
           if(k==='druid'&&!p.heroHits)enablers.push(a);
         }else if(a.type==='play'){
           const key=keyOf(p,a);
-          if(a.target===j&&burn.has(key))damage.push(a);
+          if(a.target===j&&burn.has(key)||key==='sinisterStrike'||key==='consecration')damage.push(a);
           else if(a.target==null&&a.mode!=='armor'&&(setup.has(key)||cards[key].type==='Weapon'&&!p.heroHits))
             enablers.push(a);
         }
@@ -134,16 +147,19 @@ function createCWBot(plans){
       }
     }
     if(has(q,'firelord')&&!p.board.length)direct+=8;
-    return swings.reduce((sum,n)=>sum+n,direct);
+    const incoming=swings.reduce((sum,n)=>sum+n,direct);
+    return p.traps.includes('iceBarrier')&&swings.length?Math.max(direct,incoming-8):incoming;
   }
 
   const extra={brann:3,emperor:4.5,tide:4,auctioneer:4,huntress:2,acolyte:1.6,
     sylvanas:5.5,thalnos:2,lion:7,infested:3.5,grandmother:4.5,flameTotem:1.5,
-    firelord:4,keeper:1,trogg:1,valiant:3,fandral:3,geddon:2,leokk:1.5};
-  function board(p,gear=1){
+    firelord:4,keeper:1,trogg:1,valiant:3,fandral:3,geddon:2,leokk:1.5,flamewaker:5,manaWyrm:1.7,malchezaarsImp:2.7,
+    impGangBoss:2.2,knifeJuggler:2.5,darkshireCouncilman:2,frothingBerserker:2.5,violetTeacher:3,
+    sorcerersApprentice:2,tirionFordring:6,cairneBloodhoof:5,doomsayer:-4};
+  function board(p,gear=1,freeze=false){
     let n=0;
     for(const u of p.board){
-      const atk=R.attack(p,u);
+      const atk=R.attack(p,u)*(freeze&&u.frozen ? .45 : 1);
       n+=atk*1.35+Math.min(atk,u.hp)*.25+u.hp*.76+(u.guard?1.15:0)+(u.shield?1.75:0)+(u.hidden?1:0);
       if(!u.silenced)n+=(extra[u.key]||0)+(cards[u.key].magic||0)*1.32;
     }
@@ -172,13 +188,18 @@ function createCWBot(plans){
       }else if(p.k==='druid'){
         if(key==='moonfire')n+=has(p,'malygos')?0:held(p,'malygos')?5:1.9;
         if(key==='roots'&&held(p,'malygos'))n+=2;
-      }else if(p.k==='hunter'){
+      }else if(p.heroClass==='hunter'){
         if(key==='kill'&&!p.board.some(u=>cards[u.key].race==='BEAST'))n+=2.6;
         if(cards[key].type==='Trap'&&held(p,'huntress')&&!has(p,'huntress'))n+=1.4;
-      }else if(key==='storm'||key==='maelstrom')n+=q.board.length<2?2:0;
+      }else if(p.k==='freeze'){
+        if(key==='iceLance'&&!q.frozen)n+=3;
+        if(['frostbolt','fireball'].includes(key)&&q.hp>15&&held(p,'alexstrasza'))n+=3;
+      }else if(p.k==='rogue'&&['sinisterStrike','preparation'].includes(key)&&held(p,'malygos'))n+=3;
+      else if(key==='storm'||key==='maelstrom')n+=q.board.length<2?2:0;
     }
     if(p.k==='cthun')n+=Math.min(p.cthunPower-6,4)*2+Math.max(p.cthunPower-10,0)*.8;
-    if(p.k==='druid')n+=p.maxMana*4;
+    if(p.heroClass==='druid')n+=p.maxMana*4;
+    if(p.k==='paladin')n+=p.fallen.filter(k=>cards[k].race==='MURLOC').length*2;
     if(p.k==='shaman')n+=Math.min(6,p.totems)*Number(held(p,'below'));
     if(p.upgraded)n+=8;
     return n-q.hand.length*(style.control+.42)-p.nextLock*.86;
@@ -188,11 +209,14 @@ function createCWBot(plans){
     if(g.winner!==null)return g.winner===-1?0:g.winner===i?1000:-1000;
     const p=g.players[i],q=g.players[1-i],s=plans[p.k],passed=g.active!==i;
     const danger=incoming(p,q,passed),hp=life(p),enemy=life(q);
-    const risk=hp<=danger+5;
-    let score=s.develop*board(p,s.gear)-board(q)*(s.control+(risk ? .25 : 0))+resources(p,q,s);
+    const protectedByIce=p.traps.includes('iceBlock');
+    const risk=!protectedByIce&&hp<=danger+5;
+    const freeze=p.heroClass==='mage'||q.heroClass==='mage';
+    let score=s.develop*board(p,s.gear,freeze)-board(q,1,freeze)*(s.control+(risk ? .25 : 0))+resources(p,q,s);
     const pressure=s.face*(q.heroClass==='warrior'?s.vsArmor:1);
     score+=hp*s.life-enemy*pressure+Math.max(0,13-enemy)*s.finish;
-    if(hp<=danger)score-=passed?230:65;
+    if(protectedByIce)score+=hp<12?8:3;
+    else if(hp<=danger)score-=passed?230:65;
     else if(risk)score-=Math.max(0,6+danger-hp)*1.3;
     if(!passed){
       // A pending offer is a decision boundary. Replan when the actual
@@ -211,6 +235,18 @@ function createCWBot(plans){
        life(q)>12&&p.gear?.key!=='reaper'&&!p.hand.some(c=>cards[c.key].type==='Weapon'))return -2;
     if(a.type!=='play')return 0;
     const key=keyOf(p,a);
+    if(key==='doomsayer'){
+      const stopped=q.board.every(u=>u.frozen)||incoming(p,q,false)<7;
+      return stopped?(board(q,0)-board(p,0))*.9:0;
+    }
+    if(key==='iceLance'&&!q.frozen&&a.target===q.id&&!R.heroAttack(q))return -6;
+    if(key==='frostNova'&&!q.board.some(u=>!u.frozen))return -8;
+    if(key==='anyfin'&&!p.fallen.some(k=>cards[k].race==='MURLOC'))return -8;
+    if(key==='nzothTheCorruptor'&&!p.grave.length)return -8;
+    if(key==='preparation'&&!p.hand.some(c=>cards[c.key].type==='Spell'&&R.cost(p,c)>0))return -12;
+    if(key==='sinisterStrike'&&!has(p,'malygos')&&life(q)>10&&!has(p,'auctioneer'))return -3;
+    if(key==='silverwareGolem'&&p.hand.some(c=>['doomguard','soulfire','darkshireLibrarian'].includes(c.key)))return -5;
+    if(key==='forbiddenHealing'&&a.target===p.id&&p.hp>22)return -6;
     if(key==='elise'||key==='map')return 3;
     if(key==='monkey')return held(p,'justicar')?-26:p.deck.length<12?4:-6;
     if(key==='doomcaller')return p.cthunDied?7:-24;
@@ -218,12 +254,12 @@ function createCWBot(plans){
     if(key==='oracle'&&q.deck.length<=3&&has(p,'brann'))return 5;
     if(key==='brann'&&p.k==='shtan'&&!held(p,'oracle'))return -10;
     if(key==='violet'&&p.k==='shtan'&&p.deck.length<=4&&!held(p,'oracle')&&!p.gear)return -8;
-    if(key==='malygos'&&!held(p,'moonfire')&&!held(p,'roots'))return -12;
+    if(key==='malygos'&&p.k!=='rogue'&&!held(p,'moonfire')&&!held(p,'roots'))return -12;
     if(key==='moonfire'&&R.magic(p)<2){
       if(a.target===q.id)return -4;
       if(held(p,'malygos'))return -3;
     }
-    if(key==='kill'&&a.target===q.id&&life(q)>10)return -3;
+    if(key==='kill'&&a.target===q.id&&p.k!=='face'&&life(q)>10)return -3;
     if(key==='growth'&&p.maxMana===10)return 1;
     if(cards[key].type==='Weapon'&&p.gear&&!p.heroHits&&R.heroAttack(p))return -3;
     if(key==='bane'&&!q.board.length)return -8;
@@ -251,7 +287,9 @@ function createCWBot(plans){
   }
   function probes(g,a){
     const checked=[],q=g.players[1-g.active];
+    if(q.heroClass==='mage'&&a.type!=='end')checked.push('iceBlock');
     if(a.type==='hit'){
+      if(a.target===q.id)checked.push('explosiveTrap','iceBarrier');
       if(a.id!==g.active)checked.push('freezing');
       if(a.target!==q.id&&q.board.length<R.LIMIT)checked.push('snake');
     }else if(a.type==='play'){

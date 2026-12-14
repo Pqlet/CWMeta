@@ -1,5 +1,5 @@
 (() => {
-  const {classes,decks,cards,glossary}=CWData, R=CWRules;
+  const {classes,decks,cards,glossary,byHero}=CWData, R=CWRules;
   const {icon,crest,ornament,corners,tile,number}=CWArt;
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
@@ -15,8 +15,8 @@
   const portrait=(key,id=preferred[(classes[key]||decks[key]).heroClass])=>CWArt.portrait(key,id);
   const playerPortrait=p=>portrait(p.heroClass,p.portrait);
   const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power'})[d.type];
-  let warriorDeck='shtan';
-  let picked=warriorDeck, rival='random', g=null, selected=null, discards=new Set();
+  const lastDeck=Object.fromEntries(heroes.map(h=>[h,byHero[h][0]]));
+  let picked=lastDeck.warrior, rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
   let previewTimer=0, hovering=null;
   let clock=null;
@@ -229,12 +229,12 @@
       </div>
       <div class="decks" role="group" aria-label="Your hero">
         ${heroes.map(k=>{
-          const warrior=k==='warrior',d=classes[k];
-          return `<div class="hero-choice${warrior?'':' deck'}" style="${setTheme(k)}" data-hero="${k}" ${warrior?'':'data-deck="'+k+'"'}>
-          <button class="hero-card" data-action="pick" data-key="${k}" ${warrior?'aria-controls="warrior-lists"':''} aria-label="${d.name}. ${d.tip}">
+          const multi=byHero[k].length>1,d=classes[k];
+          return `<div class="hero-choice${multi?'':' deck'}" style="${setTheme(k)}" data-hero="${k}" ${multi?'':'data-deck="'+k+'"'}>
+          <button class="hero-card" data-action="pick" data-key="${k}" ${multi?'aria-controls="'+k+'-lists"':''} aria-label="${d.tab}. ${multi?'Choose a deck below.':d.tip}">
             <span class="inner">${portrait(k)}<span class="mist"></span>
               <span class="deck-title"><span class="badge-row"><i></i><b>${icon(d.icon)}</b><i></i></span>
-                <strong>${d.name}</strong><span class="tagline">${d.tagline}</span>
+                <strong>${d.tab}</strong><span class="tagline"></span>
               </span>
             </span>
             ${corners}
@@ -244,10 +244,11 @@
         </div>`;
         }).join('')}
       </div>
-      <section id="warrior-lists" class="warrior-lists" aria-labelledby="warrior-heading">
-        <h2 id="warrior-heading">Control Warrior decks</h2>
-        <div class="warrior-options">
-          ${keys.filter(k=>decks[k].feature).map(k=>{
+      ${heroes.filter(h=>byHero[h].length>1).map(h=>`
+      <section id="${h}-lists" class="class-lists" aria-labelledby="${h}-heading" hidden>
+        <h2 id="${h}-heading">${classes[h].tab} decks</h2>
+        <div class="deck-options">
+          ${byHero[h].map(k=>{
             const d=decks[k];
             return `<div class="deck variant" style="${setTheme(k)}" data-deck="${k}">
               <button class="variant-pick" data-action="pick" data-key="${k}" aria-label="${deckHistory[k].name}. ${d.tip}">
@@ -259,7 +260,7 @@
             </div>`;
           }).join('')}
         </div>
-      </section>
+      </section>`).join('')}
       <div class="setup">
         ${invited?`<button class="text-btn" data-action="cancel-invite">${icon('back')}Main menu</button>
           <div class="cta">${ornament}<button class="primary" data-action="join">${icon('friends')}Join match</button>${ornament}</div>`:`
@@ -294,7 +295,6 @@
   }
   // Keep the reserved portraits outside the deck roster and the multiplayer allowlist.
   const previewPortraits=[
-    {id:'shaved',name:'Shaved',heroClass:'warlock'},
     {id:'bandages',name:'Bandages',heroClass:null}
   ];
   function portraitPreviews(){
@@ -321,8 +321,8 @@
         ${active?`<span class="portrait-tick">${icon('tick')}</span>`:''}
       </button>`;
     }).join('');
-    const note=preview?'Preview only. These portraits have no playable deck yet.':
-      k==='warrior'?'One portrait for all three Warrior decks.':'Choose a portrait for your '+d.tab+'.';
+    const note=preview?'This portrait has no assigned class yet.':
+      byHero[k].length>1?'Your portrait applies to all '+d.tab+' decks.':'Your '+d.tab+' portrait.';
     openPanel('portraits','Hero Portraits',`
       <div class="portrait-picker" style="${setTheme(k)}">
         <div class="portrait-classes" role="group" aria-label="Hero class">${tabs}</div>
@@ -347,21 +347,24 @@
     if(mini)mini.innerHTML=portrait(picked);
   }
   function chooseRival(){
-    openPanel('rivals','Choose Opponent',`<p>Random gives each hero a 25% chance. Each of that hero’s decks is equally likely.</p>
+    openPanel('rivals','Choose Opponent',`<p>Random gives each hero a 12.5% chance. Each of that hero’s decks is equally likely.</p>
       <div class="rival-list">${['random',...heroes].map(k=>`<button data-action="set-rival" data-key="${k}" aria-pressed="${rival===k}" class="${rival===k?'current':''}">
         <span class="mini">${k==='random'?icon('dice'):portrait(k)}</span>${k==='random'?'Random opponent':classes[k].hero}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
   }
   function help(){
     openPanel('help','How to Play',`<div class="rules">
       <h3>Bring your rival to 0 health</h3>
-      <p>Select a hero. For Warrior, choose a deck below the portraits. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
+      <p>Select a hero. If the hero has several decks, pick one below the portraits. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
       <p>Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>In recent hits, the arrow points from the source to the target. A skull marks a kill. Select a hit to see its damage and both heroes’ remaining health and armor in History.</p>
       <h3>Warrior decks</h3>
-      <p>Every Warrior starts with one Justicar in the deck. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. Your hand and deck become random Legendary minions.</p>
+      <p>All four Control Warrior decks run Justicar. Dragon Warrior plays for early attacks instead. N’Zoth brings back fallen Deathrattle minions. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. Your hand and deck become random Legendary minions.</p>
       <p>Open Card pools to see the October 2016 options for all five Portals, Golden Monkey and Raven Idol. Summons skip Battlecry. A minion played from your hand triggers it.</p>
       <p>For C’Thun, cultists give different bonuses. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
+      <h3>Spells and combos</h3>
+      <p>Drag Fireblast to a character. A snowflake means Frozen. Ice Block stops a lethal hit during your opponent’s turn. Activate Combo by playing another card first.</p>
+      <p>With Discard Zoo, put Malchezaar’s Imp in play before discarding. With Anyfin Paladin, let your Murlocs die before bringing them back.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
       <p>Shield Slam, Hex and Wrath can target your own minions. Shield Slam keeps your armor. You can use it on your own Sylvanas to steal an enemy minion. Execute and Swipe still require enemies.</p>
@@ -441,7 +444,7 @@
     if(!owner||(c.type!=='Spell'&&c.type!=='Trap'))return CWData.printed(raw);
     const power=R.spellPower(owner);
     const value=n=>{
-      const amount=power.damage(n);
+      const amount=power.damage(n,c.key==='arcaneBlast'?2:1);
       return amount===n?String(n):'$'+amount;
     };
     if(!mode&&c.choices&&combined(owner)){
@@ -519,8 +522,8 @@
     const items=[...new Set(list)].sort(byPrice);
     if(!restore)gallery={k,remaining,y:0,filter:''};
     const tabs=`<div class="archive-tabs" role="group" aria-label="Deck">
-      ${[false,true].map(extra=>`<div>${keys.filter(key=>!!decks[key].feature===extra).map(key=>`
-        <button data-action="archive" data-key="${key}" aria-pressed="${key===k}">${icon(decks[key].icon)}${decks[key].tab}</button>`).join('')}</div>`).join('')}
+      ${heroes.flatMap(h=>byHero[h]).map(key=>`
+        <button data-action="archive" data-key="${key}" aria-pressed="${key===k}" title="${deckHistory[key].name}" aria-label="${deckHistory[key].name}">${icon(decks[key].icon)}${decks[key].tab}</button>`).join('')}
     </div>`;
     openPanel('archive',remaining?'Cards left':item.name,`
       <div class="archive" style="${setTheme(k)}">
@@ -819,6 +822,9 @@
     const ready=!them && heroReady();
     const glow=!them && moves.some(a=>a.type==='power');
     const status=them?powerStatus(p):null;
+    const ice=p.iceImmune?'Immune':p.frozen?'Frozen':'';
+    const kind=R.powerKind(p);
+    const emblem=kind==='mage'?tile(p.upgraded?686:685):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
     const hint=them?status.detail+' · '+power.text:power.text;
     return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.heroClass)}">
       <div class="fighter-left">
@@ -827,18 +833,19 @@
       ${equipment(p)}
       </div>
       <div class="hero-anchor">
-        <button class="hero ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
+        <button class="hero ${ice.toLowerCase()} ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
           ${playerPortrait(p)}
+          ${ice?`<span class="ice-state" title="${ice}">${icon(p.iceImmune?'shield':'frost')}</span>`:''}
           ${atk?`<span class="hero-atk">${number(atk)}</span>`:''}
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
         </button>
         ${ritual(p)}
-        <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
+        <div class="traps ${p.heroClass}">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
         <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed&&!glow?'used':''}" data-action="power" data-id="${p.id}" data-hint="${hint}" aria-label="${power.name}. ${hint}">
-          <span class="power-medal">${icon(p.upgraded&&R.powerKind(p)==='warrior'?'tankUp':classes[R.powerKind(p)]?.icon||(p.powerClass?'bolt':d.icon))}<b class="cost">${number(R.powerCost(p))}</b></span>
+          <span class="power-medal">${emblem}<b class="cost">${number(R.powerCost(p))}</b></span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small>
             ${them?`<span class="power-status ${status.used?'spent':''}">${status.used?icon('tick'):''}${status.label}<span class="power-time"> ${status.when}</span></span>`:''}
           </span>
@@ -1227,20 +1234,24 @@
     else showNotice(selected?'Choose a highlighted target.':'Choose an attacker or a card first.');
   }
   function activate(key){
-    // The Warrior tile selects the class, never an extra playable deck.
-    picked=key==='warrior'?warriorDeck:key;
+    picked=key;
     const hero=decks[picked].heroClass;
-    if(hero==='warrior')warriorDeck=picked;
+    lastDeck[hero]=picked;
     updatePortraitButton();
-    const warrior=stage.querySelector('[data-hero="warrior"]');
-    warrior.querySelector('.tagline').textContent=hero==='warrior'?decks[warriorDeck].tab:classes.warrior.tagline;
-    warrior.querySelector('.inspect').setAttribute('aria-label','View '+deckHistory[warriorDeck].name+' cards');
-    warrior.querySelector('.hero-card').setAttribute('aria-expanded',String(hero==='warrior'));
-    $('#warrior-lists').hidden=hero!=='warrior';
     for(const el of stage.querySelectorAll('.hero-choice,.variant')){
-      const on=el.dataset.hero===hero || el.dataset.deck===picked;
+      const h=el.dataset.hero;
+      const on=h?h===hero:el.dataset.deck===picked;
       el.classList.toggle('chosen',on);
-      el.querySelector('[data-action=pick]').setAttribute('aria-pressed',String(on));
+      const button=el.querySelector('[data-action=pick]');
+      button.setAttribute('aria-pressed',String(on));
+      if(!h)continue;
+      const deck=lastDeck[h];
+      el.querySelector('.tagline').textContent=byHero[h].length===1||on?decks[deck].tab:byHero[h].length+' decks';
+      el.querySelector('.inspect').setAttribute('aria-label','View '+deckHistory[deck].name+' cards');
+      if(byHero[h].length>1){
+        button.setAttribute('aria-expanded',String(on));
+        $('#'+h+'-lists').hidden=!on;
+      }
     }
   }
   function showPreview(button) {
@@ -1290,8 +1301,8 @@
     if(link&&!link.ready && ['play','hero','power','confirm','swap','rematch','take','branch','end'].includes(action))
       return showNotice('Reconnecting…');
     switch(action){
-      case 'pick': activate(key);break;
-      case 'list': showList(key==='warrior'?warriorDeck:key,left==='1',b.dataset.restore==='yes');break;
+      case 'pick': activate(b.classList.contains('hero-card')?lastDeck[key]:key);break;
+      case 'list': showList(b.classList.contains('inspect')?lastDeck[key]:key,left==='1',b.dataset.restore==='yes');break;
       case 'next-card':flipCard(1);break;
       case 'previous-card':flipCard(-1);break;
       case 'archive': showArchive(key||picked);break;
@@ -1682,7 +1693,8 @@
   const query=new URLSearchParams(location.search);
   const roomId=CWOnline.invite();
   // Older bookmarks for the retired Fatigue list open the remaining fatigue build.
-  const list=query.get('list')==='warrior'?'shtan':query.get('list');
+  const requested=query.get('list');
+  const list=Object.hasOwn(lastDeck,requested)?lastDeck[requested]:requested;
   if(roomId&&CWOnline.stored(roomId))startRoom(roomId);
   else if(!roomId&&query.has('feedback'))feedback();
   else if(!roomId&&[...heroes,'preview'].includes(query.get('portraits')))choosePortrait(query.get('portraits'));

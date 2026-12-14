@@ -18,6 +18,10 @@ const CWArt = (() => {
       <path fill="#36739b" d="M12 4v16.1Q6.5 16 6.5 11V6Z"/>
       <path fill="#fff9dc" fill-rule="evenodd" d="M12.1 6.7h2.7v5.5h1.3v2h-1.3v2.5h-2.2v-2.5H8v-2Zm.5 2.6-2.2 2.9h2.2Z"/>
     </g>`,
+    frost:'<path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M9 3l3 3 3-3M9 21l3-3 3 3M3 10l4-1-1-4m12 14-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1"/>',
+    mask:'<path d="M2 5c7 5 13 5 20 0l-2 10-5 3-3-3-3 3-5-3Z"/><path d="m6 11 3 2m9-2-3 2"/>',
+    fel:'<path d="M8 9Q3 8 3 2c-2 10 0 11 3 13l1 4 5 3 5-3 1-4c3-2 5-3 3-13 0 6-5 7-5 7l-4-4Z"/><path d="m8 13 2 1m6-1-2 1m-2 3v4"/>',
+    sun:'<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
     bolt:'<path fill="currentColor" stroke="none" d="M14 1 3 14h7L7 24 22 9h-8l5-8Z"/>',
     moon:'<path d="M18 18A9 9 0 0 1 9 3a10 10 0 1 0 12 12 9 9 0 0 1-3 3Z" fill="currentColor" stroke="none"/><path d="m16 2 1.5 5L22 9l-4.5 1L16 15l-1.6-5L10 9l4.4-2Z" fill="currentColor" stroke="none"/>',
     leaf:'<path d="M4 19C0 7 13 5 22 2c-2 12-4 19-16 18L18 7Z" stroke="none" fill="currentColor"/><path d="M2 22 16 9"/>',
@@ -79,7 +83,8 @@ const CWArt = (() => {
   function portrait(k,id='classic') {
     const {heroClass,art:n,portraits}=CWData.classes[k]||CWData.decks[k];
     if(!Object.hasOwn(portraits,id))id='classic';
-    if(id==='watermelon')return paintedPortrait(id);
+    if(id==='watermelon'||id==='shaved')return paintedPortrait(id);
+    if(n>=672)return `<span class="portrait roster-portrait atlas${n<688?20:21}" data-portrait="${id}" style="--px:${n<688 ? .8 : ((n-688)+.026)/5.052*100}%;--py:.55%"></span>`;
     if(id==='cowboy')return '<span class="portrait cowboy-portrait still-portrait" data-portrait="cowboy"></span>';
     const original=heroClass==='warrior'&&id==='classic';
     const alternate=id!=='classic'&&id!=='lion';
@@ -88,9 +93,9 @@ const CWArt = (() => {
   }
   function tile(n){
     // A small inset prevents atlas seams while the cards scale.
-    const size=n>=640?5:n>=192?8:n>=160?2:4;
-    const sheet=n>=640?19:n>=192?12+Math.floor((n-192)/64):Math.floor(n/16);
-    const cell=n>=640?n-640:n%(size*size);
+    const size=n>=688?6:n>=672?4:n>=640?5:n>=192?8:n>=160?2:4;
+    const sheet=n>=688?21:n>=672?20:n>=640?19:n>=192?12+Math.floor((n-192)/64):Math.floor(n/16);
+    const cell=n>=688?n-688:n>=672?n-672:n>=640?n-640:n%(size*size);
     return '<span class="tile atlas'+sheet+'" style="--tx:'+((cell%size+.026)/(size-.948)*100)+'%;--ty:'+((Math.floor(cell/size)+.026)/(size-.948)*100)+'%"></span>';
   }
   // Center the visible shape of a number instead of the font's line box.
