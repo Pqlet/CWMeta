@@ -87,7 +87,8 @@ async function run(browser,mobile){
   const read=sel=>page.locator(sel).first().textContent();
   const hasRim=sel=>page.locator(sel+' .unit-frame').evaluate(el=>{
     const rim=getComputedStyle(el,'::after');
-    return rim.content!=='none' && rim.clipPath.startsWith('polygon(');
+    return rim.content!=='none' && rim.clipPath.includes('#taunt-rim') &&
+      !!document.querySelector('#taunt-rim path');
   });
   const mana=()=>read('.self .mana b');
   const confirm=()=>use('dialog[open] [data-confirm]');
@@ -178,7 +179,8 @@ async function run(browser,mobile){
     assert.ok(await hasRim(mine('brave')));
     assert.equal(await hasRim(foe('ghoul')),false);
     assert.ok(await hasRim(foe('brave')));
-    assert.ok(await hasRim(foe('soggoth'))); // Frozen, so the top badge is a snowflake.
+    assert.ok(await hasRim(foe('soggoth')));
+    assert.equal(await read(foe('soggoth')+' .unit-tag'),'❄');
     await shot('taunt');
     await drag('ironbeakOwl',foe('brave'));
     assert.equal(await hasRim(foe('brave')),false);
@@ -204,7 +206,7 @@ async function run(browser,mobile){
     assert.equal(await bubbles.count(),5);
     assert.ok(await hasRim(taunt));
     assert.equal(await hasRim(rider),false);
-    assert.equal(await page.locator(taunt+' .unit-tag .icon').count(),1);
+    assert.equal(await page.locator(taunt+' .unit-tag .icon').count(),0);
     assert.equal(await page.locator(taunt+' .deathrattle').count(),1);
     await shot('divine');
     await drag('argentProtector',mine('thalnos'));

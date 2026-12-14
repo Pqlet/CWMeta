@@ -523,7 +523,6 @@ dialog.portraits{width:min(94vw,850px)}
 .unit-frame .tile{width:93%;left:3.5%;top:3.5%;height:93%;border-radius:inherit;box-shadow:inset 0 0 0 2px #493721,inset 0 -7px 10px #0004}
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
-.unit-tag .icon{color:#d8f6ff}
 /* A glass shell sits outside the portrait, behind all of its badges. */
 .divine-shield,.shield-burst{
   position:absolute;left:-5.5%;top:-5.5%;width:111%;height:111%;border-radius:50%;pointer-events:none
@@ -800,28 +799,23 @@ dialog.portraits{width:min(94vw,850px)}
 .carrying .divider>span{background:#07141af0;color:#ffdf92}
 @media(max-width:760px){.flying-card{width:82px}}
 
-/* Taunt has a steel rim with raised shoulders and a pointed base.
-   Keep the hit area, numbers and status badges on the original unit slot. */
+/* Taunt shares a flat top and two curved sides across the portrait, rim and glow. */
 .unit.guard .unit-frame{
-  --shield-shape:polygon(0 0,21% 5%,50% 0,79% 5%,100% 0,98% 47%,96% 58%,91% 69%,83% 79%,71% 88%,50% 100%,29% 88%,17% 79%,9% 69%,4% 58%,2% 47%);
-  inset:-5% 0 -10%;border-radius:0;background:none;box-shadow:none;isolation:isolate;pointer-events:none;
-  filter:drop-shadow(0 3px 3px #010910a6)
+  --shield-shape:url(#taunt-rim);
+  inset:-1% 0 -7%;border-radius:0;background:none;box-shadow:none;isolation:isolate;pointer-events:none;
+  filter:drop-shadow(0 2px 3px #01091099)
 }
 .guard .unit-frame:before,.guard .unit-frame:after{
   content:'';position:absolute;inset:0;clip-path:var(--shield-shape);z-index:-1
 }
 .guard .unit-frame:before{
-  inset:calc(-1 * var(--edge-width,1.8cqw));background:var(--edge,#0b1821);
+  inset:calc(-1 * var(--edge-width,1.8cqw));background:var(--edge,#0b1821)
 }
 .guard .unit-frame:after{
-  background:
-    linear-gradient(120deg,transparent 10%,#fffb 16%,transparent 21% 69%,#fff9 75%,transparent 80%),
-    conic-gradient(from 0deg at 50% 49%,#87a6bd,#eaffff 28deg,#9bb4c9 40deg,#3b536b 41deg,#e1f7ff 84deg,
-      #526e86 128deg,#cef0ff 179deg,#44617c 180deg,#9abbd1 220deg,#f1fdff 263deg,
-      #63849f 319deg,#fafefe 320deg,#adc6d6 341deg,#d9f3ff)
+  background:linear-gradient(#e2f0f7,#adc4d2 60%,#90acbd)
 }
 .guard .unit-frame .tile{
-  width:87%;height:84%;left:6.5%;top:7%;clip-path:var(--shield-shape)
+  width:90%;height:89%;left:5%;top:4.6%;clip-path:var(--shield-shape)
 }
 .guard.ready:hover .tile{filter:brightness(1.15)}
 .guard.ready{--edge:#80f4d2;--edge-width:2.5cqw}
@@ -1301,6 +1295,13 @@ dialog.feedback-panel.narrow{width:min(94vw,390px)}
 </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="taunt-rim" clipPathUnits="objectBoundingBox">
+        <path d="M0 0 H1 C1 .55 1 .76 .5 1 C0 .76 0 .55 0 0 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
   <div class="sky" aria-hidden="true"></div>
   <div id="sparks" aria-hidden="true"></div>
   <header id="header"></header>
@@ -5976,10 +5977,11 @@ const CWFeedback=(()=>{
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
         const deathrattle=u.trees||(!u.silenced&&c.deathrattle);
         const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
+        const taunt=u.guard&&(!c.guard||u.silenced)?'Taunt. ':'';
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
         const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield','Divine Shield spent'):c.text;
-        const tag=u.frozen?'❄':u.silenced?'×':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${shield}${escapeText(text)}">
+        const tag=u.frozen?'❄':u.silenced?'×':u.hidden?'◌':c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
+        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${taunt}${shield}${escapeText(text)}">
           <span class="unit-frame">${tile(c.art)}</span>
           ${u.shield?CWArt.divineShield:''}
           <span class="unit-tag">${tag}</span>
