@@ -178,12 +178,9 @@
 .unit:focus-visible{border-radius:50%}
 .unit-frame{position:absolute;inset:0;border-radius:50%;background:var(--metal);box-shadow:0 4px 13px #0009,0 0 0 2px #321e14}
 .unit-frame .tile{width:93%;left:3.5%;top:3.5%;height:93%;border-radius:inherit;box-shadow:inset 0 0 0 2px #493721,inset 0 -7px 10px #0004}
-.guard .unit-frame{border-radius:22% 22% 45% 45%;background:linear-gradient(130deg,#d2f3ff,#6f879d,#b7e5ef 45%,#839cac 65%,#def4fe)}
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
 .unit-tag .icon{color:#d8f6ff}
-/* Leave room inside the bubble for the square shoulders of the Taunt frame. */
-.guard.shielded .unit-frame{inset:6% 5% 1%;border-radius:26% 26% 45% 45%}
 /* A glass shell sits outside the portrait, behind all of its badges. */
 .divine-shield,.shield-burst{
   position:absolute;left:-5.5%;top:-5.5%;width:111%;height:111%;border-radius:50%;pointer-events:none
@@ -459,3 +456,41 @@
 .unit.under-pointer .unit-frame,.hero.under-pointer{box-shadow:0 0 0 4px #a5ffe9,0 0 18px 7px #36ffaf88}
 .carrying .divider>span{background:#07141af0;color:#ffdf92}
 @media(max-width:760px){.flying-card{width:82px}}
+
+/* Taunt has a steel rim with raised shoulders and a pointed base.
+   Keep the hit area, numbers and status badges on the original unit slot. */
+.unit.guard .unit-frame{
+  --shield-shape:polygon(0 0,21% 5%,50% 0,79% 5%,100% 0,98% 47%,96% 58%,91% 69%,83% 79%,71% 88%,50% 100%,29% 88%,17% 79%,9% 69%,4% 58%,2% 47%);
+  inset:-5% 0 -10%;border-radius:0;background:none;box-shadow:none;isolation:isolate;pointer-events:none;
+  filter:drop-shadow(0 3px 3px #010910a6)
+}
+.guard .unit-frame:before,.guard .unit-frame:after{
+  content:'';position:absolute;inset:0;clip-path:var(--shield-shape);z-index:-1
+}
+.guard .unit-frame:before{
+  inset:calc(-1 * var(--edge-width,1.8cqw));background:var(--edge,#0b1821);
+}
+.guard .unit-frame:after{
+  background:
+    linear-gradient(120deg,transparent 10%,#fffb 16%,transparent 21% 69%,#fff9 75%,transparent 80%),
+    conic-gradient(from 0deg at 50% 49%,#87a6bd,#eaffff 28deg,#9bb4c9 40deg,#3b536b 41deg,#e1f7ff 84deg,
+      #526e86 128deg,#cef0ff 179deg,#44617c 180deg,#9abbd1 220deg,#f1fdff 263deg,
+      #63849f 319deg,#fafefe 320deg,#adc6d6 341deg,#d9f3ff)
+}
+.guard .unit-frame .tile{
+  width:87%;height:84%;left:6.5%;top:7%;clip-path:var(--shield-shape)
+}
+.guard.ready:hover .tile{filter:brightness(1.15)}
+.guard.ready{--edge:#80f4d2;--edge-width:2.5cqw}
+.guard.armed{--edge:#ffefac;--edge-width:3cqw}
+.guard.target{--edge:#ff7953;--edge-width:3cqw;cursor:crosshair}
+.guard.under-pointer{--edge:#a5ffe9;--edge-width:4cqw}
+.guard.cry-source{--edge:#ffc063;--edge-width:3cqw}
+.volley .guard.cry-source{--edge:#dc99ff}
+.unit.guard:is(.ready,.armed,.target,.under-pointer,.cry-source) .unit-frame{
+  box-shadow:none;
+  filter:drop-shadow(0 0 5cqw var(--edge))
+}
+.guard.shielded .unit-frame{inset:0 6% -3%}
+.guard.shielded .divine-shield{z-index:-1}
+.unit.guard.shielded{isolation:isolate}

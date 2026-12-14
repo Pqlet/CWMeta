@@ -34,6 +34,11 @@ function preparePosition(name){
       g.seed=CWRules.create('soggoth','cthun',name==='replay'?23:354,0).seed;
       if(name==='replay')hand('justicar','monkey','block');
       else hand('monkey','block');
+    }else if(name==='taunt'){
+      hand('ironbeakOwl');
+      add(p,'ghoul');add(p,'brave');add(p,'horserider');
+      for(const key of ['ghoul','brave','chosen','tirionFordring','infestedTauren','azure','soggoth'])
+        add(q,key,{frozen:key==='soggoth'});
     }else if(name==='divine'){
       hand('argentProtector','ironbeakOwl','ghoul');
       for(const key of ['horserider','thalnos','chosen','infested'])add(p,key);
@@ -80,6 +85,10 @@ async function run(browser,mobile){
   const mine=k=>'.lower .unit[data-look='+k+']';
   const foe=k=>'.upper .unit[data-look='+k+']';
   const read=sel=>page.locator(sel).first().textContent();
+  const hasRim=sel=>page.locator(sel+' .unit-frame').evaluate(el=>{
+    const rim=getComputedStyle(el,'::after');
+    return rim.content!=='none' && rim.clipPath.startsWith('polygon(');
+  });
   const mana=()=>read('.self .mana b');
   const confirm=()=>use('dialog[open] [data-confirm]');
   const power=async()=>{await use('.self .power.ready');if(mobile)await confirm();};
@@ -164,6 +173,15 @@ async function run(browser,mobile){
     assert.equal(await read(mine('grom')+' .life'),'5');
     await drag('roots','.self .hero');assert.equal(await read('.self .armor'),'1');
     await drag('hex',mine('grom'));assert.equal(await page.locator(mine('frog')+'.guard').count(),1);
+    assert.ok(await hasRim(mine('frog')));
+    await start('taunt');
+    assert.ok(await hasRim(mine('brave')));
+    assert.equal(await hasRim(foe('ghoul')),false);
+    assert.ok(await hasRim(foe('brave')));
+    assert.ok(await hasRim(foe('soggoth'))); // Frozen, so the top badge is a snowflake.
+    await shot('taunt');
+    await drag('ironbeakOwl',foe('brave'));
+    assert.equal(await hasRim(foe('brave')),false);
     await start('deathrattle','druid');
     const marked=row=>page.locator(row+' .unit .deathrattle').evaluateAll(
       marks=>marks.map(m=>m.closest('.unit').dataset.look));
@@ -184,6 +202,8 @@ async function run(browser,mobile){
     const bubbles=page.locator('.unit .divine-shield');
     const rider=mine('horserider'),taunt=foe('tirionFordring');
     assert.equal(await bubbles.count(),5);
+    assert.ok(await hasRim(taunt));
+    assert.equal(await hasRim(rider),false);
     assert.equal(await page.locator(taunt+' .unit-tag .icon').count(),1);
     assert.equal(await page.locator(taunt+' .deathrattle').count(),1);
     await shot('divine');
@@ -193,6 +213,7 @@ async function run(browser,mobile){
     await gesture(rider,taunt);
     await page.waitForSelector(taunt+' .shield-burst');
     assert.equal(await bubbles.count(),4);
+    assert.ok(await hasRim(taunt)); // Losing Divine Shield keeps Taunt.
     assert.equal(await read(taunt+' .life'),'6');
     assert.equal(await read(rider+' .life'),'1');
     await drag('ironbeakOwl',foe('chosen'));
