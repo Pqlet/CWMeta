@@ -30,6 +30,7 @@ function createCWBot(plans){
     const unknown=()=>({key:'coin',id:-1});
     const players=g.players.map(p=>({...p,deck:p.deck.map(unknown),
       hand:p.id===g.active?p.hand:p.hand.map(unknown),
+      trapOrigins:p.id===g.active?p.trapOrigins:undefined,
       traps:p.id===g.active?p.traps:Array(p.traps.length).fill(null)}));
     const seen=g.revealed??g.history.filter(row=>row.side!==g.active&&!row.hidden&&
       secrets.includes(row.key)&&row.msg.startsWith('Revealed ')).map(row=>row.key);

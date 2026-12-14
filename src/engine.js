@@ -86,7 +86,7 @@ const CWRules=(()=>{
       if(!initial.some(c=>c.key==='princeMalchezaar'))continue;
       const used=new Set(initial.map(c=>c.key));
       const pool=pools.legendary.filter(c=>!used.has(c.key)&&(c.deck==='neutral'||c.deck===p.heroClass));
-      for(const c of shuffle(g,pool).slice(0,5))p.deck.push({key:c.key,id:g.nextId++});
+      for(const c of shuffle(g,pool).slice(0,5))p.deck.push({key:c.key,id:g.nextId++,createdBy:'princeMalchezaar'});
       shuffle(g,p.deck);
     }
     g.phase='play';start(g);return true;
@@ -179,13 +179,14 @@ const CWRules=(()=>{
     E.start(g,p,g.players[1-p.id]);finish(g);
     if(g.phase==='play'){draw(g,p);finish(g);}
   }
-  function summon(g,p,key,position=p.board.length,{small=false,boost=0,copy,played=false}={}){
+  function summon(g,p,key,position=p.board.length,{small=false,boost=0,copy,played=false,createdBy}={}){
     if(p.board.length>=LIMIT)return null;
     const c=cards[key],bonus=key==='cthun'?p.cthunPower-c.atk:0;
     const hp=(small?1:c.hp+bonus)+boost;
     const u={key,id:g.nextId++,atk:(small?1:c.atk+bonus)+boost,hp,maxHp:hp,guard:!!c.guard||key==='cthun'&&!!p.cthunTaunt,
       shield:!!c.shield,hidden:key==='panther'||!!c.hidden,ready:!!c.swift,fresh:true};
     if(copy)E.copyBody(u,copy,small);
+    if(createdBy)u.createdBy=createdBy;
     p.board.splice(position,0,u);
     if(totem(u))p.totems++;
     event(g,'enter',u.id,1);
@@ -197,7 +198,7 @@ const CWRules=(()=>{
     if(u.silenced&&!u.trees)return;
     const q=g.players[1-p.id];
     const death=(!u.silenced&&cards[u.key].deathrattle||u.trees)&&note(g,p,cards[u.key].name+' · Deathrattle',u.key);
-    const leave=(key,n,instance)=>{
+    const leave=(key,n,instance={createdBy:u.key})=>{
       const next=right.find(v=>p.board.includes(v));
       const start=next?p.board.indexOf(next):p.board.length;
       for(let i=0;i<n;i++)summon(g,p,key,start+i,instance);
@@ -217,7 +218,7 @@ const CWRules=(()=>{
       }
       default:if(death)E.death(g,p,u,death,leave);
     }
-    if(u.trees)leave('treant',u.trees);
+    if(u.trees)leave('treant',u.trees,{createdBy:'soulOfTheForest'});
   }
   function flushDraws(g){
     for(const p of g.players)if(p.pendingDraws){
@@ -341,13 +342,24 @@ const CWRules=(()=>{
     }
     moves.push({type:'end'});return moves;
   }
+  // Secrets keep their source private until the secret itself is revealed.
+  function setTrap(p,key,createdBy){
+    p.traps.push(key);
+    if(createdBy)p.trapOrigins={...p.trapOrigins,[key]:createdBy};
+  }
   function reveal(g,p,key){
     const i=p.traps.indexOf(key);
     if(i===-1)return false;
     p.traps.splice(i,1);
     if(p.gear?.key==='bow')p.gear.uses++;
     event(g,'trap',p.id,key);
-    return note(g,p,'Revealed '+cards[key].name+'.',key);
+    const row=note(g,p,'Revealed '+cards[key].name+'.',key);
+    if(p.trapOrigins?.[key]){
+      row.createdBy=p.trapOrigins[key];
+      p.trapOrigins={...p.trapOrigins};
+      delete p.trapOrigins[key];
+    }
+    return row;
   }
   function buff(row,atk,hp){
     for(const u of row){u.atk+=atk;u.maxHp+=hp;u.hp+=hp;}
@@ -362,6 +374,10 @@ const CWRules=(()=>{
     if(ready)p.mana=Math.min(10,p.mana+gain);
   }
   function offer(g,key,cards){
+    // Tracking exposes actual deck instances. Discover produces new cards.
+    if(key!=='tracking' && key!=='hpShaman'){
+      for(const c of cards)if(!c.power)c.createdBy=key;
+    }
     if(cards.length)g.offers.push({key,cards});
   }
   function discover(g,options){
@@ -376,9 +392,9 @@ const CWRules=(()=>{
     }
     return choices;
   }
-  function shuffleIn(g,p,key){
+  function shuffleIn(g,p,key,createdBy){
     const position=roll(g,p.deck.length+1);
-    p.deck.splice(position,0,{key,id:g.nextId++});
+    p.deck.splice(position,0,{key,id:g.nextId++,createdBy});
   }
   function empower(p,row,n=2){
     p.cthunPower+=n;
@@ -405,20 +421,20 @@ const CWRules=(()=>{
     const hit=(v,n)=>spellDamage(g,row,p,v,modifiers.damage(n));
     // Minions summon beside themselves. Spells and powers add to the right.
     const start=body?p.board.indexOf(body)+1:p.board.length;
-    const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,start+i);};
+    const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,start+i,{createdBy:key});};
     const openPortal=()=>{
       // Resolve armor or damage even if the summon cannot fit. No roll on a full row.
       if(p.board.length>=LIMIT){row.msg+=' · Row full, no summon';return;}
       const minion=pick(g,pools.portals[cards[key].portalCost]);
       // A Portal never accepts a drop position. Summon at the current right edge.
-      if(summon(g,p,minion.key))row.msg+=' → '+minion.name;
+      if(summon(g,p,minion.key,p.board.length,{createdBy:key}))row.msg+=' → '+minion.name;
     };
     const both=has(p,'fandral'),use=option=>both || mode===option;
     switch(key){
       case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+(key==='coin'?1:2));break;
       case 'excess':draw(g,p);break;
       case 'arcaneIntellect':draw(g,p,2);break;
-      case 'forgottenTorch':hit(t,3);shuffleIn(g,p,'roaringTorch');break;
+      case 'forgottenTorch':hit(t,3);shuffleIn(g,p,'roaringTorch',key);break;
       case 'roaringTorch':hit(t,6);break;
       case 'iceLance':if(t.frozen)hit(t,4);else t.frozen=true;break;
       case 'frostNova':case 'blizzard':{
@@ -437,16 +453,16 @@ const CWRules=(()=>{
           draw(g,p,uses);
         }
         break;
-      case 'elise':shuffleIn(g,p,'map');break;
-      case 'map':shuffleIn(g,p,'monkey');draw(g,p);break;
+      case 'elise':shuffleIn(g,p,'map',key);break;
+      case 'map':shuffleIn(g,p,'monkey',key);draw(g,p);break;
       case 'monkey':{
-        const replace=()=>({key:pick(g,pools.legendary).key,id:g.nextId++});
+        const replace=()=>({key:pick(g,pools.legendary).key,id:g.nextId++,createdBy:key});
         p.hand=p.hand.map(replace);p.deck=p.deck.map(replace);
         break;
       }
       case 'archer':damage(g,row,t,1);break;
       case 'mukla':
-        for(let i=0;i<2;i++)addToHand(g,q,{key:'bananas',id:g.nextId++});
+        for(let i=0;i<2;i++)addToHand(g,q,{key:'bananas',id:g.nextId++,createdBy:key});
         break;
       case 'bananas':buff([t],1,1);result(g,row,t,'buff',1);break;
       case 'beckoner':case 'chosen':empower(p,row);break;
@@ -456,7 +472,7 @@ const CWRules=(()=>{
       case 'cthun':volley(g,row,p,q,body);break;
       case 'doomcaller':
         empower(p,row);
-        if(p.cthunDied){shuffleIn(g,p,'cthun');row.msg+=' · Shuffled C’Thun back';}
+        if(p.cthunDied){shuffleIn(g,p,'cthun',key);row.msg+=' · Shuffled C’Thun back';}
         break;
       case 'slam':hit(t,p.armor);break;
       case 'execute':destroy(g,row,t);break;
@@ -492,7 +508,7 @@ const CWRules=(()=>{
       case 'wolves':spawn('wolfToken',2);lock(p,2);break;
       case 'storm':damageAll(g,row,q.board,()=>2+roll(g,2),p);lock(p,2);break;
       case 'maelstrom':damageAll(g,row,q.board,1,p);openPortal();break;
-      case 'hex':E.transform(g,t,'frog');break;
+      case 'hex':E.transform(g,t,'frog',key);break;
       case 'azure':draw(g,p);break;
       case 'moonfire':hit(t,1);break;
       case 'roots':
@@ -505,7 +521,7 @@ const CWRules=(()=>{
         if(use('cycle'))draw(g,p);
         break;
       case 'swipe':damageAll(g,row,[q,...q.board],v=>t===v?4:1,p);break;
-      case 'growth':if(p.maxMana===10)addToHand(g,p,{key:'excess',id:g.nextId++});else grow(p,1);break;
+      case 'growth':if(p.maxMana===10)addToHand(g,p,{key:'excess',id:g.nextId++,createdBy:key});else grow(p,1);break;
       case 'rage':
         if(use('attack'))p.tempAttack+=4;
         if(use('armor'))armor(g,row,p,8);
@@ -533,7 +549,7 @@ const CWRules=(()=>{
       }
       case 'barnes':{
         const options=p.deck.filter(c=>cards[c.key].type==='Unit');
-        if(options.length)summon(g,p,pick(g,options).key,start,{small:true});
+        if(options.length)summon(g,p,pick(g,options).key,start,{small:true,createdBy:key});
         break;
       }
       case 'kill':hit(t,p.board.some(animal)?5:3);break;
@@ -613,10 +629,10 @@ const CWRules=(()=>{
         const trapRow=reveal(g,q,trap);
         result(g,trapRow,attacker,p.hand.length<10?'returned':'discarded');
         p.board.splice(p.board.indexOf(attacker),1);
-        addToHand(g,p,{key:attacker.key,id:g.nextId++,delta:2});return;
+        addToHand(g,p,{key:attacker.key,id:g.nextId++,delta:2,createdBy:attacker.createdBy});return;
       }
       if(trap==='snake' && t!==q && q.board.length<LIMIT && reveal(g,q,trap))
-        for(let i=0;i<3;i++)summon(g,q,'snakeToken');
+        for(let i=0;i<3;i++)summon(g,q,'snakeToken',q.board.length,{createdBy:trap});
     }
     const row=note(g,p,source+' attacked '+target,key);
     row.attackerId=attacker.id;row.source=source;
@@ -655,12 +671,13 @@ const CWRules=(()=>{
     const combo=p.played&&d.rules.includes('Combo:');
     const action=combo?' · Combo':d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
     const row=d.type==='Trap'?note(g,p,'Played a Secret.',null,true):note(g,p,d.name+action+msg,key);
+    if(instance.createdBy && !row.hidden)row.createdBy=instance.createdBy;
     if(blood){p.bloodSpell=false;damage(g,row,p,price);}
     if(d.race==='DRAGON')p.dragonDiscount=0;
     if(d.type==='Unit')body=summon(g,p,key,a.position,{...instance,played:true});
     E.playing(g,p,d,listeners);
     if(d.type==='Weapon'){
-      E.weapon(p,key);
+      E.weapon(p,key,instance.createdBy);
     }else{
       if(spell){
         row.branch=a.mode;
@@ -668,7 +685,7 @@ const CWRules=(()=>{
       }
       // Secrets use the same cast hooks and health costs as other spells.
       if(d.type==='Trap'){
-        p.traps.push(key);
+        setTrap(p,key,instance.createdBy);
         buff([...p.board,...q.board].filter(u=>u.key==='keeper'&&!u.silenced&&u.hp>0),1,1);
       }
       const cry=d.battlecry?{type:'battlecry',id:body.id,key,n:times,count,position:p.board.indexOf(body)}:null;
@@ -693,7 +710,7 @@ const CWRules=(()=>{
     if(body&&body.hp>0&&p.board.includes(body))E.afterSummon(g,p,body,listeners);
     if(spell&&g.phase==='play'){
       p.spells++;
-      if(q.board.length<LIMIT && reveal(g,q,'cat'))summon(g,q,'panther');
+      if(q.board.length<LIMIT && reveal(g,q,'cat'))summon(g,q,'panther',q.board.length,{createdBy:'cat'});
     }
   }
   function apply(g,a,onCast){
@@ -764,7 +781,7 @@ const CWRules=(()=>{
     // Only hypothetical Secrets and a synthetic roll stream are used in simulations.
     const view={...g,seed,players,history:[],events:[],offers:[...g.offers]};apply(view,a);return view;
   }
-  const E=poolRules({roll,pick,shuffle,draw,damage,damageAll,spellDamage,destroy,armor,buff,event,note,result,addToHand,summon,
+  const E=poolRules({roll,pick,shuffle,draw,damage,damageAll,spellDamage,destroy,armor,buff,event,note,result,addToHand,summon,setTrap,
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger});
   return {create,exchange,legal,act,turnLimit,cost,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
 })();
