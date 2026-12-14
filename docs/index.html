@@ -396,6 +396,45 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
 .unit-tag .icon{color:#d8f6ff}
+/* Leave room inside the bubble for the square shoulders of the Taunt frame. */
+.guard.shielded .unit-frame{inset:6% 5% 1%;border-radius:26% 26% 45% 45%}
+/* A glass shell sits outside the portrait, behind all of its badges. */
+.divine-shield,.shield-burst{
+  position:absolute;left:-5.5%;top:-5.5%;width:111%;height:111%;border-radius:50%;pointer-events:none
+}
+.divine-shield{
+  background:radial-gradient(ellipse closest-side,#fff38508 25%,#ffd32d1c 61%,#ffc21c65 82%,#ffcf22d1 93%,#ffffc8 98%,#ffc020);
+  box-shadow:inset 0 0 1.6cqw .65cqw #fffcc8,inset 0 0 6cqw 1cqw #ffb40099,
+             0 0 1.5cqw .45cqw #fff171,0 0 8cqw 1cqw #ffaf00a6
+}
+.shield-glints{transform-origin:center;filter:drop-shadow(0 0 2px #fff)}
+/* Keep the action colors on the outside of the gold rim. */
+.ready .divine-shield{outline:2px solid #82ead1}
+.armed .divine-shield{outline:3px solid #fffbd4}
+.target .divine-shield{outline:3px solid #ff7953}
+.under-pointer .divine-shield{outline:4px solid #a5ffe9}
+@media(prefers-reduced-motion:no-preference){
+  .shield-glints{animation:shield-shine 2.8s ease-in-out infinite alternate}
+  .unit:nth-child(even) .shield-glints{animation-delay:-1.6s}
+  @keyframes shield-shine{from{opacity:.55}to{opacity:1;transform:rotate(8deg)}}
+}
+.shield-burst:before{
+  content:'';position:absolute;inset:0;border-radius:50%;background:#ffde5480;
+  box-shadow:inset 0 0 8cqw 4cqw #ffe870,0 0 6cqw #ffb31e;border:2cqw solid #fffcd0;
+  animation:shield-flash .35s ease-out both
+}
+.shield-burst i{
+  position:absolute;left:46%;top:43%;width:8%;height:14%;
+  background:linear-gradient(120deg,#ffae13,#fffde4 48%,#ffde53);
+  clip-path:polygon(25% 0,100% 32%,35% 100%,0 50%);
+  animation:shield-shard .46s ease-out both
+}
+.shield-burst i:nth-child(even){width:5%;height:10%;animation-delay:40ms}
+@keyframes shield-flash{from{transform:scale(.94)}to{opacity:0;transform:scale(1.21)}}
+@keyframes shield-shard{
+  from{transform:rotate(var(--angle)) translateY(-39cqw)}
+  to{opacity:0;transform:rotate(var(--angle)) translateY(-82cqw) rotate(110deg) scale(.5)}
+}
 .unit .deathrattle{
   position:absolute;left:50%;bottom:-5%;transform:translateX(-50%);pointer-events:none;
   width:clamp(16px,30cqw,36px);height:auto;aspect-ratio:1;padding:1.75cqw;
@@ -675,7 +714,6 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 }
 @media(max-width:360px){.gallery-grid{gap:20px 14px}.gallery-info span:last-child{display:none}.select-list .icon{display:none}.mode-switch button{padding:0 6px}}
 /* A single centered row. The placement preview takes the same space as a minion. */
-.unit.shielded .unit-frame{outline:2px solid #ffe582;outline-offset:3px}
 .unit.veiled .unit-frame{opacity:.64}
 .tile-wrap{display:block;position:relative;overflow:hidden;border-radius:4px}
 .placement{pointer-events:none;z-index:3}
@@ -766,7 +804,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .pulse-damage{position:absolute;left:50%;top:44%;font:700 clamp(17px,4vh,39px)/1 var(--serif);color:#fff6da;text-shadow:0 2px 3px #451406,0 0 8px #d4200a;z-index:10;pointer-events:none;animation:cry-pop 1s both;animation-delay:calc(var(--step)*.20s);transform:translate(-50%,-50%)}
 .pulse-damage:before{content:'';position:absolute;inset:-23% -45%;z-index:-1;background:radial-gradient(#b43812 45%,#fc9e34);clip-path:polygon(50% 0,64% 21%,88% 10%,84% 38%,100% 51%,83% 63%,88% 91%,63% 82%,49% 100%,37% 81%,12% 93%,17% 63%,0 50%,17% 38%,8% 9%,37% 20%)}
 .pulse-damage+.pulse-damage{left:72%;top:64%}
-.pulse-shield:before{background:#356eac}
+.pulse-shield:before{background:radial-gradient(#9b5b08 42%,#ffe270)}
 .struck .unit-frame{animation:cry-hit .5s ease-out}
 @keyframes cry-hit{0%,100%{transform:none}30%{filter:brightness(2);transform:scale(.88) rotate(-5deg)}60%{transform:rotate(4deg)}}
 @keyframes cry-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}28%,81%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-95%)}}
@@ -3929,6 +3967,17 @@ const CWArt = (() => {
     trap:'<path d="M8 8a4 4 0 1 1 6 3.5q-2 1-2 3M12 18v1" stroke-width="2.5"/>'
   };
   const icon = (key,cl='')=>'<svg class="icon '+cl+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">'+paths[key]+'</svg>';
+  // Reflections sit on the glass. The glow and the translucent rim scale with the portrait.
+  const divineShield=`<svg class="divine-shield" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#fffbd4" opacity=".8" d="M6 38Q14 5 49 4C29 8 15 23 6 38Z"/>
+    <path fill="#fff5aa" opacity=".45" d="M11 45C15 22 37 6 54 9Q29 19 11 45Z"/>
+    <path fill="none" stroke="#fffad1" stroke-width="1.6" stroke-linecap="round" d="M65 6Q76 9 83 18M94 61Q91 76 75 87"/>
+    <path fill="#ffef82" d="M90 69Q79 94 48 95Q74 91 90 69Z"/>
+    <g class="shield-glints" fill="#ffffec">
+      <path d="M17 7C18 17 19 18 28 19Q18 20 17 31Q16 20 6 19Q16 18 17 7ZM90 47Q91 54 98 55Q91 56 90 64Q89 56 82 55Q89 54 90 47Z"/>
+      <circle cx="30" cy="17" r="1.5"/><circle cx="13" cy="59" r="1.2"/><circle cx="85" cy="68" r="1.3"/>
+    </g>
+  </svg>`;
   const crest = `<svg class="crest" width="54" height="56" viewBox="0 0 60 64" aria-hidden="true">
     <defs>
       <linearGradient id="gold" x2="0.15" y2="1"><stop stop-color="#fff5c3"/><stop offset=".46" stop-color="#bf863b"/><stop offset=".7" stop-color="#ffdf84"/><stop offset="1" stop-color="#886031"/></linearGradient>
@@ -4001,7 +4050,7 @@ const CWArt = (() => {
     <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
     <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
   </svg>`;
-  return {icon,crest,ornament,corners,portrait,tile,number,choiceBanner};
+  return {icon,crest,ornament,corners,portrait,tile,number,choiceBanner,divineShield};
 })();
 
 // No connection is opened for a solo game. Invitations contain the room
@@ -4395,7 +4444,7 @@ const CWOnline=(()=>{
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
       <p>Shield Slam, Hex and Wrath can target your own minions. Shield Slam keeps your armor. You can use it on your own Sylvanas to steal an enemy minion. Execute and Swipe still require enemies.</p>
-      <p>With Fandral, Wrath deals 4 damage in a single hit and draws one card. Spell Damage applies once. Divine Shield absorbs the entire hit.</p>
+      <p>With Fandral, Wrath deals 4 damage in a single hit and draws one card. Spell Damage applies once. The golden bubble is <b>Divine Shield</b>. It breaks and blocks the entire hit.</p>
       <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
@@ -4789,9 +4838,12 @@ const CWOnline=(()=>{
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
         const deathrattle=u.trees||(!u.silenced&&c.deathrattle);
         const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
-        const tag=u.frozen?'❄':u.silenced?'×':u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${u.silenced?'Silenced.':c.text}">
+        const shield=u.shield&&!c.shield?'Divine Shield. ':'';
+        const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield.','Divine Shield spent.'):c.text;
+        const tag=u.frozen?'❄':u.silenced?'×':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
+        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${shield}${text}">
           <span class="unit-frame">${tile(c.art)}</span>
+          ${u.shield?CWArt.divineShield:''}
           <span class="unit-tag">${tag}</span>
           ${deathrattle?icon('deathrattle','deathrattle'):''}
           ${bonus?`<span class="flame-bonus" aria-hidden="true">+${bonus}</span>`:''}
@@ -4882,6 +4934,15 @@ const CWOnline=(()=>{
     syncClock();
     $('#announce').textContent='Turn '+g.turn+'. '+instruction()+(latest?' · '+latest:'');
   }
+  function shieldBurst(slot){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const burst=document.createElement('span');
+    burst.className='shield-burst';
+    burst.setAttribute('aria-hidden','true');
+    burst.innerHTML=Array.from({length:10},(_,i)=>`<i style="--angle:${i*36+12}deg"></i>`).join('');
+    slot.querySelector('.unit-frame').after(burst);
+    setTimeout(()=>burst.remove(),520);
+  }
   // Show the pulse on the original positions, including any minions that
   // have just died. Only then replace them with their Deathrattle summons.
   function battlecryPulse(cry){
@@ -4926,7 +4987,13 @@ const CWOnline=(()=>{
       const count=hits.get(ev.id)||0;
       const tag=document.createElement('span');
       tag.className='pulse-damage'+(ev.type==='shield'?' pulse-shield':'');
-      tag.textContent=ev.type==='shield'?'◇':String(-ev.amount);
+      if(ev.type==='shield'){
+        // These slots still show the board from before the Battlecry.
+        slot.classList.remove('shielded');
+        slot.querySelector('.divine-shield')?.remove();
+        shieldBurst(slot);
+      }
+      tag.textContent=ev.type==='shield'?'0':String(-ev.amount);
       tag.style.setProperty('--step',count);
       slot.append(tag);slot.classList.add('struck');
       hits.set(ev.id,count+1);
@@ -4939,6 +5006,7 @@ const CWOnline=(()=>{
       const el=$('[data-entity="'+ev.id+'"]');
       if(!el || skip?.has(ev.id)) continue;
       if(ev.type==='enter') el.classList.add('summoned');
+      if(ev.type==='shield')shieldBurst(el);
       if(ev.type==='upgrade')$('.power[data-id="'+ev.id+'"] .power-medal').classList.add('power-flash');
       if(ev.type==='hp' || ev.type==='armor') {
         const tag=document.createElement('span');

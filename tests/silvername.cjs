@@ -34,6 +34,10 @@ function preparePosition(name){
       g.seed=CWRules.create('soggoth','cthun',name==='replay'?23:354,0).seed;
       if(name==='replay')hand('justicar','monkey','block');
       else hand('monkey','block');
+    }else if(name==='divine'){
+      hand('argentProtector','ironbeakOwl','ghoul');
+      for(const key of ['horserider','thalnos','chosen','infested'])add(p,key);
+      for(const key of ['grandmother','chosen','tirionFordring','ghoul','scarletCrusader'])add(q,key);
     }else if(name==='deathrattle'){
       hand('ironbeakOwl','hex','soulOfTheForest');
       for(const key of ['thalnos','infestedTauren','museumCurator','lion','sylvanas','ghoul'])add(p,key);
@@ -166,6 +170,30 @@ async function run(browser,mobile){
     assert.equal(new Set(await marked('.lower')).size,7);
     assert.equal((await marked('.lower')).length,7);
     await shot('granted');
+    await start('divine');
+    const bubbles=page.locator('.unit .divine-shield');
+    const rider=mine('horserider'),taunt=foe('tirionFordring');
+    assert.equal(await bubbles.count(),5);
+    assert.equal(await page.locator(taunt+' .unit-tag .icon').count(),1);
+    assert.equal(await page.locator(taunt+' .deathrattle').count(),1);
+    await shot('divine');
+    await drag('argentProtector',mine('thalnos'));
+    assert.equal(await page.locator(mine('thalnos')+' .divine-shield').count(),1);
+    assert.equal(await read(mine('thalnos')+' .unit-tag'),'+1');
+    await gesture(rider,taunt);
+    await page.waitForSelector(taunt+' .shield-burst');
+    assert.equal(await bubbles.count(),4);
+    assert.equal(await read(taunt+' .life'),'6');
+    assert.equal(await read(rider+' .life'),'1');
+    await drag('ironbeakOwl',foe('chosen'));
+    assert.equal(await bubbles.count(),3);
+    await drag('ghoul','.lower');
+    assert.equal(await page.locator('.pulse-shield').count(),3);
+    assert.equal(await bubbles.count(),0);
+    await page.waitForSelector('.cry-active',{state:'detached'});
+    assert.equal(await read(mine('thalnos')+' .life'),'1');
+    assert.equal(await read(foe('chosen')+' .life'),'1');
+    assert.equal(await bubbles.count(),0);
     await start('cap','druid');
     for(const k of ['coin','innervate']){
       await drag(k,'.lower');assert.equal(await mana(),'10');
@@ -176,7 +204,7 @@ async function run(browser,mobile){
     await drag('wrath',foe('doomcaller'));assert.equal(await read(foe('doomcaller')+' .life'),'4');
     assert.equal(await page.locator('.hand-card').count(),6);
     assert.deepEqual(errors,[]);
-    console.log(tag,'passed the steal, Justicar replay, Mukla, full board, Deathrattle icons, friendly casts, mana cap and Wrath.');
+    console.log(tag,'passed the steal, Justicar replay, Mukla, full board, Deathrattle icons, Divine Shield, friendly casts, mana cap and Wrath.');
   }catch(e){await shot('error');console.error(tag,errors);throw e;}
   finally{await ctx.close();}
 }

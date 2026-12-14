@@ -297,7 +297,7 @@
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
       <p>Shield Slam, Hex and Wrath can target your own minions. Shield Slam keeps your armor. You can use it on your own Sylvanas to steal an enemy minion. Execute and Swipe still require enemies.</p>
-      <p>With Fandral, Wrath deals 4 damage in a single hit and draws one card. Spell Damage applies once. Divine Shield absorbs the entire hit.</p>
+      <p>With Fandral, Wrath deals 4 damage in a single hit and draws one card. Spell Damage applies once. The golden bubble is <b>Divine Shield</b>. It breaks and blocks the entire hit.</p>
       <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
@@ -691,9 +691,12 @@
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
         const deathrattle=u.trees||(!u.silenced&&c.deathrattle);
         const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
-        const tag=u.frozen?'❄':u.silenced?'×':u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${u.silenced?'Silenced.':c.text}">
+        const shield=u.shield&&!c.shield?'Divine Shield. ':'';
+        const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield.','Divine Shield spent.'):c.text;
+        const tag=u.frozen?'❄':u.silenced?'×':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
+        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${shield}${text}">
           <span class="unit-frame">${tile(c.art)}</span>
+          ${u.shield?CWArt.divineShield:''}
           <span class="unit-tag">${tag}</span>
           ${deathrattle?icon('deathrattle','deathrattle'):''}
           ${bonus?`<span class="flame-bonus" aria-hidden="true">+${bonus}</span>`:''}
@@ -784,6 +787,15 @@
     syncClock();
     $('#announce').textContent='Turn '+g.turn+'. '+instruction()+(latest?' · '+latest:'');
   }
+  function shieldBurst(slot){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const burst=document.createElement('span');
+    burst.className='shield-burst';
+    burst.setAttribute('aria-hidden','true');
+    burst.innerHTML=Array.from({length:10},(_,i)=>`<i style="--angle:${i*36+12}deg"></i>`).join('');
+    slot.querySelector('.unit-frame').after(burst);
+    setTimeout(()=>burst.remove(),520);
+  }
   // Show the pulse on the original positions, including any minions that
   // have just died. Only then replace them with their Deathrattle summons.
   function battlecryPulse(cry){
@@ -828,7 +840,13 @@
       const count=hits.get(ev.id)||0;
       const tag=document.createElement('span');
       tag.className='pulse-damage'+(ev.type==='shield'?' pulse-shield':'');
-      tag.textContent=ev.type==='shield'?'◇':String(-ev.amount);
+      if(ev.type==='shield'){
+        // These slots still show the board from before the Battlecry.
+        slot.classList.remove('shielded');
+        slot.querySelector('.divine-shield')?.remove();
+        shieldBurst(slot);
+      }
+      tag.textContent=ev.type==='shield'?'0':String(-ev.amount);
       tag.style.setProperty('--step',count);
       slot.append(tag);slot.classList.add('struck');
       hits.set(ev.id,count+1);
@@ -841,6 +859,7 @@
       const el=$('[data-entity="'+ev.id+'"]');
       if(!el || skip?.has(ev.id)) continue;
       if(ev.type==='enter') el.classList.add('summoned');
+      if(ev.type==='shield')shieldBurst(el);
       if(ev.type==='upgrade')$('.power[data-id="'+ev.id+'"] .power-medal').classList.add('power-flash');
       if(ev.type==='hp' || ev.type==='armor') {
         const tag=document.createElement('span');

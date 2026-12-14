@@ -45,6 +45,17 @@ const CWArt = (() => {
     trap:'<path d="M8 8a4 4 0 1 1 6 3.5q-2 1-2 3M12 18v1" stroke-width="2.5"/>'
   };
   const icon = (key,cl='')=>'<svg class="icon '+cl+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">'+paths[key]+'</svg>';
+  // Reflections sit on the glass. The glow and the translucent rim scale with the portrait.
+  const divineShield=`<svg class="divine-shield" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#fffbd4" opacity=".8" d="M6 38Q14 5 49 4C29 8 15 23 6 38Z"/>
+    <path fill="#fff5aa" opacity=".45" d="M11 45C15 22 37 6 54 9Q29 19 11 45Z"/>
+    <path fill="none" stroke="#fffad1" stroke-width="1.6" stroke-linecap="round" d="M65 6Q76 9 83 18M94 61Q91 76 75 87"/>
+    <path fill="#ffef82" d="M90 69Q79 94 48 95Q74 91 90 69Z"/>
+    <g class="shield-glints" fill="#ffffec">
+      <path d="M17 7C18 17 19 18 28 19Q18 20 17 31Q16 20 6 19Q16 18 17 7ZM90 47Q91 54 98 55Q91 56 90 64Q89 56 82 55Q89 54 90 47Z"/>
+      <circle cx="30" cy="17" r="1.5"/><circle cx="13" cy="59" r="1.2"/><circle cx="85" cy="68" r="1.3"/>
+    </g>
+  </svg>`;
   const crest = `<svg class="crest" width="54" height="56" viewBox="0 0 60 64" aria-hidden="true">
     <defs>
       <linearGradient id="gold" x2="0.15" y2="1"><stop stop-color="#fff5c3"/><stop offset=".46" stop-color="#bf863b"/><stop offset=".7" stop-color="#ffdf84"/><stop offset="1" stop-color="#886031"/></linearGradient>
@@ -117,5 +128,5 @@ const CWArt = (() => {
     <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
     <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
   </svg>`;
-  return {icon,crest,ornament,corners,portrait,tile,number,choiceBanner};
+  return {icon,crest,ornament,corners,portrait,tile,number,choiceBanner,divineShield};
 })();

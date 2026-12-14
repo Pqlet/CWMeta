@@ -62,7 +62,6 @@
 }
 @media(max-width:360px){.gallery-grid{gap:20px 14px}.gallery-info span:last-child{display:none}.select-list .icon{display:none}.mode-switch button{padding:0 6px}}
 /* A single centered row. The placement preview takes the same space as a minion. */
-.unit.shielded .unit-frame{outline:2px solid #ffe582;outline-offset:3px}
 .unit.veiled .unit-frame{opacity:.64}
 .tile-wrap{display:block;position:relative;overflow:hidden;border-radius:4px}
 .placement{pointer-events:none;z-index:3}
@@ -153,7 +152,7 @@
 .pulse-damage{position:absolute;left:50%;top:44%;font:700 clamp(17px,4vh,39px)/1 var(--serif);color:#fff6da;text-shadow:0 2px 3px #451406,0 0 8px #d4200a;z-index:10;pointer-events:none;animation:cry-pop 1s both;animation-delay:calc(var(--step)*.20s);transform:translate(-50%,-50%)}
 .pulse-damage:before{content:'';position:absolute;inset:-23% -45%;z-index:-1;background:radial-gradient(#b43812 45%,#fc9e34);clip-path:polygon(50% 0,64% 21%,88% 10%,84% 38%,100% 51%,83% 63%,88% 91%,63% 82%,49% 100%,37% 81%,12% 93%,17% 63%,0 50%,17% 38%,8% 9%,37% 20%)}
 .pulse-damage+.pulse-damage{left:72%;top:64%}
-.pulse-shield:before{background:#356eac}
+.pulse-shield:before{background:radial-gradient(#9b5b08 42%,#ffe270)}
 .struck .unit-frame{animation:cry-hit .5s ease-out}
 @keyframes cry-hit{0%,100%{transform:none}30%{filter:brightness(2);transform:scale(.88) rotate(-5deg)}60%{transform:rotate(4deg)}}
 @keyframes cry-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}28%,81%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-95%)}}
