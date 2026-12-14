@@ -45,6 +45,19 @@ test('two Bashes win before Justicar, even against a Taunt',()=>{
   assert.deepEqual(turn(g),['bash','bash']);
   assert.equal(g.winner,0);
 });
+test('a cold start still considers a two-card win and ordinary plays when time has run out',()=>{
+  const {g,q}=position('warrior',['justicar','bash','bash'],10,6);
+  q.traps=['freezing'];
+  for(let i=0;i<2;i++){
+    const a=bot.choose(g,{ms:0,nodes:80});
+    assert.equal(g.players[0].hand.find(c=>c.id===a.id)?.key,'bash');
+    assert.equal(a.target,q.id);
+    assert.ok(R.act(g,a));
+  }
+  assert.equal(g.winner,0);
+  const plain=position('warrior',[],2);
+  assert.equal(bot.choose(plain.g,{ms:0,nodes:80}).type,'power');
+});
 test('in a safe position, Justicar fits between two hero powers',()=>{
   const {g,p}=position('warrior',['justicar']);
   p.upgraded=true;

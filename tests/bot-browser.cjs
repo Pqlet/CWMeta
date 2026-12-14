@@ -63,6 +63,30 @@ async function bench(page){
   },cases);
   console.log('Round trip in milliseconds',JSON.stringify(result));
 }
+// This replay takes a different line with the learned Shaman weights.
+// Check both deployment paths, since the two-Bash win alone also passes on c768078.
+async function checkStrategy(page,disabled){
+  const {bot,rules:R,strategy}=await import('./load.mjs');
+  const {planner,scenario}=await import('./baseline.mjs');
+  const g=scenario('shaman','warrior',500);
+  R.exchange(g,g.players.map(planner.opening));
+  for(let i=0;i<12;i++)assert.ok(R.act(g,planner.choose(g)));
+  const previous=planner.choose(g);
+  assert.equal(g.players[0].hand.find(c=>c.id===previous.id)?.key,'bolt');
+  assert.equal(previous.target,1);
+  assert.equal(await page.evaluate(()=>JSON.stringify(CWStrategy)),JSON.stringify(strategy));
+  const next=await page.evaluate(async ({disabled,state})=>{
+    if(disabled)return CWBot.choose(state,{ms:8,nodes:80});
+    const w=window.testWorker;
+    return new Promise(resolve=>{
+      w.addEventListener('message',e=>resolve(e.data.move),{once:true});
+      w.postMessage({id:-2,state});
+    });
+  },{disabled,state:bot.observe(g)});
+  assert.equal(next.type,'power');
+  assert.ok(R.act(g,next));
+  console.log(disabled?'Fallback':'Worker','keeps both Lightning Bolts and uses Totemic Call');
+}
 async function check(browser,disabled){
   const page=await browser.newPage({offline:url.startsWith('file:'),viewport:{width:disabled?390:1366,height:800}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(7500);
@@ -114,6 +138,7 @@ async function check(browser,disabled){
     assert.equal(state.leaks,0);
     if(disabled)assert.equal(state.local,2);
     else {assert.equal(state.local,0);assert.equal(state.replies,2);}
+    await checkStrategy(page,disabled);
     assert.deepEqual(errors,[]);
     console.log(disabled?'Fallback':'Worker',state);
   }finally{await page.close();}

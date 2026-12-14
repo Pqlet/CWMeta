@@ -36,9 +36,13 @@ function createCWBot(plans){
   // Search direct damage before applying any strategy bonuses. Taking the
   // biggest ready attack first avoids exploring permutations of equal hits.
   // Never rely on a favorable random roll, a hidden draw or a missed trap.
+  // On a cold start the browser may spend the entire time budget compiling
+  // the search. Always compare a few previews before accepting a pass.
+  const minimumPreviews=4;
   function lethal(g,moves,expired){
     const i=g.active,j=1-i;
-    let left=72;
+    let used=0;
+    const exhausted=()=>used>=72||(used>=minimumPreviews&&expired());
     function search(t,actions,depth){
       const p=t.players[i],q=t.players[j];
       const mightFreeze=q.traps.length&&!t.tested.includes('freezing');
@@ -70,8 +74,8 @@ function createCWBot(plans){
       if(!damage.length&&!enablers.length)return null;
       const branches=[];
       for(const a of [...damage,...enablers]){
-        if(left<=0||expired())break;
-        left--;
+        if(exhausted())break;
+        used++;
         const bait=swing?.bait&&a===swing.a;
         const minion=a.type==='play'&&cards[keyOf(p,a)].type==='Unit';
         const snipe=minion&&q.traps.length&&!t.tested.includes('snipe');
@@ -88,7 +92,7 @@ function createCWBot(plans){
         }
       }
       for(const [a,v] of branches){
-        if(left<=0||expired())break;
+        if(exhausted())break;
         if(search(v,R.legal(v),depth+1))return a;
       }
       return null;
@@ -353,7 +357,7 @@ function createCWBot(plans){
         if(best.score>=900)return best.a;
         const t=node.g;
         for(const a of options(t,depth?R.legal(t):moves)){
-          if(ctx.used>=nodes||expired())break;
+          if(ctx.used>=nodes||(ctx.used>minimumPreviews&&expired()))break;
           const {t:v,score,offset,bonus}=simulate(t,a,ctx);
           const first=node.first??a;
           const total=score+node.offset;

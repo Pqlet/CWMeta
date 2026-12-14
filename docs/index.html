@@ -3470,19 +3470,21 @@ const CWRules=(()=>{
   return {create,exchange,legal,act,turnLimit,cost,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
 })();
 
+// Generated locally by the self-play pipeline. Only these coefficients ship with the game.
+const CWStrategy = {
+  warrior: {"face":0.78778,"control":1.1058,"life":0.93466,"hand":2.92085,"finish":0.70966,"develop":1.10186,"gear":1.1232,"vsArmor":1.22947},
+  shtan: {"face":0.68927,"control":1.18987,"life":1.05276,"hand":3.02079,"finish":0.38341,"develop":1.13609,"gear":1.18281,"vsArmor":0.9907},
+  soggoth: {"face":0.47449,"control":1.21155,"life":0.87321,"hand":2.6038,"finish":0.76374,"develop":1.12925,"gear":0.97936,"vsArmor":0.55381},
+  cthun: {"face":0.43065,"control":1.20977,"life":0.56554,"hand":1.62953,"finish":1.0077,"develop":1.16777,"gear":1.00284,"vsArmor":0.90466},
+  shaman: {"face":0.52012,"control":1.10742,"life":0.52617,"hand":3.21743,"finish":0.9138,"develop":0.95346,"gear":1.28195,"vsArmor":0.72063},
+  druid: {"face":0.83756,"control":1.09192,"life":0.39465,"hand":2.26765,"finish":1.15329,"develop":0.9736,"gear":1.46161,"vsArmor":1.01885},
+  hunter: {"face":0.78659,"control":0.889,"life":0.51128,"hand":2.0336,"finish":0.48242,"develop":1.23456,"gear":0.99096,"vsArmor":0.78598}
+};
+
 // The same policy runs in an offline Worker and in replay tests.
 // All utilities below use public board information and our own hand only.
-const CWBot=(()=>{
+function createCWBot(plans){
   const {cards,decks}=CWData,R=CWRules;
-  const plans={
-    warrior:{face:.82,control:1.19,life:.80},
-    shtan:{face:.74,control:1.23,life:.85},
-    soggoth:{face:.88,control:1.16,life:.77},
-    cthun:{face:.96,control:1.13,life:.75},
-    shaman:{face:1.13,control:1.08,life:.53},
-    druid:{face:1.04,control:1.10,life:.57},
-    hunter:{face:1.56,control:.89,life:.46}
-  };
   function opening(p){
     const seen=new Set();
     return p.hand.filter(c=>{
@@ -3517,9 +3519,13 @@ const CWBot=(()=>{
   // Search direct damage before applying any strategy bonuses. Taking the
   // biggest ready attack first avoids exploring permutations of equal hits.
   // Never rely on a favorable random roll, a hidden draw or a missed trap.
+  // On a cold start the browser may spend the entire time budget compiling
+  // the search. Always compare a few previews before accepting a pass.
+  const minimumPreviews=4;
   function lethal(g,moves,expired){
     const i=g.active,j=1-i;
-    let left=72;
+    let used=0;
+    const exhausted=()=>used>=72||(used>=minimumPreviews&&expired());
     function search(t,actions,depth){
       const p=t.players[i],q=t.players[j];
       const mightFreeze=q.traps.length&&!t.tested.includes('freezing');
@@ -3551,8 +3557,8 @@ const CWBot=(()=>{
       if(!damage.length&&!enablers.length)return null;
       const branches=[];
       for(const a of [...damage,...enablers]){
-        if(left<=0||expired())break;
-        left--;
+        if(exhausted())break;
+        used++;
         const bait=swing?.bait&&a===swing.a;
         const minion=a.type==='play'&&cards[keyOf(p,a)].type==='Unit';
         const snipe=minion&&q.traps.length&&!t.tested.includes('snipe');
@@ -3569,7 +3575,7 @@ const CWBot=(()=>{
         }
       }
       for(const [a,v] of branches){
-        if(left<=0||expired())break;
+        if(exhausted())break;
         if(search(v,R.legal(v),depth+1))return a;
       }
       return null;
@@ -3617,14 +3623,14 @@ const CWBot=(()=>{
   const extra={brann:3,emperor:4.5,tide:4,auctioneer:4,huntress:2,acolyte:1.6,
     sylvanas:5.5,thalnos:2,lion:7,infested:3.5,grandmother:4.5,flameTotem:1.5,
     firelord:4,keeper:1,trogg:1,valiant:3,fandral:3,geddon:2,leokk:1.5};
-  function board(p){
+  function board(p,gear=1){
     let n=0;
     for(const u of p.board){
       const atk=R.attack(p,u);
       n+=atk*1.35+Math.min(atk,u.hp)*.25+u.hp*.76+(u.guard?1.15:0)+(u.shield?1.75:0)+(u.hidden?1:0);
       if(!u.silenced)n+=(extra[u.key]||0)+(cards[u.key].magic||0)*1.32;
     }
-    if(p.gear)n+=R.gearAttack(p)*(.8+.34*Math.min(3,p.gear.uses));
+    if(p.gear)n+=gear*R.gearAttack(p)*(.8+.34*Math.min(3,p.gear.uses));
     return n+p.traps.length*4.3;
   }
 
@@ -3634,7 +3640,7 @@ const CWBot=(()=>{
     let n=0;
     const fatigue=q.deck.length<=4||q.hand.length>=9;
     for(const c of p.hand){
-      n+=p.deck.length<3?1.1:2.05;
+      n+=p.deck.length<3?1.1:style.hand;
       if(c.id<0)continue;
       const key=c.key;
       if(key==='coin'||key==='innervate')n-=.9;
@@ -3666,8 +3672,9 @@ const CWBot=(()=>{
     const p=g.players[i],q=g.players[1-i],s=plans[p.k],passed=g.active!==i;
     const danger=incoming(p,q,passed),hp=life(p),enemy=life(q);
     const risk=hp<=danger+5;
-    let score=board(p)-board(q)*(s.control+(risk ? .25 : 0))+resources(p,q,s);
-    score+=hp*s.life-enemy*s.face+Math.max(0,13-enemy)*.72;
+    let score=s.develop*board(p,s.gear)-board(q)*(s.control+(risk ? .25 : 0))+resources(p,q,s);
+    const pressure=s.face*(q.heroClass==='warrior'?s.vsArmor:1);
+    score+=hp*s.life-enemy*pressure+Math.max(0,13-enemy)*s.finish;
     if(hp<=danger)score-=passed?230:65;
     else if(risk)score-=Math.max(0,6+danger-hp)*1.3;
     if(!passed){
@@ -3833,7 +3840,7 @@ const CWBot=(()=>{
         if(best.score>=900)return best.a;
         const t=node.g;
         for(const a of options(t,depth?R.legal(t):moves)){
-          if(ctx.used>=nodes||expired())break;
+          if(ctx.used>=nodes||(ctx.used>minimumPreviews&&expired()))break;
           const {t:v,score,offset,bonus}=simulate(t,a,ctx);
           const first=node.first??a;
           const total=score+node.offset;
@@ -3861,7 +3868,8 @@ const CWBot=(()=>{
     return best.a;
   }
   return {choose,opening,observe};
-})();
+}
+const CWBot=createCWBot(CWStrategy);
 
 </script>
 <script id="cw-app">
