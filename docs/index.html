@@ -396,6 +396,13 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
 .unit-tag .icon{color:#d8f6ff}
+.unit .deathrattle{
+  position:absolute;left:50%;bottom:-5%;transform:translateX(-50%);pointer-events:none;
+  width:clamp(16px,30cqw,36px);height:auto;aspect-ratio:1;padding:1.75cqw;
+  color:#fff5d8;border:clamp(1px,1.65cqw,2px) solid transparent;border-radius:50%;
+  background:radial-gradient(circle at 44% 15%,#593c68,#261b32 56%,#130e1c) padding-box,var(--metal) border-box;
+  box-shadow:0 0 0 1px #301d11,0 2px 4px #000b
+}
 .unit .stat{font-size:20cqw;width:31%;border-width:2px;bottom:-1%}
 .unit .atk{left:-1%}.unit .life{right:-1%}
 .unit .life.hurt{color:#ffd2af}
@@ -545,6 +552,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .battle-rows{inset:7px 8px;grid-template-rows:1fr 47px 1fr}.row{gap:min(1.47vw,10px)}
  .unit .stat{font-size:clamp(13px,3.3vw,18px);width:38%;border-width:1px}
  .unit-tag{font-size:12px;top:-10%}
+ .unit .deathrattle{width:clamp(13px,32cqw,24px);bottom:-2%;transform:translate(-50%,50%);padding:0}
  .sigil{max-height:70vw}.divider{padding:0 24%;gap:2px;line-height:1.13;font-size:12px}
  .divider:before,.divider:after{display:none}.divider>span{padding:3px 4px;background:none}
  .side-log,.end-area{width:22.5%;gap:0}.side-log{left:1%}.turn-count{font-size:10px;letter-spacing:1px;padding:3px}
@@ -3907,6 +3915,11 @@ const CWArt = (() => {
     drop:'<path d="M12 1 3 12l9 11 9-11Z" fill="currentColor"/><path d="m12 4-6 8h6Z" fill="white" opacity=".65" stroke="none"/>',
     back:'<path d="M10 5 3 12l7 7M3 12h18"/>',
     reply:'<path d="m9 4-6 6 6 6M3 10h10q8 0 8 10" stroke-width="2.2"/>',
+    deathrattle:`<path fill="currentColor" stroke="none" fill-rule="evenodd" d="
+      M12 1C5.7 1 2 4.9 2 10.1c0 3.1 1.5 5.3 4.6 6.7l.5 4.2 2.4.8v-3.3h1.4v3.7h2.2v-3.7h1.4v3.3l2.4-.8.5-4.2c3.1-1.4 4.6-3.6 4.6-6.7C22 4.9 18.3 1 12 1Z
+      M4.8 10.2c0-1.9 1.1-2.6 2.9-2l3.2 1.1c.1 2.5-1.1 4-3.4 4-1.8 0-2.7-1.3-2.7-3.1Z
+      M19.2 10.2c0-1.9-1.1-2.6-2.9-2l-3.2 1.1c-.1 2.5 1.1 4 3.4 4 1.8 0 2.7-1.3 2.7-3.1Z
+      M12 12.9l-1.8 3.5h3.6Z"/>`,
     skull:'<path d="M7 16a8.6 8.6 0 1 1 10 0v5H7Zm3 1v4m4-4v4"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/><path d="m12 12 1.5 3h-3Z"/></g>',
     replay:'<path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/>',
     flag:'<path d="M5 22V3m0 1c6-5 9 5 16 0v11c-8 5-10-5-16 0"/>',
@@ -4394,7 +4407,7 @@ const CWOnline=(()=>{
       <p>Play a weapon, then drag your glowing portrait onto a highlighted enemy. You can also click your portrait and then a target. A visible Taunt must be attacked first. Minions hit back. Armor absorbs this damage.</p>
       <p>Normally your hero can attack once per turn, even if you change weapons. The grey number shows durability. You may save it by ending your turn without attacking.</p>
       <h3>Read the keywords</h3>
-      <p><b>Battlecry</b> triggers when a minion is played from hand. <b>Deathrattle</b> triggers when it dies. Open the card to read its keyword definitions.</p>
+      <p><b>Battlecry</b> triggers when a minion is played from hand. A skull ${icon('deathrattle')} between Attack and Health marks a <b>Deathrattle</b>. It triggers when the minion dies. Open the card to read its keyword definitions.</p>
       <h3>Attack with your minions</h3>
       <p>Drag a ready ally to the enemy hero or any visible enemy minion. When minions fight, both deal damage at once.</p>
       <p>If any enemy has visible <b>Taunt</b>, you must attack a Taunt minion first. Spells ignore Taunt. Minions with <b>Charge</b> can attack right away. Others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
@@ -4774,10 +4787,13 @@ const CWOnline=(()=>{
         const c=cards[u.key],atk=R.attack(p,u),bonus=R.flametongueBonus(p,u);
         const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
+        const deathrattle=u.trees||(!u.silenced&&c.deathrattle);
+        const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
         const tag=u.frozen?'❄':u.silenced?'×':u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${c.text}">
+        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${u.silenced?'Silenced.':c.text}">
           <span class="unit-frame">${tile(c.art)}</span>
           <span class="unit-tag">${tag}</span>
+          ${deathrattle?icon('deathrattle','deathrattle'):''}
           ${bonus?`<span class="flame-bonus" aria-hidden="true">+${bonus}</span>`:''}
           <b class="stat atk ${atk>c.atk?'buffed':''}">${number(atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
         </button>`;

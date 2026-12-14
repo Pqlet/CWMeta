@@ -177,6 +177,13 @@
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
 .unit-tag .icon{color:#d8f6ff}
+.unit .deathrattle{
+  position:absolute;left:50%;bottom:-5%;transform:translateX(-50%);pointer-events:none;
+  width:clamp(16px,30cqw,36px);height:auto;aspect-ratio:1;padding:1.75cqw;
+  color:#fff5d8;border:clamp(1px,1.65cqw,2px) solid transparent;border-radius:50%;
+  background:radial-gradient(circle at 44% 15%,#593c68,#261b32 56%,#130e1c) padding-box,var(--metal) border-box;
+  box-shadow:0 0 0 1px #301d11,0 2px 4px #000b
+}
 .unit .stat{font-size:20cqw;width:31%;border-width:2px;bottom:-1%}
 .unit .atk{left:-1%}.unit .life{right:-1%}
 .unit .life.hurt{color:#ffd2af}
@@ -326,6 +333,7 @@
  .battle-rows{inset:7px 8px;grid-template-rows:1fr 47px 1fr}.row{gap:min(1.47vw,10px)}
  .unit .stat{font-size:clamp(13px,3.3vw,18px);width:38%;border-width:1px}
  .unit-tag{font-size:12px;top:-10%}
+ .unit .deathrattle{width:clamp(13px,32cqw,24px);bottom:-2%;transform:translate(-50%,50%);padding:0}
  .sigil{max-height:70vw}.divider{padding:0 24%;gap:2px;line-height:1.13;font-size:12px}
  .divider:before,.divider:after{display:none}.divider>span{padding:3px 4px;background:none}
  .side-log,.end-area{width:22.5%;gap:0}.side-log{left:1%}.turn-count{font-size:10px;letter-spacing:1px;padding:3px}

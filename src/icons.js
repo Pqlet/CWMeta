@@ -31,6 +31,11 @@ const CWArt = (() => {
     drop:'<path d="M12 1 3 12l9 11 9-11Z" fill="currentColor"/><path d="m12 4-6 8h6Z" fill="white" opacity=".65" stroke="none"/>',
     back:'<path d="M10 5 3 12l7 7M3 12h18"/>',
     reply:'<path d="m9 4-6 6 6 6M3 10h10q8 0 8 10" stroke-width="2.2"/>',
+    deathrattle:`<path fill="currentColor" stroke="none" fill-rule="evenodd" d="
+      M12 1C5.7 1 2 4.9 2 10.1c0 3.1 1.5 5.3 4.6 6.7l.5 4.2 2.4.8v-3.3h1.4v3.7h2.2v-3.7h1.4v3.3l2.4-.8.5-4.2c3.1-1.4 4.6-3.6 4.6-6.7C22 4.9 18.3 1 12 1Z
+      M4.8 10.2c0-1.9 1.1-2.6 2.9-2l3.2 1.1c.1 2.5-1.1 4-3.4 4-1.8 0-2.7-1.3-2.7-3.1Z
+      M19.2 10.2c0-1.9-1.1-2.6-2.9-2l-3.2 1.1c-.1 2.5 1.1 4 3.4 4 1.8 0 2.7-1.3 2.7-3.1Z
+      M12 12.9l-1.8 3.5h3.6Z"/>`,
     skull:'<path d="M7 16a8.6 8.6 0 1 1 10 0v5H7Zm3 1v4m4-4v4"/><g fill="currentColor" stroke="none"><circle cx="8.5" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/><path d="m12 12 1.5 3h-3Z"/></g>',
     replay:'<path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/>',
     flag:'<path d="M5 22V3m0 1c6-5 9 5 16 0v11c-8 5-10-5-16 0"/>',

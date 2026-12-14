@@ -309,7 +309,7 @@
       <p>Play a weapon, then drag your glowing portrait onto a highlighted enemy. You can also click your portrait and then a target. A visible Taunt must be attacked first. Minions hit back. Armor absorbs this damage.</p>
       <p>Normally your hero can attack once per turn, even if you change weapons. The grey number shows durability. You may save it by ending your turn without attacking.</p>
       <h3>Read the keywords</h3>
-      <p><b>Battlecry</b> triggers when a minion is played from hand. <b>Deathrattle</b> triggers when it dies. Open the card to read its keyword definitions.</p>
+      <p><b>Battlecry</b> triggers when a minion is played from hand. A skull ${icon('deathrattle')} between Attack and Health marks a <b>Deathrattle</b>. It triggers when the minion dies. Open the card to read its keyword definitions.</p>
       <h3>Attack with your minions</h3>
       <p>Drag a ready ally to the enemy hero or any visible enemy minion. When minions fight, both deal damage at once.</p>
       <p>If any enemy has visible <b>Taunt</b>, you must attack a Taunt minion first. Spells ignore Taunt. Minions with <b>Charge</b> can attack right away. Others wait one turn. <b>Secrets</b> stay hidden until triggered.</p>
@@ -689,10 +689,13 @@
         const c=cards[u.key],atk=R.attack(p,u),bonus=R.flametongueBonus(p,u);
         const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
+        const deathrattle=u.trees||(!u.silenced&&c.deathrattle);
+        const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
         const tag=u.frozen?'❄':u.silenced?'×':u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${c.text}">
+        return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${granted}${u.silenced?'Silenced.':c.text}">
           <span class="unit-frame">${tile(c.art)}</span>
           <span class="unit-tag">${tag}</span>
+          ${deathrattle?icon('deathrattle','deathrattle'):''}
           ${bonus?`<span class="flame-bonus" aria-hidden="true">+${bonus}</span>`:''}
           <b class="stat atk ${atk>c.atk?'buffed':''}">${number(atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
         </button>`;
