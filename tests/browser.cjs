@@ -71,6 +71,7 @@ async function play(browser,k,opp,width,height){
   assert.ok(turns>1);
   assert.equal(errors.length,0,errors.join(', '));
   console.log({k,opp,width,turns,steps,attacks,upgrade,result:await pg.locator('dialog h2').textContent(),errors});
+  assert.ok(await pg.locator('dialog.outcome').getByRole('button',{name:'Main menu',exact:true}).isVisible());
   await shot('end');
   const outcome=await pg.locator('dialog h2').textContent();
   await click('dialog.outcome [data-action=log]');

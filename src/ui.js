@@ -737,7 +737,7 @@
       <button class="primary small" data-action="rematch">${icon('replay')}${rematchText}</button>
       <div class="outcome-links">
         <button class="text-btn" data-action="log">${icon('log')}History</button>
-        <button class="text-btn" data-action="menu">Choose deck</button>
+        <button class="text-btn" data-action="menu">${icon('back')}Main menu</button>
       </div>`,'narrow outcome');
   }
   // A Choose One decision precedes the play. Discover and Tracking choices
