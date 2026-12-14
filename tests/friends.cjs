@@ -87,9 +87,18 @@ async function run(){
     await Promise.all([shot(a,'warrior'),shot(b,'hunter')]);
     console.log('Invite, join, full room, both mulligans, private hands and reconnect passed.');
     const ready=pg=>pg.locator('.end-turn:enabled').count();
+    // Writing feedback on the waiting seat must survive the other player's move.
+    const waiting=await ready(a)?b:a;
+    await click(waiting,'feedback');
+    await waiting.locator('#feedback-text').fill('Friend match draft');
+    assert.match(await waiting.locator('.feedback-match small').textContent(),/Friend · Turn 1/);
     let turn=1,usedArmor=false;
     for(;turn<=42;turn++){
       await Promise.all([a,b].map(pg=>pg.waitForFunction(t=>document.querySelector('.turn-count')?.textContent==='Turn '+t,turn)));
+      if(turn===2){
+        assert.equal(await waiting.locator('#feedback-text').inputValue(),'Friend match draft');
+        await click(waiting,'close');
+      }
       assert.equal((await ready(a))+(await ready(b)),1);
       const pg=await ready(a)?a:b;
       if(pg===b&&turn>=3){
@@ -113,6 +122,10 @@ async function run(){
     assert.equal(await skin(a,'.victor'),'cowboy');
     assert.equal(await a.locator('dialog.outcome p').first().textContent(),'Rexxar won this battle.');
     assert.equal(await b.locator('dialog.outcome p').first().textContent(),'You defeated Garrosh Hellscream.');
+    await a.locator('dialog.outcome [data-action=feedback]').click();
+    await see(a,'#feedback-text');await click(a,'close');
+    await see(a,'dialog.outcome');
+    assert.equal(await a.locator('dialog h2').textContent(),'Defeat');
     await click(a,'rematch');await see(b,'[data-action=rematch]:has-text("Accept")');
     await click(b,'rematch');await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
     assert.equal(await skin(b,'.rival-medal'),'watermelon');

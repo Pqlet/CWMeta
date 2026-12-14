@@ -160,7 +160,7 @@
     remote=packet;picked=packet.deck;
     roomDeadline=packet.until?Date.now()+packet.until-packet.now:0;
     if(!packet.game){waitForFriend();return;}
-    if(modal.open && (['room','offer','branch','tap','finish'].includes(modalKind) ||
+    if(modal.open && modalKind!=='feedback' && (['room','offer','branch','tap','finish'].includes(modalKind) ||
         packet.game.phase!=='play'||old?.phase==='swap'))dismiss();
     g=packet.game;
     if(packet.invalid)showNotice('Position updated. Please try again.');
@@ -201,6 +201,7 @@
   function topbar(){
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
+      ${CWFeedback.button}
       ${g?'':`<button class="text-btn portrait-link" data-action="portraits" aria-label="Hero portraits" title="Hero portraits" aria-haspopup="dialog"><span class="portrait-slot">${portrait(picked)}</span>${icon('pencil')}<span class="portrait-label">Portraits</span></button>
         <button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
@@ -595,7 +596,16 @@
     const group=gallery.filtered,i=group.indexOf(gallery.focus);
     detail(group[(i+step+group.length)%group.length],gallery.k,gallery.remaining?'1':'0');
   }
+  function feedback(){
+    const match=g?{mode:link?'friend':'solo',phase:g.phase,turn:g.turn,
+      deck:picked,opponent:g.players[1].heroClass}:null;
+    CWFeedback.open(modal,openPanel,showNotice,match);
+  }
   function closePanel(){
+    if(modalKind==='feedback'){
+      if(g?.phase==='over')return finishScreen();
+      if(g?.active===0&&g.offers.length)return showOffer();
+    }
     if(modalKind==='room')return exitRoom();
     if(modalKind==='offer')return;
     if(modalKind==='log' && g?.phase==='over')return finishScreen();
@@ -1073,6 +1083,7 @@
       <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+rivalHero+'.':rivalHero+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
       ${remote?.left?'':`<button class="primary small" data-action="rematch" ${remote?.again?'disabled':''}>${icon('replay')}${rematchText}</button>`}
+      ${CWFeedback.button}
       <div class="outcome-links">
         <button class="text-btn" data-action="log">${icon('log')}History</button>
         <button class="text-btn" data-action="menu">${icon('back')}Main menu</button>
@@ -1140,6 +1151,7 @@
   }
   function afterMove(skip=null){
     busy=false;selected=null;board();effects(skip);
+    if(modalKind==='feedback')return;
     if(g.phase==='over')finishScreen();
     else if(g.active===0 && g.offers.length)showOffer();
     else planBot();
@@ -1260,7 +1272,8 @@
   }
   function route(b){
     const {action,key,left}=b.dataset, id=Number(b.dataset.id);
-    if(busy && !['sound','full','speed'].includes(action)) return;
+    if(busy && !['sound','full','speed','feedback'].includes(action) &&
+       !(action==='close'&&modalKind==='feedback'))return;
     peek.hidden=true;
     if(action!=='sound') soundFX('click');
     if(link&&!link.ready && ['play','hero','power','confirm','swap','rematch','take','branch','end'].includes(action))
@@ -1320,6 +1333,7 @@
       case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
       case 'close':closePanel();break;
       case 'help':help();break;
+      case 'feedback':feedback();break;
       case 'sound':sound=!sound;soundFX('click');topbar();break;
       case 'speed':fast=!fast;topbar();planBot();break;
       case 'full':
@@ -1607,6 +1621,7 @@
   document.addEventListener('click',e=>{
     if(ignoreClick && e.detail!==0){ignoreClick=false;e.preventDefault();return;}
     if(drag?.live) return;
+    if(e.target.closest('.feedback-form'))return;
     const b=e.target.closest('button');
     if(b && !b.disabled) route(b);
     else if(e.target===modal && modalKind!=='finish') closePanel();
@@ -1656,6 +1671,7 @@
   const query=new URLSearchParams(location.search);
   const roomId=CWOnline.invite();
   if(roomId&&CWOnline.stored(roomId))startRoom(roomId);
+  else if(!roomId&&query.has('feedback'))feedback();
   else if(!roomId&&[...heroes,'preview'].includes(query.get('portraits')))choosePortrait(query.get('portraits'));
   else if(!roomId&&Object.hasOwn(poolLists,query.get('pool'))){
     const k=query.get('pool');showPool(k);

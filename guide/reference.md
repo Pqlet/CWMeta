@@ -6,6 +6,14 @@
 
 CWMeta is a card game for two friends online or a solo player against the computer. Both modes use the same seven autumn 2016 lists. Each deck has 30 cards. Across the seven decks there are 82 distinct cards.
 
+## Feedback
+
+Open [**Feedback**](https://pqlet.github.io/CWMeta/?feedback) in the top bar or on the result screen. Choose **Bug**, **Idea** or **Other**. Write your note and press **Send feedback**. A number confirms it reached the private CWMeta backlog.
+
+**Include match details** adds the game mode, match phase, turn, your deck and the opposing hero. Leave it unchecked to send only your category and message. Keep invitation links and personal information out of your note.
+
+The computer waits while the form is open. Friend matches continue. Unsent drafts stay in the same browser when storage is available. If you lose your connection, reopen **Feedback** when online and press **Send feedback** again.
+
 ## Hero portraits
 
 Open **Portraits** in the main menu. On small screens, tap the face with the pencil. Choose a class and select a picture. Open [Warrior](https://pqlet.github.io/CWMeta/?portraits=warrior) and choose **Swim Cap** or **Watermelon**. Choose **Classic** to restore the original painting.
@@ -117,10 +125,11 @@ The table covers direct results. Further random effects on generated cards, such
 
 ## Run locally
 
-Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in a browser. From a repository checkout you can also open `docs/index.html` directly. All art and game logic are in the file. The game works offline. Source links require an internet connection.
+Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in a browser. From a repository checkout you can also open `docs/index.html` directly. All art and game logic are in the file. The game works offline. Source links, sending feedback and friend matches require an internet connection.
 
 ## Development
 
+- [Private feedback backlog](feedback.md) covers reading reports, closing completed items and testing the form.
 - `src/archive.js` lists the seven decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
 - `src/pool-cards.js` registers secondary cards and choices. `src/pool-rules.js` handles effects for generated cards.
 - `src/engine.js` validates actions and resolves effects. `src/cpu.js` scores moves with the seven sets of learned weights in `src/strategy.js`. It cannot see opposing hands or future draws.

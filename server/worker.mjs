@@ -1,25 +1,39 @@
 import {DurableObject} from 'cloudflare:workers';
 import {CWData,CWRules} from '../work/room-rules.mjs';
 import {roomRules} from './room.mjs';
+import {Inbox,receiveFeedback,manageBacklog} from './feedback.mjs';
 const logic=roomRules(CWRules,CWData.decks);
 
 export default {
   fetch(request,env){
     const url=new URL(request.url);
     if(url.pathname==='/health')return Response.json({game:'CWMeta',version:1});
-    const id=/^\/v1\/([a-f0-9]{32})$/.exec(url.pathname)?.[1];
-    if(!id)return new Response('No such room endpoint',{status:404});
+    if(url.pathname==='/v1/backlog'||url.pathname.startsWith('/v1/backlog/'))
+      return manageBacklog(request,env,url);
     const origin=request.headers.get('Origin');
     // The local HTML file has a null origin. Room credentials are independent
     // of the origin and are sent inside TLS, never as URL parameters.
     if(origin && origin!=='null' && origin!=='https://pqlet.github.io' &&
         !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
       return new Response('Unsupported origin',{status:403});
+    if(url.pathname==='/v1/feedback')return receiveFeedback(request,env,CWData.decks);
+    const id=/^\/v1\/([a-f0-9]{32})$/.exec(url.pathname)?.[1];
+    if(!id)return new Response('No such room endpoint',{status:404});
     if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
       return new Response('WebSocket required',{status:426});
     return env.ROOMS.getByName(id).fetch(request);
   }
 };
+
+export class FeedbackInbox extends DurableObject {
+  constructor(ctx,env){
+    super(ctx,env);
+    this.inbox=new Inbox(ctx.storage.sql);
+  }
+  add(report){return this.inbox.add(report);}
+  list(before,all){return this.inbox.list(before,all);}
+  setDone(id,done){return this.inbox.setDone(id,done);}
+}
 
 function send(ws,packet){
   if(ws.readyState!==1)return;

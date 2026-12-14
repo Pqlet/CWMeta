@@ -1,5 +1,5 @@
-// No connection is opened for a solo game. Invitations contain the room
-// address only. The private seat key stays in this tab across a reload.
+// Solo gameplay stays offline. A feedback request is sent only on submit.
+// Invitations contain only the room address. The seat key stays in this tab.
 const CWOnline=(()=>{
   const endpoint='__CW_ENDPOINT__';
   const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -87,5 +87,19 @@ const CWOnline=(()=>{
     dial();
     return client;
   }
-  return {invite,stored,connect,clear:()=>address(null)};
+  async function feedback(report){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(endpoint.replace(/^ws/,'http')+'/v1/feedback',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(report),
+        credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal
+      });
+      if(!response.ok)throw Object.assign(new Error('Feedback failed'),{status:response.status});
+      const {id}=await response.json();
+      if(!Number.isSafeInteger(id)||id<1)throw Error('Missing receipt');
+      return id;
+    }finally{clearTimeout(timer);}
+  }
+  return {invite,stored,connect,clear:()=>address(null),feedback,feedbackId:()=>hex(16)};
 })();

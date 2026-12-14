@@ -2,6 +2,8 @@
 const CWArt = (() => {
   const paths = {
     eye:'<path d="M1.5 12S5.4 4.8 12 4.8 22.5 12 22.5 12 18.6 19.2 12 19.2 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.3"/>',
+    feedback:'<path d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v9a2.5 2.5 0 0 1-2.5 2.5h-8L5.5 21v-3.5H5A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5ZM7 9h10M7 12.5h6"/>',
+    lock:'<rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2"/>',
     pencil:'<path d="m4 15 11-11 5 5L9 20l-6 1 1-6ZM13 6l5 5M4 15l5 5" stroke-width="2.1"/>',
     friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2c2.6.7 4 2.4 4 5v1"/>',
     copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H4a1 1 0 0 0-1 1v11h2"/>',

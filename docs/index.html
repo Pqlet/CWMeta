@@ -1101,6 +1101,99 @@ dialog.choices::backdrop {
  body:has(.room-status) .brand strong{display:none}
  body:has(.room-status) nav{gap:6px}
 }
+
+/* A labelled control separate from the gold utility icons. */
+.feedback-btn{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;gap:8px;
+  min-height:38px;padding:0 15px;border:1px solid #edc77b;border-radius:8px;
+  color:#fff1ce;font:650 15px/1 'Segoe UI',sans-serif;text-shadow:0 1px 3px #00181b;
+  background:linear-gradient(180deg,#26676b,#114149 55%,#0a3039);
+  box-shadow:inset 0 0 0 2px #082a32,inset 0 3px 4px #b3ffe33d,0 2px 6px #0007;
+}
+.feedback-btn .icon{color:#92ffe5;font-size:17px}
+.feedback-btn:hover,.feedback-btn:focus-visible{border-color:#ffe6a0;filter:brightness(1.22)}
+.playing .feedback-btn{min-height:33px;padding:0 12px;font-size:14px}
+.outcome .feedback-btn{margin:16px auto 0}
+dialog.feedback-panel{width:min(94vw,490px)}
+dialog.feedback-panel.narrow{width:min(94vw,390px)}
+.feedback-panel .window{background:radial-gradient(ellipse at 50% 0,#24424c,#0f202c 62%,#091620)}
+.feedback-panel .window h2{margin-bottom:20px}
+.feedback-form{text-align:left}
+.feedback-kinds{border:0;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;min-inline-size:0}
+.feedback-kinds label{position:relative;cursor:pointer}
+.feedback-kinds input{position:absolute;width:1px;height:1px;opacity:0}
+.feedback-kinds span{
+  display:block;text-align:center;padding:10px 0;border-radius:7px;
+  background:#081823ab;border:1px solid #806c4f;color:#e5dcc8;font-size:15px;font-weight:600;
+}
+.feedback-kinds :checked+span{
+  color:#fff3ce;background:linear-gradient(#296664,#113538);
+  border-color:#f6cb7e;box-shadow:inset 0 0 0 2px #133036;
+}
+.feedback-kinds label:hover span{border-color:#e4c483}
+.feedback-kinds input:focus-visible+span{outline:2px solid #ffeaae;outline-offset:2px}
+.feedback-caption{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px}
+.feedback-caption label,.feedback-match{font-size:15px;font-weight:600;color:#ffebbe}
+.feedback-count{font:13px 'Segoe UI',sans-serif;color:#adc2cb;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feedback-form textarea{
+  display:block;resize:vertical;width:100%;min-height:82px;max-height:34dvh;padding:12px 14px;
+  color:#fff2d6;background:#05131d;border:1px solid #987b50;border-radius:7px;
+  font:16px/1.4 'Segoe UI',sans-serif;user-select:text;box-shadow:inset 0 3px 9px #0005;
+}
+.feedback-form textarea:focus{border-color:#86dece;outline:1px solid #86dece}
+.feedback-form textarea::placeholder{color:#97adb7}
+.feedback-match{margin-top:16px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.feedback-match input{flex:none;accent-color:#83edd6;width:18px;height:18px;margin:2px 0 0}
+.feedback-match small{display:block;color:#b9c9d1;font-size:13px;font-weight:400;margin-top:3px}
+#feedback-destination{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#bfd0d9;margin:17px 0 0}
+#feedback-destination .icon{color:#95d5cb}
+.feedback-form .feedback-status{color:#ffd291;text-align:center;font-size:14px;line-height:1.35;margin:10px 0}
+.feedback-status:empty{display:none}
+.feedback-form .primary{margin-top:14px;transition:transform .18s}
+.feedback-form .primary:disabled{filter:saturate(.25) brightness(.77);transform:none}
+.feedback-success{display:grid;place-items:center;margin:0 auto 16px;width:58px;height:58px;color:#a6f9dc;border:1px solid #dfb871;border-radius:50%;background:#144943;box-shadow:0 0 16px #71e9da30;font-size:27px}
+@media(min-width:761px) and (max-width:1120px){
+  .lobby header{padding:0 14px}
+  .lobby nav{gap:9px}
+  .lobby nav .text-btn{margin-right:1px}
+  .lobby nav .portrait-label{display:none}
+}
+@media(min-width:761px) and (max-width:965px){
+  .lobby nav :is(.archive-link,.pool-link) span,nav [data-action=help] span{display:none}
+  .opening nav,.playing nav{gap:9px}
+}
+@media(max-width:760px){
+  header .feedback-btn,.playing header .feedback-btn{min-height:32px;padding:0 9px;font-size:13px;gap:5px}
+  .feedback-btn .icon{font-size:14px}
+  .lobby header{padding:0 9px}
+  .lobby nav .text-btn{margin-right:0}
+  .lobby nav{gap:7px}
+}
+@media(max-width:490px){
+  header .brand strong{display:none}
+  header .brand .crest,.lobby header .brand .crest{display:block}
+  header .brand{font-size:18px}
+  .feedback-panel .window{padding:23px 17px}
+  .feedback-panel .window h2{margin-bottom:16px}
+  .feedback-kinds{margin-bottom:16px}
+  .feedback-kinds span{font-size:14px}
+}
+@media(max-width:375px){
+  .lobby header,.playing header,.opening header{padding:0 6px}
+  header .feedback-btn,.playing header .feedback-btn{padding:0 7px;font-size:12px}
+  header .feedback-btn .icon{display:none}
+  .lobby nav,.playing nav,.opening nav{gap:5px}
+  .lobby nav .round,.opening nav .round,.playing nav .round{width:30px;height:30px}
+  #feedback-destination{font-size:12px}
+}
+@media(max-height:550px){
+  .feedback-panel .window{padding-top:17px;padding-bottom:15px}
+  .feedback-kinds{margin-bottom:10px}
+  .feedback-kinds span{padding:7px 0}
+  .feedback-panel .window h2{font-size:24px;margin-bottom:11px}
+  .feedback-form textarea{height:90px}
+  #feedback-destination,.feedback-match,.feedback-form .primary{margin-top:10px}
+}
 </style>
 </head>
 <body>
@@ -4117,6 +4210,8 @@ const CWBot=createCWBot(CWStrategy);
 const CWArt = (() => {
   const paths = {
     eye:'<path d="M1.5 12S5.4 4.8 12 4.8 22.5 12 22.5 12 18.6 19.2 12 19.2 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.3"/>',
+    feedback:'<path d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v9a2.5 2.5 0 0 1-2.5 2.5h-8L5.5 21v-3.5H5A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5ZM7 9h10M7 12.5h6"/>',
+    lock:'<rect x="4.5" y="10" width="15" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2"/>',
     pencil:'<path d="m4 15 11-11 5 5L9 20l-6 1 1-6ZM13 6l5 5M4 15l5 5" stroke-width="2.1"/>',
     friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2c2.6.7 4 2.4 4 5v1"/>',
     copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H4a1 1 0 0 0-1 1v11h2"/>',
@@ -4257,8 +4352,8 @@ const CWArt = (() => {
   return {icon,crest,ornament,corners,portrait,paintedPortrait,tile,number,choiceBanner,divineShield};
 })();
 
-// No connection is opened for a solo game. Invitations contain the room
-// address only. The private seat key stays in this tab across a reload.
+// Solo gameplay stays offline. A feedback request is sent only on submit.
+// Invitations contain only the room address. The seat key stays in this tab.
 const CWOnline=(()=>{
   const endpoint='wss://cwmeta-rooms.pqlet-cwmeta.workers.dev';
   const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>x.toString(16).padStart(2,'0')).join('');
@@ -4346,7 +4441,142 @@ const CWOnline=(()=>{
     dial();
     return client;
   }
-  return {invite,stored,connect,clear:()=>address(null)};
+  async function feedback(report){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(endpoint.replace(/^ws/,'http')+'/v1/feedback',{
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(report),
+        credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal
+      });
+      if(!response.ok)throw Object.assign(new Error('Feedback failed'),{status:response.status});
+      const {id}=await response.json();
+      if(!Number.isSafeInteger(id)||id<1)throw Error('Missing receipt');
+      return id;
+    }finally{clearTimeout(timer);}
+  }
+  return {invite,stored,connect,clear:()=>address(null),feedback,feedbackId:()=>hex(16)};
+})();
+
+// All match details are opt-in. The report never needs a seat key or the game state.
+const CWFeedback=(()=>{
+  const {icon}=CWArt;
+  const key='cwmeta.feedback.draft';
+  const button=`<button class="feedback-btn" data-action="feedback" aria-label="Feedback" aria-haspopup="dialog" title="Send feedback">${icon('feedback')}<span>Feedback</span></button>`;
+  const prompts={
+    bug:['What happened?','Describe what happened and what you expected.'],
+    idea:['What would you change?','Describe the change and how it would help.'],
+    other:['Your feedback','Write a note about the game.']
+  };
+  let memory=null, sending=false;
+  function readDraft(){
+    try{
+      const data=JSON.parse(localStorage.getItem(key));
+      if(data&&typeof data.kind==='string'&&Object.hasOwn(prompts,data.kind)&&typeof data.message==='string'&&
+         data.message.length<=1500&&/^[0-9a-f]{32}$/.test(data.id))return data;
+    }catch{}
+    return memory;
+  }
+  function save(draft){
+    memory=draft;
+    try{
+      if(draft)localStorage.setItem(key,JSON.stringify(draft));
+      else localStorage.removeItem(key);
+      return true;
+    }catch{return false;}
+  }
+  function open(modal,openPanel,notice,current){
+    if(sending)return notice('Sending feedback…');
+    const saved=readDraft();
+    let match=saved?.match??current;
+    let id=saved?.id;
+    openPanel('feedback','Feedback',`
+      <form class="feedback-form">
+        <fieldset class="feedback-kinds">
+          <legend class="sr">Feedback type</legend>
+          <label><input type="radio" name="kind" value="bug" checked><span>Bug</span></label>
+          <label><input type="radio" name="kind" value="idea"><span>Idea</span></label>
+          <label><input type="radio" name="kind" value="other"><span>Other</span></label>
+        </fieldset>
+        <div class="feedback-caption">
+          <label for="feedback-text"></label>
+          <span class="feedback-count"></span>
+        </div>
+        <textarea id="feedback-text" name="message" rows="5" maxlength="1500" required aria-describedby="feedback-destination"></textarea>
+        <label class="feedback-match"><input type="checkbox" name="attach"><span>Include match details<small></small></span></label>
+        <p id="feedback-destination">${icon('lock')}Goes to the private CWMeta backlog.</p>
+        <p class="feedback-status" role="status"></p>
+        <button type="submit" class="primary small" disabled>Send feedback</button>
+      </form>`,'feedback-panel');
+    const form=modal.querySelector('form');
+    const {message,kind,attach}=form.elements;
+    const submit=form.querySelector('button');
+    const status=form.querySelector('.feedback-status');
+    const detail=form.querySelector('.feedback-match');
+    kind.value=saved?.kind||'bug';
+    message.value=saved?.message||'';
+    attach.checked=saved?.attach===true;
+    function refresh(){
+      const [label,placeholder]=prompts[kind.value];
+      form.querySelector('label[for=feedback-text]').textContent=label;
+      message.placeholder=placeholder;
+      form.querySelector('.feedback-count').textContent=message.value.length+' / 1500';
+      submit.disabled=!message.value.trim();
+      const {decks}=CWData;
+      detail.hidden=!match||!decks[match.deck]||!decks[match.opponent];
+      if(!detail.hidden){
+        const turn=match.phase==='swap'?'Opening hand':'Turn '+match.turn;
+        const mode=match.mode==='friend'?'Friend':'Solo';
+        detail.querySelector('small').textContent=mode+' · '+turn+' · '+decks[match.deck].name+' vs. '+decks[match.opponent].hero;
+      }
+    }
+    function draft(){
+      id??=CWOnline.feedbackId();
+      return {id,kind:kind.value,message:message.value,match,attach:attach.checked&&!detail.hidden};
+    }
+    form.oninput=e=>{
+      if(sending)return;
+      id=null;
+      status.textContent='';
+      if(e.target===message&&!message.value)match=current;
+      refresh();
+      save(message.value?draft():null);
+    };
+    refresh();
+    message.focus({preventScroll:true});
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(sending||!message.value.trim())return;
+      const item=draft();
+      const stored=save(item);
+      sending=true;
+      for(const field of form.elements)field.disabled=true;
+      status.textContent='';
+      submit.textContent='Sending…';
+      const visible=()=>modal.open&&form.isConnected;
+      try{
+        const receipt=await CWOnline.feedback({id:item.id,kind:item.kind,message:item.message,
+          context:item.attach?item.match:null});
+        if(readDraft()?.id===item.id)save(null);
+        const result='Added to the CWMeta backlog as #'+receipt+'.';
+        if(!visible())return notice(result);
+        openPanel('feedback','Feedback sent',`
+          <div class="feedback-success">${icon('tick')}</div>
+          <p>${result}</p>
+          <button class="primary small" data-action="close">Done</button>`,'feedback-panel narrow');
+        modal.querySelector('.primary').focus();
+      }catch(err){
+        const reason=err.status===429?'Please wait a minute and try again.':
+          err.status===400?'Check the message and try again.':'Check your connection and try again.';
+        const warning='Not sent. '+(stored?'Draft saved on this device. ':'Draft kept in this tab. ')+reason;
+        if(!visible())return notice(warning);
+        status.textContent=warning;
+        for(const field of form.elements)field.disabled=false;
+        submit.textContent='Try again';
+      }finally{sending=false;}
+    };
+  }
+  return {button,open};
 })();
 
 (() => {
@@ -4511,7 +4741,7 @@ const CWOnline=(()=>{
     remote=packet;picked=packet.deck;
     roomDeadline=packet.until?Date.now()+packet.until-packet.now:0;
     if(!packet.game){waitForFriend();return;}
-    if(modal.open && (['room','offer','branch','tap','finish'].includes(modalKind) ||
+    if(modal.open && modalKind!=='feedback' && (['room','offer','branch','tap','finish'].includes(modalKind) ||
         packet.game.phase!=='play'||old?.phase==='swap'))dismiss();
     g=packet.game;
     if(packet.invalid)showNotice('Position updated. Please try again.');
@@ -4552,6 +4782,7 @@ const CWOnline=(()=>{
   function topbar(){
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
+      ${CWFeedback.button}
       ${g?'':`<button class="text-btn portrait-link" data-action="portraits" aria-label="Hero portraits" title="Hero portraits" aria-haspopup="dialog"><span class="portrait-slot">${portrait(picked)}</span>${icon('pencil')}<span class="portrait-label">Portraits</span></button>
         <button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
@@ -4946,7 +5177,16 @@ const CWOnline=(()=>{
     const group=gallery.filtered,i=group.indexOf(gallery.focus);
     detail(group[(i+step+group.length)%group.length],gallery.k,gallery.remaining?'1':'0');
   }
+  function feedback(){
+    const match=g?{mode:link?'friend':'solo',phase:g.phase,turn:g.turn,
+      deck:picked,opponent:g.players[1].heroClass}:null;
+    CWFeedback.open(modal,openPanel,showNotice,match);
+  }
   function closePanel(){
+    if(modalKind==='feedback'){
+      if(g?.phase==='over')return finishScreen();
+      if(g?.active===0&&g.offers.length)return showOffer();
+    }
     if(modalKind==='room')return exitRoom();
     if(modalKind==='offer')return;
     if(modalKind==='log' && g?.phase==='over')return finishScreen();
@@ -5424,6 +5664,7 @@ const CWOnline=(()=>{
       <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+rivalHero+'.':rivalHero+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
       ${remote?.left?'':`<button class="primary small" data-action="rematch" ${remote?.again?'disabled':''}>${icon('replay')}${rematchText}</button>`}
+      ${CWFeedback.button}
       <div class="outcome-links">
         <button class="text-btn" data-action="log">${icon('log')}History</button>
         <button class="text-btn" data-action="menu">${icon('back')}Main menu</button>
@@ -5491,6 +5732,7 @@ const CWOnline=(()=>{
   }
   function afterMove(skip=null){
     busy=false;selected=null;board();effects(skip);
+    if(modalKind==='feedback')return;
     if(g.phase==='over')finishScreen();
     else if(g.active===0 && g.offers.length)showOffer();
     else planBot();
@@ -5611,7 +5853,8 @@ const CWOnline=(()=>{
   }
   function route(b){
     const {action,key,left}=b.dataset, id=Number(b.dataset.id);
-    if(busy && !['sound','full','speed'].includes(action)) return;
+    if(busy && !['sound','full','speed','feedback'].includes(action) &&
+       !(action==='close'&&modalKind==='feedback'))return;
     peek.hidden=true;
     if(action!=='sound') soundFX('click');
     if(link&&!link.ready && ['play','hero','power','confirm','swap','rematch','take','branch','end'].includes(action))
@@ -5671,6 +5914,7 @@ const CWOnline=(()=>{
       case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
       case 'close':closePanel();break;
       case 'help':help();break;
+      case 'feedback':feedback();break;
       case 'sound':sound=!sound;soundFX('click');topbar();break;
       case 'speed':fast=!fast;topbar();planBot();break;
       case 'full':
@@ -5958,6 +6202,7 @@ const CWOnline=(()=>{
   document.addEventListener('click',e=>{
     if(ignoreClick && e.detail!==0){ignoreClick=false;e.preventDefault();return;}
     if(drag?.live) return;
+    if(e.target.closest('.feedback-form'))return;
     const b=e.target.closest('button');
     if(b && !b.disabled) route(b);
     else if(e.target===modal && modalKind!=='finish') closePanel();
@@ -6007,6 +6252,7 @@ const CWOnline=(()=>{
   const query=new URLSearchParams(location.search);
   const roomId=CWOnline.invite();
   if(roomId&&CWOnline.stored(roomId))startRoom(roomId);
+  else if(!roomId&&query.has('feedback'))feedback();
   else if(!roomId&&[...heroes,'preview'].includes(query.get('portraits')))choosePortrait(query.get('portraits'));
   else if(!roomId&&Object.hasOwn(poolLists,query.get('pool'))){
     const k=query.get('pool');showPool(k);

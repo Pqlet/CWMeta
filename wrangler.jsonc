@@ -12,14 +12,31 @@
       {
         "name": "ROOMS",
         "class_name": "MatchRoom"
+      },
+      {
+        "name": "FEEDBACK",
+        "class_name": "FeedbackInbox"
       }
     ]
   },
+  "ratelimits": [
+    {
+      "name": "FEEDBACK_RATE",
+      "namespace_id": "607317",
+      "simple": { "limit": 8, "period": 60 }
+    }
+  ],
   "migrations": [
     {
       "tag": "v1",
       "new_sqlite_classes": [
         "MatchRoom"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "FeedbackInbox"
       ]
     }
   ]

@@ -50,6 +50,8 @@ Both heroes start with 30 health. Reduce the opposing hero’s health to zero to
 2. Drag a ready minion or hero onto an enemy. Attack minions with **Taunt** first.
 3. Click **End Turn** to pass.
 
+Use [**Feedback**](https://pqlet.github.io/CWMeta/?feedback) in the top bar to send a bug report or idea to the private development backlog.
+
 ---
 
 [Rules](guide/reference.md#combat-and-keywords) · [Deck sources](guide/reference.md#three-more-control-warrior-decks) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)
