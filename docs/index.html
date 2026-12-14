@@ -892,8 +892,9 @@ dialog.portraits{width:min(94vw,850px)}
 .spell-cast:has(button) .cast-source{padding-right:60px}
 .spell-trace{
   position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;
-  fill:none;stroke:#ffe7ab;filter:drop-shadow(0 0 3px #efb858)
+  fill:none;stroke:#ffe7ab
 }
+.spell-trace .spark,.spell-trace circle{filter:drop-shadow(0 0 3px #efb858)}
 .spell-trace path{
   opacity:.7;stroke-width:2;stroke-linecap:round;stroke-dasharray:.24 1.3;
   animation:spell-flight var(--flight) ease-in-out both
@@ -913,11 +914,13 @@ dialog.portraits{width:min(94vw,850px)}
 .spell-target{filter:drop-shadow(0 0 5px #edcf84)}
 @media(prefers-reduced-motion:no-preference){
   .cast-note{animation:spell-in .17s ease-out both,spell-out .15s ease-in calc(var(--cast-ms) - .15s) forwards}
+  /* Keep the next name readable even on the first frame of a long chain. */
+  .chain .cast-note{animation:spell-in .17s ease-out both}
   .cast-note:after{
     content:'';position:absolute;bottom:2px;left:6px;right:6px;height:2px;
     background:var(--cast-color);transform-origin:left;animation:spell-time var(--cast-ms) linear forwards
   }
-  @keyframes spell-in{from{opacity:0;transform:translateY(var(--cast-rise))}to{opacity:1;transform:translateY(0)}}
+  @keyframes spell-in{from{transform:translateY(var(--cast-rise))}to{transform:translateY(0)}}
   @keyframes spell-out{to{opacity:0}}
   @keyframes spell-time{to{transform:scaleX(0)}}
 }

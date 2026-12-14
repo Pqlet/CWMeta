@@ -22,7 +22,8 @@ async function run(browser,mobile){
     assert.equal(await name(),title);
     assert.ok(await panel.evaluate(el=>{
       const r=el.getBoundingClientRect();
-      return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;
+      return Number(getComputedStyle(el.querySelector('.cast-note')).opacity)===1 &&
+        r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;
     }));
   };
   async function begin(seed,n,key=yogg,actor=0,enemyHp=30){
