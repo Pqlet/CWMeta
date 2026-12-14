@@ -36,7 +36,7 @@ Choose your deck, then press **Play a friend**. Press **Copy link** and send tha
 
 ## First battle
 
-1. Choose any of the three **Control Warrior** decks. Choose an opposing hero or keep **Random**. Press **Battle**.
+1. Select **Control Warrior** and choose one of the three decks below. Choose an opposing hero or keep **Random**. Press **Battle**.
 2. Select the cards you want to exchange. Press **Swap** or **Keep all**.
 3. Drag a minion to either end of your row or between two allies. The glowing preview shows its final spot. Click to play on the right. You can have up to [seven minions](https://hearthstone.wiki.gg/wiki/Minion).
 4. Drag a ready minion onto the enemy hero or any visible enemy minion. If an enemy has visible [Taunt](https://hearthstone.wiki.gg/wiki/Taunt), you must attack a Taunt minion first. A regular Hyena cannot block your path.
@@ -73,7 +73,7 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 
 ## Three Control Warrior decks
 
-The three Warrior decks sit below Shaman, Druid and Hunter. Select a picture to play that deck. **View deck** opens its full list. Each deck has one Justicar Trueheart.
+Choose **Control Warrior** to show three decks below the four heroes. Choose a different hero to hide the row. Returning to Warrior restores your last choice in this session. **View deck** on the Warrior portrait opens that list. Each deck has one Justicar Trueheart.
 
 **Random** gives each of the four heroes a 25% chance. The game then picks one of that hero’s decks with equal odds. Each Warrior list has a 1 in 12 chance overall, or a 1 in 3 chance if you pick Garrosh. You can face your own deck. A rematch keeps the same lists.
 

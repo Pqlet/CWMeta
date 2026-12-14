@@ -2,7 +2,8 @@
 // A deck is expanded from the actual counts. No substitutions or sample cards.
 const CWData = (() => {
   const classes = {
-    warrior:{icon:'shield', art:0, tone:'#fa8760', ink:'#9e351e'},
+    warrior:{name:'Control Warrior', icon:'shield', art:0, tone:'#fa8760', ink:'#9e351e', tagline:'Armor & endurance',
+      tip:'Choose one of three Control Warrior decks below.'},
     shaman:{name:'Midrange Shaman', icon:'bolt', art:1, tone:'#75d9ff', ink:'#1e609e', tagline:'Totems & lightning',
       tip:'Build a row of Totems. Grow their attack with your power.'},
     druid:{name:'Malygos Druid', icon:'moon', art:2, tone:'#d9a2ff', ink:'#713aa0', tagline:'Growth & spellcraft',

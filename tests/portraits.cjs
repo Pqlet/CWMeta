@@ -34,10 +34,13 @@ async function check(browser,mobile){
   try{
     await page.goto(url,{timeout:55000});
     await act('sound');
-    const card='.warrior-emblem';
+    const card='[data-hero=warrior]';
+    assert.deepEqual(await page.locator('.hero-card').evaluateAll(nodes=>nodes.map(el=>el.dataset.key)),['warrior','shaman','druid','hunter']);
+    assert.equal(await page.locator('.meta-plaque time').textContent(),'October 2016');
+    assert.equal(await page.locator('.meta-plaque span').textContent(),'Karazhan');
     assert.equal(await page.locator('[data-deck=warrior]').count(),0);
     assert.equal(await skin(card),'classic');
-    const sizes=mobile?[[320,640],[360,740],[390,844]]:[[761,880],[850,680],[1000,700],[1366,768]];
+    const sizes=mobile?[[320,568],[568,320],[320,640],[360,740],[390,844]]:[[761,880],[844,390],[850,680],[1000,700],[1366,768]];
     for(const [width,height] of sizes){
       await page.setViewportSize({width,height});
       assert.ok(await page.locator('.portrait-link .portrait').isVisible());
@@ -48,6 +51,13 @@ async function check(browser,mobile){
         return nav.left>=brand.right-1&&nav.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1;
       });
       assert.ok(fit,'Header at '+width);
+      const menuFits=await page.locator('.meta-plaque,.hero-card,.variant-pick,.setup button').evaluateAll(nodes=>
+        nodes.length===11&&nodes.every(el=>{
+          const box=el.getBoundingClientRect();
+          return box.width>0&&box.height>0&&box.top>=0&&box.bottom<=innerHeight+1;
+        }));
+      assert.ok(menuFits,'Menu at '+width+'x'+height);
+      if(height<640)continue;
       await act('portraits');await shoot('picker');
       const fits=await page.locator('.portrait-option,.portrait-classes button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1));
       assert.ok(fits,'Portrait labels at '+width);
@@ -58,6 +68,20 @@ async function check(browser,mobile){
       await act('close');
     }
     await tap('[data-action=pick][data-key=soggoth]');
+    for(const hero of ['shaman','druid','hunter']){
+      await tap('[data-action=pick][data-key='+hero+']');
+      assert.equal(await page.locator('.warrior-lists').isVisible(),false);
+      assert.equal(await page.locator('.deck.chosen').getAttribute('data-deck'),hero);
+      assert.equal(await page.locator(card+' .hero-card').getAttribute('aria-expanded'),'false');
+    }
+    await shoot('hunter-only');
+    await tap(card+' .hero-card');
+    assert.equal(await page.locator('.variant:visible').count(),3);
+    assert.equal(await page.locator('.variant.chosen').getAttribute('data-deck'),'soggoth');
+    assert.equal(await page.locator(card+' .tagline').textContent(),'Soggoth');
+    await tap(card+' .inspect');
+    assert.equal(await page.locator('.archive-tabs [aria-pressed=true]').getAttribute('data-key'),'soggoth');
+    await act('close');
     await act('portraits');await pick('swim');
     assert.equal(await skin(card),'swim');
     assert.equal(await skin('.portrait-link'),'swim');
@@ -93,7 +117,7 @@ async function check(browser,mobile){
       assert.equal(await skin('[data-deck='+k+']'),id);
     }
     assert.equal(await skin(card),'watermelon');
-    await act('warrior-art');
+    await act('portraits');
     assert.equal(await page.locator('.portrait-option[aria-pressed=true]').getAttribute('data-skin'),'watermelon');
     await shoot('chosen');await act('close');
     await tap('[data-action=pick][data-key=cthun]');

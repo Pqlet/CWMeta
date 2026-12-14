@@ -25,7 +25,7 @@ In all three Warrior decks, Justicar Trueheart upgrades **Armor Up!** (2 armor) 
 
 ## Match setup
 
-Select a deck from the main menu, or open a 30-card list above and click **Use deck**. **Random** gives each hero a 25% chance, then picks one of that hero’s decks with equal odds.
+Select a hero. For **Control Warrior**, choose **ShtanUdachi**, **Soggoth** or **C’Thun** in the row below. **Random** gives each hero a 25% chance, then picks one of that hero’s decks with equal odds.
 
 Open [**Portraits**](https://pqlet.github.io/CWMeta/?portraits=warrior) in the top bar to change a hero’s picture. On a phone, tap the small portrait with a pencil. All three Warrior decks share your choice.
 

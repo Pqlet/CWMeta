@@ -37,7 +37,7 @@ async function run(browser,k,mobile){
     assert.equal(await page.locator('.gallery-card[data-key=justicar] .copies').textContent(),'×1');
     await act('choose');await act('sound');
     assert.equal(await page.locator('.deck.chosen').getAttribute('data-deck'),k);
-    const art=await page.locator('.warrior-emblem .portrait').evaluate(async el=>{
+    const art=await page.locator('[data-hero=warrior] .portrait').evaluate(async el=>{
       const image=new Image();
       image.src=getComputedStyle(el).backgroundImage.slice(5,-2);
       await image.decode();

@@ -15,7 +15,8 @@
   const portrait=(key,id=preferred[(classes[key]||decks[key]).heroClass])=>CWArt.portrait(key,id);
   const playerPortrait=p=>portrait(p.heroClass,p.portrait);
   const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power'})[d.type];
-  let picked='shtan', rival='random', g=null, selected=null, discards=new Set();
+  let warriorDeck='shtan';
+  let picked=warriorDeck, rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
   let previewTimer=0, hovering=null;
   let clock=null;
@@ -206,7 +207,7 @@
       <nav aria-label="Game controls">
       ${CWFeedback.button}
       ${g?'':`<button class="text-btn portrait-link" data-action="portraits" aria-label="Hero portraits" title="Hero portraits" aria-haspopup="dialog"><span class="portrait-slot">${portrait(picked)}</span>${icon('pencil')}<span class="portrait-label">Portraits</span></button>
-        <button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
+        <button class="text-btn archive-link" data-action="archive" aria-label="October 2016 deck lists" title="October 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
         ${link?roomStatus():`<button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`}`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
@@ -214,21 +215,23 @@
       ${document.fullscreenEnabled?utility('full',document.fullscreenElement?'exitfull':'full',document.fullscreenElement?'Exit full screen':'Full screen'):''}
       ${g?utility('leave','flag','Leave battle'):''}</nav>`;
   }
-  function title(small,big){
-    return `<div class="heading"><div class="eyebrow"><i></i>${small}<i></i></div><h1>${big}</h1></div>`;
-  }
   function renderMenu() {
     stopPlanner();
     stopClock();busy=false;g=null;selected=null;previousCard=null;
     document.body.className='lobby';topbar();
     const invited=CWOnline.invite();
     stage.innerHTML=`<section class="lobby-inner">
-      ${title(invited?'Friend match':'Autumn 2016','Choose Your Deck')}
-      <div class="decks" role="group" aria-label="Your deck">
-        ${keys.filter(k=>!decks[k].feature).map(k=>{
-          const d=decks[k];
-          return `<div class="deck ${k===picked?'chosen':''}" style="${setTheme(k)}" data-deck="${k}">
-          <button class="hero-card" data-action="pick" data-key="${k}" aria-pressed="${k===picked}" aria-label="${d.name}. ${d.tip}">
+      <div class="heading">
+        <div class="meta-plaque" title="Standard · One Night in Karazhan">
+          <span>Karazhan</span><i aria-hidden="true"></i><time datetime="2016-10">October 2016</time>
+        </div>
+        <h1>${invited?'Friend Match':'Choose Your Hero'}</h1>
+      </div>
+      <div class="decks" role="group" aria-label="Your hero">
+        ${heroes.map(k=>{
+          const warrior=k==='warrior',d=classes[k];
+          return `<div class="hero-choice${warrior?'':' deck'}" style="${setTheme(k)}" data-hero="${k}" ${warrior?'':'data-deck="'+k+'"'}>
+          <button class="hero-card" data-action="pick" data-key="${k}" ${warrior?'aria-controls="warrior-lists"':''} aria-label="${d.name}. ${d.tip}">
             <span class="inner">${portrait(k)}<span class="mist"></span>
               <span class="deck-title"><span class="badge-row"><i></i><b>${icon(d.icon)}</b><i></i></span>
                 <strong>${d.name}</strong><span class="tagline">${d.tagline}</span>
@@ -241,13 +244,13 @@
         </div>`;
         }).join('')}
       </div>
-      <section class="warrior-lists" aria-labelledby="warrior-heading">
-        <h2 id="warrior-heading"><button class="warrior-emblem" data-action="warrior-art" aria-label="Change Warrior portrait" aria-haspopup="dialog" title="Change Warrior portrait">${portrait('warrior')}</button>Control Warrior decks</h2>
+      <section id="warrior-lists" class="warrior-lists" aria-labelledby="warrior-heading">
+        <h2 id="warrior-heading">Control Warrior decks</h2>
         <div class="warrior-options">
           ${keys.filter(k=>decks[k].feature).map(k=>{
             const d=decks[k];
-            return `<div class="deck variant ${k===picked?'chosen':''}" style="${setTheme(k)}" data-deck="${k}">
-              <button class="variant-pick" data-action="pick" data-key="${k}" aria-pressed="${k===picked}" aria-label="${deckHistory[k].name}. ${d.tip}">
+            return `<div class="deck variant" style="${setTheme(k)}" data-deck="${k}">
+              <button class="variant-pick" data-action="pick" data-key="${k}" aria-label="${deckHistory[k].name}. ${d.tip}">
                 ${tile(cards[d.feature].art)}
                 <span class="variant-text"><strong>${d.tab}</strong><span>${d.tagline}</span></span>
                 <span class="check">${icon('tick')}</span>
@@ -271,6 +274,7 @@
       </div>
     </section>
     ${location.protocol.startsWith('http')?`<button class="savegame text-btn" data-action="download">${icon('download')}<span>Offline game</span></button>`:''}`;
+    activate(picked);
   }
   function showModal(kind,cl,html){
     peek.hidden=true;peek.replaceChildren();modalKind=kind;
@@ -332,7 +336,7 @@
     let saved=true;
     try{localStorage.setItem(portraitKey(key),id);}catch{saved=false;}
     dismiss();
-    const card=stage.querySelector(key==='warrior'?'.warrior-emblem':'[data-deck="'+key+'"] .inner');
+    const card=stage.querySelector('[data-hero="'+key+'"] .inner');
     card.querySelector('.portrait').outerHTML=portrait(key);
     updatePortraitButton();
     $('.portrait-link').focus({preventScroll:true});
@@ -350,7 +354,7 @@
   function help(){
     openPanel('help','How to Play',`<div class="rules">
       <h3>Bring your rival to 0 health</h3>
-      <p>Pick a deck. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
+      <p>Select a hero. For Warrior, choose a deck below the portraits. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
       <p>Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>In recent hits, the arrow points from the source to the target. A skull marks a kill. Select a hit to see its damage and both heroes’ remaining health and armor in History.</p>
@@ -1223,10 +1227,18 @@
     else showNotice(selected?'Choose a highlighted target.':'Choose an attacker or a card first.');
   }
   function activate(key){
-    picked=key;
+    // The Warrior tile selects the class, never an extra playable deck.
+    picked=key==='warrior'?warriorDeck:key;
+    const hero=decks[picked].heroClass;
+    if(hero==='warrior')warriorDeck=picked;
     updatePortraitButton();
-    for(const el of document.querySelectorAll('.deck')){
-      const on=el.dataset.deck===key;
+    const warrior=stage.querySelector('[data-hero="warrior"]');
+    warrior.querySelector('.tagline').textContent=hero==='warrior'?decks[warriorDeck].tab:classes.warrior.tagline;
+    warrior.querySelector('.inspect').setAttribute('aria-label','View '+deckHistory[warriorDeck].name+' cards');
+    warrior.querySelector('.hero-card').setAttribute('aria-expanded',String(hero==='warrior'));
+    $('#warrior-lists').hidden=hero!=='warrior';
+    for(const el of stage.querySelectorAll('.hero-choice,.variant')){
+      const on=el.dataset.hero===hero || el.dataset.deck===picked;
       el.classList.toggle('chosen',on);
       el.querySelector('[data-action=pick]').setAttribute('aria-pressed',String(on));
     }
@@ -1279,14 +1291,13 @@
       return showNotice('Reconnecting…');
     switch(action){
       case 'pick': activate(key);break;
-      case 'list': showList(key,left==='1',b.dataset.restore==='yes');break;
+      case 'list': showList(key==='warrior'?warriorDeck:key,left==='1',b.dataset.restore==='yes');break;
       case 'next-card':flipCard(1);break;
       case 'previous-card':flipCard(-1);break;
       case 'archive': showArchive(key||picked);break;
       case 'pool':showPool(key||'maelstrom');break;
       case 'choose': dismiss();activate(key);break;
       case 'portraits':choosePortrait();break;
-      case 'warrior-art':choosePortrait('warrior');break;
       case 'portrait-class':
         choosePortrait(key);
         modal.querySelector('[data-action=portrait-class][aria-pressed=true]').focus({preventScroll:true});
