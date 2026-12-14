@@ -2,7 +2,7 @@
 
 ## Art direction
 
-Keep the fantasy grounded and restrained. Use natural proportions, expressive faces, worn materials and a limited palette. Give each scene a clear silhouette. Vary the distance and viewpoint across a deck, from portraits to full figures and wider scenes. Check the main action in both the wide card crop and the small board portrait.
+For new artwork, start with the [approved oil painting style and working prompt](../guide/art-direction/style.md) and [composition guide](../guide/art-direction/composition.md). Use one painting for the wide card scene and a closer, individually framed board portrait. The sheet prompts below are historical records.
 
 Show status through the portrait itself when possible. Keep numbers and the Taunt silhouette clear. A brief transition should settle into a quiet, readable state. Frozen uses a cool tint and frost along the edge.
 
