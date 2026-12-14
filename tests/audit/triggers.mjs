@@ -289,7 +289,7 @@ check('nozdormu','Both sides have a short clock until Silence',({g,play,end},k)=
   const u=play(k);is(R.turnLimit(g),15);end();is(R.turnLimit(g),15);play('spellbreaker',u);is(R.turnLimit(g),0);
 });
 check('princeMalchezaar','Five distinct eligible additions after mulligan, none on ordinary play',({p,play},k)=>{
-  const g=R.create('warrior','hunter',77,0),who=g.players[1];
+  const g=R.create('shtan','hunter',77,0),who=g.players[1];
   who.hand[0].key=k;
   const before=new Set([...who.hand,...who.deck].map(c=>c.key));
   R.exchange(g);

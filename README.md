@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://pqlet.github.io/CWMeta/"><strong>Open game</strong></a> &nbsp;·&nbsp;
-  <a href="https://pqlet.github.io/CWMeta/?list=warrior">Deck gallery</a> &nbsp;·&nbsp;
+  <a href="https://pqlet.github.io/CWMeta/?list=shtan">Deck gallery</a> &nbsp;·&nbsp;
   <a href="https://pqlet.github.io/CWMeta/?download" title="Open CWMeta.html in a browser to play offline">Download</a>
 </p>
 
@@ -10,13 +10,12 @@
 
 This browser game uses Hearthstone’s **October 2016 Standard** card values from the *One Night in Karazhan* era. At the [World Championship group stage](https://www.hearthpwn.com/news/1810-blizzcon-2016-group-stage-decklists-groups), all 16 players brought Midrange Shaman and 13 brought Malygos Druid.
 
-## Seven playable decks
+## Six playable decks
 
-In all four Warrior decks, Justicar Trueheart upgrades **Armor Up!** (2 armor) to **Tank Up!** (4 armor).
+In all three Warrior decks, Justicar Trueheart upgrades **Armor Up!** (2 armor) to **Tank Up!** (4 armor).
 
 | Deck | Game plan |
 | --- | --- |
-| [Control Warrior (Fatigue)](https://pqlet.github.io/CWMeta/?list=warrior) | Survive fatigue with armor and Violet Illusionist. |
 | [ShtanUdachi’s Control Warrior](https://pqlet.github.io/CWMeta/?list=shtan) | Force extra draws with Brann and Coldlight Oracle. |
 | [SilverName’s Soggoth Warrior](https://pqlet.github.io/CWMeta/?list=soggoth) | Use Soggoth to buy time for Elise’s Golden Monkey. |
 | [Pavel’s C’Thun Warrior](https://pqlet.github.io/CWMeta/?list=cthun) | Build up C’Thun for a late-game Battlecry. |
@@ -26,9 +25,9 @@ In all four Warrior decks, Justicar Trueheart upgrades **Armor Up!** (2 armor) t
 
 ## Match setup
 
-Select a deck from the main menu, or open a 30-card list above and click **Use deck**.
+Select a deck from the main menu, or open a 30-card list above and click **Use deck**. **Random** gives each hero a 25% chance, then picks one of that hero’s decks with equal odds.
 
-Open [**Portraits**](https://pqlet.github.io/CWMeta/?portraits=warrior) in the top bar to change a hero’s picture. On a phone, tap the small portrait with a pencil. All four Warrior decks share your choice.
+Open [**Portraits**](https://pqlet.github.io/CWMeta/?portraits=warrior) in the top bar to change a hero’s picture. On a phone, tap the small portrait with a pencil. All three Warrior decks share your choice.
 
 ![The Opponent menu above the Battle and Play a friend buttons](guide/images/modes.jpg)
 
@@ -54,4 +53,4 @@ Use [**Feedback**](https://pqlet.github.io/CWMeta/?feedback) in the top bar to s
 
 ---
 
-[Rules](guide/reference.md#combat-and-keywords) · [Deck sources](guide/reference.md#three-more-control-warrior-decks) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)
+[Rules](guide/reference.md#combat-and-keywords) · [Deck sources](guide/reference.md#three-control-warrior-decks) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)

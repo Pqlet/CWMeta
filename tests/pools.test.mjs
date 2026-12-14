@@ -18,7 +18,7 @@ const expected=[
   [61,"e18e4c8f6c4353f8ca91b6bc5664c29fce88341f98a5ceeb63abb6978613a799"]
 ];
 function table(deck='druid'){
-  const g=R.create(deck,'warrior',5,0);
+  const g=R.create(deck,'shtan',5,0);
   R.exchange(g);
   const [p,q]=g.players;
   for(const hero of g.players){hero.hand=[];hero.mana=hero.maxMana=10;}
@@ -40,7 +40,7 @@ test('all eight October pools match the archived IDs and printed stats',()=>{
     assert.ok(pool.every(c=>!c.token && Number.isInteger(c.art)));
   });
   assert.equal(new Set(groups.flat().map(c=>c.id)).size,497);
-  assert.equal(new Set(Object.values(decks).flatMap(d=>d.list)).size,82);
+  assert.equal(new Set(Object.values(decks).flatMap(d=>d.list)).size,80);
 });
 
 // Find initial states which cover every possible first ticket, without

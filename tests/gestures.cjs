@@ -17,13 +17,13 @@ async function check(browser,deck,mobile){
   const {point,gesture,touch}=await require('./pointer.cjs')(page,mobile,capture);
   const action=name=>page.locator('[data-action="'+name+'"]').first().click();
   try{
-    await page.addInitScript(seed=>{Math.random=()=>seed/4294967296;},{hunter:9,druid:16,warrior:54}[deck]);
+    await page.addInitScript(seed=>{Math.random=()=>seed/4294967296;},{hunter:5,druid:16,shtan:14}[deck]);
     await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
     await action('sound');
     await page.locator('[data-action="pick"][data-key="'+deck+'"]').click();
     await action('rivals');await page.locator('[data-action="set-rival"][data-key="warrior"]').click();
     await action('start');await action('speed');
-    if(deck==='warrior'){
+    if(deck==='shtan'){
       await capture('brann');
       const boxes=await page.locator('.opening-card:first-child .badge-value').evaluateAll(elements=>elements.map(el=>{
         const a=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();
@@ -79,7 +79,7 @@ async function check(browser,deck,mobile){
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
-    const all=await Promise.allSettled(['warrior','hunter','druid'].flatMap(deck=>[true,false].map(t=>check(browser,deck,t))));
+    const all=await Promise.allSettled(['shtan','hunter','druid'].flatMap(deck=>[true,false].map(t=>check(browser,deck,t))));
     const errors=all.filter(t=>t.status==='rejected');
     if(errors.length) throw new AggregateError(errors.map(e=>e.reason),'gesture checks failed');
   } finally {await browser.close();}

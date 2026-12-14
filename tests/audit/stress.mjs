@@ -11,7 +11,7 @@ assert.ok(Number.isInteger(seeds)&&seeds>0);
 let moves=0;
 for(let seed=1;seed<=seeds;seed++){
   let n=seed;const rng=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
-  const g=R.create('shaman','warrior',seed,0);R.exchange(g);
+  const g=R.create('shaman','shtan',seed,0);R.exchange(g);
   const card=c=>({key:c.key,id:g.nextId++});
   for(const p of g.players){
     p.hand=[];p.deck=Array.from({length:15},()=>card(sample(rng,all)));

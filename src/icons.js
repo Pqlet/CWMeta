@@ -77,7 +77,7 @@ const CWArt = (() => {
     return `<span class="portrait painted-portrait still-portrait" data-portrait="${id}" style="--px:${x}%"></span>`;
   }
   function portrait(k,id='classic') {
-    const {heroClass,art:n,portraits}=CWData.decks[k];
+    const {heroClass,art:n,portraits}=CWData.classes[k]||CWData.decks[k];
     if(!Object.hasOwn(portraits,id))id='classic';
     if(id==='watermelon')return paintedPortrait(id);
     if(id==='cowboy')return '<span class="portrait cowboy-portrait still-portrait" data-portrait="cowboy"></span>';

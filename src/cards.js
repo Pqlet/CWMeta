@@ -1,9 +1,8 @@
 // Shared by the deck browser, opening hand, draw piles and computer opponent.
 // A deck is expanded from the actual counts. No substitutions or sample cards.
 const CWData = (() => {
-  const decks = {
-    warrior:{name:'Control Warrior', icon:'shield', art:0, tone:'#fa8760', ink:'#9e351e', tagline:'Armor & endurance',
-      tip:'Control the board. Upgrade your armor and let fatigue finish the match.'},
+  const classes = {
+    warrior:{icon:'shield', art:0, tone:'#fa8760', ink:'#9e351e'},
     shaman:{name:'Midrange Shaman', icon:'bolt', art:1, tone:'#75d9ff', ink:'#1e609e', tagline:'Totems & lightning',
       tip:'Build a row of Totems. Grow their attack with your power.'},
     druid:{name:'Malygos Druid', icon:'moon', art:2, tone:'#d9a2ff', ink:'#713aa0', tagline:'Growth & spellcraft',
@@ -18,18 +17,32 @@ const CWData = (() => {
     druid:{classic:'Moonkeeper',oak:'Oakwarden'},
     hunter:{classic:'Falconer',snow:'Snow Tracker',cowboy:'Cowboy'}
   };
-  // Keep the list distinct from its hero class. Every Warrior can use Justicar.
-  for(const [k,d] of Object.entries(decks)){
+  // Hero identity is shared by the opponent picker, portraits and class powers.
+  // Only entries in decks can be dealt, chosen by the bot or submitted to a room.
+  for(const [k,d] of Object.entries(classes)){
     d.heroClass=k;d.portraits=portraits[k];d.tab=k[0].toUpperCase()+k.slice(1);
+    const source=deckHistory[k==='warrior'?'shtan':k];
+    d.hero=source.hero;
+    d.power=source.power.split(' → ')[0];
   }
-  Object.assign(decks,{
-    shtan:{...decks.warrior,name:'ShtanUdachi',tab:'ShtanUdachi',feature:'brave',
+  const decks={
+    shaman:{...classes.shaman},druid:{...classes.druid},hunter:{...classes.hunter},
+    shtan:{...classes.warrior,name:'ShtanUdachi',tab:'ShtanUdachi',feature:'brave',
       tagline:'Fatigue combo',tip:'Hold Brann and Coldlight Oracle for the last draws. Violet keeps you safe.'},
-    soggoth:{...decks.warrior,name:'Soggoth Warrior',tab:'Soggoth',feature:'soggoth',
+    soggoth:{...classes.warrior,name:'Soggoth Warrior',tab:'Soggoth',feature:'soggoth',
       tagline:'SilverName · Control',tip:'Defend with Soggoth. Use Elise to fill your deck with Legendaries.'},
-    cthun:{...decks.warrior,name:'C’Thun Warrior',tab:'C’Thun',feature:'cthun',
+    cthun:{...classes.warrior,name:'C’Thun Warrior',tab:'C’Thun',feature:'cthun',
       tagline:'Pavel · C’Thun',tip:'Build C’Thun to 10 attack to power up your Shieldbearers and Twin Emperor.'}
-  });
+  };
+  // Choose the hero first, so adding a list never changes a class's odds.
+  const heroKeys=Object.keys(classes);
+  const byHero=Object.fromEntries(heroKeys.map(hero=>
+    [hero,Object.keys(decks).filter(k=>decks[k].heroClass===hero)]));
+  function opponentDeck(rival='random',random=Math.random){
+    const sample=options=>options[Math.floor(random()*options.length)];
+    const hero=rival==='random'?sample(heroKeys):rival;
+    return sample(byHero[hero]);
+  }
   const sets={CORE:'Basic',EXPERT1:'Classic',TGT:'The Grand Tournament',KARA:'One Night in Karazhan',
     BRM:'Blackrock Mountain',OG:'Whispers of the Old Gods',LOE:'League of Explorers'};
   const cards={};
@@ -44,10 +57,7 @@ const CWData = (() => {
   }
   for(const row of generated2016)Object.assign(cards[row[0]],{generatedOnly:true},row[13]);
   for(const [k,d] of Object.entries(decks)){
-    const source=deckHistory[k];
-    d.hero=source.hero;
-    d.power=source.power.split(' → ')[0];
-    d.list=source.cards.flatMap(([name,n])=>{
+    d.list=deckHistory[k].cards.flatMap(([name,n])=>{
       const key=byName.get(name);
       if(!key) throw Error('Missing 2016 record for '+name);
       return Array(n).fill(key);
@@ -171,5 +181,5 @@ const CWData = (() => {
       spell:collectible.filter(c=>c.type==='Spell' && c.deck==='druid')
     }
   };
-  return {decks,cards,glossary,pools,printed,plain};
+  return {classes,decks,opponentDeck,cards,glossary,pools,printed,plain};
 })();

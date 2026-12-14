@@ -38,7 +38,7 @@ async function run(browser,mobile){
     for(const kind of ['kill','hero','shield']){
       await page.goto(url,{timeout:45000});
       await act('sound');
-      await use('[data-action=pick][data-key=warrior]');await act('rivals');
+      await use('[data-action=pick][data-key=shtan]');await act('rivals');
       await use('[data-action=set-rival][data-key=shaman]');await act('start');
       await page.evaluate(prepare,kind);await act('speed');await act('confirm');
       await page.waitForSelector('.end-turn:not([disabled])');

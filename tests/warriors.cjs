@@ -8,7 +8,7 @@ const pointer=require('./pointer.cjs');
 const shots=process.env.CW_SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 const url=process.argv[2]||pathToFileURL(path.resolve('docs/index.html')).href;
-const hands={shtan:[6,'soggoth'],soggoth:[3089,'warrior'],cthun:[10874,'warrior']};
+const hands={shtan:[6,'soggoth'],soggoth:[3089,'shtan'],cthun:[4827,'shtan']};
 
 async function run(browser,k,mobile){
   const [seed,rival]=hands[k];
@@ -37,7 +37,7 @@ async function run(browser,k,mobile){
     assert.equal(await page.locator('.gallery-card[data-key=justicar] .copies').textContent(),'×1');
     await act('choose');await act('sound');
     assert.equal(await page.locator('.deck.chosen').getAttribute('data-deck'),k);
-    const art=await page.locator('[data-deck=warrior] .portrait').evaluate(async el=>{
+    const art=await page.locator('.warrior-emblem .portrait').evaluate(async el=>{
       const image=new Image();
       image.src=getComputedStyle(el).backgroundImage.slice(5,-2);
       await image.decode();
@@ -50,7 +50,7 @@ async function run(browser,k,mobile){
     await require('./select-hero.cjs')(page,rival);
     await act('start');await act('speed');await act('confirm');
     assert.match(await page.locator('.self .power').getAttribute('aria-label'),/Armor Up!/);
-    // All four Warrior lists share the lobby portrait on both sides of the board.
+    // All three Warrior lists share the lobby portrait on both sides of the board.
     const portraits=await page.locator('.fighter .hero .portrait').evaluateAll((els,src)=>
       els.map(el=>getComputedStyle(el).backgroundImage.includes(src)),art);
     assert.deepEqual(portraits,[true,true]);

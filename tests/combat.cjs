@@ -9,11 +9,11 @@ const shots=process.env.CW_SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 const url=process.argv[2]||pathToFileURL(path.resolve('docs/index.html')).href;
 const scenarios={
-  history:['warrior','warrior',12],
-  taunt:['warrior','shaman',2150],
-  face:['warrior','hunter',4900],
-  pulse:['warrior','druid',1],
-  spiders:['hunter','warrior',58],
+  history:['shtan','warrior',138],
+  taunt:['shtan','shaman',4977],
+  face:['shtan','hunter',8],
+  pulse:['shtan','druid',30],
+  spiders:['hunter','warrior',7],
   choose:['druid','warrior',25]
 };
 async function run(browser,tag,mobile){

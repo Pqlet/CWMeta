@@ -16,9 +16,13 @@ async function check(browser,width,height){
   try{
     await pg.goto(base+(base.includes('?')?'&':'?')+'list=warrior',{timeout:30000});
     await pg.locator('.gallery-card').first().waitFor();
+    // The old public link opens ShtanUdachi; the retired deck has no tab.
+    assert.equal(await pg.locator('.archive-tabs [aria-pressed=true]').getAttribute('data-key'),'shtan');
+    assert.equal(await pg.locator('.archive-tabs button').count(),6);
+    assert.equal(await pg.locator('.archive-tabs [data-key=warrior]').count(),0);
     await shot('archive');
     const seen=new Set(),overflow=[];
-    for(const [k,num] of Object.entries({warrior:17,shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})){
+    for(const [k,num] of Object.entries({shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})){
       await pg.locator('.archive-tabs [data-key='+k+']').click();
       if(k==='cthun')await shot('cthun');
       assert.ok(await pg.locator('.archive-tabs button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1)));
@@ -40,7 +44,7 @@ async function check(browser,width,height){
         if(row.wide>1||row.tall>3||row.clipName>1)overflow.push(row);
       }
     }
-    assert.equal(seen.size,82);
+    assert.equal(seen.size,80);
     await pg.locator('.archive-tabs [data-key=soggoth]').click();
     await pg.locator('.gallery-card[data-key=elise]').click();
     await pg.locator('.linked-card[data-key=monkey]').click();
@@ -54,7 +58,7 @@ async function check(browser,width,height){
     await action('close');
     assert.equal(await pg.locator('#modal-heading').textContent(),'Infested Wolf');
     await action('close');
-    await pg.locator('.archive-tabs [data-key=warrior]').click();
+    await pg.locator('.archive-tabs [data-key=shtan]').click();
     await pg.fill('#find-card','Justicar');
     assert.equal(await pg.locator('.gallery-card:visible').count(),1);
     await pg.locator('.gallery-card[data-key=justicar]').click();

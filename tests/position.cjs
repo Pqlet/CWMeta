@@ -9,14 +9,14 @@ const shots=process.env.CW_SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 const url=process.argv.slice(2).find(arg=>!arg.startsWith('--'))||pathToFileURL(path.resolve('docs/index.html')).href;
 const hands={
-  right:['warrior','hunter',2463],
+  right:['shtan','hunter',2463],
   flame:['druid','shaman',311],
-  hyenas:['warrior','hunter',1988],
-  placement:['shaman','warrior',324],
-  targeted:['cthun','warrior',28],
-  full:['shaman','warrior',106],
-  ironforge:['warrior','warrior',10156],
-  maelstrom:['shaman','warrior',110]
+  hyenas:['shtan','hunter',2028],
+  placement:['shaman','shtan',21094],
+  targeted:['cthun','soggoth',28],
+  full:['shaman','shtan',101136],
+  ironforge:['shtan','shtan',2633],
+  maelstrom:['shaman','shtan',164]
 };
 async function run(browser,scenario,mobile,side=''){
   const [deck,rival,seed]=hands[scenario];
@@ -86,7 +86,7 @@ async function run(browser,scenario,mobile,side=''){
       await require('./replay-opponent.cjs')(page);
     }
     await click('[data-action=pick][data-key='+deck+']');
-    await act('rivals');await click('[data-action=set-rival][data-key='+rival+']');
+    await act('rivals');await require('./select-hero.cjs')(page,rival);
     await act('start');await act('speed');await act('confirm');
     if(scenario==='flame'){
       for(let turn=1;turn<=9;turn++){

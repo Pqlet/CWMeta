@@ -54,8 +54,8 @@ test('SilverName turn: 9 armor, own Sylvanas, stolen 16/16, then Tank Up!',()=>{
 });
 
 for(const [key,deck,mode,damage] of [
-  ['slam','warrior',undefined,2],['hex','shaman'],['wrath','druid','damage',3],
-  ['bash','warrior',undefined,3],['bolt','shaman',undefined,3],['moonfire','druid',undefined,1],
+  ['slam','shtan',undefined,2],['hex','shaman'],['wrath','druid','damage',3],
+  ['bash','shtan',undefined,3],['bolt','shaman',undefined,3],['moonfire','druid',undefined,1],
   ['roots','druid','damage',2],['quick','hunter',undefined,3],['kill','hunter',undefined,3]
 ]){
   test(cards[key].name+' can select and resolve against an ally',()=>{
@@ -93,7 +93,7 @@ test('friendly spells respect Stealth, Taunt and enemy-only text',()=>{
   assert.equal(R.act(g,{type:'hit',id:p.board[0].id,target:p.id}),false);
 });
 
-for(const [key,deck] of [['ironforge','warrior'],['maelstrom','shaman']]){
+for(const [key,deck] of [['ironforge','shtan'],['maelstrom','shaman']]){
   test(cards[key].name+' resolves on a full row without rolling a summon',()=>{
     const {g,p,q,play,end}=setup(deck);
     end();play('chosen');end();
@@ -133,7 +133,7 @@ for(const key of ['coin','innervate']){
 }
 
 test('every Warrior can spend 2, replay Justicar for 6, and spend 2 again for 8 total armor',()=>{
-  for(const key of ['warrior','shtan','soggoth','cthun']){
+  for(const key of ['shtan','soggoth','cthun']){
     const {p,g,power,play,end}=setup(key);
     play('justicar');end();end();
     power();play('justicar');
@@ -146,7 +146,7 @@ test('every Warrior can spend 2, replay Justicar for 6, and spend 2 again for 8 
 });
 
 test('Justicar returned by Freezing Trap resets the power even with zero mana left',()=>{
-  const {g,p,q,play,end,act,power}=setup('warrior','hunter');
+  const {g,p,q,play,end,act,power}=setup('shtan','hunter');
   play('justicar');end();play('freezing');end();
   act({type:'hit',id:p.board[0].id,target:q.id});
   const replay=p.hand.find(c=>c.key==='justicar');

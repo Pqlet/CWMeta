@@ -21,7 +21,7 @@ export function check(names,description,fn){
 // A fixed draw pile and the real move validator keep each scenario reproducible.
 // Only setup cards are placed directly. Effects under test enter through act().
 export function table(seed=144){
-  const g=R.create('warrior','hunter',seed,0);
+  const g=R.create('shtan','hunter',seed,0);
   R.exchange(g);
   const [p,q]=g.players;
   const card=key=>({id:g.nextId++,key});

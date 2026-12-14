@@ -11,7 +11,7 @@ export const dimensions={
   vsArmor: [.25,.50,1.78]
 };
 const start={
-  warrior:[.82,1.19,.80],shtan:[.74,1.23,.85],soggoth:[.88,1.16,.77],
+  shtan:[.74,1.23,.85],soggoth:[.88,1.16,.77],
   cthun:[.96,1.13,.75],shaman:[1.13,1.08,.53],druid:[1.04,1.10,.57],hunter:[1.56,.89,.46]
 };
 export const keys=Object.keys(start);

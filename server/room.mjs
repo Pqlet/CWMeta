@@ -33,6 +33,7 @@ export function view(game,seat){
 export const lifetime=4*60*60*1000;
 const validKey=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 export function roomRules(R,decks){
+  const supported=room=>room.seats.every(s=>Object.hasOwn(decks,s.deck));
   function begin(room){
     // null selects the cryptographic random source in this server-only match.
     room.game=R.create(room.seats[0].deck,room.seats[1].deck,null);
@@ -42,7 +43,7 @@ export function roomRules(R,decks){
   function enter(room,hello,now){
     const {token,deck,mode}=hello;
     if(!validKey(token))return {error:'invalid'};
-    if(room && room.until<=now)return {error:'expired'};
+    if(room && (room.until<=now||!supported(room)))return {error:'expired'};
     if(room){
       const seat=room.seats.findIndex(s=>s.token===token);
       if(seat>=0)return room.left===seat?{error:'left'}:{room,seat};
@@ -83,7 +84,7 @@ export function roomRules(R,decks){
         [id,target,position].some(n=>n!==undefined&&!Number.isSafeInteger(n)))return false;
       if(!R.act(g,{type,id:seatId(id,seat),target:seatId(target,seat),mode,position}))return false;
     }else if(message.type==='rematch'){
-      if(g.phase!=='over'||room.again[seat])return false;
+      if(g.phase!=='over'||room.again[seat]||!supported(room))return false;
       room.again[seat]=true;
       if(room.again.every(Boolean)){begin(room);room.until=now+lifetime;return true;}
     }else return false;
@@ -109,7 +110,7 @@ export function roomRules(R,decks){
     // Already-running rooms may still contain old targeting messages with deck names.
     if(game){
       const rival=decks[room.seats[1-seat].deck];
-      for(const row of game.history)row.msg=row.msg.replace(rival.name,rival.hero);
+      if(rival)for(const row of game.history)row.msg=row.msg.replace(rival.name,rival.hero);
     }
     return {type:'state',v:room.v,game,
       deck:room.seats[seat].deck,portrait:room.seats[seat].portrait||'classic',swapped:!!room.swaps?.[seat],again:!!room.again?.[seat],

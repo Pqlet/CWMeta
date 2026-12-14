@@ -17,6 +17,8 @@ test('feedback accepts known details only, no seat, hand, room link or opposing 
   const noisy={...report,player:'private',context:{...context,hand:['hidden'],url:'#room=hidden',token:'hidden'}};
   assert.deepEqual(validReport(noisy,data.decks),report);
   assert.equal(validReport({...report,context:null},data.decks).context,null);
+  assert.equal(validReport({...report,context:{...context,opponent:'warrior'}},data.decks).context.opponent,'warrior');
+  assert.equal(validReport({...report,context:{...context,deck:'warrior'}},data.decks),null);
   for(const change of [{opponent:'soggoth'},{deck:'__proto__'},{turn:-1},{phase:'test'},{mode:'staff'}])
     assert.equal(validReport({...report,context:{...context,...change}},data.decks),null);
   for(const change of [{id:1},{id:'invalid'},{kind:'done'},{message:[]},{message:'   '},{message:'a'.repeat(1501)}])

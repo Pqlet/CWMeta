@@ -27,7 +27,7 @@ async function play(browser,k,opp,width,height){
   await action('sound');
   await click('[data-action="pick"][data-key="'+k+'"]');
   await click('[data-action="list"][data-key="'+k+'"]');
-  assert.equal(await pg.locator('.list-grid button').count(),({warrior:17,shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})[k]);
+  assert.equal(await pg.locator('.list-grid button').count(),({shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})[k]);
   await click('.list-grid button');
   await click('dialog [data-action="list"]');await action('choose');
   await action('rivals');await require('./select-hero.cjs')(pg,opp);
@@ -84,14 +84,14 @@ async function play(browser,k,opp,width,height){
   await pg.waitForSelector('.opening-card');
   assert.equal(await pg.locator('.opening-rival').innerText(),opponent);
   await action('leave');await action('menu');
-  assert.equal(await pg.locator('.deck').count(),7);
+  assert.equal(await pg.locator('.deck').count(),6);
  } catch(e) {console.error(k,'page errors',errors);await shot('error');throw e;}
  finally{await ctx.close();}
 }
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
-    const matches=[['warrior','shaman',1366,768],['druid','warrior',1440,900],
+    const matches=[['shtan','shaman',1366,768],['druid','soggoth',1440,900],
       ['shaman','hunter',390,844],['hunter','druid',1280,720]];
     const warriors=[['shtan','soggoth',1366,768],['soggoth','cthun',390,844],['cthun','shtan',1280,720]];
     const results=await Promise.allSettled((process.env.CW_WARRIORS?warriors:matches).map(args=>play(browser,...args)));

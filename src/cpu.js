@@ -165,7 +165,7 @@ function createCWBot(plans){
       if(c.delta<0)n+=Math.min(-c.delta,3)*.65;
       if(p.heroClass==='warrior'){
         if(key==='oracle'&&!fatigue)n+=p.k==='shtan'?7:4;
-        if(key==='brann'&&['warrior','shtan'].includes(p.k)&&!fatigue)n+=p.k==='shtan'?10:7;
+        if(key==='brann'&&p.k==='shtan'&&!fatigue)n+=10;
         if(key==='violet'&&p.deck.length>3)n+=p.k==='shtan'?7:3;
         if(key==='harrison'&&!q.gear)n+=3;
         if(key==='monkey'&&(held(p,'justicar')||p.deck.length>12))n+=8;

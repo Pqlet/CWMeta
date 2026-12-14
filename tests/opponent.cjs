@@ -76,8 +76,8 @@ async function run(browser,seed,rival,mobile){
       assert.equal(await get('.traps button').count(),2);
       await layout('secrets');
     }else{
-      for(let i=0;i<4;i++)await next();
-      await check(10,17,false);
+      for(let i=0;i<6;i++)await next();
+      await check(10,15,false);
       await layout('full');
     }
     assert.deepEqual(errors,[]);
@@ -87,7 +87,7 @@ async function run(browser,seed,rival,mobile){
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try{
-    const results=await Promise.allSettled([[1,'warrior'],[1,'hunter'],[10,'warrior']].flatMap(([seed,k])=>[true,false].map(t=>run(browser,seed,k,t))));
+    const results=await Promise.allSettled([[1,'warrior'],[1,'hunter'],[85,'warrior']].flatMap(([seed,k])=>[true,false].map(t=>run(browser,seed,k,t))));
     const errors=results.filter(t=>t.status==='rejected');
     if(errors.length)throw new AggregateError(errors.map(t=>t.reason),'Opponent display checks');
   }finally{await browser.close();}

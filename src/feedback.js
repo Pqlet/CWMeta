@@ -62,12 +62,12 @@ const CWFeedback=(()=>{
       message.placeholder=placeholder;
       form.querySelector('.feedback-count').textContent=message.value.length+' / 1500';
       submit.disabled=!message.value.trim();
-      const {decks}=CWData;
-      detail.hidden=!match||!decks[match.deck]||!decks[match.opponent];
+      const {classes,decks}=CWData;
+      detail.hidden=!match||!decks[match.deck]||!classes[match.opponent];
       if(!detail.hidden){
         const turn=match.phase==='swap'?'Opening hand':'Turn '+match.turn;
         const mode=match.mode==='friend'?'Friend':'Solo';
-        detail.querySelector('small').textContent=mode+' · '+turn+' · '+decks[match.deck].name+' vs. '+decks[match.opponent].hero;
+        detail.querySelector('small').textContent=mode+' · '+turn+' · '+decks[match.deck].name+' vs. '+classes[match.opponent].hero;
       }
     }
     function draft(){

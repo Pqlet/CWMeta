@@ -1,28 +1,5 @@
 // Autumn 2016 lineups. The gallery and both players read these same counts.
 const deckHistory = {
-  warrior: {
-    name: 'Fatigue Warrior', hero: 'Garrosh Hellscream', power: 'Armor Up! → Tank Up!',
-    by: 'Ranked deck', source: 'https://www.hearthpwn.com/decks/654724-fatigue',
-    cards: [
-      ["Arcanite Reaper", 2],
-      ["Bash", 2],
-      ["Brann Bronzebeard", 1],
-      ["Brawl", 2],
-      ["Coldlight Oracle", 2],
-      ["Emperor Thaurissan", 1],
-      ["Execute", 2],
-      ["Fiery War Axe", 2],
-      ["Fool's Bane", 2],
-      ["Gorehowl", 1],
-      ["Ironforge Portal", 2],
-      ["Justicar Trueheart", 1],
-      ["Ravaging Ghoul", 2],
-      ["Revenge", 2],
-      ["Shield Block", 2],
-      ["Shield Slam", 2],
-      ["Violet Illusionist", 2]
-    ]
-  },
   shaman: {
     name: 'Midrange Shaman', hero: 'Thrall', power: 'Totemic Call',
     by: 'Amnesiac · World Championship', source: 'https://www.hearthpwn.com/decks/654766-amnesiacs-midrange-shaman-blizzcon-2016-group',

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {data,rules as R,bot,history} from './load.mjs';
 import {simulate} from './matches.mjs';
 const {cards,decks}=data;
-function setup(a='warrior',b='hunter') {
+function setup(a='shtan',b='hunter') {
   const g=R.create(a,b,144,0);
   R.exchange(g);
   const [p,q]=g.players;
@@ -22,9 +22,27 @@ function cast(g,key,target,position) {
 }
 function end(g) { assert.ok(R.act(g,{type:'end'})); }
 
-test('the gallery and both shuffled decks contain exactly the seven autumn lists',()=>{
+test('Random draws a hero first and then one of its decks with an independent roll',()=>{
+  const results={};
+  for(let hero=0;hero<4;hero++){
+    for(let list=0;list<3;list++){
+      const rolls=[(hero+.5)/4,(list+.5)/3];
+      const id=data.opponentDeck('random',()=>rolls.shift());
+      assert.equal(decks[id].heroClass,Object.keys(data.classes)[hero]);
+      results[id]=(results[id]||0)+1;
+    }
+  }
+  assert.deepEqual(results,{shtan:1,soggoth:1,cthun:1,shaman:3,druid:3,hunter:3});
+  for(const [i,id] of ['shtan','soggoth','cthun'].entries())
+    assert.equal(data.opponentDeck('warrior',()=>(i+.5)/3),id);
+  for(const k of ['shaman','druid','hunter'])assert.equal(data.opponentDeck(k,()=>0.99),k);
+});
+
+test('the gallery and both shuffled decks contain exactly the six autumn lists',()=>{
+  assert.deepEqual(Object.keys(decks),['shaman','druid','hunter','shtan','soggoth','cthun']);
+  assert.deepEqual(Object.keys(decks).sort(),Object.keys(history).sort());
   const keys=new Set();
-  for(const [k,n] of Object.entries({warrior:17,shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})){
+  for(const [k,n] of Object.entries({shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})){
     const expected=history[k].cards.flatMap(([name,copies])=>Array(copies).fill(name)).sort();
     assert.equal(expected.length,30);
     assert.equal(new Set(expected).size,n);
@@ -35,10 +53,11 @@ test('the gallery and both shuffled decks contain exactly the seven autumn lists
     }
     for(const key of decks[k].list)keys.add(key);
   }
-  assert.equal(keys.size,82);
-  assert.deepEqual([...keys].sort(),Object.keys(cards).filter(k=>!cards[k].token && !cards[k].generatedOnly).sort());
+  assert.equal(keys.size,80);
+  // The combat archive still covers two weapons from the retired list.
+  assert.deepEqual([...keys,'reaper','bane'].sort(),Object.keys(cards).filter(k=>!cards[k].token && !cards[k].generatedOnly).sort());
   assert.equal(Object.values(cards).filter(c=>c.generatedOnly).length,449);
-  assert.equal(new Set(Array.from(keys,k=>cards[k].art)).size,82);
+  assert.equal(new Set(Array.from(keys,k=>cards[k].art)).size,80);
   assert.equal(new Set(Object.values(cards).map(c=>c.id)).size,Object.keys(cards).length);
   for(const key of keys){
     const c=cards[key];
@@ -89,7 +108,7 @@ test('all nine Justicar upgrades use the archived power names and effect lines',
 test('Justicar is one normally shuffled card, sometimes early and sometimes late',()=>{
   let foundOpen=false,foundLate=false;
   for(let i=1;i<=120;i++){
-    const p=R.create('warrior','hunter',997*i,0).players[0];
+    const p=R.create('shtan','hunter',997*i,0).players[0];
     assert.equal(p.hand.concat(p.deck).filter(c=>c.key==='justicar').length,1);
     foundOpen ||= p.hand.some(c=>c.key==='justicar');
     foundLate ||= p.deck.slice(-5).some(c=>c.key==='justicar');
@@ -98,7 +117,7 @@ test('Justicar is one normally shuffled card, sometimes early and sometimes late
 });
 
 test('swap before returning discards and give the second player The Coin',()=>{
-  const g=R.create('warrior','hunter',321,0),[p,q]=g.players;
+  const g=R.create('shtan','hunter',321,0),[p,q]=g.players;
   const old=p.hand.map(c=>c.id);
   R.exchange(g,[old,[]]);
   assert.ok(!p.hand.slice(0,3).some(c=>old.includes(c.id)));
@@ -110,7 +129,7 @@ test('swap before returning discards and give the second player The Coin',()=>{
 });
 
 test('Armor Up! → Justicar Trueheart → Tank Up! costs ten and the upgrade survives removal',()=>{
-  const {g,p,q}=setup('warrior','warrior');
+  const {g,p,q}=setup('shtan','shtan');
   assert.equal(R.power(p).name,'Armor Up!');
   assert.ok(R.act(g,{type:'power'}));
   assert.equal(p.armor,2);
@@ -185,7 +204,7 @@ test('Snake Trap, Secretkeeper, and a friendly Beast target resolve in battle',(
 });
 
 test('attack rules enforce Taunt across the board, rest, retaliation and no second hit',()=>{
-  const {g,p,q}=setup('warrior','shaman');
+  const {g,p,q}=setup('shtan','shaman');
   cast(g,'brann');
   assert.ok(!R.legal(g).some(a=>a.type==='hit'));
   end(g);q.mana=10;
@@ -199,7 +218,7 @@ test('attack rules enforce Taunt across the board, rest, retaliation and no seco
 });
 
 test('one Brawl survivor across the board, then two manual attacks on the survivor',()=>{
-  const {g,p,q}=setup('warrior','shaman');
+  const {g,p,q}=setup('shtan','shaman');
   end(g);q.mana=10;
   for(let i=0;i<3;i++)cast(g,'golem');
   end(g);
@@ -210,7 +229,7 @@ test('one Brawl survivor across the board, then two manual attacks on the surviv
 });
 
 test('armor fuels Shield Slam, damage opens Execute, and a hero hit spends durability',()=>{
-  const {g,p,q}=setup('warrior','shaman');
+  const {g,p,q}=setup('shtan','shaman');
   end(g);q.mana=10;
   cast(g,'golem');cast(g,'golem');end(g);
   const id=give(g,p,'execute');
@@ -240,7 +259,7 @@ test('overload lasts one turn and seven minions fill the row',()=>{
 });
 
 test('Druid can amplify damage and win from hand',()=>{
-  const {g,q}=setup('druid','warrior');q.hp=12;
+  const {g,q}=setup('druid','shtan');q.hp=12;
   cast(g,'malygos');cast(g,'moonfire',1);assert.equal(q.hp,6);
   cast(g,'moonfire',1);assert.equal(g.winner,0);
 });
@@ -277,7 +296,7 @@ test('all pool and starting minions have distinct portraits, including the two S
   assert.equal(new Set(units.map(c=>c.art)).size,units.length);
   assert.ok(units.every(c=>c.generatedOnly?(c.art>=176 && c.art<=178 || c.art>=192 && c.art<=617):c.art>=96 && c.art<=160));
   assert.equal(cards.spider.art,127);assert.equal(cards.infested.art,123);
-  const {g,p,q}=setup('hunter','warrior');
+  const {g,p,q}=setup('hunter','shtan');
   cast(g,'infested');end(g);q.mana=10;
   cast(g,'bash',p.board[0].id);
   assert.deepEqual(Array.from(p.board,u=>[cards[u.key].name,u.atk,u.hp]),[['Spider',1,1],['Spider',1,1]]);
@@ -303,7 +322,7 @@ test('the hero chooses a target, can pass, and can attack once even after replac
 });
 
 test('visible Taunt protects against hero attacks. Armor absorbs counter damage',()=>{
-  const {g,p,q}=setup('warrior','shaman');
+  const {g,p,q}=setup('shtan','shaman');
   end(g);q.mana=10;
   cast(g,'trogg',undefined,0);cast(g,'wolves');end(g);
   cast(g,'axe');p.armor=1;
@@ -317,7 +336,7 @@ test('visible Taunt protects against hero attacks. Armor absorbs counter damage'
 });
 
 test('Fool’s Bane can follow another attack but cannot hit heroes. Violet prevents counters',()=>{
-  const {g,p,q}=setup('warrior','shaman');
+  const {g,p,q}=setup('shtan','shaman');
   end(g);q.mana=10;
   cast(g,'golem');cast(g,'trogg');end(g);
   cast(g,'axe');hit(g,0,1);
@@ -349,7 +368,7 @@ test('an attacking hero can trigger Snake Trap but never Freezing Trap. Bow bene
 });
 
 test('weapon attack bonuses and hero damage use a common attack action',()=>{
-  const {g,p,q}=setup('shaman','warrior');
+  const {g,p,q}=setup('shaman','shtan');
   cast(g,'claws');assert.equal(R.heroAttack(p),1);
   cast(g,'kobold');assert.equal(R.heroAttack(p),3);
   hit(g,0,1);assert.equal(q.hp,27);
@@ -368,7 +387,7 @@ test('hero attacks can win, and attacking a minion can lose the match',()=>{
 });
 
 test('Ravaging Ghoul emits Battlecry and hits all other minions on both sides, never heroes',()=>{
-  const {g,p,q}=setup('warrior','shaman');
+  const {g,p,q}=setup('shtan','shaman');
   cast(g,'violet',undefined,0);end(g);q.mana=10;
   cast(g,'horserider');cast(g,'trogg');end(g);
   cast(g,'ghoul');
@@ -382,7 +401,7 @@ test('Ravaging Ghoul emits Battlecry and hits all other minions on both sides, n
 });
 
 test('Brann doubles Ghoul. Summoning a Barnes copy never triggers Battlecry',()=>{
-  const {g,p,q}=setup('warrior','hunter');
+  const {g,p,q}=setup('shtan','hunter');
   cast(g,'brann');end(g);q.mana=10;
   q.deck=[{key:'ghoul',id:g.nextId++}];
   cast(g,'barnes');
@@ -396,7 +415,7 @@ test('Brann doubles Ghoul. Summoning a Barnes copy never triggers Battlecry',()=
 });
 
 test('Choose One, Fandral and Shapeshift grant attack until the end of the turn',()=>{
-  const {g,p,q}=setup('druid','warrior');
+  const {g,p,q}=setup('druid','shtan');
   const id=give(g,p,'rage');
   assert.ok(!R.act(g,{type:'play',id,mode:'invented'}));
   assert.ok(R.act(g,{type:'play',id,mode:'attack'}));
@@ -427,7 +446,7 @@ test('Tracking and Discover require a real selection, without previewing hidden 
 });
 
 test('history keeps the attacker, both losses and the owner of each identical minion',()=>{
-  const {g,p,q}=setup('warrior','warrior');
+  const {g,p,q}=setup('shtan','shtan');
   cast(g,'oracle');end(g);q.mana=10;cast(g,'oracle');end(g);
   const a=p.board[0].id,b=q.board[0].id;
   hit(g,a,b);
@@ -440,7 +459,7 @@ test('history keeps the attacker, both losses and the owner of each identical mi
 });
 
 test('history freezes the correct health and armor for every hit and power use',()=>{
-  const {g,p,q}=setup('warrior','warrior');
+  const {g,p,q}=setup('shtan','shtan');
   end(g);q.mana=10;cast(g,'violet');end(g);
   assert.ok(R.act(g,{type:'power'}));cast(g,'axe');
   const before=g.history.at(-1);
@@ -457,7 +476,7 @@ test('history freezes the correct health and armor for every hit and power use',
 });
 
 test('history keeps destruction and area damage separate from triggered effects',()=>{
-  const {g,p,q}=setup('warrior','hunter');
+  const {g,p,q}=setup('shtan','hunter');
   end(g);q.mana=10;
   cast(g,'infested');cast(g,'keeper');cast(g,'keeper');end(g);
   cast(g,'bash',q.board[0].id);
@@ -495,7 +514,7 @@ test('history distinguishes a cancelled attack, a broken shield and a lethal tra
 });
 
 test('end-of-turn damage and lethal fatigue have separate snapshots, even across a turn change',()=>{
-  const {g,q}=setup('druid','warrior');
+  const {g,q}=setup('druid','shtan');
   q.deck=[];q.armor=3;q.hp=6;
   cast(g,'firelord');end(g);
   const [fire,fatigue]=g.history.slice(-2);
@@ -505,9 +524,9 @@ test('end-of-turn damage and lethal fatigue have separate snapshots, even across
   assert.equal(fatigue.heroes[1].hp,0);assert.equal(g.winner,0);
 });
 
-test('four distinct Warrior lists have the same permanent armor upgrade and power refresh',()=>{
-  const keys=['warrior','shtan','soggoth','cthun'];
-  assert.equal(new Set(keys.map(k=>[...decks[k].list].sort().join(','))).size,4);
+test('three distinct Warrior lists have the same permanent armor upgrade and power refresh',()=>{
+  const keys=['shtan','soggoth','cthun'];
+  assert.equal(new Set(keys.map(k=>[...decks[k].list].sort().join(','))).size,3);
   for(const k of keys){
     const {g,p}=setup(k);
     assert.equal(p.heroClass,'warrior');assert.equal(decks[k].list.filter(x=>x==='justicar').length,1);
@@ -641,7 +660,7 @@ test('a pair of Hyenas and Divine Shield cannot protect the enemy hero from a re
 });
 
 test('visible Taunt anywhere blocks all attackers, a hidden one does not',()=>{
-  const {g,p,q}=setup('warrior','hunter');
+  const {g,p,q}=setup('shtan','hunter');
   cast(g,'axe');cast(g,'oracle');end(g);q.mana=10;
   cast(g,'panther');cast(g,'houndmaster',q.board[0].id);cast(g,'keeper');end(g);
   assert.ok(q.board[0].hidden&&q.board[0].guard);
@@ -714,7 +733,7 @@ test('two adjacent Flametongue Totems stack while both are alive',()=>{
 });
 
 test('Portals reject a chosen position and always append their minion after existing allies',()=>{
-  for(const [key,deck,cost] of [['ironforge','warrior',4],['maelstrom','shaman',1]]){
+  for(const [key,deck,cost] of [['ironforge','shtan',4],['maelstrom','shaman',1]]){
     const {g,p,q}=setup(deck);
     cast(g,'keeper');cast(g,'trogg');
     const allies=p.board.map(u=>u.id);
@@ -746,22 +765,22 @@ test('Battlecries summon beside the source, spells and powers add on the right',
 });
 
 test('simultaneous Deathrattles refill the original positions without displacing survivors',()=>{
-  const {g,p,q}=setup('hunter','warrior');
+  const {g,p,q}=setup('hunter','shtan');
   cast(g,'golem');cast(g,'infested');cast(g,'grandmother');cast(g,'golem');end(g);
   q.hp=12;q.mana=10;cast(g,'revenge');
   assert.deepEqual(Array.from(p.board,u=>u.key),['golem','spider','spider','wolf','golem']);
 });
 
 test('a full row opens exactly one spot when a Highmane dies',()=>{
-  const {g,p,q}=setup('hunter','warrior');
+  const {g,p,q}=setup('hunter','shtan');
   cast(g,'lion');p.mana=10;
   for(let n=0;n<6;n++)cast(g,'keeper');
   end(g);q.mana=10;cast(g,'bash',p.board[0].id);cast(g,'execute',p.board[0].id);
   assert.equal(p.board.length,7);assert.equal(p.board[0].key,'hyena');
 });
 
-test('all 49 matchups finish with legal actions from either starting seat',()=>{
+test('all 36 matchups finish with legal actions from either starting seat',()=>{
   const rows=Object.values(simulate(8));
-  assert.equal(rows.length,7);
-  for(const row of rows)assert.equal(Object.keys(row).length,7);
+  assert.equal(rows.length,6);
+  for(const row of rows)assert.equal(Object.keys(row).length,6);
 });

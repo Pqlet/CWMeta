@@ -1,7 +1,7 @@
 // Plain serializable state. The same validated moves drive the UI and AI.
 // board is ordered from left to right. Adjacency affects auras, never targeting.
 const CWRules=(()=>{
-  const {cards,decks,pools}=CWData;
+  const {classes,cards,decks,pools}=CWData;
   const LIMIT=7;
   const basic=['stone','fire','heal','air'];
   const has=(p,key)=>p.board.some(u=>u.key===key && u.hp>0 && !u.silenced);
@@ -566,7 +566,7 @@ const CWRules=(()=>{
     if(!hero&&cards[attacker.key].key==='mogorsChampion'&&!attacker.silenced&&roll(g,2)){
       const others=[q,...visible(q)].filter(v=>v!==t);if(others.length)t=pick(g,others);
     }
-    const target=t===q?decks[q.heroClass].hero:cards[t.key].name;
+    const target=t===q?classes[q.heroClass].hero:cards[t.key].name;
     if(!hero){attacker.ready=false;attacker.hidden=false;attacker.hits=(attacker.hits||0)+1;}
     // Secrets respond in play order. A hero is never a Freezing Trap target.
     for(const trap of [...q.traps]){
@@ -606,7 +606,7 @@ const CWRules=(()=>{
     const {key}=instance,d=cards[key];
     const spell=d.type==='Spell'||d.type==='Trap',blood=p.bloodSpell&&spell;
     if(!blood)p.mana-=price;
-    const msg=t?' → '+(t===q||t===p?decks[t.heroClass].hero:cards[t.key].name):'';
+    const msg=t?' → '+(t===q||t===p?classes[t.heroClass].hero:cards[t.key].name):'';
     // Only minions already present when play began can react to this card.
     const listeners=p.board.slice();
     let body=null;

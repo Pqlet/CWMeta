@@ -6,11 +6,13 @@ The trained bot won **3,390 of 6,272 games (54.05%)** against the [previous rele
 
 ## Results by deck
 
+These are historical results from the [seven-deck build](https://github.com/Pqlet/CWMeta/tree/ea19f3e14df60bc064feff43392f5d8305ce568f). The current game uses the same learned weights for the six remaining decks. Use the linked build to reproduce the original totals.
+
 Each bot played each deck 896 times against the same seven opposing lists. Both win totals use the same starting seats and shuffles. The last column shows how often the trained bot won when both sides played that deck.
 
 | Deck | Trained wins | Previous wins | Difference | Same deck |
 | --- | ---: | ---: | ---: | ---: |
-| [Fatigue Warrior](https://pqlet.github.io/CWMeta/?list=warrior) | 316 | 268 | +48 | 70/128 (54.7%) |
+| Fatigue Warrior (retired) | 316 | 268 | +48 | 70/128 (54.7%) |
 | [ShtanUdachi](https://pqlet.github.io/CWMeta/?list=shtan) | 240 | 194 | +46 | 62/128 (48.4%) |
 | [Soggoth Warrior](https://pqlet.github.io/CWMeta/?list=soggoth) | 532 | 469 | +63 | 75/128 (58.6%) |
 | [C’Thun Warrior](https://pqlet.github.io/CWMeta/?list=cthun) | 600 | 586 | +14 | 59/128 (46.1%) |

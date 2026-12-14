@@ -40,13 +40,13 @@ test('the new bot finishes all 41 missed wins from the previous bot on the same 
 });
 
 test('two Bashes win before Justicar, even against a Taunt',()=>{
-  const {g,q,unit}=position('warrior',['justicar','bash','bash'],10,6);
+  const {g,q,unit}=position('shtan',['justicar','bash','bash'],10,6);
   unit(q,'soggoth');
   assert.deepEqual(turn(g),['bash','bash']);
   assert.equal(g.winner,0);
 });
 test('a cold start still considers a two-card win and ordinary plays when time has run out',()=>{
-  const {g,q}=position('warrior',['justicar','bash','bash'],10,6);
+  const {g,q}=position('shtan',['justicar','bash','bash'],10,6);
   q.traps=['freezing'];
   for(let i=0;i<2;i++){
     const a=bot.choose(g,{ms:0,nodes:80});
@@ -55,17 +55,17 @@ test('a cold start still considers a two-card win and ordinary plays when time h
     assert.ok(R.act(g,a));
   }
   assert.equal(g.winner,0);
-  const plain=position('warrior',[],2);
+  const plain=position('shtan',[],2);
   assert.equal(bot.choose(plain.g,{ms:0,nodes:80}).type,'power');
 });
 test('in a safe position, Justicar fits between two hero powers',()=>{
-  const {g,p}=position('warrior',['justicar']);
+  const {g,p}=position('shtan',['justicar']);
   p.upgraded=true;
   assert.deepEqual(turn(g),['power','justicar','power','end']);
   assert.equal(p.armor,8);
 });
 test('plans Armor Up before Shield Slam to prevent lethal',()=>{
-  const {g,p,q,unit}=position('warrior',['reaper','slam'],5);
+  const {g,p,q,unit}=position('shtan',['reaper','slam'],5);
   p.hp=3;unit(q,'justicar',{hp:2});
   assert.deepEqual(turn(g).slice(0,2),['power','slam']);
   assert.equal(q.board.length,0);
@@ -77,7 +77,7 @@ test('the opposing hero power matters even if its minion alone is not lethal',()
   assert.equal(q.board.length,0);
 });
 test('a trade through Taunt unlocks an attack on the hero',()=>{
-  const {g,p,q,unit}=position('warrior',[],0,6);
+  const {g,p,q,unit}=position('shtan',[],0,6);
   unit(q,'stone');unit(p,'justicar');const small=unit(p,'ghoul');
   assert.equal(bot.choose(g).id,small.id);
   turn(g);assert.equal(g.winner,0);
@@ -127,7 +127,7 @@ test('C’Thun crosses 10 before Shieldbearer, and Doomcaller waits for C’Thun
 });
 test('test a possible Freezing Trap with the small minion, regardless of the actual Secret',()=>{
   for(const secret of ['cat','freezing','snake','snipe']){
-    const {g,p,q,unit}=position('warrior',[],0,18);
+    const {g,p,q,unit}=position('shtan',[],0,18);
     q.traps=[secret];unit(p,'arcaneGiant');const token=unit(p,'snakeToken');
     const before=JSON.stringify(g),a=bot.choose(g);
     assert.equal(JSON.stringify(g),before);
@@ -144,7 +144,7 @@ test('an uncertain Secret does not hide a win after the first attack',()=>{
   }
 });
 test('samples several Brawl outcomes independently of the real seed and hidden cards',()=>{
-  const {g,p,q,unit}=position('warrior',['justicar','brawl'],6,30,'shaman');
+  const {g,p,q,unit}=position('shtan',['justicar','brawl'],6,30,'shaman');
   p.hp=10;unit(q,'arcaneGiant');unit(q,'golem');q.hand=[{key:'bolt',id:g.nextId++}];
   const snapshot=JSON.stringify(g),outcomes=new Set(),normal=R.preview;
   R.preview=(t,a,...args)=>{

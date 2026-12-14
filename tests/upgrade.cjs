@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 
 (async()=>{
   const base=new URL(process.argv[2]||pathToFileURL(path.resolve('docs/index.html')));
-  base.searchParams.set('list','warrior');
+  base.searchParams.set('list','soggoth');
   base.searchParams.set('card','AT_132');
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
@@ -14,7 +14,7 @@ const assert=require('node:assert/strict');
     const pg=await context.newPage(),errors=[];
     pg.setDefaultTimeout(7500);
     pg.on('pageerror',e=>errors.push(e.message));
-    await pg.addInitScript(()=>{Math.random=()=>2688/4294967296;});
+    await pg.addInitScript(()=>{Math.random=()=>210/4294967296;});
     const click=sel=>pg.locator(sel).first().click();
     const act=name=>click('[data-action="'+name+'"]');
     const capture=async name=>{

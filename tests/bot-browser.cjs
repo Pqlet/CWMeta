@@ -68,9 +68,9 @@ async function bench(page){
 async function checkStrategy(page,disabled){
   const {bot,rules:R,strategy}=await import('./load.mjs');
   const {planner,scenario}=await import('./baseline.mjs');
-  const g=scenario('shaman','warrior',500);
+  const g=scenario('shaman','shtan',524);
   R.exchange(g,g.players.map(planner.opening));
-  for(let i=0;i<12;i++)assert.ok(R.act(g,planner.choose(g)));
+  for(let i=0;i<11;i++)assert.ok(R.act(g,planner.choose(g)));
   const previous=planner.choose(g);
   assert.equal(g.players[0].hand.find(c=>c.id===previous.id)?.key,'bolt');
   assert.equal(previous.target,1);

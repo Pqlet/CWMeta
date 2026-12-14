@@ -20,7 +20,7 @@ async function check(browser,mobile){
   try{
     await page.goto(url,{timeout:55000});
     await act('sound');
-    const decks=await page.evaluate(()=>CWData.decks);
+    const {decks,classes}=await page.evaluate(()=>({decks:CWData.decks,classes:CWData.classes}));
     await page.evaluate(()=>{
       const create=CWRules.create;
       CWRules.create=(me,other,...args)=>{
@@ -28,6 +28,22 @@ async function check(browser,mobile){
         return create(me,other,...args);
       };
     });
+    // Cover all combinations of a hero roll and a separate Warrior list roll.
+    const rolls=await page.evaluate(()=>{
+      const sample=[];
+      const click=k=>document.querySelector('[data-action='+k+']').click();
+      const original=Math.random;
+      try{
+        for(let i=0;i<12;i++){
+          const rolls=[(Math.floor(i/3)+.5)/4,(i%3+.5)/3];
+          Math.random=()=>rolls.shift()??0.3;
+          click('start');sample.push(window.testEnemy);click('leave');click('menu');
+        }
+      }finally{Math.random=original;}
+      return sample;
+    });
+    assert.deepEqual(rolls,['shtan','soggoth','cthun','shaman','shaman','shaman',
+      'druid','druid','druid','hunter','hunter','hunter']);
     const hands=new Set();
     for(const [i,key] of ['random',...Object.keys(decks)].entries()){
       // Alternate first and second player, including the default random rival.
@@ -47,7 +63,7 @@ async function check(browser,mobile){
       assert.equal(await rival.locator('.rival-identity>span').count(),0);
       assert.ok(!(await rival.innerText()).includes(deck.name));
       assert.equal(await rival.locator('strong').textContent(),faces[deck.heroClass]);
-      assert.equal(await rival.locator('small').textContent(),'Opponent · '+decks[deck.heroClass].tab);
+      assert.equal(await rival.locator('small').textContent(),'Opponent · '+classes[deck.heroClass].tab);
       const portrait=await rival.locator('.portrait').evaluate(el=>el.outerHTML);
       assert.ok(await rival.locator('.portrait').evaluate(el=>getComputedStyle(el).backgroundImage.startsWith('url(')));
       hands.add(await page.locator('.opening-card').count());
@@ -75,12 +91,12 @@ async function check(browser,mobile){
       const label=await page.locator('.enemy .hero').getAttribute('aria-label');
       assert.ok(label.includes(name)&&!label.includes(deck.name));
       assert.equal(await page.locator('.enemy .ritual').count(),0);
-      assert.equal(await page.locator('.self .who strong').textContent(),decks.warrior.name);
+      assert.equal(await page.locator('.self .who strong').textContent(),decks.shtan.name);
       await act('leave');await act('menu');
     }
     assert.deepEqual([...hands].sort(),[3,4]);
     assert.deepEqual(issues,[]);
-    console.log(mobile?'Phone':'Desktop','all seven decks and random rival, both hand sizes, swap and board match.');
+    console.log(mobile?'Phone':'Desktop','all six decks and random rival, both hand sizes, swap and board match.');
   }finally{await ctx.close();}
 }
 (async()=>{

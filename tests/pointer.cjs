@@ -7,6 +7,7 @@ module.exports=async function pointer(page,mobile,capture){
     return {x:b.x+b.width/2,y:b.y+b.height/2};
   }
   async function gesture(from,to,cancel=false,hold,expectDialog=false) {
+    if(mobile&&from.startsWith('.hand-card'))await page.locator(from).first().scrollIntoViewIfNeeded();
     const a=await point(from),b=typeof to==='string'?await point(to):to;
     const finger=(type,x,y)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y,id:1}]});
     if(mobile) await finger('touchStart',a.x,a.y);

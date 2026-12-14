@@ -1,6 +1,5 @@
 // Generated locally by the self-play pipeline. Only these coefficients ship with the game.
 const CWStrategy = {
-  warrior: {"face":0.78778,"control":1.1058,"life":0.93466,"hand":2.92085,"finish":0.70966,"develop":1.10186,"gear":1.1232,"vsArmor":1.22947},
   shtan: {"face":0.68927,"control":1.18987,"life":1.05276,"hand":3.02079,"finish":0.38341,"develop":1.13609,"gear":1.18281,"vsArmor":0.9907},
   soggoth: {"face":0.47449,"control":1.21155,"life":0.87321,"hand":2.6038,"finish":0.76374,"develop":1.12925,"gear":0.97936,"vsArmor":0.55381},
   cthun: {"face":0.43065,"control":1.20977,"life":0.56554,"hand":1.62953,"finish":1.0077,"develop":1.16777,"gear":1.00284,"vsArmor":0.90466},

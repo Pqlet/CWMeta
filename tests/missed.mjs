@@ -4,6 +4,9 @@
 import {old,scenario} from './baseline.mjs';
 import {rules as R} from './load.mjs';
 import assert from 'node:assert/strict';
+// Four frozen regression cases predate the six-deck roster. Restore their
+// original draws by card ID in the test only, without registering a seventh list.
+const oldDraws='reaper reaper bash bash brann brawl brawl oracle oracle emperor execute execute axe axe bane bane gorehowl ironforge ironforge justicar ghoul ghoul revenge revenge block block slam slam violet violet'.split(' ');
 const misses=[
   ['shaman','warrior',7,14,6],
   ['shaman','shaman',2,15,6],
@@ -49,7 +52,13 @@ const misses=[
 ];
 export function missedPositions(){
   return misses.map(([a,b,k,turn,remaining])=>{
-    const g=scenario(a,b,k);
+    const g=scenario(a,b==='warrior'?'shtan':b,k);
+    if(b==='warrior'){
+      const player=g.players[1];
+      player.k=b;
+      const cards=[...player.hand,...player.deck].sort((x,y)=>x.id-y.id);
+      cards.forEach((card,i)=>card.key=oldDraws[i]);
+    }
     R.exchange(g,g.players.map(old.opening));
     const states=[];
     while(g.phase==='play'&&g.turn<=turn){
@@ -58,6 +67,7 @@ export function missedPositions(){
     }
     const position=states.at(-remaining);
     assert.ok(position&&g.winner!==position.active);
+    if(b==='warrior')position.players[1].k='shtan';
     return position;
   });
 }

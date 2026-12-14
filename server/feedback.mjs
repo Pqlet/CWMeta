@@ -8,7 +8,7 @@ export function validReport(data,decks){
     const {mode,phase,turn,deck,opponent}=data.context;
     if(!['solo','friend'].includes(mode)||!['play','swap','over'].includes(phase)||
        !Number.isSafeInteger(turn)||turn<0||typeof deck!=='string'||!Object.hasOwn(decks,deck)||
-       typeof opponent!=='string'||!Object.hasOwn(decks,opponent)||decks[opponent].heroClass!==opponent)return null;
+       typeof opponent!=='string'||!Object.values(decks).some(d=>d.heroClass===opponent))return null;
     report.context={mode,phase,turn,deck,opponent};
   }
   return report;

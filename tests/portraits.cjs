@@ -34,7 +34,8 @@ async function check(browser,mobile){
   try{
     await page.goto(url,{timeout:55000});
     await act('sound');
-    const card='[data-deck=warrior]';
+    const card='.warrior-emblem';
+    assert.equal(await page.locator('[data-deck=warrior]').count(),0);
     assert.equal(await skin(card),'classic');
     const sizes=mobile?[[320,640],[360,740],[390,844]]:[[761,880],[850,680],[1000,700],[1366,768]];
     for(const [width,height] of sizes){
@@ -88,10 +89,11 @@ async function check(browser,mobile){
     }
     await checkSquare('[data-deck=hunter]');
     await page.reload({timeout:55000});await act('sound');await shoot('saved');
-    for(const [k,id] of [['warrior','watermelon'],['shaman','tempest'],['druid','oak'],['hunter','cowboy']]){
+    for(const [k,id] of [['shaman','tempest'],['druid','oak'],['hunter','cowboy']]){
       assert.equal(await skin('[data-deck='+k+']'),id);
     }
-    await act('portraits');
+    assert.equal(await skin(card),'watermelon');
+    await act('warrior-art');
     assert.equal(await page.locator('.portrait-option[aria-pressed=true]').getAttribute('data-skin'),'watermelon');
     await shoot('chosen');await act('close');
     await tap('[data-action=pick][data-key=cthun]');
@@ -130,7 +132,7 @@ async function check(browser,mobile){
     direct.searchParams.set('portraits','preview');
     await page.goto(direct.href,{timeout:55000});
     assert.equal(await skin('[data-class=warlock]'),'shaved');
-    assert.equal(await page.locator('.deck').count(),7);
+    assert.equal(await page.locator('.deck').count(),6);
     await act('close');
     assert.equal(await skin(card),'classic');
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));
