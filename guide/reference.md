@@ -1,6 +1,6 @@
 # CWMeta · Player and developer guide
 
-[Короткая инструкция на русском](../README.md) · [Rules](#combat-and-keywords) · [Decks](#original-october-2016-decks) · [Card pools](#october-2016-random-cards) · [Development](#development)
+[Quick start](../README.md) · [Rules](#combat-and-keywords) · [Decks](#original-october-2016-decks) · [Card pools](#october-2016-random-cards) · [Development](#development)
 
 [Play CWMeta](https://pqlet.github.io/CWMeta/) · [Open the deck gallery](https://pqlet.github.io/CWMeta/?list=warrior) · [Download CWMeta.html](https://pqlet.github.io/CWMeta/?download)
 

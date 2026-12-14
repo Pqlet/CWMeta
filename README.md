@@ -1,35 +1,35 @@
-[![Играть в CWMeta — семь колод осени 2016 года](guide/images/cover.jpg)](https://pqlet.github.io/CWMeta/)
+[![Play CWMeta with seven decks from autumn 2016](guide/images/cover.jpg)](https://pqlet.github.io/CWMeta/)
 
 <p align="center">
-  <a href="https://pqlet.github.io/CWMeta/"><strong>Играть</strong></a> &nbsp;·&nbsp;
-  <a href="https://pqlet.github.io/CWMeta/?list=warrior">Колоды</a> &nbsp;·&nbsp;
-  <a href="https://pqlet.github.io/CWMeta/?download" title="Открой скачанный CWMeta.html в браузере">Скачать игру</a>
+  <a href="https://pqlet.github.io/CWMeta/"><strong>Play now</strong></a> &nbsp;·&nbsp;
+  <a href="https://pqlet.github.io/CWMeta/?list=warrior">Decks</a> &nbsp;·&nbsp;
+  <a href="https://pqlet.github.io/CWMeta/?download" title="Open CWMeta.html in your browser to play offline">Download</a>
 </p>
 
-## С кем сыграешь?
+## Play solo or with a friend
 
-Нажми на портрет, чтобы выбрать колоду. Для первой партии попробуй **Control Warrior**.
+Choose a deck by clicking a portrait. For your first match, try **Control Warrior**.
 
-![Кнопки внизу главного меню. Слева Battle, справа Play a friend](guide/images/modes.jpg)
+![Main menu with the Opponent selector above the Battle and Play a friend buttons](guide/images/modes.jpg)
 
-- Против бота нажми **Battle**. Его колоду можно выбрать в меню **Opponent**.
-- Для игры с другом нажми **Play a friend** → **Copy link**. Отправь ссылку другу и оставь вкладку открытой. Друг выбирает колоду и нажимает **Join match**.
+- **Solo** — Pick the bot’s deck under **Opponent** or leave it on **Random**. Press **Battle**.
+- **With a friend** — Press **Play a friend** → **Copy link**. Send the link to your friend and keep the tab open. Your friend picks a deck and presses **Join match**.
 
-Перед боем [отметь ненужные карты](guide/images/opening.jpg) и нажми **Swap**. Всё устраивает? Нажми **Keep all**.
+[Select any cards you want to replace](guide/images/opening.jpg) and press **Swap**. Happy with your hand? Press **Keep all**.
 
-## Твой ход
+## Your turn
 
-Твой герой внизу. Для победы снизь здоровье героя соперника **с 30 до 0**.
+Your hero is at the bottom. To win, bring the enemy hero’s health **from 30 to 0**.
 
 <picture>
   <source media="(max-width: 600px)" srcset="guide/images/turn-mobile.jpg">
-  <img src="guide/images/turn.jpg" alt="Ход воина. Внизу подсвечены доступные карты. Пунктир ведёт от существа к герою соперника. Справа кнопка End Turn.">
+  <img src="guide/images/turn.jpg" alt="Playable cards glow at the bottom. The dotted line shows a minion attacking the enemy hero at the top. End Turn is on the right.">
 </picture>
 
-1. Перетащи подсвеченную карту на поле. Синяя цифра показывает цену в мане.
-2. Перетащи светящееся существо на врага. Если у соперника есть существо с **Taunt**, сначала атакуй его.
-3. Нажми **End Turn**, чтобы передать ход.
+1. Drag a glowing card onto the board. The blue number is its mana cost.
+2. Drag a glowing minion onto an enemy to attack. If an enemy minion has **Taunt**, attack it first.
+3. When you’re done, press **End Turn**.
 
 ---
 
-[Правила](guide/reference.md#combat-and-keywords) · [Колоды 2016](guide/reference.md#original-october-2016-decks) · [Разработка](guide/reference.md#development) · [English](guide/reference.md)
+[Rules](guide/reference.md#combat-and-keywords) · [2016 decks](guide/reference.md#original-october-2016-decks) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)
