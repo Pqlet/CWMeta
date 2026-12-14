@@ -28,6 +28,7 @@ test('invitations, reconnect, membership and expiry',()=>{
 test('mulligans are private, simultaneous and lock independently',()=>{
   const room=start(),g=room.game;
   const [a,b]=g.players.map(p=>p.hand[0].id);
+  const expected=g.players.map(p=>[p.deck[0].id,...p.hand.slice(1).map(c=>c.id)]);
   assert.equal(swap(room,0,[b]),false);
   assert.equal(swap(room,0,[a,a]),false);
   assert.ok(swap(room,0,[a]));
@@ -39,8 +40,11 @@ test('mulligans are private, simultaneous and lock independently',()=>{
   assert.equal(peer.game.players[1].hand.every(c=>c===null),true);
   assert.ok(swap(room,1,[b]));
   assert.equal(g.phase,'play');
-  assert.ok(g.players[0].hand.every(c=>c.id!==a));
-  assert.ok(g.players[1].hand.every(c=>c.id!==b));
+  // Compare the opening slots exactly. After the swap, the first turn's
+  // draw can legally return a discarded card at the end of the hand.
+  for(const [i,p] of g.players.entries()){
+    assert.deepEqual(Array.from(p.hand.slice(0,expected[i].length),c=>c.id),expected[i]);
+  }
 });
 test('a guest sees only its own cards and cannot act twice or for the host',()=>{
   const room=start(),g=room.game;
