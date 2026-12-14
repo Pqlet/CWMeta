@@ -16,7 +16,7 @@
 
 ## Working prompt
 
-Read the [composition guide](composition.md) first. Pick a distance, viewpoint and arrangement. Choose the most important feature for recognition in a small frame. Replace the braces with specific visual directions. For a spell, landscape or hero portrait, adapt the subject and framing to its actual display.
+Read the [composition guide](composition.md) first. Pick a distance, viewpoint and arrangement. Choose a silhouette and gesture that read at a small size. Let the pose, movement and surroundings determine the position of the head. Replace the braces with specific visual directions. For a spell, landscape or hero portrait, adapt the subject and framing to its actual display.
 
 ```text
 Paint one original, full-bleed square illustration for a fantasy card.
@@ -28,23 +28,23 @@ Light and colour — {LIGHT SOURCE, MUTED BASE COLOURS, ONE RICH ACCENT}
 
 Narrative oil illustration for a serious sword-and-sorcery book. Observed anatomy, tangible weight, a candid moment of tension. Large interlocking shapes of light and dark. Visible varied brush strokes, scumbled half-tones, thin luminous glazes in the shadows, a few thick strokes of light. Keep bright midtones, atmospheric depth and readable shadow shapes. Spend the sharpest edges on {FOCAL DETAIL}. Let peripheral edges fall away into broad broken colour.
 
-Keep {ACTION AND SCALE CUES} legible together in the wide card window. Paint enough detail around {IDENTIFYING FEATURE} for a tighter board crop. Leave room for the frame and statistics. Paint one uninterrupted scene to all four edges.
+Keep {ACTION AND SCALE CUES} legible together in the wide card window. Keep the same action readable through a small circle or shield. Allow space for movement and let the subject sit off centre. Do not centre the composition on the face. Keep the key shapes clear of the corners and the lower stat badges. Paint one uninterrupted scene to all four edges.
 
 Avoid anime, cartoon mascots, exaggerated eyes, toy proportions, glossy plastic, 3D rendering, glamour retouching, posed studio photography, comic outlines, fluorescent particles, busy decoration and muddy black shadows. No text, numbers, UI, borders, crop marks, logos, signatures or watermarks.
 ```
 
-## Check the two crops
+## Check the scene in both frames
 
-Use the same painting for both. In the hand and gallery, keep the full composition in the wide card window. On the board, move the crop centre and adjust the zoom for that minion. Test the actual circular or Taunt frame with the attack and health numbers visible.
+The hand and gallery show a wide window into the painting. On the board, fit the square art to the frame in a single consistent way for the entire set. Keep the original proportions. The circle or Taunt shield clips the edges. Do not add a separate face crop, zoom or per-minion board offset. A close-up can be the original composition when it suits the scene.
 
 | Full composition on the card | Recognition on the board |
 | --- | --- |
 | [![Study 01 in the wide card window](study-01/cards.jpg)](study-01/cards.jpg) | [![Study 01 in small board frames](study-01/board.jpg)](study-01/board.jpg) |
 
-Check the [phone view](study-01/phone.jpg) as well. If the character becomes hard to recognize, adjust the board crop first. Keep the gesture, scale and setting in the wide version.
+Check the [phone view](study-01/phone.jpg) as well. If the action is hard to read, check the silhouette and contrast against the background. Keep the gesture, scale and setting visible in both views.
 
 ## Before accepting a batch
 
 1. Compare the images side by side. Look for repeated head sizes, camera angles, poses and horizons.
 2. Hide the names. Identify each minion from its small frame. Check that the species and action match the card.
-3. Save the original, final prompt and crop notes together. Record the focal point and bounds of each crop relative to the original image so the same framing can be reproduced.
+3. Save the original and final prompt together. Record any vertical adjustment needed for the wide window. Use the shared board fit for all cards.

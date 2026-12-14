@@ -6,7 +6,7 @@ Before generating, editing or cropping any image for CWMeta, read the [approved 
 
 The approved style is restrained narrative oil painting. Keep natural proportions, expressive gestures, visible brushwork, worn materials and one rich colour against muted earth tones. Avoid anime, toy-like proportions, glossy 3D rendering and excessive effects.
 
-For each card, choose the shot distance, viewpoint and scene arrangement before writing the prompt. Vary them across the set. For minions, use one painting and plan two crops. Show the full composition in the hand and gallery. Zoom in on the identifying feature on the board. Check both at desktop and phone sizes with the frame and stats in place.
+For each card, choose the shot distance, viewpoint and scene arrangement before writing the prompt. Vary them across the set. Use the same scene in the hand, gallery and board frame. Let the action determine where the face falls. Never centre the image on the face or zoom into a separate portrait for the board. Fit the painting to the frame consistently for all minions. Check the silhouette, movement and setting with the frame and stats visible on desktop and phone.
 
 ## Feedback
 
