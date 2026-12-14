@@ -89,7 +89,7 @@ async function run(browser,mobile){
 
     await begin(1692662,3);
     await check('Shiv','1 / 3');
-    assert.equal(await castMs(),mobile?1000:1650);
+    assert.equal(await castMs(),mobile?750:1150);
     assert.equal(await panel.locator('.cast-target').textContent(),'Rexxar');
     assert.ok(await page.locator('.end-turn').isDisabled());
     const offset=await page.locator('.spell-trace .spark').evaluate(node=>{
@@ -128,6 +128,8 @@ async function run(browser,mobile){
 
     await begin(4,0,'coin');
     assert.equal(await name(),'The Coin');
+    assert.equal(await castMs(),mobile?550:950);
+    assert.ok(await panel.evaluate(el=>el.offsetWidth<=innerWidth*.45));
     assert.ok(await page.locator('.end-turn').isEnabled());
     await act('end');await gone();
     await page.locator('.end-turn:not(:disabled)').waitFor();
@@ -175,9 +177,9 @@ async function run(browser,mobile){
     },[before,after]);
     await check(mobile?'Secret':'Freezing Trap','1 / 2');
     assert.equal(await page.locator('[data-action=speed]').count(),0);
-    assert.ok(await castMs()>=1650,'A friend match must ignore the solo speed preference');
+    assert.equal(await castMs(),1150,'A friend match must ignore the solo speed preference');
     await check('Ice Lance','2 / 2');
-    assert.ok(await castMs()>=1650);
+    assert.equal(await castMs(),1150);
     await page.evaluate(state=>window.updateRoom({...state,v:2,change:'play'},true),after);
     assert.equal(await panel.count(),0,'Reconnecting must not replay old casts');
     assert.equal(await page.locator('[data-action=speed]').count(),0);
@@ -203,8 +205,7 @@ async function run(browser,mobile){
     await leave();
     await act('start');
     assert.equal(await page.locator('[data-action=speed]').textContent(),mobile?'2×':'1×');
-    // Step exactly one normal bot interval per move, well before the
-    // Tracking notification would expire at either speed.
+    // A bot takes one normal interval per move, independent of notice length.
     await page.evaluate(()=>{window.scenario={seed:4,n:0,key:'tracking',actor:1,enemyHp:30};});
     await page.clock.install();
     await page.clock.pauseAt(new Date(Date.now()+60000));

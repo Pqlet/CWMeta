@@ -208,7 +208,7 @@
       // an unrevealed Secret has no public key in the history.
       if(packet.change==='play' && old?.active===1 && !resumed && !packet.invalid && g.phase==='play'){
         const first=g.history[old.history.length];
-        if(first?.key&&!first.hidden)showRivalPlay(cardFace(first.key,cards[first.key].cost,false,old.players[1]));
+        if(first?.key&&!first.hidden)showRivalPlay(cardFace(first.key,cards[first.key].cost,false,old.players[1],null,first.createdBy));
       }
     }
   }
@@ -489,11 +489,20 @@
     if(button.closest('.record'))return {owner:null,unit:null};
     const owner=g.players[button.closest('.enemy,.upper')?1:0];
     const unit=owner.board.find(u=>u.id===Number(button.dataset.entity));
-    return {owner,unit};
+    const instance=button.matches('.hand-card')?owner.hand.find(c=>c.id===Number(button.dataset.id)):
+      button.matches('.gear')?owner.gear:unit;
+    const createdBy=button.closest('.traps')?owner.trapOrigins?.[button.dataset.look]:instance?.createdBy;
+    return {owner,unit,createdBy};
+  }
+  function originLabel(key){
+    return cards[key]?`<span class="card-origin">Created by <b>${escapeText(cards[key].name)}</b></span>`:'';
+  }
+  function originText(key){
+    return cards[key]?'Created by '+escapeText(cards[key].name)+'. ':'';
   }
   function inspectCard(button){
-    const {owner,unit}=inspection(button);
-    detail(button.dataset.look,null,null,null,owner,unit);
+    const {owner,unit,createdBy}=inspection(button);
+    detail(button.dataset.look,null,null,null,owner,unit,createdBy);
   }
   function auraNote(owner,unit){
     const bonus=unit && R.flametongueBonus(owner,unit);
@@ -513,7 +522,7 @@
     }
     return '';
   }
-  function cardFace(key,price=cards[key].cost,baseStats=false,owner=g?.players[0],unit=null){
+  function cardFace(key,price=cards[key].cost,baseStats=false,owner=g?.players[0],unit=null,createdBy=unit?.createdBy){
     const c=cards[key],weapon=c.type==='Weapon';
     const rules=cardRules(c,baseStats?null:owner),value=CWData.plain(rules);
     const power=key==='cthun' && !baseStats?owner?.cthunPower:null;
@@ -526,7 +535,7 @@
       <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''} ${value.length>76?'extra-long':''}"><span>${ruleMarkup(rules)}</span></span>
       <span class="kind">${c.race==='MECHANICAL'?'Mech':c.race||cardType(c)}</span>
       ${c.atk!=null?`<b class="stat atk ${unit && atk>c.atk?'buffed':''}" title="Attack">${number(atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(hp)}</b>`:''}
-    </span>`;
+    </span>${originLabel(createdBy)}`;
   }
   function showList(k,remaining=false,restore=false){
     if(Object.hasOwn(poolLists,k))return showPool(k,restore);
@@ -582,7 +591,7 @@
       if(gallery.focus)modal.querySelector('.gallery-card[data-key="'+gallery.focus+'"]')?.focus({preventScroll:true});
     }
   }
-  function detail(key,back,left,parent=null,owner=g?.players[0],unit=null){
+  function detail(key,back,left,parent=null,owner=g?.players[0],unit=null,createdBy=unit?.createdBy){
     const c=cards[key];
     const inside=!!back && gallery?.k===back;
     if(inside){
@@ -603,7 +612,7 @@
     openPanel('detail',c.name,`
       <div class="card-inspector">
       ${group.length>1?utility('previous-card','back','Previous card'):''}
-      <div class="detail">${cardFace(key,c.cost,!g,owner,unit)}</div>
+      <div class="detail">${cardFace(key,c.cost,!g,owner,unit,createdBy)}</div>
       ${group.length>1?utility('next-card','next','Next card'):''}</div>
       ${auraNote(owner,unit)}
       <p class="card-caption">October 2016${extras?' · '+extras:''}</p>
@@ -762,6 +771,7 @@
           <div class="history-meta"><span>Turn ${row.turn}</span><b class="${row.side?'red':'aqua'}">${label(row.side)}</b>
             ${row.cancelled?'<strong>Attack stopped</strong>':''}</div>
           <div class="history-title">${attack?`${row.source} <span>${icon('battle')} attacked</span>`:row.msg}</div>
+          ${row.hidden?'':originLabel(row.createdBy)}
         </div>
         ${row.results.length?`<div class="history-results">${row.results.slice(0,limit).map(r=>historyResult(r,row)).join('')}
           ${row.results.length>limit?`<small>+${row.results.length-limit} more in History</small>`:''}</div>`:''}
@@ -789,17 +799,19 @@
       ${p.nextLock?`<em>−${p.nextLock} next turn</em>`:''}
       </div>`;
   }
-  function enemyCounts(p){
+  function cardTotals(p){
     return p.hand.length+' in hand · '+p.deck.length+' in deck'+(!p.deck.length?' · Next fatigue '+(p.fatigue+1):'');
   }
   function cardCounts(p){
-    if(!p.id)return `<button data-action="remaining" class="pile" title="${p.deck.length} cards left · View remaining cards">${icon('cards')}${p.deck.length}${p.fatigue?`<small>−${p.fatigue+1}</small>`:''}</button>`;
-    return `<button data-action="enemy-deck" class="enemy-cards" aria-label="Opponent · ${enemyCounts(p)}">
+    const labels=`<span class="card-counts">
+      <span>Hand <b class="hand-count">${p.hand.length}</b></span>
+      <span>Deck <b class="deck-count">${p.deck.length}</b></span>
+    </span>`;
+    if(!p.id)return `<button data-action="remaining" class="pile" title="${p.deck.length} cards left · View remaining cards" aria-label="You · ${cardTotals(p)} · View remaining cards">
+      ${labels}${p.fatigue?`<small>−${p.fatigue+1}</small>`:''}</button>`;
+    return `<button data-action="enemy-deck" class="enemy-cards" aria-label="Opponent · ${cardTotals(p)}">
       <span class="backs" aria-hidden="true">${'<i></i>'.repeat(p.hand.length)}</span>
-      <span class="card-counts">
-        <span>Hand <b class="hand-count">${p.hand.length}</b></span>
-        <span>Deck <b class="deck-count">${p.deck.length}</b></span>
-      </span>
+      ${labels}
     </button>`;
   }
   function powerStatus(p){
@@ -879,7 +891,7 @@
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
         const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield','Divine Shield spent'):c.text;
         const tag=u.silenced?'×':u.hidden?'◌':c.magic?'+'+c.magic:!u.frozen&&!u.ready&&u.fresh?'z':'';
-        return `<button class="unit ${u.frozen?'frozen':''} ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${u.frozen?'Frozen. ':''}${source}${granted}${taunt}${shield}${escapeText(text)}">
+        return `<button class="unit ${u.frozen?'frozen':''} ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${u.frozen?'Frozen. ':''}${originText(u.createdBy)}${source}${granted}${taunt}${shield}${escapeText(text)}">
           <span class="unit-frame">${tile(c.art)}</span>
           ${u.shield?CWArt.divineShield:''}
           <span class="unit-tag">${tag}</span>
@@ -910,14 +922,48 @@
       if(Math.abs(dx)>1)el.animate([{translate:dx+'px 0'},{translate:'0px 0'}],{duration:120,easing:'ease-out'});
     });
   }
+  // Keep the scroll container alive across actions, including a bot turn.
+  // Remember a physical card (two copies can share a name) or the right edge.
+  let handAnchor=null,handWidth=0,handMarkup='';
+  function rememberHand(bar){
+    const max=bar.scrollWidth-bar.clientWidth;
+    // A choice or landscape layout can temporarily fit the entire hand.
+    if(max<=0 || bar.clientWidth!==handWidth)return;
+    const x=Math.min(max,Math.max(0,bar.scrollLeft));
+    const list=Array.from(bar.querySelectorAll('.hand-card'));
+    const index=list.findIndex(c=>c.offsetLeft+c.offsetWidth/2>=x);
+    const card=list[index];
+    if(card)handAnchor={right:max-x<=1,id:card.dataset.id,index,offset:(card.offsetLeft-x)/card.offsetWidth};
+  }
+  function restoreHand(bar){
+    handWidth=bar.clientWidth;
+    const max=bar.scrollWidth-handWidth;
+    if(!handAnchor || max<=0)return;
+    const {right,id,index,offset}=handAnchor;
+    const list=Array.from(bar.querySelectorAll('.hand-card'));
+    const card=list.find(c=>c.dataset.id===id)||list[Math.min(index,list.length-1)];
+    if(card)bar.scrollLeft=right?max:card.offsetLeft-card.offsetWidth*offset;
+  }
+  window.addEventListener('resize',()=>{
+    const bar=$('#hand');
+    if(bar)restoreHand(bar);
+  });
+  function updateHand(p){
+    const bar=$('#hand'),markup=hand(p);
+    if(handMarkup===markup)return;
+    rememberHand(bar);
+    bar.style.setProperty('--count',Math.max(p.hand.length,1));
+    bar.innerHTML=markup;
+    handMarkup=markup;
+    if(!p.hand.length&&!g.offers.length)handAnchor=null;
+    restoreHand(bar);
+  }
   function hand(p) {
-    return `<div id="hand" class="hand" style="--count:${Math.max(p.hand.length,1)}">
-      ${p.hand.map((c,i)=>{
-        const ready=moves.some(a=>a.type==='play' && a.id===c.id);
-        const price=R.cost(p,c);
-        return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price,false,p)}</button>`;
-      }).join('')||'<span class="empty-hand">Your hand is empty</span>'}
-    </div>`;
+    return p.hand.map((c,i)=>{
+      const ready=moves.some(a=>a.type==='play' && a.id===c.id);
+      const price=R.cost(p,c);
+      return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${originText(c.createdBy)}${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price,false,p,null,c.createdBy)}</button>`;
+    }).join('')||'<span class="empty-hand">Your hand is empty</span>';
   }
   function attackPrompt(options,over){
     if(over)return over.dataset.look?'Attack '+cards[over.dataset.look].name:'Attack enemy hero';
@@ -956,14 +1002,23 @@
   function board(frame){
     const frozenBefore=new Set(Array.from(stage.querySelectorAll('.frozen[data-entity]'),el=>el.dataset.entity));
     peek.hidden=true;
-    const scroll=$('#hand')?.scrollLeft || 0;
     moves=!busy && g.active===0?R.legal(g):[];
     const [p,q]=frame?.players??g.players, canEnd=g.active===0 && g.phase==='play' && !busy;
     const n=frame?.history??g.history.length;
     const last=g.history.slice(Math.max(0,n-4),n).reverse();
     const latest=frame?null:previousCard;
     const hint=casting?.blocking?'Casting…':instruction();
-    stage.innerHTML=`<section class="battle">
+    if(!$('#hand')){
+      stage.innerHTML=`<section class="battle">
+        <div class="battle-state"></div>
+        <div id="hand" class="hand"></div>
+        <div class="last-action"></div>
+      </section>`;
+      handAnchor=null;handWidth=0;handMarkup='';
+      const bar=$('#hand');
+      bar.addEventListener('scroll',()=>rememberHand(bar),{passive:true});
+    }
+    $('.battle-state').innerHTML=`
       ${portraitRow(q)}
       <div class="field">${corners}
         <div class="sigil"><i></i><b></b></div>
@@ -980,13 +1035,11 @@
           ${canEnd && heroReady()?'<small>Hero ready</small>':canEnd && moves.some(a=>a.type==='hit')?'<small>Minions ready</small>':''}
         </div>
       </div>
-      ${portraitRow(p)}
-      ${hand(p)}
-      <div class="last-action">${latest?`<span>${latest}</span>`:''}</div>
-    </section>`;
+      ${portraitRow(p)}`;
+    updateHand(p);
+    $('.last-action').innerHTML=latest?`<span>${latest}</span>`:'';
     renderFrost(frozenBefore);
     if(selected?.position!==undefined)showPosition(placement(selected.key),selected.position);
-    if(scroll) $('#hand').scrollLeft=scroll;
     if(!frame)syncClock();
     $('#announce').textContent='Turn '+g.turn+'. '+hint+(latest?' · '+latest:'');
   }
@@ -1015,13 +1068,8 @@
       original.insertBefore(source,original.children[cry.position]||null);
     }
     $('.'+side+' .mana').outerHTML=manaDisplay(actor);
-    if(actor.id){
-      $('.enemy-cards').outerHTML=cardCounts(actor);
-    }else{
-      const scroll=$('#hand').scrollLeft;
-      $('#hand').outerHTML=hand(actor);
-      $('#hand').scrollLeft=scroll;
-    }
+    $(actor.id?'.enemy-cards':'.self .pile').outerHTML=cardCounts(actor);
+    if(!actor.id)updateHand(actor);
     field.classList.add('cry-active');
     const end=$('.end-turn');end.disabled=true;
     const label='Battlecry'+(cry.n>1?' ×'+cry.n:'');
@@ -1270,7 +1318,7 @@
     // Only staged impacts need to own the board. A hand spell or a room
     // snapshot already contains its result, including any pending choice.
     const run=casting={game:g,panel,blocking:!!first.frame||g.phase==='over',timer:0};
-    const duration=step=>(fastMode()?1000:1650)+(step.rules.length>70?350:0);
+    const ms=chain?(fastMode()?750:1150):(fastMode()?550:950);
     if(run.blocking){
       busy=true;selected=null;
       board(first.frame);
@@ -1281,19 +1329,17 @@
     function show(i){
       if(casting!==run || g!==run.game)return;
       if(i===steps.length)return finishCasts();
-      const step=steps[i],spell=cards[step.key],ms=duration(step);
-      // Only use the hand area if there are more staged impacts to watch.
-      panel.classList.toggle('over-hand',!!steps[i+1]?.frame);
+      const step=steps[i],spell=cards[step.key];
       if(!steps[i+1] && g.phase==='play')panel.querySelector('button')?.remove();
-      const source=step.source?cards[step.source].name.split(',')[0]:'Spell';
+      const source=step.source?cards[step.source].name.split(',')[0]:'';
       const count=chain?`<span class="cast-count">${i+1} / ${steps.length}</span>`:'';
       panel.style.setProperty('--cast-ms',ms+'ms');
+      panel.setAttribute('aria-label',CWData.plain(step.rules));
       panel.firstElementChild.innerHTML=`<div class="cast-note">
         <span class="cast-art" aria-hidden="true">${spell?tile(spell.art):icon('trap')}</span>
         <div class="cast-copy">
-          <div class="cast-source">${step.side?'Opponent':'You'} · ${source} ${count}</div>
+          <div class="cast-source">${source||(step.side?'Opponent':'You')} ${count}</div>
           <strong>${spell?spell.name:'Secret'}</strong>
-          <div class="cast-rules">${ruleMarkup(step.rules)}</div>
           ${step.targetName?`<div class="cast-target">${icon('next')}${step.targetName}</div>`:''}
         </div>
       </div>`;
@@ -1339,7 +1385,7 @@
   }
   function showRivalPlay(face){
     const popup=document.createElement('div');popup.className='cpu-card';
-    popup.innerHTML=face;stage.append(popup);
+    popup.innerHTML=face;$('.battle-state').append(popup);
   }
   function doMove(a){
     if(busy || modal.open || g?.phase!=='play') return;
@@ -1356,7 +1402,7 @@
       const before=g.history.length;
       const played=a.type==='play'?g.players[actor].hand.find(c=>c.id===a.id):null;
       const rivalFace=actor===1&&played&&!fast&&!['Spell','Trap'].includes(cards[played.key].type)?
-        cardFace(played.key,cards[played.key].cost,false,g.players[1]):null;
+        cardFace(played.key,cards[played.key].cost,false,g.players[1],null,played.createdBy):null;
       const spells=[];
       const record=(spell,target,mode,source)=>{
         const step=spellCue(g.players[actor],spell,target,mode,source);
@@ -1439,9 +1485,9 @@
       peek.innerHTML=historyEntry(g.history[button.dataset.record],3);
     }else if(button.dataset.look) {
       const key=button.dataset.look;
-      const {owner,unit}=inspection(button);
+      const {owner,unit,createdBy}=inspection(button);
       const note=battleNote(cards[key],owner);
-      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit)+auraNote(owner,unit)+
+      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit,createdBy)+auraNote(owner,unit)+
         (note?`<span class="hint">${note}</span>`:'');
     } else if(button.dataset.hint) {
       peek.innerHTML='<span class="hint">'+button.dataset.hint+'</span>';
@@ -1498,7 +1544,10 @@
       case 'set-portrait':selectPortrait(key,b.dataset.skin);break;
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
-      case 'detail':detail(key,b.dataset.return,left,b.dataset.parent,b.closest('.record')?null:g?.players[b.closest('.enemy,.upper')?1:0]);break;
+      case 'detail':
+        if(b.matches('.gear,.traps button'))inspectCard(b);
+        else detail(key,b.dataset.return,left,b.dataset.parent,b.closest('.record')?null:g?.players[b.closest('.enemy,.upper')?1:0]);
+        break;
       case 'friend':startRoom();break;
       case 'join':startRoom(CWOnline.invite());break;
       case 'copy-link':copyInvite(b);break;
@@ -1533,7 +1582,7 @@
       case 'take':dismiss();doMove({type:'take',id});break;
       case 'ritual':detail('cthun',null,null,null,g.players[id]);break;
       case 'remaining':showList(picked,true);break;
-      case 'enemy-deck':showNotice('Opponent · '+enemyCounts(g.players[1]));break;
+      case 'enemy-deck':showNotice('Opponent · '+cardTotals(g.players[1]));break;
       case 'hidden':showNotice('A Secret. It will reveal itself when triggered.');break;
       case 'close':closePanel();break;
       case 'help':help();break;
@@ -1550,14 +1599,17 @@
           const rival=g.players[1],ability=R.power(rival);
           return showNotice(ability.name+' · '+powerStatus(rival).detail+' · '+ability.text);
         }
-        if(g.active!==0) return showNotice('Wait for your turn.');
+        if(g.active!==0){
+          if(compact() && (action==='unit'||action==='play'))return inspectCard(b);
+          return showNotice('Wait for your turn.');
+        }
         if(action==='cancel') {selected=null;board();}
         if(action==='end') doMove({type:'end'});
         if(action==='play'){
           const instance=g.players[0].hand.find(c=>c.id===id);
           const options=moves.filter(m=>m.id===id && m.type==='play');
           if(compact() && !b.dataset.confirm && !options[0]?.mode){
-            openPanel('tap',cards[key].name,`<div class="detail">${cardFace(key,R.cost(g.players[0],instance))}</div>
+            openPanel('tap',cards[key].name,`<div class="detail">${cardFace(key,R.cost(g.players[0],instance),false,g.players[0],null,instance.createdBy)}</div>
             ${options.length?`<button class="primary small" data-action="play" data-confirm="yes" data-id="${id}" data-key="${key}">${options[0].target===undefined?'Play card':'Choose target'}</button>`:`<p>${R.blocked(g.players[0],g.players[1],instance)}</p>`}`,'narrow');
           } else {
             if(modal.open) dismiss();
@@ -1571,6 +1623,7 @@
         }
         if(action==='unit'){
           if(selected?.options.some(a=>a.target===id)) target(id);
+          else if(!selected && compact() && b.closest('.lower') && !b.matches('.ready'))inspectCard(b);
           else if(g.players[0].board.some(u=>u.id===id)) prepare('hit',id);
           else if(!selected && compact()) inspectCard(b);
           else target(id);
@@ -1622,7 +1675,7 @@
     }
     if(d.type==='play'){
       const key=d.source.dataset.key;
-      d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,Number(d.source.dataset.price))}</div>`;
+      d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,Number(d.source.dataset.price),false,g.players[0],null,inspection(d.source).createdBy)}</div>`;
     }
     if(d.source.matches('.hero')){
       const p=g.players[0];

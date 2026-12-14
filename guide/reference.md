@@ -47,7 +47,11 @@ For powers that need a target, such as **Fireblast**, drag the button to a chara
 
 Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
-You can make your next move while the spell notice is visible. **Discover** and **Tracking** open immediately. Pick a card as soon as the choices appear.
+**Hand** counts the cards you hold. **Deck** counts the cards left to draw. Select your counters to see the remaining deck. On a phone, swipe across the hand. The game remembers which cards you were looking at, including when a choice temporarily shrinks your hand.
+
+**Created by** identifies the card that produced this copy. Look below the card in your hand or open its full preview. Hover over a minion on desktop, or tap a resting minion on your phone. The source also appears in **History** after a public play. Secrets stay hidden until they trigger.
+
+Spell notices appear briefly in the same upper-left spot as the opponent’s cards. You can make your next move while the spell notice is visible. **Discover** and **Tracking** open immediately. Pick a card as soon as the choices appear.
 
 When Yogg-Saron casts several spells, the game shows them in order. The counter shows how many spells will resolve. **Skip** takes you straight to the result. You can act as soon as the last effect lands. **2×** speeds up solo games only. Friend matches always run at **1×**.
 
@@ -175,6 +179,7 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - `node tests/silvername.cjs` checks the steal, a second Justicar from Golden Monkey, King Mukla, full-board Portals, friendly spells and Fandral in desktop and mobile Chrome. Each test supplies the initial position in an isolated tab and plays through the regular controls.
 - `node tests/position.cjs` checks a hero attack past two Hyenas, insertion previews, targeted Battlecries and centered rows of up to seven minions on desktop and phone.
 - `node tests/choices.cjs` checks all seven Druid choices, cancellation, both Wrath effects, Discover and Tracking on desktop and phone.
+- `node tests/card-display.cjs` checks both counters, hand scroll, generated cards and notification placement across desktop and phone layouts.
 - `node tests/casts.cjs` checks immediate card selection, bot timing, spell sequences, hidden Secrets and both seats in simulated friend matches.
 - `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift, Discover and the battle history on mouse and touch.
 - `node tests/history.cjs` checks Ragnaros against a minion, an armored hero and Divine Shield. It verifies the target on the board and in History after the turn changes.

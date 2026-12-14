@@ -156,7 +156,7 @@ async function run(browser,mobile){
     await shot('twice');
 
     await start('mukla');await drag('monkey','.lower');
-    await drag('mukla','.lower');assert.equal(await read('.hand-count'),'2');
+    await drag('mukla','.lower');assert.equal(await read('.enemy .hand-count'),'2');
     assert.deepEqual(await page.locator(mine('mukla')+' .stat').allTextContents(),['5','5']);
     await shot('mukla');
 
