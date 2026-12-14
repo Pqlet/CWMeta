@@ -141,7 +141,8 @@ const CWData = (() => {
 
   // The archive uses [x] for layout and $ or # for dynamic values. Keep
   // the source unchanged and derive both the face and its accessible text.
-  const printed=rules=>rules.replace(/^\[x\]/,'').replace(/[$#](?=\d)/g,'');
+  const printed=(rules,damage)=>rules.replace(/^\[x\]/,'').replace(/([$#])(\d+)/g,
+    (_,marker,n)=>marker==='$'&&damage?damage(Number(n)):n);
   const plain=rules=>printed(rules).replace(/<\/?[bi]>/g,'');
   for(const c of Object.values(cards)){
     c.rules=c.text;

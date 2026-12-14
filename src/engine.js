@@ -118,6 +118,12 @@ const CWRules=(()=>{
       return {target:t,amount};
     }
   }
+  // A damage range or multi-target spell uses the same modifiers for all
+  // its values, even if the first hit removes a source of Spell Damage.
+  function spellPower(p){
+    const bonus=magic(p),multiplier=2**E.count(p,'prophetVelen');
+    return {bonus,multiplier,damage:n=>(n+bonus)*multiplier};
+  }
   // The damage log also contains retaliations, triggers and costs. Hallazeal
   // only sees damage from the spell itself, after shields and prevention.
   function spellDamage(g,row,p,target,n,wave){
@@ -129,10 +135,10 @@ const CWRules=(()=>{
   // Random missiles are separate hits and re-evaluate the board each time.
   function damageAll(g,row,targets,amount,caster){
     const wave=g.players.map(p=>({smiths:E.count(p,'armorsmith'),healers:E.count(p,'hallazealTheAscended')}));
-    const bonus=caster?magic(caster):0,factor=caster?2**E.count(caster,'prophetVelen'):1;
+    const power=caster&&spellPower(caster);
     for(const t of [...targets]){
       const n=typeof amount==='function'?amount(t):amount;
-      if(caster)spellDamage(g,row,caster,t,(n+bonus)*factor,wave);
+      if(caster)spellDamage(g,row,caster,t,power.damage(n),wave);
       else damage(g,row,t,n,wave);
     }
   }
@@ -384,8 +390,8 @@ const CWRules=(()=>{
     row.results=combined;
   }
   function resolve(g,p,q,key,t,body,mode,row){
-    const all=[...p.board,...q.board],bonus=cards[key].type==='Spell'?magic(p):0;
-    const hit=(v,n)=>spellDamage(g,row,p,v,(n+bonus)*2**E.count(p,'prophetVelen'));
+    const all=[...p.board,...q.board],modifiers=cards[key].type==='Spell'?spellPower(p):null;
+    const hit=(v,n)=>spellDamage(g,row,p,v,modifiers.damage(n));
     // Minions summon beside themselves. Spells and powers add to the right.
     const start=body?p.board.indexOf(body)+1:p.board.length;
     const spawn=(k,n=1)=>{for(let i=0;i<n;i++)summon(g,p,k,start+i);};
@@ -450,7 +456,7 @@ const CWRules=(()=>{
       case 'ironforge':armor(g,row,p,4);openPortal();break;
       case 'silvermoonPortal':buff([t],2,2);result(g,row,t,'buff',2);openPortal();break;
       case 'firelandsPortal':hit(t,5);openPortal();break;
-      case 'moongladePortal':E.heal(g,row,p,t,6*2**E.count(p,'prophetVelen'));openPortal();break;
+      case 'moongladePortal':E.heal(g,row,p,t,6*modifiers.multiplier);openPortal();break;
       case 'justicar':
         if(E.canUpgrade(p) && (!p.upgraded || p.powerUsed)){
           p.upgraded=true;
@@ -512,7 +518,7 @@ const CWRules=(()=>{
       case 'companion':spawn(pick(g,['misha','huffer','leokk']));break;
       case 'houndmaster':if(t){buff([t],2,2);t.guard=true;}break;
       case 'quick':hit(t,3);flushDraws(g);if(!p.hand.length)draw(g,p);break;
-      default:E.cast(g,p,q,key,t,body,mode,row,both);
+      default:E.cast(g,p,q,key,t,body,mode,row,both,modifiers);
     }
   }
   function gearAttack(p){
@@ -640,7 +646,7 @@ const CWRules=(()=>{
       finish(g);
       if(g.phase==='play' && body && body.hp>0 && p.board.includes(body)){
         const trap=reveal(g,q,'snipe');
-        if(trap)damage(g,trap,body,4);
+        if(trap)spellDamage(g,trap,q,body,spellPower(q).damage(4));
       }
     }
     E.played(g,p,q,d,listeners,row);
@@ -718,5 +724,5 @@ const CWRules=(()=>{
   }
   const E=poolRules({roll,pick,shuffle,draw,damage,damageAll,spellDamage,destroy,armor,buff,event,note,result,addToHand,summon,
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger});
-  return {create,exchange,legal,act,turnLimit,cost,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
+  return {create,exchange,legal,act,turnLimit,cost,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
 })();

@@ -111,6 +111,9 @@
 @media(max-width:400px){.pool-tabs .tile-wrap{display:none}.pool-tabs button{min-height:36px}.lobby .brand{font-size:19px}.lobby nav{gap:4px}}
 @media(max-width:345px){.lobby header{padding:0 6px}.lobby .brand .crest{display:none}.lobby nav .text-btn{margin-right:0}}
 .card-face .effect b{font-weight:750;color:#50250c}
+.card-face .effect .spell-gain,.choice-effect .spell-gain{
+  color:#00602e;font-weight:850;font-size:1.09em;line-height:1;text-shadow:0 1px 0 #fff6cf
+}
 .card-face .effect.long-effect,.hand-card .card-face .effect.long-effect{font-size:7.05cqw;line-height:1.12}
 .card-face .effect.extra-long,.hand-card .card-face .effect.extra-long{font-size:6.5cqw;line-height:1.08}
 .card-face .effect>span{min-width:0;white-space:pre-line;text-wrap:balance}

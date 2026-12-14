@@ -50,6 +50,14 @@ function preparePosition(name){
     }else if(name==='friendly'){
       hand('bash','wrath','roots','hex');
       add(p,'grom');add(p,'soggoth');add(q,'soggoth');
+    }else if(name==='wrath'){
+      hand('wrath','wrath','moonfire','ironbeakOwl');
+      add(p,'azure');add(p,'boar');add(q,'brave');
+    }else if(name==='spell-values'){
+      hand('storm','bash','slam','swipe','healingTouch','ironforge','timepiece','ghoul','savagery','starfall');
+      p.armor=3;p.tempAttack=2;
+      add(p,'malygos');add(p,'prophetVelen');add(p,'fandral');
+      add(q,'azure');
     }else if(name==='cap'){
       hand('coin','innervate','wrath','wrath');add(p,'auctioneer');add(p,'fandral');add(p,'thalnos');
       add(q,'chosen');add(q,'doomcaller');
@@ -194,7 +202,45 @@ async function run(browser,mobile){
     assert.equal(await read(mine('thalnos')+' .life'),'1');
     assert.equal(await read(foe('chosen')+' .life'),'1');
     assert.equal(await bubbles.count(),0);
+    await start('wrath','druid');
+    const card=k=>'.hand-card[data-key='+k+']';
+    const gains=sel=>page.locator(sel+' .spell-gain').allTextContents();
+    const wrath=page.locator(card('wrath')).first();
+    const description='Choose One - Deal 4 damage to a minion; or 2 damage and draw a card.';
+    assert.equal(await wrath.locator('.effect').textContent(),description);
+    assert.ok((await wrath.getAttribute('aria-label')).includes(description));
+    if(!mobile){
+      await wrath.hover();await page.waitForSelector('#peek .spell-gain');
+      assert.equal(await read('#peek .effect'),description);
+      assert.deepEqual(await gains('#peek'),['4','2']);
+      assert.match(await read('#peek .hint'),/Spell Damage \+1/);
+      if(shots)await page.screenshot({path:path.join(shots,'wrath-preview.jpg'),quality:95});
+    }else{
+      await use(card('moonfire'));assert.deepEqual(await gains('dialog[open]'),['2']);await act('close');
+    }
+    await drag('wrath',foe('brave'),async()=>{
+      assert.deepEqual(await gains('.flying-card'),['4','2']);
+    },true);
+    assert.deepEqual(await gains('.branches'),['4','2']);
+    assert.deepEqual(await page.locator('.choice-effect').allTextContents(),['Deal 4 damage to a minion.','Deal 2 damage to a minion. Draw a card.']);
+    await shot('wrath-choices');
+    await use('[data-action=branch][data-key='+(mobile?'cycle':'damage')+']');
+    assert.equal(await read(foe('brave')+' .life'),mobile?'4':'2');
+    await drag('ironbeakOwl',mine('azure'));
+    assert.deepEqual(await gains(card('wrath')),[]);
+    assert.equal(await read(card('wrath')+' .effect'),'Choose One - Deal 3 damage to a minion; or 1 damage and draw a card.');
+    await start('spell-values','druid');
+    for(const [key,expected] of Object.entries({storm:['14','16'],bash:['16'],slam:['16'],swipe:['18','12'],
+      healingTouch:[],ironforge:[],timepiece:['30'],ghoul:[],savagery:['14'],starfall:['24','20','14']})){
+      assert.deepEqual(await gains(card(key)),expected,key);
+    }
+    assert.match(await read(card('storm')+' .effect'),/14-16 damage.*Overload: \(2\)/);
+    assert.match(await read(card('bash')+' .effect'),/Gain 3 Armor/);
+    assert.match(await read(card('slam')+' .effect'),/Deal 1 damage.*\n\(16 damage\)/);
+    assert.deepEqual(await page.locator('.hand-card .effect').evaluateAll(nodes=>nodes.filter(n=>
+      n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1).map(n=>n.textContent)),[]);
     await start('cap','druid');
+    assert.deepEqual(await gains(card('wrath')),['5','5']);
     for(const k of ['coin','innervate']){
       await drag(k,'.lower');assert.equal(await mana(),'10');
       assert.equal(await page.locator('.hand-card').count(),4);
@@ -204,7 +250,7 @@ async function run(browser,mobile){
     await drag('wrath',foe('doomcaller'));assert.equal(await read(foe('doomcaller')+' .life'),'4');
     assert.equal(await page.locator('.hand-card').count(),6);
     assert.deepEqual(errors,[]);
-    console.log(tag,'passed the steal, Justicar replay, Mukla, full board, Deathrattle icons, Divine Shield, friendly casts, mana cap and Wrath.');
+    console.log(tag,'passed the steal, Justicar replay, Mukla, full board, Deathrattle icons, Divine Shield, friendly casts, mana cap and live Spell Damage.');
   }catch(e){await shot('error');console.error(tag,errors);throw e;}
   finally{await ctx.close();}
 }

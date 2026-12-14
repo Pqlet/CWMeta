@@ -185,7 +185,7 @@
       // an unrevealed Secret has no public key in the history.
       if(packet.change==='play' && old?.active===1 && !resumed && !packet.invalid && g.phase==='play'){
         const first=g.history[old.history.length];
-        if(first?.key&&!first.hidden)showRivalPlay(first.key);
+        if(first?.key&&!first.hidden)showRivalPlay(cardFace(first.key,cards[first.key].cost,false,old.players[1]));
       }
     }
   }
@@ -361,10 +361,36 @@
   }
   const termPattern=new RegExp('\\b('+Object.keys(glossary).join('|')+')\\b','g');
   const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-  // Only bold and italic tags from the archive may become markup. Give the
-  // narrow hand layout a wrap opportunity after non-breaking spaces.
-  const ruleMarkup=rules=>escapeText(CWData.printed(rules))
-    .replace(/&lt;(\/?[bi])&gt;/g,'<$1>').replaceAll('\u00a0','\u00a0<wbr>');
+  // Only marked damage values scale. Keep the marker until rendering so
+  // visual and accessible descriptions can share the same numbers.
+  const combined=p=>p?.board.some(u=>u.key==='fandral'&&u.hp>0&&!u.silenced);
+  function cardRules(c,owner,mode){
+    const raw=mode?c.choiceRules[mode]:c.rules;
+    if(!owner||(c.type!=='Spell'&&c.type!=='Trap'))return CWData.printed(raw);
+    const power=R.spellPower(owner);
+    const value=n=>{
+      const amount=power.damage(n);
+      return amount===n?String(n):'$'+amount;
+    };
+    if(!mode&&c.choices&&combined(owner)){
+      // The combined 2016 hit gets Spell Damage only once.
+      if(c.key==='wrath')return 'Deal '+value(4)+' damage to a minion. Draw a card.';
+      if(c.key==='roots')return 'Deal '+value(2)+' damage. Summon two 1/1 Saplings.';
+      if(c.key==='starfall')return 'Deal '+value(7)+' damage to an enemy minion or '+value(5)+
+        ' to a friendly one, and '+value(2)+' to all other enemy minions.';
+    }
+    if(!power.bonus&&power.multiplier===1)return CWData.printed(raw);
+    if(c.key==='slam'||c.key==='savagery'){
+      const base=c.key==='slam'?owner.armor:R.heroAttack(owner);
+      if(power.damage(base)!==base)return c.text+'\n('+value(base)+' damage)';
+    }
+    return CWData.printed(raw,value);
+  }
+  // Apply the archive's limited formatting only after escaping all input.
+  const ruleMarkup=(rules,choice=false)=>escapeText(rules)
+    .replace(/&lt;(\/?[bi])&gt;/g,'<$1>').replaceAll('\u00a0','\u00a0<wbr>')
+    .replace(/(\$)?(\+?\d+(?:\/\d+)?)/g,(_,gain,n)=>
+      gain?'<b class="spell-gain">'+n+'</b>':choice?'<b>'+n+'</b>':n);
   function definitions(card){
     const words=new Set(card.text.match(termPattern)||[]);
     if(card.key==='brann')words.add('Battlecry');
@@ -373,7 +399,8 @@
   // Only an actual board piece has live stats. Cards in hand, history or
   // a deck may share its key, but must never inherit its enchantments.
   function inspection(button){
-    const owner=g.players[button.closest('.enemy,.upper,.record.foe')?1:0];
+    if(button.closest('.record'))return {owner:null,unit:null};
+    const owner=g.players[button.closest('.enemy,.upper')?1:0];
     const unit=owner.board.find(u=>u.id===Number(button.dataset.entity));
     return {owner,unit};
   }
@@ -391,12 +418,17 @@
   function battleNote(c,owner){
     const hero=owner?R.powerKind(owner):decks[gallery?.k]?.heroClass;
     if(c.key==='justicar'&&hero==='warrior')return 'Tank Up! grants 4 Armor. Playing Justicar refreshes your Hero Power.';
-    if(c.key==='wrath'&&owner?.board.some(u=>u.key==='fandral'&&!u.silenced))
-      return 'Fandral combines both choices into one hit for '+(4+R.magic(owner))+' damage. Draw a card.';
+    if(c.key==='wrath'&&combined(owner))
+      return 'Fandral combines both choices into one hit for '+R.spellPower(owner).damage(4)+' damage. Draw a card.';
+    if(owner&&cardRules(c,owner).includes('$')){
+      const {bonus,multiplier}=R.spellPower(owner);
+      return [bonus?'Spell Damage +'+bonus:'',multiplier>1?'Damage ×'+multiplier:''].filter(Boolean).join(' · ');
+    }
     return '';
   }
   function cardFace(key,price=cards[key].cost,baseStats=false,owner=g?.players[0],unit=null){
-    const c=cards[key],weapon=c.type==='Weapon',value=c.text;
+    const c=cards[key],weapon=c.type==='Weapon';
+    const rules=cardRules(c,baseStats?null:owner),value=CWData.plain(rules);
     const power=key==='cthun' && !baseStats?owner?.cthunPower:null;
     const atk=unit?R.attack(owner,unit):power??c.atk;
     const hp=unit?.hp??power??c.hp;
@@ -404,7 +436,7 @@
       <span class="card-image">${tile(c.art)}</span>
       <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
       <strong class="${c.name.length>14?'long-title':''}">${c.name}</strong>
-      <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''} ${value.length>76?'extra-long':''}"><span>${ruleMarkup(c.rules)}</span></span>
+      <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''} ${value.length>76?'extra-long':''}"><span>${ruleMarkup(rules)}</span></span>
       <span class="kind">${c.race==='MECHANICAL'?'Mech':c.race||cardType(c)}</span>
       ${c.atk!=null?`<b class="stat atk ${unit && atk>c.atk?'buffed':''}" title="Attack">${number(atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(hp)}</b>`:''}
     </span>`;
@@ -433,7 +465,7 @@
         <div class="list-grid gallery-grid">${items.map(key=>{
           const c=cards[key],count=list.filter(n=>n===key).length;
           return `<button class="gallery-card" data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}"
-            aria-label="${c.name}. ${c.cost} mana. ${count} ${count===1?'copy':'copies'}. ${escapeText(c.text)}">
+            aria-label="${c.name}. ${c.cost} mana. ${count} ${count===1?'copy':'copies'}. ${escapeText(CWData.plain(cardRules(c,g?.players[0])))}">
             ${cardFace(key,c.cost,!g)}
             <span class="copies">×${count}</span></button>`;
         }).join('')}</div>
@@ -785,7 +817,7 @@
       ${p.hand.map((c,i)=>{
         const ready=moves.some(a=>a.type==='play' && a.id===c.id);
         const price=R.cost(p,c);
-        return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${escapeText(cards[c.key].text)}">${cardFace(c.key,price)}</button>`;
+        return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price)}</button>`;
       }).join('')||'<span class="empty-hand">Your hand is empty</span>'}
     </div>`;
   }
@@ -1007,9 +1039,9 @@
   };
   function branchCard(c,mode){
     const [art,name=c.name]=branchArt[c.key][mode];
-    const rules=c.choiceRules[mode].replace(/\$(\d+)/g,(_,n)=>String(Number(n)+R.magic(g.players[0])));
+    const rules=cardRules(c,g.players[0],mode);
     const text=escapeText(CWData.plain(rules));
-    const effect=ruleMarkup(rules).replace(/\+?\d+(?:\/\d+)?/g,'<b>$&</b>');
+    const effect=ruleMarkup(rules,true);
     return `<button data-action="branch" data-key="${mode}" aria-label="${name}. ${text}">
       <span class="choice-face">
         <span class="choice-image">${tile(art)}</span>
@@ -1038,7 +1070,7 @@
     const offer=g.offers[0],tracking=offer.key==='tracking';
     const totem=offer.key==='hpShaman';
     const hint=totem?'Summon one basic Totem.':offer.cards[0].power?'Choose your new hero power.':tracking?'Keep one card. The others are discarded.':'Choose a card to add to your hand.';
-    const content=offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}">${cardFace(c.key)}</button>`).join('');
+    const content=offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}. ${escapeText(CWData.plain(cardRules(cards[c.key],g.players[0])))}">${cardFace(c.key)}</button>`).join('');
     showChoices('offer',totem?'Totemic Slam':tracking?'Tracking':'Discover',content,hint);
   }
   function afterMove(skip=null){
@@ -1047,9 +1079,9 @@
     else if(g.active===0 && g.offers.length)showOffer();
     else planBot();
   }
-  function showRivalPlay(key){
+  function showRivalPlay(face){
     const popup=document.createElement('div');popup.className='cpu-card';
-    popup.innerHTML=cardFace(key,cards[key].cost,false,g.players[1]);stage.append(popup);
+    popup.innerHTML=face;stage.append(popup);
   }
   function doMove(a){
     if(busy || modal.open || g?.phase!=='play') return;
@@ -1064,6 +1096,9 @@
       }
       const before=g.history.length;
       const played=a.type==='play'?g.players[actor].hand.find(c=>c.id===a.id):null;
+      // A spell can remove its own damage source. Capture its face before resolution.
+      const rivalFace=actor===1&&played&&!fast&&cards[played.key].type!=='Trap'?
+        cardFace(played.key,cards[played.key].cost,false,g.players[1]):null;
       if(!R.act(g,a)){busy=false;return;}
       soundFX(a.type);
       if(g.history.length>before)previousCard=actionCaption(before);
@@ -1075,7 +1110,7 @@
         return;
       }
       afterMove();
-      if(actor===1 && played && cards[played.key].type!=='Trap' && g.phase!=='over' && !fast)showRivalPlay(played.key);
+      if(rivalFace&&g.phase!=='over')showRivalPlay(rivalFace);
     };
     if(a.type==='hit' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       const source=$('[data-entity="'+a.id+'"]'), to=$('[data-entity="'+a.target+'"]');
@@ -1174,7 +1209,7 @@
       case 'choose': dismiss();activate(key);break;
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
-      case 'detail':detail(key,b.dataset.return,left,b.dataset.parent,g?.players[b.closest('.record.foe')?1:0]);break;
+      case 'detail':detail(key,b.dataset.return,left,b.dataset.parent,b.closest('.record')?null:g?.players[b.closest('.enemy,.upper')?1:0]);break;
       case 'friend':startRoom();break;
       case 'join':startRoom(CWOnline.invite());break;
       case 'copy-link':copyInvite(b);break;

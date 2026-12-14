@@ -528,7 +528,7 @@ function poolRules(api){
     p.played=(p.played||0)+1;
     if(c.type==='Unit')p.playedMinions=(p.playedMinions||0)+1;
   }
-  function cast(g,p,q,key,t,u,mode,row,both){
+  function cast(g,p,q,key,t,u,mode,row,both,modifiers){
     const one=m=>both||mode===m;
     const pos=u?p.board.indexOf(u)+1:p.board.length;
     const call=(k,n=1,side=p)=>{
@@ -541,9 +541,8 @@ function poolRules(api){
       const i=p.board.indexOf(u);
       for(const v of [p.board[i-1],p.board[i+1]])if(v)fn(v);
     };
-    const factor=2**count(p,'prophetVelen');
-    const magicHit=(target,n)=>api.spellDamage(g,row,p,target,(n+magic(p))*factor);
-    const restore=n=>heal(g,row,p,t,n*factor);
+    const magicHit=(target,n)=>api.spellDamage(g,row,p,target,modifiers.damage(n));
+    const restore=n=>heal(g,row,p,t,n*modifiers.multiplier);
     switch(key){
       // Druid spells. Fandral combines both branches of a single damage spell.
       case 'claw':case 'bite':{
@@ -588,7 +587,7 @@ function poolRules(api){
       case 'firebloom':magicHit(t,2);break;
       case 'lantern':plus(t,10,10);break;
       case 'mirror':call('mummy',7);break;
-      case 'timepiece':case 'missiles':volley(g,row,p,q,((key==='missiles'?3:10)+magic(p))*factor);break;
+      case 'timepiece':case 'missiles':volley(g,row,p,q,modifiers.damage(key==='missiles'?3:10));break;
       case 'fireball':magicHit(t,6);break;
       case 'frostbolt':magicHit(t,3);t.frozen=true;break;
       case 'blessing':plus(t,4,4);break;
