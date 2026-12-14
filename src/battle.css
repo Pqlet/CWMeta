@@ -509,14 +509,14 @@
 .guard.shielded .divine-shield{z-index:-1}
 .unit.guard.shielded{isolation:isolate}
 
-/* The hand is idle during a spell chain. Keep the whole battlefield visible. */
+/* Use the hand area only during a replay that pauses input. */
 .spell-cast{
   position:fixed;z-index:12;pointer-events:none;color:#f8eaca;left:clamp(12px,4.4vw,86px);
   top:calc(var(--head) + var(--avatar) + 4vh);width:min(382px,calc(100vw - 24px));
   --cast-color:#93e5d6;--cast-rise:9px
 }
 .spell-cast.foe{--cast-color:#ffc59e;--cast-rise:-9px}
-.spell-cast.chain{
+.spell-cast.over-hand{
   top:auto;bottom:max(15px,env(safe-area-inset-bottom),calc(var(--cw)*.73 - 29px));
   left:50%;transform:translateX(-50%);width:min(448px,calc(100vw - 24px))
 }
@@ -588,11 +588,21 @@
   .cast-copy strong{font-size:19px}
   .cast-rules,.cast-target{font-size:14px}
   .spell-cast button{padding:9px;font-size:12px}
-  .spell-cast.chain{bottom:max(12px,env(safe-area-inset-bottom),calc(var(--cw)*.62 - 27px))}
+  .spell-cast.over-hand{bottom:max(12px,env(safe-area-inset-bottom),calc(var(--cw)*.62 - 27px))}
 }
 @media(max-height:500px){
-  .spell-cast,.spell-cast.chain{bottom:8px;top:auto}
+  .spell-cast{top:calc(var(--head) + 4px);left:2vw;transform:none;width:min(310px,96vw)}
+  .spell-cast.over-hand{bottom:8px;top:auto;left:50%;transform:translateX(-50%)}
   .cast-note{padding:9px 13px;grid-template-columns:60px 1fr;gap:12px}
   .cast-copy strong{font-size:18px}
   .cast-rules,.cast-target{font-size:13px}
 }
+/* The offer opens immediately. Its source sits outside the choice layout,
+   so the cards never move when the notice disappears. */
+dialog.choices .spell-cast{
+  position:absolute;inset:auto auto 100% 3vw;transform:none;width:max-content;max-width:94vw;
+  pointer-events:none;--cast-rise:0px
+}
+dialog.choices .cast-note{grid-template-columns:22px auto;gap:7px;padding:3px 9px 3px 4px;border-radius:6px}
+dialog.choices .cast-copy strong{font:600 14px/1.1 'Segoe UI',sans-serif;letter-spacing:0;margin:0}
+dialog.choices .cast-source,dialog.choices .cast-rules,dialog.choices .cast-target{display:none}

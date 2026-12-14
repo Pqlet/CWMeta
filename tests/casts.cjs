@@ -34,7 +34,8 @@ async function run(browser,mobile){
     await act('confirm');
     if(!actor){
       await tap('.hand-card[data-key='+key+']');
-      if(mobile)await tap('[data-confirm=yes]');
+      if(key==='idol')await tap('[data-action=branch][data-key=minion]');
+      else if(mobile)await tap('[data-confirm=yes]');
     }
   }
   async function leave(){
@@ -55,10 +56,37 @@ async function run(browser,mobile){
         g.players[1-actor].hp=enemyHp;
         window.position=g;
       };
-      // The test opponent plays its only card then passes.
+      // Play the only card and make any resulting selection.
       window.Worker=undefined;
-      CWBot.choose=g=>CWRules.legal(g).find(a=>a.type==='play')||{type:'end'};
+      CWBot.choose=g=>CWRules.legal(g).find(a=>a.type==='play'||a.type==='take')||{type:'end'};
     });
+    // Both ways of reaching an offer must expose the cards on the play
+    // itself. One pick happens during the notice, the other after expiry.
+    for(const key of ['tracking','idol']){
+      await begin(4,0,key);
+      const offered=page.locator('dialog[open] .offers button');
+      assert.equal(await offered.count(),3,key+' waited for its cast notice');
+      assert.equal(await name(),key==='tracking'?'Tracking':'Raven Idol');
+      assert.ok(await panel.evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        return getComputedStyle(el).pointerEvents==='none' && box.top>=0 &&
+          box.bottom<=document.querySelector('.offers').getBoundingClientRect().top;
+      }));
+      const pick=offered.nth(1);
+      const id=await pick.getAttribute('data-id');
+      if(key==='idol'){
+        const original=await pick.elementHandle();
+        await gone();
+        assert.ok(await original.evaluate(el=>el.isConnected),'Notice expiry replaced the offer');
+      }
+      await tap('.offers button:nth-child(2)');
+      assert.equal(await offered.count(),0);
+      assert.equal(await panel.count(),0);
+      assert.deepEqual(await page.evaluate(()=>window.position.players[0].hand.map(c=>c.id)),[Number(id)]);
+      assert.ok(await page.locator('.end-turn').isEnabled());
+      await leave();
+    }
+
     await begin(1692662,3);
     await check('Shiv','1 / 3');
     assert.equal(await castMs(),mobile?1000:1650);
@@ -94,6 +122,8 @@ async function run(browser,mobile){
 
     await begin(27301,0,'servantOfYoggSaron');
     await check('Mark of the Wild','1 / 1');
+    await page.waitForSelector('.end-turn:enabled');
+    assert.equal(await panel.count(),1,'Controls waited for the notice after the last impact');
     await gone();await leave();
 
     await begin(4,0,'coin');
@@ -135,7 +165,7 @@ async function run(browser,mobile){
     await page.evaluate(()=>{
       CWOnline.connect=(id,deck,handlers)=>{
         window.updateRoom=handlers.state;
-        return {ready:true,online:true,close(){}};
+        return {ready:true,online:true,close(){},send(packet){window.sentMove=packet.move;return true;}};
       };
     });
     await act('friend');
@@ -151,11 +181,43 @@ async function run(browser,mobile){
     await page.evaluate(state=>window.updateRoom({...state,v:2,change:'play'},true),after);
     assert.equal(await panel.count(),0,'Reconnecting must not replay old casts');
     assert.equal(await page.locator('[data-action=speed]').count(),0);
+    // Both seats can immediately submit a choice from a server snapshot.
+    const room=rules.create('hunter','hunter',9,seat);
+    rules.exchange(room);
+    const actor=room.players[seat];
+    actor.hand=[{key:'tracking',id:room.nextId++}];
+    const sendView=(v,change)=>page.evaluate(state=>window.updateRoom(state),
+      {game:view(room,seat),deck:actor.k,online:true,v,change});
+    await sendView(3);
+    assert.ok(rules.act(room,{type:'play',id:actor.hand[0].id}));
+    await sendView(4,'play');
+    assert.equal(await page.locator('.offers button').count(),3);
+    assert.equal(await name(),'Tracking');
+    await act('take');
+    const move=await page.evaluate(()=>window.sentMove);
+    assert.deepEqual(move,{type:'take',id:room.offers[0].cards[0].id});
+    assert.ok(rules.act(room,move));
+    await sendView(5,'take');
+    assert.equal(await panel.count(),0);
+    assert.equal(await page.locator('.hand-card').count(),1);
     await leave();
     await act('start');
     assert.equal(await page.locator('[data-action=speed]').textContent(),mobile?'2×':'1×');
+    // Step exactly one normal bot interval per move, well before the
+    // Tracking notification would expire at either speed.
+    await page.evaluate(()=>{window.scenario={seed:4,n:0,key:'tracking',actor:1,enemyHp:30};});
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now()+60000));
+    await act('confirm');
+    const interval=mobile?230:1050;
+    await page.clock.fastForward(interval);
+    assert.equal(await name(),'Tracking');
+    assert.equal(await page.evaluate(()=>window.position.offers.length),1);
+    assert.equal(await page.locator('.offers button').count(),0);
+    await page.clock.fastForward(interval);
+    assert.equal(await page.evaluate(()=>window.position.offers.length),0,'Bot delayed its pick for the notice');
     assert.deepEqual(errors,[]);
-    console.log(mobile?'Touch 2x':'Desktop 1x','ordered casts, impacts, controls, Secrets, early stop, lethal and room replay passed.');
+    console.log(mobile?'Touch 2x':'Desktop 1x','immediate offers, ordered casts, impacts, controls, Secrets, early stop, lethal and room replay passed.');
   }finally{await page.close();}
 }
 (async()=>{

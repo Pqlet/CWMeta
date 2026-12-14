@@ -1114,7 +1114,7 @@
       if(id!==request||link||g!==snapshot||g.turn!==turn||g.phase!=='play'||g.active!==1||busy||modal.open)return;
       // Browsers that disallow blob workers still have a bounded offline bot.
       doMove(choice??CWBot.choose(g,{ms:8,nodes:80}));
-    },Math.max(fastMode()?230:1050,(casting?.until||0)-performance.now()));
+    },fastMode()?230:1050);
   }
   function finishScreen(){
     const won=g.winner===0, tied=g.winner===-1;
@@ -1267,23 +1267,24 @@
     panel.className='spell-cast'+(chain?' chain':'')+(first.side?' foe':' ally');
     panel.innerHTML='<div role="status" aria-atomic="true"></div>'+
       (steps.length>1?'<button data-action="skip-casts" aria-label="Skip spell animations">Skip'+(link?'':' '+icon('speed'))+'</button>':'');
-    const run=casting={game:g,panel,blocking:chain||g.phase==='over'||(g.active===0 && g.offers.length>0),timer:0};
+    // Only staged impacts need to own the board. A hand spell or a room
+    // snapshot already contains its result, including any pending choice.
+    const run=casting={game:g,panel,blocking:!!first.frame||g.phase==='over',timer:0};
     const duration=step=>(fastMode()?1000:1650)+(step.rules.length>70?350:0);
     if(run.blocking){
       busy=true;selected=null;
       board(first.frame);
       effects(null,first.frame?g.events.slice(0,first.frame.event):g.events);
-    }else{
-      // Hand casts leave the controls responsive. Only the bot waits to act.
-      run.until=performance.now()+duration(first);
-      afterMove();
-      if(modal.open)return clearCasts();
-    }
-    document.body.append(panel);
+    }else afterMove();
+    const choosing=modalKind==='offer';
+    (choosing?modal:document.body).append(panel);
     function show(i){
       if(casting!==run || g!==run.game)return;
       if(i===steps.length)return finishCasts();
       const step=steps[i],spell=cards[step.key],ms=duration(step);
+      // Only use the hand area if there are more staged impacts to watch.
+      panel.classList.toggle('over-hand',!!steps[i+1]?.frame);
+      if(!steps[i+1] && g.phase==='play')panel.querySelector('button')?.remove();
       const source=step.source?cards[step.source].name.split(',')[0]:'Spell';
       const count=chain?`<span class="cast-count">${i+1} / ${steps.length}</span>`:'';
       panel.style.setProperty('--cast-ms',ms+'ms');
@@ -1299,7 +1300,7 @@
       const impact=Math.round(ms*.36);
       run.target=$('[data-entity="'+step.target+'"]');
       run.target?.classList.add('spell-target');
-      run.trace=traceSpell(step,impact);
+      if(!choosing)run.trace=traceSpell(step,impact);
       const next=()=>{
         run.target?.classList.remove('spell-target');
         run.trace?.remove();
@@ -1314,8 +1315,16 @@
       run.timer=setTimeout(()=>{
         if(casting!==run || g!==run.game)return;
         const frame=steps[i+1]?.frame;
-        board(frame);
-        effects(null,g.events.slice(step.frame.event,frame?.event));
+        const events=g.events.slice(step.frame.event,frame?.event);
+        if(!frame && g.phase==='play'){
+          // The last effect has landed. Expiring the notice must not
+          // redraw the board or disturb a selection made in the meantime.
+          run.blocking=false;
+          afterMove(null,events);
+        }else{
+          board(frame);
+          effects(null,events);
+        }
         run.timer=setTimeout(next,ms-impact);
       },impact);
     }

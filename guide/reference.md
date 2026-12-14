@@ -47,7 +47,9 @@ For powers that need a target, such as **Fireblast**, drag the button to a chara
 
 Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
-When Yogg-Saron casts several spells, the game shows them in order. The counter shows how many spells will resolve. **Skip** takes you straight to the result. **2×** speeds up solo games only. Friend matches always run at **1×**.
+You can make your next move while the spell notice is visible. **Discover** and **Tracking** open immediately. Pick a card as soon as the choices appear.
+
+When Yogg-Saron casts several spells, the game shows them in order. The counter shows how many spells will resolve. **Skip** takes you straight to the result. You can act as soon as the last effect lands. **2×** speeds up solo games only. Friend matches always run at **1×**.
 
 The recent hits on the board show the source, damage and target from left to right. A skull marks a kill. Hover over a hit to see the result or select it to jump to that action in **History**. On a phone, the latest hit appears below the turn number.
 
@@ -173,6 +175,7 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - `node tests/silvername.cjs` checks the steal, a second Justicar from Golden Monkey, King Mukla, full-board Portals, friendly spells and Fandral in desktop and mobile Chrome. Each test supplies the initial position in an isolated tab and plays through the regular controls.
 - `node tests/position.cjs` checks a hero attack past two Hyenas, insertion previews, targeted Battlecries and centered rows of up to seven minions on desktop and phone.
 - `node tests/choices.cjs` checks all seven Druid choices, cancellation, both Wrath effects, Discover and Tracking on desktop and phone.
+- `node tests/casts.cjs` checks immediate card selection, bot timing, spell sequences, hidden Secrets and both seats in simulated friend matches.
 - `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift, Discover and the battle history on mouse and touch.
 - `node tests/history.cjs` checks Ragnaros against a minion, an armored hero and Divine Shield. It verifies the target on the board and in History after the turn changes.
 - `node tests/opponent.cjs` checks hidden hand counts, deck totals and hero power use on nine screen sizes.
