@@ -36,6 +36,9 @@ async function run(){
   let a,b;
   try{
     a=await participant(browser,url);
+    await click(a,'start');await click(a,'speed');
+    assert.equal(await a.locator('[data-action=speed]').textContent(),'2×');
+    await click(a,'leave');await click(a,'menu');
     await click(a,'pick','cthun');
     await click(a,'portraits');
     await a.locator('[data-action=set-portrait][data-skin=watermelon]').click();
@@ -58,6 +61,7 @@ async function run(){
     await shot(b,'join');
     await click(b,'join');
     await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
+    for(const pg of [a,b])assert.equal(await pg.locator('[data-action=speed]').count(),0);
     assert.equal(await a.locator('.rival-identity strong').textContent(),'Rexxar');
     assert.equal(await b.locator('.rival-identity strong').textContent(),'Garrosh Hellscream');
     assert.equal(await b.locator('.rival-identity>span').count(),0);
@@ -76,6 +80,7 @@ async function run(){
     await b.reload({timeout:55000});await see(b,'.battle');
     assert.deepEqual(await hand(b),before);
     for(const [pg,me,other] of [[a,'watermelon','cowboy'],[b,'cowboy','watermelon']]){
+      assert.equal(await pg.locator('[data-action=speed]').count(),0);
       assert.equal(await skin(pg,'.self .hero'),me);
       assert.equal(await skin(pg,'.enemy .hero'),other);
     }
@@ -128,6 +133,7 @@ async function run(){
     assert.equal(await a.locator('dialog h2').textContent(),'Defeat');
     await click(a,'rematch');await see(b,'[data-action=rematch]:has-text("Accept")');
     await click(b,'rematch');await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
+    for(const pg of [a,b])assert.equal(await pg.locator('[data-action=speed]').count(),0);
     assert.equal(await skin(b,'.rival-medal'),'watermelon');
     await click(a,'leave');await click(a,'menu');
     await see(b,'dialog.outcome');assert.equal(await b.locator('dialog h2').textContent(),'Victory');

@@ -5305,7 +5305,7 @@ const CWFeedback=(()=>{
   const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power'})[d.type];
   const lastDeck=Object.fromEntries(heroes.map(h=>[h,byHero[h][0]]));
   let picked=lastDeck.warrior, rival='random', g=null, selected=null, discards=new Set();
-  let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
+  let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, soloFast=false, audio, moves=[];
   let previewTimer=0, hovering=null;
   let clock=null;
   function stopClock(){
@@ -5372,6 +5372,7 @@ const CWFeedback=(()=>{
   }
   // A room is authoritative. Both browsers receive their own bottom seat.
   let link=null,remote=null,roomDeadline=0,replyTimer=0;
+  const fastMode=()=>!link && soloFast;
   function roomStatus(){
     if(!link)return '';
     const status=!link.ready?'Reconnecting':remote?.left?'Friend left':link.online?'Connected':'Friend offline';
@@ -5500,6 +5501,7 @@ const CWFeedback=(()=>{
     }
   }
   function topbar(){
+    const fast=fastMode();
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
       ${CWFeedback.button}
@@ -6400,7 +6402,7 @@ const CWFeedback=(()=>{
       if(id!==request||link||g!==snapshot||g.turn!==turn||g.phase!=='play'||g.active!==1||busy||modal.open)return;
       // Browsers that disallow blob workers still have a bounded offline bot.
       doMove(choice??CWBot.choose(g,{ms:8,nodes:80}));
-    },Math.max(fast?230:1050,(casting?.until||0)-performance.now()));
+    },Math.max(fastMode()?230:1050,(casting?.until||0)-performance.now()));
   }
   function finishScreen(){
     const won=g.winner===0, tied=g.winner===-1;
@@ -6552,9 +6554,9 @@ const CWFeedback=(()=>{
     const panel=document.createElement('aside');
     panel.className='spell-cast'+(chain?' chain':'')+(first.side?' foe':' ally');
     panel.innerHTML='<div role="status" aria-atomic="true"></div>'+
-      (steps.length>1?'<button data-action="skip-casts" aria-label="Skip spell animations">Skip '+icon('speed')+'</button>':'');
+      (steps.length>1?'<button data-action="skip-casts" aria-label="Skip spell animations">Skip'+(link?'':' '+icon('speed'))+'</button>':'');
     const run=casting={game:g,panel,blocking:chain||g.phase==='over'||(g.active===0 && g.offers.length>0),timer:0};
-    const duration=step=>(fast?1000:1650)+(step.rules.length>70?350:0);
+    const duration=step=>(fastMode()?1000:1650)+(step.rules.length>70?350:0);
     if(run.blocking){
       busy=true;selected=null;
       board(first.frame);
@@ -6623,7 +6625,7 @@ const CWFeedback=(()=>{
     if(!a || !R.legal(g).some(m=>m.id===a.id && m.type===a.type && m.target===a.target && m.mode===a.mode)) return;
     peek.hidden=true;
     clearCasts();
-    const actor=g.active;
+    const actor=g.active,fast=fastMode();
     busy=true;
     const run=()=>{
       if(link){
@@ -6750,6 +6752,7 @@ const CWFeedback=(()=>{
   }
   function route(b){
     const {action,key,left}=b.dataset, id=Number(b.dataset.id);
+    if(action==='speed' && link)return;
     if(action==='skip-casts')return finishCasts();
     if(action==='feedback' && casting?.blocking)finishCasts();
     if(busy && !['sound','full','speed','feedback'].includes(action) &&
@@ -6815,7 +6818,7 @@ const CWFeedback=(()=>{
       case 'help':help();break;
       case 'feedback':feedback();break;
       case 'sound':sound=!sound;soundFX('click');topbar();break;
-      case 'speed':fast=!fast;topbar();planBot();break;
+      case 'speed':soloFast=!soloFast;topbar();planBot();break;
       case 'full':
         (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())
           .catch(()=>showNotice('Full screen is unavailable here.'));break;

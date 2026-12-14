@@ -15,6 +15,7 @@ async function run(browser,mobile){
   const tap=sel=>page.locator(sel).first()[mobile?'tap':'click']();
   const act=key=>tap('[data-action='+key+']');
   const panel=page.locator('.spell-cast');
+  const castMs=()=>panel.evaluate(el=>parseFloat(el.style.getPropertyValue('--cast-ms')));
   const gone=()=>panel.waitFor({state:'detached'});
   const name=()=>panel.locator('strong').textContent();
   const check=async(title,n)=>{
@@ -60,6 +61,7 @@ async function run(browser,mobile){
     });
     await begin(1692662,3);
     await check('Shiv','1 / 3');
+    assert.equal(await castMs(),mobile?1000:1650);
     assert.equal(await panel.locator('.cast-target').textContent(),'Rexxar');
     assert.ok(await page.locator('.end-turn').isDisabled());
     const offset=await page.locator('.spell-trace .spark').evaluate(node=>{
@@ -142,9 +144,16 @@ async function run(browser,mobile){
       window.updateRoom({...play,v:2,change:'play'});
     },[before,after]);
     await check(mobile?'Secret':'Freezing Trap','1 / 2');
+    assert.equal(await page.locator('[data-action=speed]').count(),0);
+    assert.ok(await castMs()>=1650,'A friend match must ignore the solo speed preference');
     await check('Ice Lance','2 / 2');
+    assert.ok(await castMs()>=1650);
     await page.evaluate(state=>window.updateRoom({...state,v:2,change:'play'},true),after);
     assert.equal(await panel.count(),0,'Reconnecting must not replay old casts');
+    assert.equal(await page.locator('[data-action=speed]').count(),0);
+    await leave();
+    await act('start');
+    assert.equal(await page.locator('[data-action=speed]').textContent(),mobile?'2×':'1×');
     assert.deepEqual(errors,[]);
     console.log(mobile?'Touch 2x':'Desktop 1x','ordered casts, impacts, controls, Secrets, early stop, lethal and room replay passed.');
   }finally{await page.close();}
