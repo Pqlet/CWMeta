@@ -1,79 +1,97 @@
 # Computer opponent
 
-[Play CWMeta](https://pqlet.github.io/CWMeta/) · [Match rules](reference.md) · [Decision code](../src/cpu.js)
+[Play CWMeta](https://pqlet.github.io/CWMeta/) · [Results and training data](../training/results.json) · [Decision code](../src/cpu.js) · [Saved weights](../src/strategy.js)
 
-The new bot won **4,275 of 6,272 games (68.2%)** against the [previous version](https://github.com/Pqlet/CWMeta/blob/bbf8635c8e4f6f52373353b089796f22fd02bfe5/src/cpu.js). It lost 1,997 games and drew none. In the 896 games where both sides used the same deck, it won **652 (72.8%)**.
+The trained bot won **3,390 of 6,272 games (54.05%)** against the [previous release](https://github.com/Pqlet/CWMeta/blob/c7680783dc8355f7e53160d21655913ab19c4565/src/cpu.js). It lost 2,881 and drew once. Both bots used the same rules and had the same information. These results measure play against the previous bot. Human opponents may play differently.
 
 ## Results by deck
 
-Each row shows the new bot playing 896 games, 128 against each opposing deck. The last column isolates decisions with the same deck on both sides.
+Each bot played each deck 896 times against the same seven opposing lists. Both win totals use the same starting seats and shuffles. The last column shows how often the trained bot won when both sides played that deck.
 
-| New bot’s deck | Wins | Losses | Win rate | Same deck |
+| Deck | Trained wins | Previous wins | Difference | Same deck |
 | --- | ---: | ---: | ---: | ---: |
-| [Fatigue Warrior](https://pqlet.github.io/CWMeta/?list=warrior) | 468 | 428 | 52.2% | 112/128 (87.5%) |
-| [ShtanUdachi](https://pqlet.github.io/CWMeta/?list=shtan) | 445 | 451 | 49.7% | 96/128 (75.0%) |
-| [Soggoth Warrior](https://pqlet.github.io/CWMeta/?list=soggoth) | 683 | 213 | 76.2% | 96/128 (75.0%) |
-| [C’Thun Warrior](https://pqlet.github.io/CWMeta/?list=cthun) | 723 | 173 | 80.7% | 99/128 (77.3%) |
-| [Midrange Shaman](https://pqlet.github.io/CWMeta/?list=shaman) | 699 | 197 | 78.0% | 92/128 (71.9%) |
-| [Malygos Druid](https://pqlet.github.io/CWMeta/?list=druid) | 545 | 351 | 60.8% | 76/128 (59.4%) |
-| [Secret Hunter](https://pqlet.github.io/CWMeta/?list=hunter) | 712 | 184 | 79.5% | 81/128 (63.3%) |
+| [Fatigue Warrior](https://pqlet.github.io/CWMeta/?list=warrior) | 316 | 268 | +48 | 70/128 (54.7%) |
+| [ShtanUdachi](https://pqlet.github.io/CWMeta/?list=shtan) | 240 | 194 | +46 | 62/128 (48.4%) |
+| [Soggoth Warrior](https://pqlet.github.io/CWMeta/?list=soggoth) | 532 | 469 | +63 | 75/128 (58.6%) |
+| [C’Thun Warrior](https://pqlet.github.io/CWMeta/?list=cthun) | 600 | 586 | +14 | 59/128 (46.1%) |
+| [Midrange Shaman](https://pqlet.github.io/CWMeta/?list=shaman) | 670 | 556 | +114 | 82/128 (64.1%) |
+| [Malygos Druid](https://pqlet.github.io/CWMeta/?list=druid) | 396 | 282 | +114 | 77/128 (60.2%) |
+| [Secret Hunter](https://pqlet.github.io/CWMeta/?list=hunter) | 636 | 526 | +110 | 85/128 (66.4%) |
 
-ShtanUdachi’s Warrior won 75% of its mirror matches but only 49.7% across the field. Its hardest matchup was C’Thun Warrior, with 24 wins in 128 games.
+Shaman and Druid gained the most wins across the field. In the 896 same-deck games, the trained bot won **510 (56.9%)**. It lost more than it won in two of those matchups, ShtanUdachi and C’Thun Warrior.
 
 ## All 49 matchups
 
-Each cell gives **wins out of 128** for the new bot. Rows show its deck. Columns show the old bot’s deck.
+Each cell gives the trained bot’s **wins out of 128 games**. The only draw was Fatigue Warrior against Soggoth Warrior.
 
-| New vs. old | Fatigue | ShtanUdachi | Soggoth | C’Thun | Shaman | Druid | Hunter |
+| Trained vs. previous | Fatigue | ShtanUdachi | Soggoth | C’Thun | Shaman | Druid | Hunter |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Fatigue Warrior | 112 | 108 | 50 | 20 | 49 | 86 | 43 |
-| ShtanUdachi | 94 | 96 | 46 | 24 | 47 | 85 | 53 |
-| Soggoth Warrior | 118 | 117 | 96 | 58 | 101 | 117 | 76 |
-| C’Thun Warrior | 125 | 122 | 114 | 99 | 77 | 106 | 80 |
-| Midrange Shaman | 100 | 105 | 86 | 101 | 92 | 111 | 104 |
-| Malygos Druid | 108 | 89 | 96 | 69 | 46 | 76 | 61 |
-| Secret Hunter | 121 | 113 | 119 | 112 | 66 | 100 | 81 |
+| Fatigue Warrior | 70 | 92 | 34 | 6 | 33 | 61 | 20 |
+| ShtanUdachi | 40 | 62 | 25 | 3 | 14 | 77 | 19 |
+| Soggoth Warrior | 94 | 112 | 75 | 31 | 80 | 100 | 40 |
+| C’Thun Warrior | 120 | 124 | 101 | 59 | 55 | 88 | 53 |
+| Midrange Shaman | 112 | 120 | 64 | 81 | 82 | 113 | 98 |
+| Malygos Druid | 74 | 76 | 35 | 49 | 30 | 77 | 55 |
+| Secret Hunter | 118 | 116 | 92 | 81 | 46 | 98 | 85 |
 
 ## How the bot plays
 
-1. **Check for lethal.** Look for a sequence that wins this turn before scoring other plays. Two Bashes against a hero at 6 health take priority over an armor upgrade.
-2. **Plan the turn.** Keep up to four promising sequences at each step. Compare the results of ending the turn after each sequence, including end-of-turn triggers. Replan after every action.
-3. **Check survival.** Estimate next-turn damage from the visible board, hero power and equipment. Account for armor, Taunt, shields and frozen characters.
-4. **Preserve combos.** Value cards according to the deck and matchup. Examples include keeping Moonfire for Malygos, waiting for C’Thun to reach 10 Attack and pairing Coldlight Oracle with Brann in fatigue.
-5. **Account for uncertainty.** Weigh possible Secrets using the deck list, public reveals and attacks that already tested for Freezing Trap. Sample several outcomes for random effects and continue from a representative board.
+1. **Look for a win this turn.** Two Bashes can finish a hero at 6 health before the bot spends mana on an armor upgrade.
+2. **Plan several moves.** Keep up to four promising lines. Check what happens at the end of the turn. Replan after every action.
+3. **Check survival.** Count visible threats, equipment and hero powers. Include armor, Taunt, shields and frozen characters.
+4. **Preserve combos.** Save Moonfire for Malygos or pair Coldlight Oracle with Brann in fatigue.
+5. **Account for uncertainty.** Use public clues to weigh possible Secrets. Try several outcomes for random effects.
+6. **Score moves with learned weights.** Each deck has eight numbers for hero damage, pressure against Warriors, finishing damage, survival, hand size, friendly board, enemy board and equipment.
 
-The search covers up to ten actions per sequence and uses a limited number of previews. It can miss a stronger line, especially after random effects. It cannot see the opposing hand, Secret identities, future draws or the actual random seed. It runs locally and makes no model or server calls.
+In one [replay](../tests/bot-browser.cjs), Shaman had two mana, two Lightning Bolts and a Wrath of Air Totem. The previous bot cast both spells at a Warrior with 28 health. The trained bot used Totemic Call and saved both spells.
+
+The search covers up to ten actions per line and can miss stronger plays. The bot cannot see the opposing hand, Secret identities, future draws or the actual random seed. Solo play works offline. The game loads about 1 KB of saved weights. Training runs separately and uses no player data.
+
+## Training and evaluation
+
+| Stage | Games | Method |
+| --- | ---: | --- |
+| [Self-play](../training/train.mjs) | 15,680 | 20 rounds of 784 games. Two versions try opposite changes to the weights and swap seats on the same opening. Only changes in outcomes contribute to the update. |
+| [Selection](../training/select.mjs) | 4,704 | Compare round 8, round 20 and the average of rounds 11–20 against the previous release. Each candidate plays the same 1,568 games. Pick the best score per deck, counting a draw as half a win. |
+| [Final test](../tests/duel.mjs) | 6,272 | Lock all seven sets of weights. Use 64 fresh shuffles per ordered deck pairing and swap the bots for the second game. |
+
+Round 8 supplied Fatigue Warrior, Shaman, Druid and Hunter. Round 20 supplied Soggoth and C’Thun. ShtanUdachi used the average.
+
+Of 3,136 paired openings, the trained bot won both games in 535 pairs. The previous bot won both in 281. They split 2,319 pairs. One pair included a draw. Replaying a pair keeps the starting player and shuffled decks fixed.
 
 ## Timing
 
-In offline Chrome, a background Web Worker starts planning during the existing 230 ms or 1,050 ms pause. The search targets 25 ms per move. If workers are unavailable or the reply is late, the browser runs a smaller search. The timing target is checked between simulations.
+A background worker starts during the existing 230 ms or 1,050 ms pause. The search targets 25 ms per move. If the worker is unavailable or late, a smaller search runs locally. Both paths check a few moves even when browser startup takes the whole time budget.
 
-| Local Chrome test | Decisions | Median | 95th percentile | Slowest |
+| Offline Chrome test | Decisions | Median | 95th percentile | Slowest |
 | --- | ---: | ---: | ---: | ---: |
-| Six positions per matchup | 588 | 0.7 ms | 4.0 ms | 7.8 ms |
-| Most legal moves per matchup | 98 | 3.0 ms | 7.4 ms | 13.2 ms |
-| Synthetic full boards and ten cards in hand | 98 | 17.2 ms | 21.4 ms | 24.9 ms |
+| Six positions per matchup | 588 | 0.7 ms | 4.1 ms | 8.0 ms |
+| Most legal moves per matchup | 98 | 3.1 ms | 7.5 ms | 13.5 ms |
+| Full boards and ten cards in hand | 98 | 17.2 ms | 20.4 ms | 25.1 ms |
 
-Times include sending the position to the worker and receiving its reply after warm-up. These measurements come from one desktop computer. Slower devices may explore fewer moves.
+These times include sending the position to the worker and receiving its reply after warm-up on one desktop. Slower devices may explore fewer moves.
 
 ## Reproducing the comparison
 
-The [match runner](../tests/duel.mjs) uses 64 shuffles per ordered deck pairing, separate from the shuffles used during development. For each shuffle, the two bots swap seats and replay the same opening. This keeps the decks, starting player and shuffle fixed. The game rules and mulligan policy are the same for both bots.
-
-Of the 3,136 paired openings, the new bot won both games in 1,264 pairs and the old bot won both in 125 pairs. Each bot won once in the remaining 1,747 pairs. The results describe these automated games only. Human win rates may differ.
-
-Run from the repository root with Node.js 24. The match runner uses the same search limits on actions and previews as the game, with the wall clock disabled for repeatability.
+Run from the repository root with Node.js 24. The match runner uses the in-game limits on actions and previews. It disables the wall clock so that processor speed does not affect the results.
 
 ```sh
-node tests/duel.mjs 64 100
-node --test tests/bot.test.mjs
+node tests/duel.mjs 64 20000
+node --test tests/*.test.mjs
 ```
 
-The [regression tests](../tests/bot.test.mjs) also rebuild 41 turns in which the old bot missed a win. The new bot won all 41 on that same turn. These earlier examples are separate from the head-to-head results.
+To repeat training, run the two commands below in order. The scripts write checkpoints, validation scores and `selected.js` to `work/self-play/`. Compare `selected.js` with `src/strategy.js` to check the published weights. The scripts leave the playable version unchanged.
 
-For the timing test, install the browser dependencies described in the [development guide](reference.md#development) and run the standalone build in Chrome.
+```sh
+node training/train.mjs
+node training/select.mjs
+```
+
+For offline timing, install the [browser tools](reference.md#development) and run the Chrome test. It also checks the Shaman replay and a two-spell win with and without a background worker.
 
 ```sh
 node build.mjs
 node tests/bot-browser.cjs --bench
 ```
+
+The [earlier comparison](https://github.com/Pqlet/CWMeta/blob/c7680783dc8355f7e53160d21655913ab19c4565/guide/bot.md) tested the planner against the original single-move bot. Reproduce it with `node tests/duel.mjs 64 100 --legacy`. The [tactical tests](../tests/bot.test.mjs) keep 41 positions where that original bot missed a win.

@@ -110,7 +110,7 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 
 - `src/archive.js` lists the seven decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
 - `src/pool-cards.js` registers secondary cards and choices. `src/pool-rules.js` handles effects for generated cards.
-- `src/engine.js` validates actions and resolves effects. `src/cpu.js` chooses moves without seeing the opponent's hidden cards.
+- `src/engine.js` validates actions and resolves effects. `src/cpu.js` scores moves with the seven sets of learned weights in `src/strategy.js`. It cannot see opposing hands or future draws.
 - `pnpm install` installs the optional browser and server tools. Use Node.js 24 and a local Chrome installation for browser checks.
 - `pnpm dev:rooms` starts the local Worker on 127.0.0.1:8794. In a second terminal, `pnpm test:friends` builds `work/rooms.html` and runs a complete two-browser match with a reconnect, rematch and concession.
 - `node --test tests/rooms.test.mjs` checks private views, valid actions and the 49 player pairings. `server/build.mjs` assembles the server from the same rules as the offline game.
@@ -119,7 +119,7 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
 - `node --test tests/pools.test.mjs` checks IDs, base stats and every random result against archived list fingerprints. `node tests/pools.cjs` checks all eight lists and plays a Raven Idol sequence on desktop and phone.
 - `node tests/matches.mjs 64` runs 64 seeded games for each of the 49 pairings on Node.js 24.
-- [Bot testing](bot.md#reproducing-the-comparison) covers matched games, missed wins and offline performance. Some browser tests use a fixed opponent to reproduce exact board positions. Full matches in `tests/browser.cjs` use the current bot.
+- [Bot training and testing](bot.md#reproducing-the-comparison) covers self-play, matched games, missed wins and offline performance. Some browser tests use a fixed opponent to reproduce exact board positions. Full matches in `tests/browser.cjs` use the current bot.
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline. Set `CW_WARRIORS=1` for three complete Warrior matches.
 - `node tests/warriors.cjs` plays the Acolyte, Golden Monkey and C’Thun sequences from seeded starting hands on desktop and phone.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
