@@ -560,7 +560,7 @@ const CWRules=(()=>{
     if(!hero&&cards[attacker.key].key==='mogorsChampion'&&!attacker.silenced&&roll(g,2)){
       const others=[q,...visible(q)].filter(v=>v!==t);if(others.length)t=pick(g,others);
     }
-    const target=t===q?decks[q.k].name:cards[t.key].name;
+    const target=t===q?decks[q.heroClass].hero:cards[t.key].name;
     if(!hero){attacker.ready=false;attacker.hidden=false;attacker.hits=(attacker.hits||0)+1;}
     // Secrets respond in play order. A hero is never a Freezing Trap target.
     for(const trap of [...q.traps]){
@@ -600,7 +600,7 @@ const CWRules=(()=>{
     const {key}=instance,d=cards[key];
     const spell=d.type==='Spell'||d.type==='Trap',blood=p.bloodSpell&&spell;
     if(!blood)p.mana-=price;
-    const msg=t?' → '+(t===q||t===p?decks[t.k].name:cards[t.key].name):'';
+    const msg=t?' → '+(t===q||t===p?decks[t.heroClass].hero:cards[t.key].name):'';
     // Only minions already present when play began can react to this card.
     const listeners=p.board.slice();
     let body=null;

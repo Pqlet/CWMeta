@@ -51,7 +51,7 @@ const CWOnline=(()=>{
       if(stopped)return;
       const ws=socket=new WebSocket(endpoint+'/v1/'+id);
       watchdog=setTimeout(()=>ws.close(),12000);
-      ws.onopen=()=>ws.send(JSON.stringify({type:'hello',token,deck,mode}));
+      ws.onopen=()=>ws.send(JSON.stringify({type:'hello',token,deck,mode,heroOnly:true}));
       ws.onmessage=e=>{
         if(stopped||ws!==socket)return;
         lastSeen=Date.now();

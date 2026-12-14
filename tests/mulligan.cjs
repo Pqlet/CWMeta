@@ -21,16 +21,31 @@ async function check(browser,mobile){
     await page.goto(url,{timeout:55000});
     await act('sound');
     const decks=await page.evaluate(()=>CWData.decks);
+    await page.evaluate(()=>{
+      const create=CWRules.create;
+      CWRules.create=(me,other,...args)=>{
+        window.testEnemy=other;
+        return create(me,other,...args);
+      };
+    });
     const hands=new Set();
     for(const [i,key] of ['random',...Object.keys(decks)].entries()){
-      if(i){await act('rivals');await act('set-rival',key);}
       // Alternate first and second player, including the default random rival.
       await page.evaluate(n=>{Math.random=()=>n;},i%2 ? 1/4294967296 : 0.42);
+      if(i){
+        await act('rivals');
+        const options=await page.locator('.rival-list button').allTextContents();
+        assert.deepEqual(options.map(s=>s.trim()),['Random opponent','Garrosh Hellscream','Thrall','Malfurion Stormrage','Rexxar']);
+        await require('./select-hero.cjs')(page,key);
+        assert.equal(await page.locator('.opponent strong').textContent(),faces[decks[key].heroClass]);
+      }
       await act('start');
       const rival=page.locator('.opening-rival');
-      const name=await rival.locator('.rival-identity>span').textContent();
-      const deck=key==='random'?Object.values(decks).find(d=>d.name===name):decks[key];
-      assert.ok(deck);assert.equal(name,deck.name);
+      const selected=await page.evaluate(()=>window.testEnemy);
+      if(key!=='random')assert.equal(selected,key);
+      const deck=decks[selected],name=faces[deck.heroClass];
+      assert.equal(await rival.locator('.rival-identity>span').count(),0);
+      assert.ok(!(await rival.innerText()).includes(deck.name));
       assert.equal(await rival.locator('strong').textContent(),faces[deck.heroClass]);
       assert.equal(await rival.locator('small').textContent(),'Opponent · '+decks[deck.heroClass].tab);
       const portrait=await rival.locator('.portrait').evaluate(el=>el.outerHTML);
@@ -57,6 +72,10 @@ async function check(browser,mobile){
       await act('confirm');
       assert.equal(await page.locator('.enemy .who strong').textContent(),name);
       assert.equal(await page.locator('.enemy .hero .portrait').evaluate(el=>el.outerHTML),portrait);
+      const label=await page.locator('.enemy .hero').getAttribute('aria-label');
+      assert.ok(label.includes(name)&&!label.includes(deck.name));
+      assert.equal(await page.locator('.enemy .ritual').count(),0);
+      assert.equal(await page.locator('.self .who strong').textContent(),decks.warrior.name);
       await act('leave');await act('menu');
     }
     assert.deepEqual([...hands].sort(),[3,4]);

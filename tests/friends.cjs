@@ -25,7 +25,7 @@ async function participant(browser,url,mobile=false){
     const game=JSON.parse(payload).game;
     if(!game)return;
     const other=game.players[1];
-    if('seed' in game || 'nextId' in game || other.hand.some(Boolean) || other.deck.some(Boolean) ||
+    if('k' in other || 'seed' in game || 'nextId' in game || other.hand.some(Boolean) || other.deck.some(Boolean) ||
         other.traps.some(Boolean) || (game.active===1&&game.offers.length))errors.push('Private information leaked.');
   }));
   await pg.goto(url,{timeout:55000});
@@ -36,6 +36,7 @@ async function run(){
   let a,b;
   try{
     a=await participant(browser,url);
+    await click(a,'pick','cthun');
     await shot(a,'game-menu');
     await click(a,'friend');
     await see(a,'#friend-link');
@@ -55,6 +56,7 @@ async function run(){
     await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
     assert.equal(await a.locator('.rival-identity strong').textContent(),'Rexxar');
     assert.equal(await b.locator('.rival-identity strong').textContent(),'Garrosh Hellscream');
+    assert.equal(await b.locator('.rival-identity>span').count(),0);
     const c=await participant(browser,invite);
     await click(c,'join');await see(c,'dialog .window p:has-text("Two players")');await c.close();
     await click(a,'swap');await click(b,'swap');await click(a,'confirm');
@@ -67,6 +69,10 @@ async function run(){
     await b.reload({timeout:55000});await see(b,'.battle');
     assert.deepEqual(await hand(b),before);
     await click(b,'sound');
+    assert.equal(await b.locator('.enemy .who strong').textContent(),'Garrosh Hellscream');
+    assert.equal(await a.locator('.enemy .who strong').textContent(),'Rexxar');
+    assert.equal(await a.locator('.self .ritual').count(),1);
+    assert.equal(await b.locator('.enemy .ritual').count(),0);
     await Promise.all([shot(a,'warrior'),shot(b,'hunter')]);
     console.log('Invite, join, full room, both mulligans, private hands and reconnect passed.');
     const ready=pg=>pg.locator('.end-turn:enabled').count();
@@ -93,6 +99,8 @@ async function run(){
     assert.equal(await a.locator('dialog h2').textContent(),'Defeat');
     assert.equal(await b.locator('dialog h2').textContent(),'Victory');
     assert.ok(usedArmor);
+    assert.equal(await a.locator('dialog.outcome p').first().textContent(),'Rexxar won this battle.');
+    assert.equal(await b.locator('dialog.outcome p').first().textContent(),'You defeated Garrosh Hellscream.');
     await click(a,'rematch');await see(b,'[data-action=rematch]:has-text("Accept")');
     await click(b,'rematch');await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
     await click(a,'leave');await click(a,'menu');

@@ -243,7 +243,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .rival-identity{display:grid;gap:3px;line-height:1.15}
 .rival-identity small{font-weight:700;font-size:clamp(11px,1.55dvh,16px);color:var(--tone);letter-spacing:.16em;text-transform:uppercase}
 .rival-identity strong{font:700 clamp(23px,3.6dvh,36px)/1.12 var(--serif);letter-spacing:-.02em}
-.rival-identity>span{font-size:clamp(14px,2dvh,19px);color:#e9d8b8}
+
 .opening-inner p{font-size:clamp(16px,1.3vw,19px);color:#e4ded0;text-align:center;text-shadow:0 2px 6px black}
 .opening-inner p strong{color:#f5d490}
 .opening-cards{display:flex;gap:clamp(20px,2.1vw,36px);padding:16px 0}
@@ -589,7 +589,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .opening-inner{padding:8px 12px 14px;gap:clamp(9px,1.6dvh,15px)}.opening-inner p{font-size:14px}.opening-inner p strong{display:block}
  .opening-title h1{font-size:clamp(25px,7vw,34px)}
  .opening-rival{gap:13px}.rival-medal{width:clamp(49px,7.8dvh,76px)}
- .rival-identity{gap:2px}.rival-identity small{font-size:10px}.rival-identity strong{font-size:clamp(18px,5vw,24px)}.rival-identity>span{font-size:13px}
+ .rival-identity{gap:2px}.rival-identity small{font-size:10px}.rival-identity strong{font-size:clamp(18px,5vw,24px)}
  .opening-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:17px;padding:4px 0}
  .opening-card{width:min(38vw,18.3dvh,190px)}.opening-card:nth-child(3):last-child{grid-column:span 2;justify-self:center}
  .playing{--cw:clamp(99px,min(26.5vw,16.3vh),140px);--head:46px;--avatar:clamp(54px,min(15.8vw,9vh),85px);--uw:clamp(41px,min(13.45vw,11vh),85px);--gutter:8px}
@@ -645,7 +645,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 @media(min-width:510px) and (max-height:540px){
  .opening{--head:40px}.opening-inner{padding-block:0 6px;gap:5px}
  .opening-title{display:none}.opening-rival{gap:10px}.rival-medal{width:clamp(44px,13dvh,63px)}
- .rival-identity{gap:1px}.rival-identity small{font-size:10px}.rival-identity strong{font-size:17px}.rival-identity>span{font-size:12px}
+ .rival-identity{gap:1px}.rival-identity small{font-size:10px}.rival-identity strong{font-size:17px}
  .opening-inner p{font-size:13px}.opening-inner p strong{display:inline}
  .opening-cards{display:flex;gap:3vw;padding:9px 0 4px}.opening-card{width:min(20vw,clamp(82px,calc(68dvh - 125px),150px))}
  .opening-inner .primary{height:39px;font-size:20px}
@@ -1945,6 +1945,7 @@ const CWData = (() => {
   for(const row of generated2016)Object.assign(cards[row[0]],{generatedOnly:true},row[13]);
   for(const [k,d] of Object.entries(decks)){
     const source=deckHistory[k];
+    d.hero=source.hero;
     d.power=source.power.split(' → ')[0];
     d.list=source.cards.flatMap(([name,n])=>{
       const key=byName.get(name);
@@ -3459,7 +3460,7 @@ const CWRules=(()=>{
     if(!hero&&cards[attacker.key].key==='mogorsChampion'&&!attacker.silenced&&roll(g,2)){
       const others=[q,...visible(q)].filter(v=>v!==t);if(others.length)t=pick(g,others);
     }
-    const target=t===q?decks[q.k].name:cards[t.key].name;
+    const target=t===q?decks[q.heroClass].hero:cards[t.key].name;
     if(!hero){attacker.ready=false;attacker.hidden=false;attacker.hits=(attacker.hits||0)+1;}
     // Secrets respond in play order. A hero is never a Freezing Trap target.
     for(const trap of [...q.traps]){
@@ -3499,7 +3500,7 @@ const CWRules=(()=>{
     const {key}=instance,d=cards[key];
     const spell=d.type==='Spell'||d.type==='Trap',blood=p.bloodSpell&&spell;
     if(!blood)p.mana-=price;
-    const msg=t?' → '+(t===q||t===p?decks[t.k].name:cards[t.key].name):'';
+    const msg=t?' → '+(t===q||t===p?decks[t.heroClass].hero:cards[t.key].name):'';
     // Only minions already present when play began can react to this card.
     const listeners=p.board.slice();
     let body=null;
@@ -4210,7 +4211,7 @@ const CWOnline=(()=>{
       if(stopped)return;
       const ws=socket=new WebSocket(endpoint+'/v1/'+id);
       watchdog=setTimeout(()=>ws.close(),12000);
-      ws.onopen=()=>ws.send(JSON.stringify({type:'hello',token,deck,mode}));
+      ws.onopen=()=>ws.send(JSON.stringify({type:'hello',token,deck,mode,heroOnly:true}));
       ws.onmessage=e=>{
         if(stopped||ws!==socket)return;
         lastSeen=Date.now();
@@ -4255,6 +4256,7 @@ const CWOnline=(()=>{
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
+  const heroes=[...new Set(keys.map(k=>decks[k].heroClass))];
   const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power'})[d.type];
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
@@ -4498,7 +4500,7 @@ const CWOnline=(()=>{
           <div class="cta">${ornament}<button class="primary" data-action="join">${icon('friends')}Join match</button>${ornament}</div>`:`
           <button class="opponent" data-action="rivals">
             <span>Opponent</span>${icon(rival==='random'?'dice':decks[rival].icon)}
-            <strong>${rival==='random'?'Random':decks[rival].name}</strong>${icon('down')}
+            <strong>${rival==='random'?'Random':decks[rival].hero}</strong>${icon('down')}
           </button>
           <div class="cta game-modes">${ornament}
             <button class="primary" data-action="start">${icon('battle')}Battle</button>
@@ -4524,14 +4526,10 @@ const CWOnline=(()=>{
     modal.close();modalKind='';
     if(g?.phase==='play' && g.active===1 && !busy) planBot();
   }
-  function deckIcon(k){
-    if(k==='random')return icon('dice');
-    return decks[k].feature?tile(cards[decks[k].feature].art):portrait(k);
-  }
   function chooseRival(){
-    openPanel('rivals','Choose Opponent',`<p>You will play against the computer.</p>
-      <div class="rival-list">${['random',...keys].map(k=>`<button data-action="set-rival" data-key="${k}" class="${rival===k?'current':''}">
-        <span class="mini">${deckIcon(k)}</span>${k==='random'?'Random opponent':k==='shtan'?'ShtanUdachi Warrior':decks[k].name}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
+    openPanel('rivals','Choose Opponent',`<p>Choose a hero or leave it to chance.</p>
+      <div class="rival-list">${['random',...heroes].map(k=>`<button data-action="set-rival" data-key="${k}" aria-pressed="${rival===k}" class="${rival===k?'current':''}">
+        <span class="mini">${k==='random'?icon('dice'):portrait(k)}</span>${k==='random'?'Random opponent':decks[k].hero}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
   }
   function help(){
     openPanel('help','How to Play',`<div class="rules">
@@ -4764,21 +4762,23 @@ const CWOnline=(()=>{
     if(modalKind==='detail'&&modal.classList.contains('browsing'))showList(gallery.k,gallery.remaining,true);
     else dismiss();
   }
-  function openingRival({k,heroClass}){
-    const deck=decks[k];
-    return `<div class="opening-rival" style="${setTheme(k)}">
-      <span class="rival-medal" aria-hidden="true">${portrait(k)}<span>${icon(deck.icon)}</span></span>
+  function openingRival({heroClass}){
+    const {hero,tab,icon:symbol}=decks[heroClass];
+    return `<div class="opening-rival" style="${setTheme(heroClass)}">
+      <span class="rival-medal" aria-hidden="true">${portrait(heroClass)}<span>${icon(symbol)}</span></span>
       <div class="rival-identity">
-        <small>Opponent · ${decks[heroClass].tab}</small>
-        <strong>${deckHistory[k].hero}</strong>
-        <span>${deck.name}</span>
+        <small>Opponent · ${tab}</small>
+        <strong>${hero}</strong>
       </div>
     </div>`;
   }
-  function begin(){
+  function opponentDeck(){
+    const choices=rival==='random'?keys:keys.filter(k=>decks[k].heroClass===rival);
+    return choices[Math.floor(Math.random()*choices.length)];
+  }
+  function begin(enemy=opponentDeck()){
     preparePlanner();
     clearTimeout(botTimer);busy=false;selected=null;discards=new Set();previousCard=null;
-    const enemy=rival==='random'?keys[Math.floor(Math.random()*keys.length)]:rival;
     g=R.create(picked,enemy);
     showOpening();
   }
@@ -4801,7 +4801,7 @@ const CWOnline=(()=>{
   }
   const isImpact=r=>['damage','shield','immune','destroy'].includes(r.type);
   const targetName=r=>(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
-  const targetArt=r=>r.key?tile(cards[r.key].art):portrait(g.players[r.side].k);
+  const targetArt=r=>r.key?tile(cards[r.key].art):portrait(g.players[r.side].heroClass);
   // A minion may be dead, transformed or on the other side by the time the
   // player reads this. Only use the target recorded when the hit landed.
   function hitSummary(row){
@@ -4832,7 +4832,7 @@ const CWOnline=(()=>{
   function historyArt(row){
     if(row.hidden)return icon('trap');
     if(row.key)return tile(cards[row.key].art);
-    return row.attackerId!=null?portrait(g.players[row.side].k):icon(decks[g.players[row.side].k].icon);
+    return row.attackerId!=null?portrait(g.players[row.side].heroClass):icon(decks[g.players[row.side].heroClass].icon);
   }
   function recentAction(row,i){
     const hit=hitSummary(row),side=row.side?'foe':'ally';
@@ -4948,27 +4948,29 @@ const CWOnline=(()=>{
   }
   const heroReady=()=>moves.some(a=>a.type==='hit' && a.id===0);
   function ritual(p){
-    if(p.k!=='cthun' && p.cthunPower===cards.cthun.atk)return '';
+    // The initial 6/6 badge identifies a private deck. Only show public buffs to rivals.
+    if(p.cthunPower===cards.cthun.atk && (p.id===1 || p.k!=='cthun'))return '';
     const n=p.cthunPower;
     return `<button class="ritual ${n>=10?'awakened':''}" data-action="ritual" data-id="${p.id}" data-look="cthun" title="C’Thun · ${n} attack · ${n} health" aria-label="${label(p.id)} · C’Thun · ${n} attack · ${n} health">
       <span class="tile-wrap">${tile(cards.cthun.art)}</span>${n}/${n}</button>`;
   }
   function portraitRow(p){
-    const d=decks[p.k], power=R.power(p), them=p.id===1;
+    const d=decks[p.heroClass], power=R.power(p), them=p.id===1;
+    const name=them?d.hero:decks[p.k].name;
     const atk=p.id===g.active?R.heroAttack(p):0;
     const ready=!them && heroReady();
     const glow=!them && moves.some(a=>a.type==='power');
     const status=them?powerStatus(p):null;
     const hint=them?status.detail+' · '+power.text:power.text;
-    return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.k)}">
+    return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.heroClass)}">
       <div class="fighter-left">
       ${cardCounts(p)}
-      <div class="who"><small>${them?'Opponent':'You'}</small><strong>${d.name}</strong></div>
+      <div class="who"><small>${them?'Opponent':'You'}</small><strong>${name}</strong></div>
       ${equipment(p)}
       </div>
       <div class="hero-anchor">
-        <button class="hero ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${d.name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
-          ${portrait(p.k)}
+        <button class="hero ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
+          ${portrait(p.heroClass)}
           ${atk?`<span class="hero-atk">${number(atk)}</span>`:''}
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
@@ -4989,7 +4991,7 @@ const CWOnline=(()=>{
   }
   function fieldRow(p) {
     const them=!!p.id;
-    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} minions">
+    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.heroClass)}" aria-label="${them?'Opponent':'Your'} minions">
       ${p.board.map(u=>{
         const c=cards[u.key],atk=R.attack(p,u),bonus=R.flametongueBonus(p,u);
         const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
@@ -5220,9 +5222,10 @@ const CWOnline=(()=>{
     const won=g.winner===0, tied=g.winner===-1;
     const rematchText=remote?.again?'Waiting…':remote?.invitedAgain?'Accept rematch':'Rematch';
     const heading=tied?'Draw':won?'Victory':'Defeat';
-    const winDeck=g.players[tied?0:g.winner].k;
-    openPanel('finish',heading,`<div class="victor" style="${setTheme(winDeck)}">${portrait(winDeck)}</div>
-      <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+decks[g.players[1].k].name+'.':decks[g.players[1].k].name+' won this battle.'}</p>
+    const winner=g.players[tied?0:g.winner].heroClass;
+    const rivalHero=decks[g.players[1].heroClass].hero;
+    openPanel('finish',heading,`<div class="victor" style="${setTheme(winner)}">${portrait(winner)}</div>
+      <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+rivalHero+'.':rivalHero+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
       ${remote?.left?'':`<button class="primary small" data-action="rematch" ${remote?.again?'disabled':''}>${icon('replay')}${rematchText}</button>`}
       <div class="outcome-links">
@@ -5439,7 +5442,7 @@ const CWOnline=(()=>{
       case 'menu':exitRoom();break;
       case 'rematch':{
         if(link){roomSend({type:'rematch'});break;}
-        const saved=rival;rival=g.players[1].k;dismiss();begin();rival=saved;break;
+        dismiss();begin(g.players[1].k);break;
       }
       case 'branch':{
         const {id,options,drop}=pendingChoice;
@@ -5560,7 +5563,7 @@ const CWOnline=(()=>{
     }
     if(d.source.matches('.hero')){
       const p=g.players[0];
-      const marker=p.heroClass==='warrior' && p.gear?tile(cards[p.gear.key].art):portrait(p.k);
+      const marker=p.heroClass==='warrior' && p.gear?tile(cards[p.gear.key].art):portrait(p.heroClass);
       d.overlay.innerHTML=`<div class="flying-hero">${marker}<span class="hero-atk">${number(R.heroAttack(p))}</span></div>`;
     }
     if(R.positions(g,d.options[0]).length){

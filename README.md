@@ -30,7 +30,7 @@ Select a deck from the main menu, or open a 30-card list above and click **Use d
 
 ![The Opponent menu above the Battle and Play a friend buttons](guide/images/modes.jpg)
 
-- **Single player** — Set **Opponent** to a deck or **Random**, then click **Battle**.
+- **Single player** — Set **Opponent** to a hero or **Random**, then click **Battle**.
 - **Private match** — Select **Play a friend** → **Copy link**. Share the link and keep the tab open. Your opponent chooses a deck and clicks **Join match**.
 
 To change the [opening hand](guide/images/opening.jpg), select cards and click **Swap**. Otherwise, click **Keep all**.

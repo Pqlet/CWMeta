@@ -4,6 +4,7 @@
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
+  const heroes=[...new Set(keys.map(k=>decks[k].heroClass))];
   const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power'})[d.type];
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
@@ -247,7 +248,7 @@
           <div class="cta">${ornament}<button class="primary" data-action="join">${icon('friends')}Join match</button>${ornament}</div>`:`
           <button class="opponent" data-action="rivals">
             <span>Opponent</span>${icon(rival==='random'?'dice':decks[rival].icon)}
-            <strong>${rival==='random'?'Random':decks[rival].name}</strong>${icon('down')}
+            <strong>${rival==='random'?'Random':decks[rival].hero}</strong>${icon('down')}
           </button>
           <div class="cta game-modes">${ornament}
             <button class="primary" data-action="start">${icon('battle')}Battle</button>
@@ -273,14 +274,10 @@
     modal.close();modalKind='';
     if(g?.phase==='play' && g.active===1 && !busy) planBot();
   }
-  function deckIcon(k){
-    if(k==='random')return icon('dice');
-    return decks[k].feature?tile(cards[decks[k].feature].art):portrait(k);
-  }
   function chooseRival(){
-    openPanel('rivals','Choose Opponent',`<p>You will play against the computer.</p>
-      <div class="rival-list">${['random',...keys].map(k=>`<button data-action="set-rival" data-key="${k}" class="${rival===k?'current':''}">
-        <span class="mini">${deckIcon(k)}</span>${k==='random'?'Random opponent':k==='shtan'?'ShtanUdachi Warrior':decks[k].name}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
+    openPanel('rivals','Choose Opponent',`<p>Choose a hero or leave it to chance.</p>
+      <div class="rival-list">${['random',...heroes].map(k=>`<button data-action="set-rival" data-key="${k}" aria-pressed="${rival===k}" class="${rival===k?'current':''}">
+        <span class="mini">${k==='random'?icon('dice'):portrait(k)}</span>${k==='random'?'Random opponent':decks[k].hero}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
   }
   function help(){
     openPanel('help','How to Play',`<div class="rules">
@@ -513,21 +510,23 @@
     if(modalKind==='detail'&&modal.classList.contains('browsing'))showList(gallery.k,gallery.remaining,true);
     else dismiss();
   }
-  function openingRival({k,heroClass}){
-    const deck=decks[k];
-    return `<div class="opening-rival" style="${setTheme(k)}">
-      <span class="rival-medal" aria-hidden="true">${portrait(k)}<span>${icon(deck.icon)}</span></span>
+  function openingRival({heroClass}){
+    const {hero,tab,icon:symbol}=decks[heroClass];
+    return `<div class="opening-rival" style="${setTheme(heroClass)}">
+      <span class="rival-medal" aria-hidden="true">${portrait(heroClass)}<span>${icon(symbol)}</span></span>
       <div class="rival-identity">
-        <small>Opponent · ${decks[heroClass].tab}</small>
-        <strong>${deckHistory[k].hero}</strong>
-        <span>${deck.name}</span>
+        <small>Opponent · ${tab}</small>
+        <strong>${hero}</strong>
       </div>
     </div>`;
   }
-  function begin(){
+  function opponentDeck(){
+    const choices=rival==='random'?keys:keys.filter(k=>decks[k].heroClass===rival);
+    return choices[Math.floor(Math.random()*choices.length)];
+  }
+  function begin(enemy=opponentDeck()){
     preparePlanner();
     clearTimeout(botTimer);busy=false;selected=null;discards=new Set();previousCard=null;
-    const enemy=rival==='random'?keys[Math.floor(Math.random()*keys.length)]:rival;
     g=R.create(picked,enemy);
     showOpening();
   }
@@ -550,7 +549,7 @@
   }
   const isImpact=r=>['damage','shield','immune','destroy'].includes(r.type);
   const targetName=r=>(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
-  const targetArt=r=>r.key?tile(cards[r.key].art):portrait(g.players[r.side].k);
+  const targetArt=r=>r.key?tile(cards[r.key].art):portrait(g.players[r.side].heroClass);
   // A minion may be dead, transformed or on the other side by the time the
   // player reads this. Only use the target recorded when the hit landed.
   function hitSummary(row){
@@ -581,7 +580,7 @@
   function historyArt(row){
     if(row.hidden)return icon('trap');
     if(row.key)return tile(cards[row.key].art);
-    return row.attackerId!=null?portrait(g.players[row.side].k):icon(decks[g.players[row.side].k].icon);
+    return row.attackerId!=null?portrait(g.players[row.side].heroClass):icon(decks[g.players[row.side].heroClass].icon);
   }
   function recentAction(row,i){
     const hit=hitSummary(row),side=row.side?'foe':'ally';
@@ -697,27 +696,29 @@
   }
   const heroReady=()=>moves.some(a=>a.type==='hit' && a.id===0);
   function ritual(p){
-    if(p.k!=='cthun' && p.cthunPower===cards.cthun.atk)return '';
+    // The initial 6/6 badge identifies a private deck. Only show public buffs to rivals.
+    if(p.cthunPower===cards.cthun.atk && (p.id===1 || p.k!=='cthun'))return '';
     const n=p.cthunPower;
     return `<button class="ritual ${n>=10?'awakened':''}" data-action="ritual" data-id="${p.id}" data-look="cthun" title="C’Thun · ${n} attack · ${n} health" aria-label="${label(p.id)} · C’Thun · ${n} attack · ${n} health">
       <span class="tile-wrap">${tile(cards.cthun.art)}</span>${n}/${n}</button>`;
   }
   function portraitRow(p){
-    const d=decks[p.k], power=R.power(p), them=p.id===1;
+    const d=decks[p.heroClass], power=R.power(p), them=p.id===1;
+    const name=them?d.hero:decks[p.k].name;
     const atk=p.id===g.active?R.heroAttack(p):0;
     const ready=!them && heroReady();
     const glow=!them && moves.some(a=>a.type==='power');
     const status=them?powerStatus(p):null;
     const hint=them?status.detail+' · '+power.text:power.text;
-    return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.k)}">
+    return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.heroClass)}">
       <div class="fighter-left">
       ${cardCounts(p)}
-      <div class="who"><small>${them?'Opponent':'You'}</small><strong>${d.name}</strong></div>
+      <div class="who"><small>${them?'Opponent':'You'}</small><strong>${name}</strong></div>
       ${equipment(p)}
       </div>
       <div class="hero-anchor">
-        <button class="hero ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${d.name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
-          ${portrait(p.k)}
+        <button class="hero ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
+          ${portrait(p.heroClass)}
           ${atk?`<span class="hero-atk">${number(atk)}</span>`:''}
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
@@ -738,7 +739,7 @@
   }
   function fieldRow(p) {
     const them=!!p.id;
-    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.k)}" aria-label="${them?'Opponent':'Your'} minions">
+    return `<div class="row ${them?'upper':'lower'}" style="${setTheme(p.heroClass)}" aria-label="${them?'Opponent':'Your'} minions">
       ${p.board.map(u=>{
         const c=cards[u.key],atk=R.attack(p,u),bonus=R.flametongueBonus(p,u);
         const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
@@ -969,9 +970,10 @@
     const won=g.winner===0, tied=g.winner===-1;
     const rematchText=remote?.again?'Waiting…':remote?.invitedAgain?'Accept rematch':'Rematch';
     const heading=tied?'Draw':won?'Victory':'Defeat';
-    const winDeck=g.players[tied?0:g.winner].k;
-    openPanel('finish',heading,`<div class="victor" style="${setTheme(winDeck)}">${portrait(winDeck)}</div>
-      <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+decks[g.players[1].k].name+'.':decks[g.players[1].k].name+' won this battle.'}</p>
+    const winner=g.players[tied?0:g.winner].heroClass;
+    const rivalHero=decks[g.players[1].heroClass].hero;
+    openPanel('finish',heading,`<div class="victor" style="${setTheme(winner)}">${portrait(winner)}</div>
+      <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+rivalHero+'.':rivalHero+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
       ${remote?.left?'':`<button class="primary small" data-action="rematch" ${remote?.again?'disabled':''}>${icon('replay')}${rematchText}</button>`}
       <div class="outcome-links">
@@ -1188,7 +1190,7 @@
       case 'menu':exitRoom();break;
       case 'rematch':{
         if(link){roomSend({type:'rematch'});break;}
-        const saved=rival;rival=g.players[1].k;dismiss();begin();rival=saved;break;
+        dismiss();begin(g.players[1].k);break;
       }
       case 'branch':{
         const {id,options,drop}=pendingChoice;
@@ -1309,7 +1311,7 @@
     }
     if(d.source.matches('.hero')){
       const p=g.players[0];
-      const marker=p.heroClass==='warrior' && p.gear?tile(cards[p.gear.key].art):portrait(p.k);
+      const marker=p.heroClass==='warrior' && p.gear?tile(cards[p.gear.key].art):portrait(p.heroClass);
       d.overlay.innerHTML=`<div class="flying-hero">${marker}<span class="hero-atk">${number(R.heroAttack(p))}</span></div>`;
     }
     if(R.positions(g,d.options[0]).length){

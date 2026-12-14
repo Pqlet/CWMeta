@@ -11,14 +11,14 @@ CWMeta is a card game for two friends online or a solo player against the comput
 Choose your deck, then press **Play a friend**. Press **Copy link** and send that link privately. Keep the tab open. Your friend opens the link, chooses a deck and presses **Join match**. No player accounts are required.
 
 - The first guest to join takes the second seat. Each player can change their opening hand once. The match starts when both players confirm.
-- The server checks every move and keeps the draw order, opposing hand, Secrets and Discover options private. Each player sees their own hero at the bottom.
+- The server checks every move and keeps the opposing deck identity, draw order, opposing hand, Secrets and Discover options private. Each player sees their own hero at the bottom.
 - Reload the same tab to reconnect. The private key for your seat stays in that tab’s session storage. Leaving through the flag concedes. A rematch starts when both players accept.
 - Rooms use Cloudflare Workers and SQLite-backed Durable Objects. The server deletes the room after four hours of inactivity or once both players leave through the menu.
 - **Battle** still plays against the computer offline. Playing a friend always needs an internet connection. Invitations from the downloaded game open the GitHub Pages version.
 
 ## First battle
 
-1. Choose **Control Warrior**. Pick a rival or keep **Random**. Press **Battle**.
+1. Choose **Control Warrior**. Choose an opposing hero or keep **Random**. Press **Battle**.
 2. Select the cards you want to exchange. Press **Swap** or **Keep all**.
 3. Drag a minion to either end of your row or between two allies. The glowing preview shows its final spot. Click to play on the right. You can have up to [seven minions](https://hearthstone.wiki.gg/wiki/Minion).
 4. Drag a ready minion onto the enemy hero or any visible enemy minion. If an enemy has visible [Taunt](https://hearthstone.wiki.gg/wiki/Taunt), you must attack a Taunt minion first. A regular Hyena cannot block your path.
@@ -54,7 +54,7 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 
 ## Three more Control Warrior decks
 
-These decks appear below the four original decks. Select the picture to play one. **View deck** opens the full list. You can also choose any of the seven decks as the computer opponent. Every Warrior has one copy of Justicar Trueheart.
+These decks appear below the four original decks. Select the picture to play one. **View deck** opens the full list. Choosing Garrosh as your opponent draws one of the four Warrior lists at random. The opposing deck stays private. A rematch keeps the same lists. Every Warrior has one copy of Justicar Trueheart.
 
 | Playable list | Historical source | What to try |
 | --- | --- | --- |

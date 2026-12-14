@@ -30,7 +30,7 @@ async function play(browser,k,opp,width,height){
   assert.equal(await pg.locator('.list-grid button').count(),({warrior:17,shaman:17,druid:18,hunter:18,shtan:19,soggoth:20,cthun:20})[k]);
   await click('.list-grid button');
   await click('dialog [data-action="list"]');await action('choose');
-  await action('rivals');await click('[data-action="set-rival"][data-key="'+opp+'"]');
+  await action('rivals');await require('./select-hero.cjs')(pg,opp);
   await action('start');await action('swap');await shot('start');
   const opponent=await pg.locator('.opening-rival').innerText();
   assert.equal(await pg.locator('[data-action="confirm"]').innerText(),'Swap 1');

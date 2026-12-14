@@ -38,6 +38,7 @@ const CWData = (() => {
   for(const row of generated2016)Object.assign(cards[row[0]],{generatedOnly:true},row[13]);
   for(const [k,d] of Object.entries(decks)){
     const source=deckHistory[k];
+    d.hero=source.hero;
     d.power=source.power.split(' → ')[0];
     d.list=source.cards.flatMap(([name,n])=>{
       const key=byName.get(name);

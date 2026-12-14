@@ -115,3 +115,38 @@ test('all 49 deck pairings complete using moves from both player perspectives',(
     assert.equal(room.game.history.length,0);
   }
 });
+test('rival identity is public by hero only for all seven lists and both seats',()=>{
+  for(const a of Object.keys(data.decks))for(const b of Object.keys(data.decks)){
+    const room=start(a,b),g=room.game;
+    const check=()=>{
+      for(const seat of [0,1]){
+        const v=server.snapshot(room,seat),[me,opponent]=v.game.players;
+        const mine=room.seats[seat].deck,other=room.seats[1-seat].deck;
+        assert.equal(me.k,mine);assert.equal(v.deck,mine);
+        assert.equal('k' in opponent,false);
+        assert.equal(opponent.heroClass,data.decks[other].heroClass);
+        assert.ok(opponent.hand.every(c=>c===null)&&opponent.deck.every(c=>c===null));
+        assert.equal(g.players[1-seat].k,other);
+      }
+    };
+    check();swap(room,0);swap(room,1);check();
+    const [p,q]=g.players;
+    g.active=0;p.mana=p.maxMana=10;
+    const fire={id:g.nextId++,key:'moonfire'};p.hand.push(fire);
+    assert.ok(submit(room,0,{type:'play',id:fire.id,target:q.id}));
+    p.gear={key:'axe',atk:3,uses:2};
+    assert.ok(submit(room,0,{type:'hit',id:p.id,target:q.id}));
+    for(const seat of [0,1]){
+      const rows=server.snapshot(room,seat).game.history;
+      for(const row of rows.slice(-2)){
+        assert.ok(row.msg.includes(data.decks[b].hero));
+        assert.ok(!row.msg.includes(data.decks[b].name));
+      }
+    }
+    const original=g.history.at(-1);
+    original.msg='Attack → '+data.decks[b].name;
+    assert.equal(server.snapshot(room,0).game.history.at(-1).msg,'Attack → '+data.decks[b].hero);
+    assert.equal(original.msg,'Attack → '+data.decks[b].name);
+    server.leave(room,1);check();
+  }
+});

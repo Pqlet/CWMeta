@@ -16,7 +16,9 @@ export function view(game,seat){
     const deck=id?Array(p.deck.length).fill(null):p.deck.map(c=>c.key).sort().map(key=>({key}));
     const hand=id?Array(p.hand.length).fill(null):p.hand;
     const traps=id?Array(p.traps.length).fill(null):p.traps;
-    return {...p,id,deck,hand,traps};
+    const player={...p,id,deck,hand,traps};
+    if(id)delete player.k;
+    return player;
   });
   const events=game.events.filter(e=>e.type!=='draw').map(e=>{
     const copy={...e,id:seatId(e.id,seat)};
@@ -100,7 +102,13 @@ export function roomRules(R,decks){
     }
   }
   function snapshot(room,seat){
-    return {type:'state',v:room.v,game:room.game?view(room.game,seat):null,
+    const game=room.game?view(room.game,seat):null;
+    // Already-running rooms may still contain old targeting messages with deck names.
+    if(game){
+      const rival=decks[room.seats[1-seat].deck];
+      for(const row of game.history)row.msg=row.msg.replace(rival.name,rival.hero);
+    }
+    return {type:'state',v:room.v,game,
       deck:room.seats[seat].deck,swapped:!!room.swaps?.[seat],again:!!room.again?.[seat],
       invitedAgain:!!room.again?.[1-seat],left:room.left===1-seat,conceded:!!room.conceded,until:room.timer||0};
   }

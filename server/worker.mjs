@@ -21,7 +21,15 @@ export default {
   }
 };
 
-const send=(ws,packet)=>{if(ws.readyState===1)ws.send(JSON.stringify(packet));};
+function send(ws,packet){
+  if(ws.readyState!==1)return;
+  // Older downloaded clients require a portrait key. Send only the public class.
+  if(packet.game&&!ws.deserializeAttachment()?.heroOnly){
+    const opponent=packet.game.players[1];
+    opponent.k=opponent.heroClass;
+  }
+  ws.send(JSON.stringify(packet));
+}
 function reject(ws,error){
   send(ws,{type:'error',error});ws.close(4003,error);
 }
@@ -72,7 +80,7 @@ export class MatchRoom extends DurableObject {
       const entry=logic.enter(room,message,now);
       if(entry.error)return reject(ws,entry.error);
       for(const peer of this.peers(entry.room))if(peer.seat===entry.seat)reject(peer.ws,'replaced');
-      ws.serializeAttachment({seat:entry.seat,token:message.token});
+      ws.serializeAttachment({seat:entry.seat,token:message.token,heroOnly:message.heroOnly===true});
       if(entry.changed)this.ctx.waitUntil(this.save(entry.room));
       this.broadcast(entry.room);return;
     }
