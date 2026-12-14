@@ -6,6 +6,12 @@
 
 CWMeta is a card game for two friends online or a solo player against the computer. Both modes use the same seven autumn 2016 lists. Each deck has 30 cards. Across the seven decks there are 82 distinct cards.
 
+## Hero portraits
+
+Open **Portraits** in the main menu. On small screens, tap the face with the pencil. Choose a class and select a picture. For SilverName in a blue swimming cap, select **Warrior → Swim Cap**. Choose **SilverName** to restore the original painting.
+
+The game remembers one choice per class in this browser when local storage is available. Solo opponents use the same local artwork. In friend matches, each player brings their own portrait. A rematch keeps both choices. Portraits have no effect on the cards or hero powers.
+
 ## Play a friend
 
 Choose your deck, then press **Play a friend**. Press **Copy link** and send that link privately. Keep the tab open. Your friend opens the link, chooses a deck and presses **Join match**. No player accounts are required.

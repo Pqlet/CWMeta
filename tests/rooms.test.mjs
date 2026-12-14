@@ -150,3 +150,43 @@ test('rival identity is public by hero only for all seven lists and both seats',
     server.leave(room,1);check();
   }
 });
+
+test('portrait choices follow the player across seats, reconnects and rematches',()=>{
+  const {room}=server.enter(null,{...hello(0,'soggoth'),portrait:'swim'},now);
+  assert.equal(server.snapshot(room,0).portrait,'swim');
+  assert.equal(server.enter(room,{...hello(1,'cthun'),portrait:'lion'},now).seat,1);
+  const check=()=>{
+    for(const seat of [0,1]){
+      const [me,other]=server.snapshot(room,seat).game.players;
+      assert.equal(me.portrait,seat?'lion':'swim');
+      assert.equal(other.portrait,seat?'swim':'lion');
+      assert.equal(other.heroClass,'warrior');
+      assert.equal('k' in other,false);
+    }
+  };
+  check();
+  server.enter(room,{...hello(0,'soggoth'),mode:'resume',portrait:'classic'},now);
+  check();
+  swap(room,0);swap(room,1);
+  room.game.phase='over';room.game.winner=1;
+  assert.ok(server.action(room,1,{type:'rematch'},now));
+  assert.ok(server.action(room,0,{type:'rematch'},now));
+  check();
+});
+
+test('legacy clients and invalid or wrong-class portraits get the default artwork',()=>{
+  for(const portrait of ['swim','__proto__','constructor',['oak'],null,undefined]){
+    const {room}=server.enter(null,{...hello(0,'druid'),portrait},now);
+    assert.equal(server.enter(room,hello(1,'hunter'),now).seat,1);
+    assert.ok(room.game.players.every(p=>p.portrait==='classic'));
+  }
+  for(const k of Object.keys(data.decks)){
+    const d=data.decks[k];
+    assert.equal(d.portraits,data.decks[d.heroClass].portraits);
+    for(const portrait of Object.keys(d.portraits)){
+      const {room}=server.enter(null,{...hello(0,k),portrait},now);
+      server.enter(room,hello(1,'shaman'),now);
+      assert.equal(server.snapshot(room,1).game.players[1].portrait,portrait);
+    }
+  }
+});

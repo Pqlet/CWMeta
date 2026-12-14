@@ -28,6 +28,8 @@ In all four Warrior decks, Justicar Trueheart upgrades **Armor Up!** (2 armor) t
 
 Select a deck from the main menu, or open a 30-card list above and click **Use deck**.
 
+Open [**Portraits**](https://pqlet.github.io/CWMeta/?portraits=warrior) in the top bar to change a hero’s picture. On a phone, tap the small portrait with a pencil. All four Warrior decks share your choice.
+
 ![The Opponent menu above the Battle and Play a friend buttons](guide/images/modes.jpg)
 
 - **Single player** — Set **Opponent** to a hero or **Random**, then click **Battle**.

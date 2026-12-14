@@ -1,6 +1,7 @@
 // Shared path set for the interface, including one sigil for each deck.
 const CWArt = (() => {
   const paths = {
+    pencil:'<path d="m4 15 11-11 5 5L9 20l-6 1 1-6ZM13 6l5 5M4 15l5 5" stroke-width="2.1"/>',
     friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 7m2 2c2.6.7 4 2.4 4 5v1"/>',
     copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H4a1 1 0 0 0-1 1v11h2"/>',
     cards:'<path d="M8 3H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h1M9 5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="m14 9 3 4-3 4-3-4Z" fill="currentColor" stroke="none"/>',
@@ -68,10 +69,13 @@ const CWArt = (() => {
     <path fill="url(#gold)" d="m30 0 4 6-4 5-4-5Zm0 53 4 5-4 6-4-6Z"/></svg>`;
   const ornament='<span class="orn" aria-hidden="true"><i></i><b></b><i></i></span>';
   const corners='<i class="edge tl"></i><i class="edge tr"></i><i class="edge bl"></i><i class="edge br"></i>';
-  function portrait(k) {
-    const {heroClass,art:n}=CWData.decks[k];
-    if(heroClass==='warrior')return '<span class="portrait warrior-portrait"></span>';
-    return '<span class="portrait" style="--px:'+(n%2*100)+'%;--py:'+(Math.floor(n/2)*100)+'%"></span>';
+  function portrait(k,id='classic') {
+    const {heroClass,art:n,portraits}=CWData.decks[k];
+    if(!Object.hasOwn(portraits,id))id='classic';
+    const original=heroClass==='warrior'&&id==='classic';
+    const alternate=id!=='classic'&&id!=='lion';
+    const classes=original?'warrior-portrait':alternate?'alternate-portrait':'';
+    return `<span class="portrait ${classes}" data-portrait="${id}" style="--px:${n%2*100}%;--py:${Math.floor(n/2)*100}%"></span>`;
   }
   function tile(n){
     // A small inset prevents atlas seams while the cards scale.

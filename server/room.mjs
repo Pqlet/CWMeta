@@ -36,6 +36,7 @@ export function roomRules(R,decks){
   function begin(room){
     // null selects the cryptographic random source in this server-only match.
     room.game=R.create(room.seats[0].deck,room.seats[1].deck,null);
+    for(const p of room.game.players)p.portrait=room.seats[p.id].portrait||'classic';
     room.swaps=[null,null];room.again=[false,false];room.timer=0;room.v++;
   }
   function enter(room,hello,now){
@@ -48,12 +49,14 @@ export function roomRules(R,decks){
       if(room.seats.length===2||room.left!=null)return {error:'full'};
     }
     if(typeof deck!=='string'||!Object.hasOwn(decks,deck))return {error:'invalid'};
+    const portrait=typeof hello.portrait==='string'&&Object.hasOwn(decks[deck].portraits,hello.portrait)
+      ?hello.portrait:'classic';
     if(!room){
       if(mode!=='create')return {error:'expired'};
-      return {room:{seats:[{deck,token}],v:0,until:now+lifetime,left:null},seat:0,changed:true};
+      return {room:{seats:[{deck,token,portrait}],v:0,until:now+lifetime,left:null},seat:0,changed:true};
     }
     if(mode!=='join')return {error:'expired'};
-    room.seats.push({deck,token});room.until=now+lifetime;
+    room.seats.push({deck,token,portrait});room.until=now+lifetime;
     begin(room);
     return {room,seat:1,changed:true};
   }
@@ -109,7 +112,7 @@ export function roomRules(R,decks){
       for(const row of game.history)row.msg=row.msg.replace(rival.name,rival.hero);
     }
     return {type:'state',v:room.v,game,
-      deck:room.seats[seat].deck,swapped:!!room.swaps?.[seat],again:!!room.again?.[seat],
+      deck:room.seats[seat].deck,portrait:room.seats[seat].portrait||'classic',swapped:!!room.swaps?.[seat],again:!!room.again?.[seat],
       invitedAgain:!!room.again?.[1-seat],left:room.left===1-seat,conceded:!!room.conceded,until:room.timer||0};
   }
   return {enter,action,timeout,leave,snapshot};

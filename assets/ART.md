@@ -111,7 +111,7 @@ Only these four scenes, touching in a clean, precisely aligned 2x2 grid. Each of
 
 ## warrior.webp
 
-The four Warrior decks share a static painted portrait inspired by SilverName. The reference was a [Team Spirit photo in Afisha Daily](https://daily.afisha.ru/games/21301-sformirovalsya-obraz-oruschego-psihopata-intervyu-s-hearthstone-strimerom-silvername/). Only the new illustration is included in the game. The other three classes still use the champions sheet.
+The four Warrior decks share a static painted portrait inspired by SilverName. The reference was a [Team Spirit photo in Afisha Daily](https://daily.afisha.ru/games/21301-sformirovalsya-obraz-oruschego-psihopata-intervyu-s-hearthstone-strimerom-silvername/). Only the new illustration is included in the game. The other three classes use the champions sheet by default. Its first cell is also available as the Lion Guard option.
 
 Use case: identity-preserve
 Asset type: ONE static square 1:1 full-bleed digital painting for a fantasy strategy game's Warrior portrait.
@@ -312,3 +312,16 @@ TOP RIGHT. A massive steel gauntlet slamming into a slab of stone, with glowing 
 BOTTOM LEFT. A single tiny levitating bright crimson ruby droplet, translucent and fiery red, transforming into a swirling golden liquid splash, glowing red highlights, magical alchemy ritual in a dark violet swirling vortex. No creature here.
 BOTTOM RIGHT. Close-up of a treasure map made of warm tan parchment, winding dotted trail through stylized tropical green jungle and a tiny red X, an embossed golden monkey-head medallion rests next to it, green glow and golden sun, no letters.
 Original art with visible painterly brushstrokes, readable and dynamic, no existing game assets. All 4 cells tightly packed and square.
+
+## portraits.webp
+
+The built-in ImageGen tool created four static portrait options in a 2 × 2 sheet. The references were the game's [Warrior portrait](warrior.webp) and [original hero sheet](champions.webp). The blue swimming cap is an illustrated addition to the existing SilverName portrait. No photograph of him in that cap was used.
+
+```
+Create a single square, static four-portrait painting for a fantasy trading card game's portrait picker. Use the first supplied image as the precise identity reference for only the top-left painting. The second image is a composition and rendering style guide. Return a NEW atlas, not the two references. One exact 2x2 grid with four equal square paintings. HARD cuts at exactly 50% x and 50% y, no borders, no gutters, full bleed on all edges. No words, symbols, branding or signatures. Each of the four characters must have their own distinct original background. Match the reference’s rich gouache-oil texture, engraved armor, sharp eyes, expressive light and dense brushwork. Favor big clear faces for the small circular crops. Each head centered horizontally, top at 5%, eyes at 37-41%, chin near 65% of its own tile. All are fully clothed.
+TOP LEFT ONLY: The exact same adult Vladislav “SilverName” Sinotov as in reference 1, same distinctive round broad face, same pale blue-grey slightly hooded eyes, light brows, soft cheeks, small moles, skin detail and skeptical serious deadpan stare. Same fur-trimmed crimson cloak, steel lion plate armor with gold scroll details. He now wears a very recognizable real modern competitive swimmer's bright cobalt BLUE tight, smooth silicone swimming cap, curving firmly from mid forehead over ears. Entire crown and sides covered with the cool blue elastic swim cap. Tiny horizontal stretchy wrinkles near temples, subtle vertical molding seam on cap, damp water beads, and a bright white-blue reflected glint. No visible hair. No goggles, no helmet, no fabric hat, no logos. Contrast the ice-blue cap with deep fiery orange-red sparks and backlit steam of a forge. Preserve his face carefully, his expression makes the contrast funny, without caricature.
+TOP RIGHT: Completely new original shaman. A proud mature dark-skinned woman with ink navy curly hair interwoven with copper chains, white lightning face paint and an electric-blue halo of storm clouds with branching arcs, white luminous pupils, artfully sculpted deep blue mantle with large angular lapis beads. No horns.
+BOTTOM LEFT: Completely new original druid. Strong mature dark olive-skinned man with wavy long auburn hair, a short full brown beard flecked with gold, amber eyes, a moss-green crown of gnarled oak branches covered in yellow autumn leaves. Motions of glowing green forest fireflies. Emerald shadows, gold forest backlighting.
+BOTTOM RIGHT: Completely new original hunter. A dark-haired adult woman with warm tan skin, ice-blue eyes, fine scar on eyebrow, dark aubergine fur-lined hood, braided hair, a snow leopard companion close to her right shoulder. A cold snowy mountain ridge glowing in peach sunrise, warm leather and bronze. Both eyes very clear and unobstructed.
+Center each face for a circular UI crop. Keep the four independent scenes perfectly divided at both midpoints. One square image, premium painted game portraits, no UI elements.
+```

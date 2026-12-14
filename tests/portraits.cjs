@@ -1,0 +1,105 @@
+// Check the standalone build or pass a Pages URL. Use fresh isolated browser storage.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const url=process.argv[2]||pathToFileURL(path.resolve('CWMeta.html')).href;
+const out=process.env.CW_SHOTS;
+if(out)fs.mkdirSync(out,{recursive:true});
+async function check(browser,mobile){
+  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},
+    offline:url.startsWith('file:'),hasTouch:mobile,isMobile:mobile});
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  page.setDefaultTimeout(7500);
+  const tap=sel=>page.locator(sel).first()[mobile?'tap':'click']();
+  const act=name=>tap('[data-action='+name+']');
+  const skin=sel=>page.locator(sel+' .portrait').first().getAttribute('data-portrait');
+  const pick=id=>tap('[data-action=set-portrait][data-skin='+id+']');
+  const shoot=async name=>{
+    if(!out)return;
+    if(!mobile)await page.mouse.move(5,5);
+    await page.screenshot({path:path.join(out,'portrait-'+name+'-'+page.viewportSize().width+'.jpg'),quality:94});
+  };
+  try{
+    await page.goto(url,{timeout:55000});
+    await act('sound');
+    const card='[data-deck=warrior]';
+    assert.equal(await skin(card),'classic');
+    const sizes=mobile?[[320,640],[360,740],[390,844]]:[[761,880],[850,680],[1000,700],[1366,768]];
+    for(const [width,height] of sizes){
+      await page.setViewportSize({width,height});
+      assert.ok(await page.locator('.portrait-link .portrait').isVisible());
+      await shoot('menu');
+      const fit=await page.evaluate(()=>{
+        const nav=document.querySelector('nav').getBoundingClientRect();
+        const brand=document.querySelector('.brand').getBoundingClientRect();
+        return nav.left>=brand.right-1&&nav.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1;
+      });
+      assert.ok(fit,'Header at '+width);
+      await act('portraits');await shoot('picker');
+      const fits=await page.locator('.portrait-option,.portrait-classes button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1));
+      assert.ok(fits,'Portrait labels at '+width);
+      assert.equal(await page.locator('.portrait-option').count(),3);
+      await act('close');
+    }
+    await tap('[data-action=pick][data-key=soggoth]');
+    await act('portraits');await pick('swim');
+    assert.equal(await skin(card),'swim');
+    assert.equal(await skin('.portrait-link'),'swim');
+    assert.equal(await page.locator('.deck.chosen').getAttribute('data-deck'),'soggoth');
+    const artwork=await page.locator(card+' .portrait').evaluate(async el=>{
+      const img=new Image();
+      img.src=getComputedStyle(el).backgroundImage.slice(5,-2);
+      await img.decode();
+      return img.naturalWidth===img.naturalHeight&&img.naturalWidth>=1024;
+    });
+    assert.ok(artwork);
+    for(const [k,id] of [['shaman','tempest'],['druid','oak'],['hunter','snow']]){
+      await act('portraits');
+      await tap('[data-action=portrait-class][data-key='+k+']');
+      assert.equal(await page.locator('.portrait-option').count(),2);
+      await pick(id);
+      assert.equal(await skin('[data-deck='+k+']'),id);
+    }
+    await page.reload({timeout:55000});await act('sound');await shoot('saved');
+    for(const [k,id] of [['warrior','swim'],['shaman','tempest'],['druid','oak'],['hunter','snow']]){
+      assert.equal(await skin('[data-deck='+k+']'),id);
+    }
+    await act('portraits');
+    assert.equal(await page.locator('.portrait-option[aria-pressed=true]').getAttribute('data-skin'),'swim');
+    await shoot('chosen');await act('close');
+    await tap('[data-action=pick][data-key=cthun]');
+    await act('rivals');await tap('[data-action=set-rival][data-key=warrior]');
+    await act('start');
+    assert.equal(await skin('.rival-medal'),'swim');
+    await act('confirm');
+    assert.equal(await skin('.self .hero'),'swim');
+    assert.equal(await skin('.enemy .hero'),'swim');
+    assert.equal(await page.locator('.enemy .who strong').textContent(),'Garrosh Hellscream');
+    await shoot('game');
+    await act('leave');await act('menu');
+    await act('portraits');await pick('lion');
+    assert.equal(await skin(card),'lion');
+    await act('portraits');await pick('classic');
+    assert.equal(await skin(card),'classic');
+    assert.equal(await skin('[data-deck=druid]'),'oak');
+    const direct=new URL(url);direct.searchParams.set('portraits','warrior');
+    await page.goto(direct.href,{timeout:55000});
+    assert.ok(await page.locator('dialog.portraits[open]').isVisible());
+    assert.equal(await page.locator('.portrait-classes button[aria-pressed=true]').getAttribute('data-key'),'warrior');
+    await act('close');
+    await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));
+    await page.goto(url,{timeout:55000});
+    await act('portraits');await pick('swim');assert.equal(await skin(card),'swim');
+    assert.deepEqual(errors,[]);
+    console.log(mobile?'Phone':'Desktop','all classes, choices, reload, storage fallback and match passed');
+  }catch(e){await shoot('error');console.error(errors);throw e;}
+  finally{await page.close();}
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{for(const mobile of [false,true])await check(browser,mobile);}
+  finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -1,10 +1,19 @@
 (() => {
   const {decks,cards,glossary}=CWData, R=CWRules;
-  const {icon,crest,ornament,corners,portrait,tile,number}=CWArt;
+  const {icon,crest,ornament,corners,tile,number}=CWArt;
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
   const heroes=[...new Set(keys.map(k=>decks[k].heroClass))];
+  // Each browser keeps its own choices. Local storage can be disabled on file: URLs.
+  const portraitKey=k=>'cwmeta.portrait.'+k;
+  const preferred=Object.fromEntries(heroes.map(k=>{
+    let id;
+    try{id=localStorage.getItem(portraitKey(k));}catch{}
+    return [k,Object.hasOwn(decks[k].portraits,id)?id:'classic'];
+  }));
+  const portrait=(key,id=preferred[decks[key].heroClass])=>CWArt.portrait(key,id);
+  const playerPortrait=p=>portrait(p.heroClass,p.portrait);
   const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power'})[d.type];
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
@@ -79,7 +88,7 @@
   function waitForFriend(){
     const ready=link.ready && remote;
     openPanel('room',ready?'Invite a friend':'Connecting…',`
-      <div class="room-host">${portrait(picked)}</div>
+      <div class="room-host">${portrait(picked,remote?.portrait)}</div>
       <strong class="host-deck">${decks[picked].name}</strong>
       ${ready?`<p>Send this private link to one friend. Keep this tab open.</p>
         <input id="friend-link" aria-label="Private invitation link" readonly>
@@ -126,7 +135,7 @@
         openPanel('room-error','Cannot connect',`<p>${errors[code]||'The match server is unavailable. Check your connection and try again.'}</p>
           <button class="primary small" data-action="close">Main menu</button>`,'narrow');
       }
-    });
+    },preferred[decks[picked].heroClass]);
     waitForFriend();
   }
   function roomSend(packet){
@@ -192,7 +201,8 @@
   function topbar(){
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
-      ${g?'':`<button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
+      ${g?'':`<button class="text-btn portrait-link" data-action="portraits" aria-label="Hero portraits" title="Hero portraits" aria-haspopup="dialog"><span class="portrait-slot">${portrait(picked)}</span>${icon('pencil')}<span class="portrait-label">Portraits</span></button>
+        <button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
         ${link?roomStatus():`<button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`}`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
@@ -273,6 +283,43 @@
     pendingChoice=null;
     modal.close();modalKind='';
     if(g?.phase==='play' && g.active===1 && !busy) planBot();
+  }
+  function choosePortrait(k=decks[picked].heroClass){
+    const d=decks[k];
+    const tabs=heroes.map(key=>{
+      const hero=decks[key];
+      return `<button data-action="portrait-class" data-key="${key}" aria-pressed="${key===k}">${icon(hero.icon)}${hero.tab}</button>`;
+    }).join('');
+    const choices=Object.entries(d.portraits).map(([id,name])=>{
+      const active=preferred[k]===id;
+      return `<button class="portrait-option" data-action="set-portrait" data-key="${k}" data-skin="${id}" aria-pressed="${active}">
+        <span class="portrait-art">${portrait(k,id)}</span>
+        <span class="portrait-name">${name}</span>
+        ${active?`<span class="portrait-tick">${icon('tick')}</span>`:''}
+      </button>`;
+    }).join('');
+    openPanel('portraits','Hero Portraits',`
+      <div class="portrait-picker" style="${setTheme(k)}">
+        <div class="portrait-classes" role="group" aria-label="Hero class">${tabs}</div>
+        <div class="portrait-options" role="group" aria-label="${d.tab} portraits">${choices}</div>
+        <p>${k==='warrior'?'One portrait for all four Warrior decks.':'Choose a portrait for your '+d.tab+'.'}</p>
+      </div>`,'portraits');
+  }
+  function selectPortrait(key,id){
+    if(!heroes.includes(key)||!Object.hasOwn(decks[key].portraits,id))return;
+    preferred[key]=id;
+    let saved=true;
+    try{localStorage.setItem(portraitKey(key),id);}catch{saved=false;}
+    dismiss();
+    const card=stage.querySelector('[data-deck="'+key+'"] .inner');
+    card.querySelector('.portrait').outerHTML=portrait(key);
+    updatePortraitButton();
+    $('.portrait-link').focus({preventScroll:true});
+    if(!saved)showNotice('Portrait set for this page only. Browser storage is off.');
+  }
+  function updatePortraitButton(){
+    const mini=$('.portrait-link .portrait-slot');
+    if(mini)mini.innerHTML=portrait(picked);
   }
   function chooseRival(){
     openPanel('rivals','Choose Opponent',`<p>Choose a hero or leave it to chance.</p>
@@ -542,10 +589,11 @@
     if(modalKind==='detail'&&modal.classList.contains('browsing'))showList(gallery.k,gallery.remaining,true);
     else dismiss();
   }
-  function openingRival({heroClass}){
+  function openingRival(player){
+    const {heroClass}=player;
     const {hero,tab,icon:symbol}=decks[heroClass];
     return `<div class="opening-rival" style="${setTheme(heroClass)}">
-      <span class="rival-medal" aria-hidden="true">${portrait(heroClass)}<span>${icon(symbol)}</span></span>
+      <span class="rival-medal" aria-hidden="true">${playerPortrait(player)}<span>${icon(symbol)}</span></span>
       <div class="rival-identity">
         <small>Opponent · ${tab}</small>
         <strong>${hero}</strong>
@@ -581,7 +629,7 @@
   }
   const isImpact=r=>['damage','shield','immune','destroy'].includes(r.type);
   const targetName=r=>(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
-  const targetArt=r=>r.key?tile(cards[r.key].art):portrait(g.players[r.side].heroClass);
+  const targetArt=r=>r.key?tile(cards[r.key].art):playerPortrait(g.players[r.side]);
   // A minion may be dead, transformed or on the other side by the time the
   // player reads this. Only use the target recorded when the hit landed.
   function hitSummary(row){
@@ -612,7 +660,7 @@
   function historyArt(row){
     if(row.hidden)return icon('trap');
     if(row.key)return tile(cards[row.key].art);
-    return row.attackerId!=null?portrait(g.players[row.side].heroClass):icon(decks[g.players[row.side].heroClass].icon);
+    return row.attackerId!=null?playerPortrait(g.players[row.side]):icon(decks[g.players[row.side].heroClass].icon);
   }
   function recentAction(row,i){
     const hit=hitSummary(row),side=row.side?'foe':'ally';
@@ -750,7 +798,7 @@
       </div>
       <div class="hero-anchor">
         <button class="hero ${valid(p.id)} ${ready?'ready':''} ${selected?.type==='hit' && selected.id===p.id?'armed':''}" data-action="hero" data-id="${p.id}" data-entity="${p.id}" aria-label="${label(p.id)} · ${name}, ${p.hp} health, ${p.armor} armor, ${atk} attack${ready?'. Drag your hero to attack.':''}">
-          ${portrait(p.heroClass)}
+          ${playerPortrait(p)}
           ${atk?`<span class="hero-atk">${number(atk)}</span>`:''}
           <span class="health">${icon('heart')}${number(Math.max(0,p.hp))}</span>
           ${p.armor?`<span class="armor">${icon('shield')}${number(p.armor)}</span>`:''}
@@ -1002,9 +1050,9 @@
     const won=g.winner===0, tied=g.winner===-1;
     const rematchText=remote?.again?'Waiting…':remote?.invitedAgain?'Accept rematch':'Rematch';
     const heading=tied?'Draw':won?'Victory':'Defeat';
-    const winner=g.players[tied?0:g.winner].heroClass;
+    const winner=g.players[tied?0:g.winner];
     const rivalHero=decks[g.players[1].heroClass].hero;
-    openPanel('finish',heading,`<div class="victor" style="${setTheme(winner)}">${portrait(winner)}</div>
+    openPanel('finish',heading,`<div class="victor" style="${setTheme(winner.heroClass)}">${playerPortrait(winner)}</div>
       <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+rivalHero+'.':rivalHero+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
       ${remote?.left?'':`<button class="primary small" data-action="rematch" ${remote?.again?'disabled':''}>${icon('replay')}${rematchText}</button>`}
@@ -1148,6 +1196,7 @@
   }
   function activate(key){
     picked=key;
+    updatePortraitButton();
     for(const el of document.querySelectorAll('.deck')){
       const on=el.dataset.deck===key;
       el.classList.toggle('chosen',on);
@@ -1207,6 +1256,12 @@
       case 'archive': showArchive(key||picked);break;
       case 'pool':showPool(key||'maelstrom');break;
       case 'choose': dismiss();activate(key);break;
+      case 'portraits':choosePortrait();break;
+      case 'portrait-class':
+        choosePortrait(key);
+        modal.querySelector('[data-action=portrait-class][aria-pressed=true]').focus({preventScroll:true});
+        break;
+      case 'set-portrait':selectPortrait(key,b.dataset.skin);break;
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
       case 'detail':detail(key,b.dataset.return,left,b.dataset.parent,b.closest('.record')?null:g?.players[b.closest('.enemy,.upper')?1:0]);break;
@@ -1346,7 +1401,7 @@
     }
     if(d.source.matches('.hero')){
       const p=g.players[0];
-      const marker=p.heroClass==='warrior' && p.gear?tile(cards[p.gear.key].art):portrait(p.heroClass);
+      const marker=p.heroClass==='warrior' && p.gear?tile(cards[p.gear.key].art):playerPortrait(p);
       d.overlay.innerHTML=`<div class="flying-hero">${marker}<span class="hero-atk">${number(R.heroAttack(p))}</span></div>`;
     }
     if(R.positions(g,d.options[0]).length){
@@ -1584,6 +1639,7 @@
   const query=new URLSearchParams(location.search);
   const roomId=CWOnline.invite();
   if(roomId&&CWOnline.stored(roomId))startRoom(roomId);
+  else if(!roomId&&heroes.includes(query.get('portraits')))choosePortrait(query.get('portraits'));
   else if(!roomId&&Object.hasOwn(poolLists,query.get('pool'))){
     const k=query.get('pool');showPool(k);
     const key=gallery.filtered.find(n=>cards[n].id===query.get('card'));

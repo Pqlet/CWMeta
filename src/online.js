@@ -23,7 +23,7 @@ const CWOnline=(()=>{
       'https://pqlet.github.io/CWMeta/':location.href.split(/[?#]/)[0];
     return site+(site.startsWith('http')?'?play=1':'')+'#room='+id;
   }
-  function connect(id,deck,handlers){
+  function connect(id,deck,handlers,portrait='classic'){
     const host=!id;
     if(host)id=hex(16);
     const saved=stored(id);
@@ -51,7 +51,7 @@ const CWOnline=(()=>{
       if(stopped)return;
       const ws=socket=new WebSocket(endpoint+'/v1/'+id);
       watchdog=setTimeout(()=>ws.close(),12000);
-      ws.onopen=()=>ws.send(JSON.stringify({type:'hello',token,deck,mode,heroOnly:true}));
+      ws.onopen=()=>ws.send(JSON.stringify({type:'hello',token,deck,mode,portrait,heroOnly:true}));
       ws.onmessage=e=>{
         if(stopped||ws!==socket)return;
         lastSeen=Date.now();

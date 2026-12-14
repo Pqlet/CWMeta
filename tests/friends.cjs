@@ -37,6 +37,8 @@ async function run(){
   try{
     a=await participant(browser,url);
     await click(a,'pick','cthun');
+    await click(a,'portraits');
+    await a.locator('[data-action=set-portrait][data-skin=swim]').click();
     await shot(a,'game-menu');
     await click(a,'friend');
     await see(a,'#friend-link');
@@ -51,12 +53,17 @@ async function run(){
     await shot(a,'invite');
     b=await participant(browser,invite,true);
     await click(b,'pick','hunter');
+    await click(b,'portraits');
+    await b.locator('[data-action=set-portrait][data-skin=snow]').click();
     await shot(b,'join');
     await click(b,'join');
     await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
     assert.equal(await a.locator('.rival-identity strong').textContent(),'Rexxar');
     assert.equal(await b.locator('.rival-identity strong').textContent(),'Garrosh Hellscream');
     assert.equal(await b.locator('.rival-identity>span').count(),0);
+    const skin=(pg,selector)=>pg.locator(selector+' .portrait').getAttribute('data-portrait');
+    assert.equal(await skin(a,'.rival-medal'),'snow');
+    assert.equal(await skin(b,'.rival-medal'),'swim');
     const c=await participant(browser,invite);
     await click(c,'join');await see(c,'dialog .window p:has-text("Two players")');await c.close();
     await click(a,'swap');await click(b,'swap');await click(a,'confirm');
@@ -68,6 +75,10 @@ async function run(){
     const before=await hand(b);
     await b.reload({timeout:55000});await see(b,'.battle');
     assert.deepEqual(await hand(b),before);
+    for(const [pg,me,other] of [[a,'swim','snow'],[b,'snow','swim']]){
+      assert.equal(await skin(pg,'.self .hero'),me);
+      assert.equal(await skin(pg,'.enemy .hero'),other);
+    }
     await click(b,'sound');
     assert.equal(await b.locator('.enemy .who strong').textContent(),'Garrosh Hellscream');
     assert.equal(await a.locator('.enemy .who strong').textContent(),'Rexxar');
@@ -99,10 +110,12 @@ async function run(){
     assert.equal(await a.locator('dialog h2').textContent(),'Defeat');
     assert.equal(await b.locator('dialog h2').textContent(),'Victory');
     assert.ok(usedArmor);
+    assert.equal(await skin(a,'.victor'),'snow');
     assert.equal(await a.locator('dialog.outcome p').first().textContent(),'Rexxar won this battle.');
     assert.equal(await b.locator('dialog.outcome p').first().textContent(),'You defeated Garrosh Hellscream.');
     await click(a,'rematch');await see(b,'[data-action=rematch]:has-text("Accept")');
     await click(b,'rematch');await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
+    assert.equal(await skin(b,'.rival-medal'),'swim');
     await click(a,'leave');await click(a,'menu');
     await see(b,'dialog.outcome');assert.equal(await b.locator('dialog h2').textContent(),'Victory');
     await click(b,'menu');await Promise.all([see(a,'.lobby-inner'),see(b,'.lobby-inner')]);

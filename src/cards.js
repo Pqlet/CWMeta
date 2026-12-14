@@ -11,9 +11,16 @@ const CWData = (() => {
     hunter:{name:'Secret Hunter', icon:'leaf', art:3, tone:'#95e69a', ink:'#337a40', tagline:'Secrets & beasts',
       tip:'Set Secrets and summon Beasts.'}
   };
+  // Shared class options. Private rooms exchange only one of these IDs per player.
+  const portraits={
+    warrior:{classic:'SilverName',swim:'Swim Cap',lion:'Lion Guard'},
+    shaman:{classic:'Stormcaller',tempest:'Thunderweaver'},
+    druid:{classic:'Moonkeeper',oak:'Oakwarden'},
+    hunter:{classic:'Falconer',snow:'Snow Tracker'}
+  };
   // Keep the list distinct from its hero class. Every Warrior can use Justicar.
   for(const [k,d] of Object.entries(decks)){
-    d.heroClass=k;d.tab=k[0].toUpperCase()+k.slice(1);
+    d.heroClass=k;d.portraits=portraits[k];d.tab=k[0].toUpperCase()+k.slice(1);
   }
   Object.assign(decks,{
     shtan:{...decks.warrior,name:'ShtanUdachi',tab:'ShtanUdachi',feature:'brave',
