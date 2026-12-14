@@ -55,6 +55,13 @@ Both heroes start with 30 health. Reduce the opposing hero’s health to zero to
 
 Use [**Feedback**](https://pqlet.github.io/CWMeta/?feedback) in the top bar to send a bug report or idea to the private development backlog.
 
+## Future plans
+
+Two ideas could give player skill more influence over the outcome of a match.
+
+- Test whether **longer matches** reward planning ahead and give players room to recover from a weak opening hand.
+- Explore **mechanics from other strategy games** that reward anticipating an opponent’s moves. One possibility is to let players reserve mana to respond during their opponent’s turn.
+
 ---
 
 [Rules](guide/reference.md#combat-and-keywords) · [Deck sources](guide/reference.md#deck-sources) · [Full guide](guide/reference.md) · [Development](guide/reference.md#development)
