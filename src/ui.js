@@ -388,6 +388,17 @@
     if(modalKind==='detail'&&modal.classList.contains('browsing'))showList(gallery.k,gallery.remaining,true);
     else dismiss();
   }
+  function openingRival({k,heroClass}){
+    const deck=decks[k];
+    return `<div class="opening-rival" style="${setTheme(k)}">
+      <span class="rival-medal" aria-hidden="true">${portrait(k)}<span>${icon(deck.icon)}</span></span>
+      <div class="rival-identity">
+        <small>Opponent · ${decks[heroClass].tab}</small>
+        <strong>${deckHistory[k].hero}</strong>
+        <span>${deck.name}</span>
+      </div>
+    </div>`;
+  }
   function begin(){
     clearTimeout(botTimer);busy=false;selected=null;discards=new Set();previousCard=null;
     const enemy=rival==='random'?keys[Math.floor(Math.random()*keys.length)]:rival;
@@ -395,7 +406,8 @@
     document.body.className='opening';
     topbar();
     stage.innerHTML=`<section class="opening-inner">
-      ${title('Facing '+decks[enemy].name,'Opening Hand')}
+      <div class="opening-title">${ornament}<h1>Opening Hand</h1>${ornament}</div>
+      ${openingRival(g.players[1])}
       <p>Choose any cards to swap. <strong>${g.first===0?'You go first.':'You go second and get The Coin.'}</strong></p>
       <div class="opening-cards">${g.players[0].hand.map(c=>`<button data-action="swap" class="opening-card" data-id="${c.id}" aria-pressed="false">
         ${cardFace(c.key)}<span class="swap-cover">${icon('replay')} Swap</span></button>`).join('')}</div>

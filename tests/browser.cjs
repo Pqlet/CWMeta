@@ -32,6 +32,7 @@ async function play(browser,k,opp,width,height){
   await click('dialog [data-action="list"]');await action('choose');
   await action('rivals');await click('[data-action="set-rival"][data-key="'+opp+'"]');
   await action('start');await action('swap');await shot('start');
+  const opponent=await pg.locator('.opening-rival').innerText();
   assert.equal(await pg.locator('[data-action="confirm"]').innerText(),'Swap 1');
   await action('speed');await action('confirm');
   let i=0,steps=0,attacks=0,turns=0,upgrade=false,shown=false;
@@ -80,6 +81,7 @@ async function play(browser,k,opp,width,height){
   assert.equal(await pg.locator('.outcome h2').textContent(),outcome);
   await action('rematch');
   await pg.waitForSelector('.opening-card');
+  assert.equal(await pg.locator('.opening-rival').innerText(),opponent);
   await action('leave');await action('menu');
   assert.equal(await pg.locator('.deck').count(),7);
  } catch(e) {console.error(k,'page errors',errors);await shot('error');throw e;}

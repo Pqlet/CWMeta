@@ -14,7 +14,17 @@
 .atk{left:-4.8%;background:radial-gradient(circle at 40% 24%,#ffed86,#eaa332 35%,#8c4609 75%) padding-box,var(--metal) border-box}
 .life{right:-4.8%;background:radial-gradient(circle at 40% 24%,#ff9480,#c93528 42%,#6e120c 75%) padding-box,var(--metal) border-box}
 .opening .sky{filter:brightness(.7)}
-.opening-inner{gap:clamp(16px,3.8vh,44px)}
+.opening-inner{gap:clamp(10px,2.1dvh,26px);padding-bottom:clamp(18px,5dvh,65px)}
+.opening-title,.opening-rival{display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.5vw,25px)}
+.opening-title h1{font-size:clamp(28px,min(4.1vw,5.7dvh),64px)}
+.opening-rival{gap:clamp(14px,2dvh,22px);text-shadow:0 2px 4px #000}
+.opening-rival .rival-medal{position:relative;flex:none;box-shadow:0 0 20px var(--ink),0 0 0 2px #24170c}
+.rival-medal>span:last-child{position:absolute;right:-3%;bottom:-1%;width:36%;aspect-ratio:1;border:1.5px solid #e8c074;border-radius:50%;display:grid;place-items:center;background:radial-gradient(at 50% 20%,var(--ink),#08131f 95%);color:var(--cream);box-shadow:0 2px 4px #000a}
+.rival-medal .icon{width:72%;height:72%}
+.rival-identity{display:grid;gap:3px;line-height:1.15}
+.rival-identity small{font-weight:700;font-size:clamp(11px,1.55dvh,16px);color:var(--tone);letter-spacing:.16em;text-transform:uppercase}
+.rival-identity strong{font:700 clamp(23px,3.6dvh,36px)/1.12 var(--serif);letter-spacing:-.02em}
+.rival-identity>span{font-size:clamp(14px,2dvh,19px);color:#e9d8b8}
 .opening-inner p{font-size:clamp(16px,1.3vw,19px);color:#e4ded0;text-align:center;text-shadow:0 2px 6px black}
 .opening-inner p strong{color:#f5d490}
 .opening-cards{display:flex;gap:clamp(20px,2.1vw,36px);padding:16px 0}
@@ -43,8 +53,9 @@
 .who small,.turn-count{text-transform:uppercase;letter-spacing:1.9px;color:#dab680;font:600 clamp(10px,1.3vh,14px)/1.4 'Segoe UI',sans-serif}
 .who strong{font:700 clamp(18px,2.55vh,31px)/1.45 var(--serif)}
 .hero-anchor{position:relative;width:var(--avatar);height:var(--avatar)}
-.hero,.power-medal,.victor{aspect-ratio:1;display:block;width:100%;border-radius:50%;background:var(--metal);box-shadow:0 3px 10px #000b,0 0 0 2px #261c16}
-.hero .portrait,.victor .portrait{top:4%;left:4%;width:92%;border-radius:50%;box-shadow:inset 0 0 0 2px #44341d,inset 0 -4px 10px #0006}
+.hero,.power-medal,.victor,.rival-medal{aspect-ratio:1;display:block;width:100%;border-radius:50%;background:var(--metal);box-shadow:0 3px 10px #000b,0 0 0 2px #261c16}
+.rival-medal{width:clamp(64px,11dvh,112px)}
+.hero .portrait,.victor .portrait,.rival-medal .portrait{top:4%;left:4%;width:92%;border-radius:50%;box-shadow:inset 0 0 0 2px #44341d,inset 0 -4px 10px #0006}
 .active .hero{box-shadow:0 0 0 2px #fff0a1,0 0 15px 3px #f6ae22a6,0 5px 16px #000a}
 .health,.armor{position:absolute;bottom:-4%;height:41%;width:44%;isolation:isolate;font:700 calc(.222 * var(--avatar))/1 var(--serif);color:white;filter:drop-shadow(0 1px 2px #0e0504)}
 .health{right:-10%}.armor{left:-12%;border-radius:30% 30% 48% 48%;background:linear-gradient(120deg,#a8dae8,#497396 45%,#294460 79%);border:2px solid #d5ecff}
@@ -293,9 +304,12 @@
 @media(max-width:760px){
  .opening .brand{font-size:18px}.opening nav{gap:7px}.opening nav .text-btn{font-size:14px;margin-right:2px}.opening nav .round{width:28px;height:28px;font-size:12px}
  .opening .text-btn .icon{width:18px;height:18px}.opening .text-btn{gap:2px}
- .opening-inner{padding:10px 12px 19px;gap:15px}.opening-inner p{font-size:14px}.opening-inner p strong{display:block}
+ .opening-inner{padding:8px 12px 14px;gap:clamp(9px,1.6dvh,15px)}.opening-inner p{font-size:14px}.opening-inner p strong{display:block}
+ .opening-title h1{font-size:clamp(25px,7vw,34px)}
+ .opening-rival{gap:13px}.rival-medal{width:clamp(49px,7.8dvh,76px)}
+ .rival-identity{gap:2px}.rival-identity small{font-size:10px}.rival-identity strong{font-size:clamp(18px,5vw,24px)}.rival-identity>span{font-size:13px}
  .opening-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:17px;padding:4px 0}
- .opening-card{width:min(38vw,18.3vh,190px)}.opening-card:nth-child(3):last-child{grid-column:span 2;justify-self:center}
+ .opening-card{width:min(38vw,18.3dvh,190px)}.opening-card:nth-child(3):last-child{grid-column:span 2;justify-self:center}
  .playing{--cw:clamp(99px,min(26.5vw,16.3vh),140px);--head:46px;--avatar:clamp(54px,min(15.8vw,9vh),85px);--uw:clamp(41px,min(13.45vw,11vh),85px);--gutter:8px}
  .playing header,.opening header{padding:0 10px}.playing .brand{font-size:18px}.playing nav{gap:7px}.playing .round{width:28px;height:28px;font-size:12px}
  .playing .text-btn .icon{width:18px;height:18px}.playing .text-btn{gap:2px}.playing nav .text-btn{margin-right:1px}
@@ -329,6 +343,22 @@
 @media(max-height:640px) and (min-width:761px){
  .playing{--head:42px;--cw:95px;--avatar:61px;--uw:min(9vw,10vh)}
  .battle{min-height:475px}.playing .brand{font-size:18px}.playing nav .round{width:30px;height:30px}.unit .stat{font-size:15px}.record{height:28px}
+}
+@media(max-width:760px) and (max-height:700px){
+ .opening{--head:44px}.opening-inner{padding:0 10px 7px;gap:7px}
+ .opening-inner p{font-size:13px}.opening-title h1{font-size:24px}.opening-inner .primary{height:44px;font-size:21px}
+}
+@media(min-width:761px) and (max-height:650px){
+ .opening{--head:48px}.opening-inner{padding-block:3px 12px;gap:9px}
+ .opening-cards{padding:9px 0}.opening-inner .primary{height:50px;font-size:23px}
+}
+@media(min-width:510px) and (max-height:540px){
+ .opening{--head:40px}.opening-inner{padding-block:0 6px;gap:5px}
+ .opening-title{display:none}.opening-rival{gap:10px}.rival-medal{width:clamp(44px,13dvh,63px)}
+ .rival-identity{gap:1px}.rival-identity small{font-size:10px}.rival-identity strong{font-size:17px}.rival-identity>span{font-size:12px}
+ .opening-inner p{font-size:13px}.opening-inner p strong{display:inline}
+ .opening-cards{display:flex;gap:3vw;padding:9px 0 4px}.opening-card{width:min(20vw,clamp(82px,calc(68dvh - 125px),150px))}
+ .opening-inner .primary{height:39px;font-size:20px}
 }
 /* Swipe sideways to browse a hand. A vertical gesture belongs to the board. */
 .hand-card{touch-action:pan-x pinch-zoom;-webkit-touch-callout:none}

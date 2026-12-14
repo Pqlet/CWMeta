@@ -1,0 +1,73 @@
+// The opponent revealed before a swap must match the one on the board.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const {pathToFileURL}=require('node:url');
+const url=process.argv[2]||pathToFileURL(path.resolve('CWMeta.html')).href;
+const shots=process.env.CW_SHOTS;
+if(shots)fs.mkdirSync(shots,{recursive:true});
+
+async function check(browser,mobile){
+  const viewport=mobile?{width:390,height:844}:{width:1366,height:768};
+  const ctx=await browser.newContext({viewport,hasTouch:mobile,isMobile:mobile,offline:url.startsWith('file:')});
+  const page=await ctx.newPage(),issues=[];
+  page.setDefaultTimeout(7500);
+  page.on('pageerror',e=>issues.push(e.message));
+  const act=(action,key)=>page.locator('[data-action='+action+']'+(key?'[data-key='+key+']':'')).first().click();
+  const faces={warrior:'Garrosh Hellscream',druid:'Malfurion Stormrage',shaman:'Thrall',hunter:'Rexxar'};
+  const sizes=mobile?[[390,844],[320,568],[360,640],[412,720],[568,320],[667,375]]:[[1366,768],[1024,600],[1280,720],[844,390],[1920,1080]];
+  try{
+    await page.goto(url,{timeout:55000});
+    await act('sound');
+    const decks=await page.evaluate(()=>CWData.decks);
+    const hands=new Set();
+    for(const [i,key] of ['random',...Object.keys(decks)].entries()){
+      if(i){await act('rivals');await act('set-rival',key);}
+      // Alternate first and second player, including the default random rival.
+      await page.evaluate(n=>{Math.random=()=>n;},i%2 ? 1/4294967296 : 0.42);
+      await act('start');
+      const rival=page.locator('.opening-rival');
+      const name=await rival.locator('.rival-identity>span').textContent();
+      const deck=key==='random'?Object.values(decks).find(d=>d.name===name):decks[key];
+      assert.ok(deck);assert.equal(name,deck.name);
+      assert.equal(await rival.locator('strong').textContent(),faces[deck.heroClass]);
+      assert.equal(await rival.locator('small').textContent(),'Opponent · '+decks[deck.heroClass].tab);
+      const portrait=await rival.locator('.portrait').evaluate(el=>el.outerHTML);
+      assert.ok(await rival.locator('.portrait').evaluate(el=>getComputedStyle(el).backgroundImage.startsWith('url(')));
+      hands.add(await page.locator('.opening-card').count());
+      if(i<2){
+        for(const [width,height] of sizes){
+          await page.setViewportSize({width,height});
+          const outside=await page.evaluate(()=>{
+            const selectors=['.opening-rival','.rival-medal','.rival-identity','.opening-card','[data-action=confirm]'];
+            return [...document.querySelectorAll(selectors.join(','))].filter(el=>{
+              const r=el.getBoundingClientRect();
+              return !r.width||r.left<0||r.top<0||r.right>innerWidth+1||r.bottom>innerHeight+1;
+            }).map(el=>el.className);
+          });
+          if(outside.length)issues.push([name,width,height,outside]);
+          if(shots)await page.screenshot({path:path.join(shots,key+'-'+width+'.jpg'),quality:93});
+        }
+        await page.setViewportSize(viewport);
+      }
+      await act('swap');
+      assert.equal(await page.locator('[data-action=confirm]').textContent(),'Swap 1');
+      assert.equal(await rival.locator('strong').textContent(),faces[deck.heroClass]);
+      await act('confirm');
+      assert.equal(await page.locator('.enemy .who strong').textContent(),name);
+      assert.equal(await page.locator('.enemy .hero .portrait').evaluate(el=>el.outerHTML),portrait);
+      await act('leave');await act('menu');
+    }
+    assert.deepEqual([...hands].sort(),[3,4]);
+    assert.deepEqual(issues,[]);
+    console.log(mobile?'Phone':'Desktop','all seven decks and random rival, both hand sizes, swap and board match.');
+  }finally{await ctx.close();}
+}
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try{
+    const results=await Promise.allSettled([check(browser,false),check(browser,true)]);
+    for(const r of results)if(r.status==='rejected'){console.error(r.reason);process.exitCode=1;}
+  }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
