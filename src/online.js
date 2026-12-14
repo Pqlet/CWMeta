@@ -90,15 +90,26 @@ const CWOnline=(()=>{
   async function feedback(report){
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),12000);
-    try{
+    const body=JSON.stringify(report);
+    async function send(keepalive){
       const response=await fetch(endpoint.replace(/^ws/,'http')+'/v1/feedback',{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(report),
+        method:'POST',headers:{'Content-Type':'application/json'},body,keepalive,
         credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal
       });
       if(!response.ok)throw Object.assign(new Error('Feedback failed'),{status:response.status});
       const {id}=await response.json();
       if(!Number.isSafeInteger(id)||id<1)throw Error('Missing receipt');
       return id;
+    }
+    try{
+      return await send(true);
+    }catch(error){
+      // A phone can switch networks after the server saves a report. Reuse
+      // its request ID and the original deadline so we only get one receipt.
+      if(controller.signal.aborted || !navigator.onLine ||
+         !(error instanceof TypeError || error.status>=500))throw error;
+      await new Promise(resolve=>setTimeout(resolve,500));
+      return await send(false);
     }finally{clearTimeout(timer);}
   }
   return {invite,stored,connect,clear:()=>address(null),feedback,feedbackId:()=>hex(16)};

@@ -1646,9 +1646,15 @@
     }
     // Mobile browsers can skip the next click after a drag. Route each in-game
     // tap once on release and suppress its synthetic click if one arrives.
-    if(ignoreClick || !g || e.pointerType!=='touch' || !e.isPrimary || !compact())return;
-    const button=e.target.closest('button[data-action]:enabled');
-    if(button && button.contains(pointTarget(e.clientX,e.clientY))){
+    if(ignoreClick || e.pointerType!=='touch' || !e.isPrimary || !compact())return;
+    const button=e.target.closest('button:enabled');
+    if(!button || !button.contains(pointTarget(e.clientX,e.clientY)))return;
+    // Submit before dismissing the keyboard can move the button under the finger.
+    if(button.matches('.feedback-form [type=submit]')){
+      ignoreClick=true;
+      if(button.form.requestSubmit)button.form.requestSubmit(button);
+      else button.click();
+    }else if(g && button.dataset.action){
       ignoreClick=true;route(button);
     }
   });

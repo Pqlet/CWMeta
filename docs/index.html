@@ -1232,11 +1232,21 @@ dialog.choices::backdrop {
 .feedback-btn:hover,.feedback-btn:focus-visible{border-color:#ffe6a0;filter:brightness(1.22)}
 .playing .feedback-btn{min-height:33px;padding:0 12px;font-size:14px}
 .outcome .feedback-btn{margin:16px auto 0}
-dialog.feedback-panel{width:min(94vw,490px)}
+dialog.feedback-panel{
+  --feedback-height:100dvh;--feedback-top:0px;
+  width:min(94vw,490px);max-height:calc(var(--feedback-height) - 12px);
+  inset:var(--feedback-top) 0 calc(100% - var(--feedback-top) - var(--feedback-height));
+  margin:auto;
+}
 dialog.feedback-panel.narrow{width:min(94vw,390px)}
 .feedback-panel .window{background:radial-gradient(ellipse at 50% 0,#24424c,#0f202c 62%,#091620)}
 .feedback-panel .window h2{margin-bottom:20px}
-.feedback-form{text-align:left}
+.feedback-panel:not(.narrow) .window{
+  display:flex;flex-direction:column;max-height:calc(var(--feedback-height) - 16px);
+}
+.feedback-form{display:flex;flex-direction:column;min-height:0;text-align:left}
+.feedback-fields{position:relative;overflow-y:auto;overscroll-behavior:contain;padding:3px;margin:-3px}
+.feedback-form .primary,.feedback-form .feedback-status{flex:none}
 .feedback-kinds{border:0;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;min-inline-size:0}
 .feedback-kinds label{position:relative;cursor:pointer}
 .feedback-kinds input{position:absolute;width:1px;height:1px;opacity:0}
@@ -1304,14 +1314,24 @@ dialog.feedback-panel.narrow{width:min(94vw,390px)}
   .lobby nav .round,.opening nav .round,.playing nav .round{width:30px;height:30px}
   #feedback-destination{font-size:12px}
 }
-@media(max-height:550px){
-  .feedback-panel .window{padding-top:17px;padding-bottom:15px}
-  .feedback-kinds{margin-bottom:10px}
-  .feedback-kinds span{padding:7px 0}
-  .feedback-panel .window h2{font-size:24px;margin-bottom:11px}
-  .feedback-form textarea{height:90px}
-  #feedback-destination,.feedback-match,.feedback-form .primary{margin-top:10px}
+.compact-feedback .window{padding:10px 16px}
+.compact-feedback .window .close{top:7px;right:9px}
+.compact-feedback .window h2{font-size:22px;margin-bottom:8px}
+.compact-feedback .feedback-kinds{margin-bottom:7px}
+.compact-feedback .feedback-kinds span{padding:7px 0}
+.compact-feedback .feedback-caption{margin-bottom:5px}
+.compact-feedback textarea{height:clamp(52px,calc(var(--feedback-height) - 280px),118px);min-height:52px;padding:8px 10px}
+.compact-feedback #feedback-destination,.compact-feedback .feedback-match{margin-top:7px}
+.compact-feedback .feedback-match small{margin-top:0}
+.compact-feedback .primary.small{height:48px;margin-top:8px;font-size:19px}
+.compact-feedback .feedback-status{margin:8px 0 0}
+/* In landscape the keyboard can leave room for just a few lines. */
+dialog.short-feedback:not(.narrow){width:min(94vw,640px)}
+.short-feedback .feedback-form{
+  display:grid;grid-template-columns:minmax(0,1fr) 170px;grid-template-rows:minmax(0,1fr) auto;column-gap:12px;
 }
+.short-feedback .feedback-form .primary{grid-area:1/2;align-self:center;width:100%;margin:0;font-size:17px}
+.short-feedback .feedback-status{grid-area:2/1/3/3}
 </style>
 </head>
 <body>
@@ -5002,15 +5022,26 @@ const CWOnline=(()=>{
   async function feedback(report){
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),12000);
-    try{
+    const body=JSON.stringify(report);
+    async function send(keepalive){
       const response=await fetch(endpoint.replace(/^ws/,'http')+'/v1/feedback',{
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(report),
+        method:'POST',headers:{'Content-Type':'application/json'},body,keepalive,
         credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal
       });
       if(!response.ok)throw Object.assign(new Error('Feedback failed'),{status:response.status});
       const {id}=await response.json();
       if(!Number.isSafeInteger(id)||id<1)throw Error('Missing receipt');
       return id;
+    }
+    try{
+      return await send(true);
+    }catch(error){
+      // A phone can switch networks after the server saves a report. Reuse
+      // its request ID and the original deadline so we only get one receipt.
+      if(controller.signal.aborted || !navigator.onLine ||
+         !(error instanceof TypeError || error.status>=500))throw error;
+      await new Promise(resolve=>setTimeout(resolve,500));
+      return await send(false);
     }finally{clearTimeout(timer);}
   }
   return {invite,stored,connect,clear:()=>address(null),feedback,feedbackId:()=>hex(16)};
@@ -5043,6 +5074,25 @@ const CWFeedback=(()=>{
       return true;
     }catch{return false;}
   }
+  // A phone keyboard can shrink or pan the visible area without resizing the page.
+  function fitFeedback(){
+    const panel=document.querySelector('dialog.feedback-panel[open]');
+    if(!panel)return;
+    const viewport=window.visualViewport;
+    const height=viewport?.height||innerHeight;
+    panel.style.setProperty('--feedback-height',height+'px');
+    panel.style.setProperty('--feedback-top',(viewport?.offsetTop||0)+'px');
+    panel.classList.toggle('compact-feedback',height<560);
+    panel.classList.toggle('short-feedback',height<250 && innerWidth>=480);
+    const input=panel.querySelector('textarea:focus');
+    if(input && height<320){
+      const fields=input.parentElement;
+      const bottom=input.offsetTop+input.offsetHeight+3;
+      if(bottom>fields.scrollTop+fields.clientHeight)fields.scrollTop=bottom-fields.clientHeight;
+    }
+  }
+  (window.visualViewport||window).addEventListener('resize',fitFeedback);
+  window.visualViewport?.addEventListener('scroll',fitFeedback);
   function open(modal,openPanel,notice,current){
     if(sending)return notice('Sending feedback…');
     const saved=readDraft();
@@ -5050,22 +5100,25 @@ const CWFeedback=(()=>{
     let id=saved?.id;
     openPanel('feedback','Feedback',`
       <form class="feedback-form">
-        <fieldset class="feedback-kinds">
-          <legend class="sr">Feedback type</legend>
-          <label><input type="radio" name="kind" value="bug" checked><span>Bug</span></label>
-          <label><input type="radio" name="kind" value="idea"><span>Idea</span></label>
-          <label><input type="radio" name="kind" value="other"><span>Other</span></label>
-        </fieldset>
-        <div class="feedback-caption">
-          <label for="feedback-text"></label>
-          <span class="feedback-count"></span>
+        <div class="feedback-fields">
+          <fieldset class="feedback-kinds">
+            <legend class="sr">Feedback type</legend>
+            <label><input type="radio" name="kind" value="bug" checked><span>Bug</span></label>
+            <label><input type="radio" name="kind" value="idea"><span>Idea</span></label>
+            <label><input type="radio" name="kind" value="other"><span>Other</span></label>
+          </fieldset>
+          <div class="feedback-caption">
+            <label for="feedback-text"></label>
+            <span class="feedback-count"></span>
+          </div>
+          <textarea id="feedback-text" name="message" rows="5" maxlength="1500" required aria-describedby="feedback-destination"></textarea>
+          <label class="feedback-match"><input type="checkbox" name="attach"><span>Include match details<small></small></span></label>
+          <p id="feedback-destination">${icon('lock')}Goes to the private CWMeta backlog.</p>
         </div>
-        <textarea id="feedback-text" name="message" rows="5" maxlength="1500" required aria-describedby="feedback-destination"></textarea>
-        <label class="feedback-match"><input type="checkbox" name="attach"><span>Include match details<small></small></span></label>
-        <p id="feedback-destination">${icon('lock')}Goes to the private CWMeta backlog.</p>
         <p class="feedback-status" role="status"></p>
         <button type="submit" class="primary small" disabled>Send feedback</button>
       </form>`,'feedback-panel');
+    fitFeedback();
     const form=modal.querySelector('form');
     const {message,kind,attach}=form.elements;
     const submit=form.querySelector('button');
@@ -5122,10 +5175,14 @@ const CWFeedback=(()=>{
           <div class="feedback-success">${icon('tick')}</div>
           <p>${result}</p>
           <button class="primary small" data-action="close">Done</button>`,'feedback-panel narrow');
+        fitFeedback();
         modal.querySelector('.primary').focus();
       }catch(err){
         const reason=err.status===429?'Please wait a minute and try again.':
-          err.status===400?'Check the message and try again.':'Check your connection and try again.';
+          err.status===400?'Check the message and try again.':
+          err.status?'Server error ('+err.status+'). Try again later.':
+          !navigator.onLine?'You’re offline. Reconnect and try again.':
+          'Cannot reach the feedback server. Try switching between Wi-Fi and mobile data.';
         const warning='Not sent. '+(stored?'Draft saved on this device. ':'Draft kept in this tab. ')+reason;
         if(!visible())return notice(warning);
         status.textContent=warning;
@@ -6785,9 +6842,15 @@ const CWFeedback=(()=>{
     }
     // Mobile browsers can skip the next click after a drag. Route each in-game
     // tap once on release and suppress its synthetic click if one arrives.
-    if(ignoreClick || !g || e.pointerType!=='touch' || !e.isPrimary || !compact())return;
-    const button=e.target.closest('button[data-action]:enabled');
-    if(button && button.contains(pointTarget(e.clientX,e.clientY))){
+    if(ignoreClick || e.pointerType!=='touch' || !e.isPrimary || !compact())return;
+    const button=e.target.closest('button:enabled');
+    if(!button || !button.contains(pointTarget(e.clientX,e.clientY)))return;
+    // Submit before dismissing the keyboard can move the button under the finger.
+    if(button.matches('.feedback-form [type=submit]')){
+      ignoreClick=true;
+      if(button.form.requestSubmit)button.form.requestSubmit(button);
+      else button.click();
+    }else if(g && button.dataset.action){
       ignoreClick=true;route(button);
     }
   });

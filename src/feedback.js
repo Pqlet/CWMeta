@@ -25,6 +25,25 @@ const CWFeedback=(()=>{
       return true;
     }catch{return false;}
   }
+  // A phone keyboard can shrink or pan the visible area without resizing the page.
+  function fitFeedback(){
+    const panel=document.querySelector('dialog.feedback-panel[open]');
+    if(!panel)return;
+    const viewport=window.visualViewport;
+    const height=viewport?.height||innerHeight;
+    panel.style.setProperty('--feedback-height',height+'px');
+    panel.style.setProperty('--feedback-top',(viewport?.offsetTop||0)+'px');
+    panel.classList.toggle('compact-feedback',height<560);
+    panel.classList.toggle('short-feedback',height<250 && innerWidth>=480);
+    const input=panel.querySelector('textarea:focus');
+    if(input && height<320){
+      const fields=input.parentElement;
+      const bottom=input.offsetTop+input.offsetHeight+3;
+      if(bottom>fields.scrollTop+fields.clientHeight)fields.scrollTop=bottom-fields.clientHeight;
+    }
+  }
+  (window.visualViewport||window).addEventListener('resize',fitFeedback);
+  window.visualViewport?.addEventListener('scroll',fitFeedback);
   function open(modal,openPanel,notice,current){
     if(sending)return notice('Sending feedback…');
     const saved=readDraft();
@@ -32,22 +51,25 @@ const CWFeedback=(()=>{
     let id=saved?.id;
     openPanel('feedback','Feedback',`
       <form class="feedback-form">
-        <fieldset class="feedback-kinds">
-          <legend class="sr">Feedback type</legend>
-          <label><input type="radio" name="kind" value="bug" checked><span>Bug</span></label>
-          <label><input type="radio" name="kind" value="idea"><span>Idea</span></label>
-          <label><input type="radio" name="kind" value="other"><span>Other</span></label>
-        </fieldset>
-        <div class="feedback-caption">
-          <label for="feedback-text"></label>
-          <span class="feedback-count"></span>
+        <div class="feedback-fields">
+          <fieldset class="feedback-kinds">
+            <legend class="sr">Feedback type</legend>
+            <label><input type="radio" name="kind" value="bug" checked><span>Bug</span></label>
+            <label><input type="radio" name="kind" value="idea"><span>Idea</span></label>
+            <label><input type="radio" name="kind" value="other"><span>Other</span></label>
+          </fieldset>
+          <div class="feedback-caption">
+            <label for="feedback-text"></label>
+            <span class="feedback-count"></span>
+          </div>
+          <textarea id="feedback-text" name="message" rows="5" maxlength="1500" required aria-describedby="feedback-destination"></textarea>
+          <label class="feedback-match"><input type="checkbox" name="attach"><span>Include match details<small></small></span></label>
+          <p id="feedback-destination">${icon('lock')}Goes to the private CWMeta backlog.</p>
         </div>
-        <textarea id="feedback-text" name="message" rows="5" maxlength="1500" required aria-describedby="feedback-destination"></textarea>
-        <label class="feedback-match"><input type="checkbox" name="attach"><span>Include match details<small></small></span></label>
-        <p id="feedback-destination">${icon('lock')}Goes to the private CWMeta backlog.</p>
         <p class="feedback-status" role="status"></p>
         <button type="submit" class="primary small" disabled>Send feedback</button>
       </form>`,'feedback-panel');
+    fitFeedback();
     const form=modal.querySelector('form');
     const {message,kind,attach}=form.elements;
     const submit=form.querySelector('button');
@@ -104,10 +126,14 @@ const CWFeedback=(()=>{
           <div class="feedback-success">${icon('tick')}</div>
           <p>${result}</p>
           <button class="primary small" data-action="close">Done</button>`,'feedback-panel narrow');
+        fitFeedback();
         modal.querySelector('.primary').focus();
       }catch(err){
         const reason=err.status===429?'Please wait a minute and try again.':
-          err.status===400?'Check the message and try again.':'Check your connection and try again.';
+          err.status===400?'Check the message and try again.':
+          err.status?'Server error ('+err.status+'). Try again later.':
+          !navigator.onLine?'You’re offline. Reconnect and try again.':
+          'Cannot reach the feedback server. Try switching between Wi-Fi and mobile data.';
         const warning='Not sent. '+(stored?'Draft saved on this device. ':'Draft kept in this tab. ')+reason;
         if(!visible())return notice(warning);
         status.textContent=warning;

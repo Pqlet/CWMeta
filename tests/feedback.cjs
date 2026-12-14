@@ -22,7 +22,22 @@ async function check(browser,mobile){
   const feedback=()=>tap('header [data-action=feedback]');
   const dialog=page.locator('dialog[open]');
   const message=page.locator('#feedback-text');
-  const send=page.locator('.feedback-form button[type=submit]');
+  const submit='.feedback-form button[type=submit]';
+  const send=page.locator(submit);
+  const resetKeyboard=()=>page.evaluate(()=>{
+    delete visualViewport.height;
+    delete visualViewport.offsetTop;
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  async function checkSendFits(){
+    const visible=await send.evaluate(button=>{
+      const rect=button.getBoundingClientRect(),panel=button.closest('dialog').getBoundingClientRect();
+      const {height,offsetTop}=visualViewport;
+      return rect.top>=Math.max(offsetTop,panel.top) && rect.bottom<=Math.min(offsetTop+height,panel.bottom)
+        && rect.left>=0 && rect.right<=innerWidth && rect.height>=44;
+    });
+    assert.ok(visible,'Send must fit above the keyboard and inside the dialog');
+  }
   const shot=async label=>{
     if(!out)return;
     if(!mobile)await page.mouse.move(1,1);
@@ -62,12 +77,29 @@ async function check(browser,mobile){
     assert.equal(await page.locator('input[name=kind]:checked').inputValue(),'idea');
     const endpoint='**/v1/feedback';
     await page.route(endpoint,route=>route.abort('internetdisconnected'));
-    await send.click();
+    await tap(submit);
     await page.getByText('Not sent.',{exact:false}).waitFor();
     assert.equal(await message.inputValue(),text);
     await page.unroute(endpoint);
-    await message.fill('');
-    await act('close');
+    if(mobile){
+      // Drop the first reply. Retrying one tap must reuse the saved report ID.
+      const attempts=[];
+      const savedId=await page.evaluate(()=>JSON.parse(localStorage.getItem('cwmeta.feedback.draft')).id);
+      await page.route(endpoint,route=>{
+        attempts.push(route.request().postDataJSON());
+        return attempts.length===1?route.abort('connectionreset'):route.fulfill({status:201,json:{id:42}});
+      });
+      await tap(submit);
+      await dialog.getByText('Feedback sent',{exact:true}).waitFor();
+      assert.equal(attempts.length,2);
+      assert.equal(attempts[0].id,savedId);
+      assert.deepEqual(attempts[0],attempts[1]);
+      await tap('.feedback-panel .primary');
+      await page.unroute(endpoint);
+    }else{
+      await message.fill('');
+      await act('close');
+    }
     await tap('.hero-card[data-key=hunter]');
     await act('rivals');await tap('[data-action=set-rival][data-key=warrior]');
     await act('start');
@@ -83,12 +115,39 @@ async function check(browser,mobile){
     await tap('.feedback-match');
     await message.fill('CWMeta deployment check · in-game feedback');
     await shot('in-game');
+    if(mobile){
+      for(const [width,height] of [[568,320],[812,375],[390,844]]){
+        await page.setViewportSize({width,height});
+        await page.waitForFunction(()=>visualViewport.height===innerHeight);
+        await checkSendFits();
+        if(width>400)await shot('landscape');
+        if(width===568)continue;
+        await message.tap();
+        // Emulate a keyboard panning the page without resizing the layout viewport.
+        await page.evaluate(visible=>{
+          Object.defineProperties(visualViewport,{
+            height:{value:visible,configurable:true},offsetTop:{value:60,configurable:true}
+          });
+          visualViewport.dispatchEvent(new Event('resize'));
+        },width>400?160:360);
+        await checkSendFits();
+        assert.ok(await message.evaluate(input=>{
+          const rect=input.getBoundingClientRect();
+          return document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)===input;
+        }),'Text must still be visible while typing');
+        await shot('keyboard');
+        if(width>400)await resetKeyboard();
+      }
+      // Some mobile browsers omit click after a drag or keyboard dismissal.
+      await send.evaluate(button=>button.addEventListener('touchstart',e=>e.preventDefault(),{once:true,passive:false}));
+    }
     page.on('request',req=>{
       if(req.method()==='POST'&&req.url().endsWith('/v1/feedback'))reports.push(req.postDataJSON());
     });
     if(live&&(!sendCheck||mobile))await page.route(endpoint,route=>route.fulfill({status:201,json:{id:42}}));
-    await send.click();
+    await tap(submit);
     await dialog.getByText('Feedback sent',{exact:true}).waitFor({timeout:16000});
+    if(mobile)await resetKeyboard();
     assert.equal(reports.length,1);
     const [report]=reports;
     assert.deepEqual(Object.keys(report).sort(),['context','id','kind','message']);
