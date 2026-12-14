@@ -1,16 +1,7 @@
 // The same policy runs in an offline Worker and in replay tests.
 // All utilities below use public board information and our own hand only.
-const CWBot=(()=>{
+function createCWBot(plans){
   const {cards,decks}=CWData,R=CWRules;
-  const plans={
-    warrior:{face:.82,control:1.19,life:.80},
-    shtan:{face:.74,control:1.23,life:.85},
-    soggoth:{face:.88,control:1.16,life:.77},
-    cthun:{face:.96,control:1.13,life:.75},
-    shaman:{face:1.13,control:1.08,life:.53},
-    druid:{face:1.04,control:1.10,life:.57},
-    hunter:{face:1.56,control:.89,life:.46}
-  };
   function opening(p){
     const seen=new Set();
     return p.hand.filter(c=>{
@@ -145,14 +136,14 @@ const CWBot=(()=>{
   const extra={brann:3,emperor:4.5,tide:4,auctioneer:4,huntress:2,acolyte:1.6,
     sylvanas:5.5,thalnos:2,lion:7,infested:3.5,grandmother:4.5,flameTotem:1.5,
     firelord:4,keeper:1,trogg:1,valiant:3,fandral:3,geddon:2,leokk:1.5};
-  function board(p){
+  function board(p,gear=1){
     let n=0;
     for(const u of p.board){
       const atk=R.attack(p,u);
       n+=atk*1.35+Math.min(atk,u.hp)*.25+u.hp*.76+(u.guard?1.15:0)+(u.shield?1.75:0)+(u.hidden?1:0);
       if(!u.silenced)n+=(extra[u.key]||0)+(cards[u.key].magic||0)*1.32;
     }
-    if(p.gear)n+=R.gearAttack(p)*(.8+.34*Math.min(3,p.gear.uses));
+    if(p.gear)n+=gear*R.gearAttack(p)*(.8+.34*Math.min(3,p.gear.uses));
     return n+p.traps.length*4.3;
   }
 
@@ -162,7 +153,7 @@ const CWBot=(()=>{
     let n=0;
     const fatigue=q.deck.length<=4||q.hand.length>=9;
     for(const c of p.hand){
-      n+=p.deck.length<3?1.1:2.05;
+      n+=p.deck.length<3?1.1:style.hand;
       if(c.id<0)continue;
       const key=c.key;
       if(key==='coin'||key==='innervate')n-=.9;
@@ -194,8 +185,9 @@ const CWBot=(()=>{
     const p=g.players[i],q=g.players[1-i],s=plans[p.k],passed=g.active!==i;
     const danger=incoming(p,q,passed),hp=life(p),enemy=life(q);
     const risk=hp<=danger+5;
-    let score=board(p)-board(q)*(s.control+(risk ? .25 : 0))+resources(p,q,s);
-    score+=hp*s.life-enemy*s.face+Math.max(0,13-enemy)*.72;
+    let score=s.develop*board(p,s.gear)-board(q)*(s.control+(risk ? .25 : 0))+resources(p,q,s);
+    const pressure=s.face*(q.heroClass==='warrior'?s.vsArmor:1);
+    score+=hp*s.life-enemy*pressure+Math.max(0,13-enemy)*s.finish;
     if(hp<=danger)score-=passed?230:65;
     else if(risk)score-=Math.max(0,6+danger-hp)*1.3;
     if(!passed){
@@ -389,4 +381,5 @@ const CWBot=(()=>{
     return best.a;
   }
   return {choose,opening,observe};
-})();
+}
+const CWBot=createCWBot(CWStrategy);

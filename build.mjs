@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = name => readFile('src/' + name, 'utf8');
-const [shell, style, match, viewer, choices, poolCards, cards, poolRules, engine, cpu, icons, archive, records, net, rooms, ui, ...textures] = await Promise.all([
-  ...['index.html','style.css','battle.css','viewer.css','choices.css','pool-cards.js','cards.js','pool-rules.js','engine.js','cpu.js','icons.js','archive.js','records.js','online.js','online.css','ui.js'].map(read),
+const [shell, style, match, viewer, choices, poolCards, cards, poolRules, engine, strategy, cpu, icons, archive, records, net, rooms, ui, ...textures] = await Promise.all([
+  ...['index.html','style.css','battle.css','viewer.css','choices.css','pool-cards.js','cards.js','pool-rules.js','engine.js','strategy.js','cpu.js','icons.js','archive.js','records.js','online.js','online.css','ui.js'].map(read),
   ...['valley', 'champions', 'citrine', 'cobalt', 'lilac', 'pine', 'arcana', 'wilds', 'vanguard', 'grove', 'companions', 'guardians', 'relics', 'warrior', 'encounters',
       'pool1', 'pool2', 'pool3', 'pool4', 'pool5', 'pool6', 'pool7', 'pool-spells'].map(name => readFile('assets/' + name + '.webp', 'base64'))
 ]);
@@ -14,7 +14,7 @@ const endpoint=local?'ws://127.0.0.1:8794':'wss://cwmeta-rooms.pqlet-cwmeta.work
 // The page and the offline Worker share one embedded copy of the rules.
 const inline = (id,parts) => '<script id="'+id+'">\n"use strict";\n' +
   parts.join('\n').replace(/<\/script/gi,'<\\/script') + '\n</script>';
-const rules = inline('cw-rules',[archive,records,poolCards,cards,poolRules,engine,cpu]);
+const rules = inline('cw-rules',[archive,records,poolCards,cards,poolRules,engine,strategy,cpu]);
 const app = inline('cw-app',[icons,net.replace('__CW_ENDPOINT__',endpoint),ui]);
 const game = shell.replace('<!--STYLE-->', () => '<style>' + css + '</style>')
   .replace('<!--GAME-->', () => rules + '\n' + app);

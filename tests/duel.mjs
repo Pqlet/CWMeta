@@ -1,17 +1,23 @@
-// node tests/duel.mjs [seeds per ordered deck pair] [starting seed index]
+// node tests/duel.mjs [seeds per ordered deck pair] [starting seed index] [--legacy]
+// Default compares the deployed weights to c768078. --legacy reproduces
+// the earlier comparison of c768078 against bbf8635.
 // Each pair of games has identical shuffles, first player and deck assignment.
 // Only the two decision policies swap seats. Timing cutoffs are off for replay.
 import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 import {availableParallelism} from 'node:os';
 import assert from 'node:assert/strict';
-import {bot,data,rules as R} from './load.mjs';
-import {old,scenario} from './baseline.mjs';
+import {bot,data,makeBot,rules as R} from './load.mjs';
+import {old,planner,scenario} from './baseline.mjs';
+
+const {legacy,weights}=workerData??{};
+const candidate=legacy?planner:weights?makeBot(weights):bot;
+const reference=legacy?old:planner;
 
 const keys=Object.keys(data.decks);
 
 function play(a,b,k,seat){
   const g=scenario(a,b,k);
-  const policy=i=>i===seat?bot:old;
+  const policy=i=>i===seat?candidate:reference;
   R.exchange(g,g.players.map((p,i)=>policy(i).opening(p)));
   for(let n=0;g.phase==='play';n++){
     assert.ok(n<1000,'Loop in '+[a,b,k,seat]);
@@ -24,14 +30,15 @@ function compare({a,b,k}){
   return [a,b,k,play(a,b,k,0),play(a,b,k,1)];
 }
 if(!isMainThread){
-  parentPort.postMessage(workerData.map(compare));
-}else{
-  const n=Number(process.argv[2]||8),offset=Number(process.argv[3]||0);
+  parentPort.postMessage(workerData.jobs.map(compare));
+}
+export async function contest(n,offset,{legacy=false,weights,threads=5}={}){
+  assert.ok(!(legacy&&weights));
   assert.ok(Number.isInteger(n)&&n>0&&Number.isInteger(offset)&&offset>=0);
   const jobs=keys.flatMap(a=>keys.flatMap(b=>Array.from({length:n},(_,i)=>({a,b,k:i+offset}))));
-  const workers=Math.min(5,Math.max(1,availableParallelism()-1));
+  const workers=Math.min(threads,Math.max(1,availableParallelism()-1));
   const results=await Promise.all(Array.from({length:workers},(_,i)=>new Promise((resolve,reject)=>{
-    const task=new Worker(new URL(import.meta.url),{workerData:jobs.filter((_,k)=>k%workers===i)});
+    const task=new Worker(new URL(import.meta.url),{workerData:{legacy,weights,jobs:jobs.filter((_,k)=>k%workers===i)}});
     task.once('message',resolve);task.once('error',reject);
     task.once('exit',code=>{if(code)reject(Error('Comparison worker exited '+code));});
   })));
@@ -50,10 +57,16 @@ if(!isMainThread){
       newScore[['wins','losses','draws'][index]]++;
     }
   }
+  return {baseline:legacy?'bbf8635':'c768078',n,offset,games:rows.length*2,...newScore,pairs,stats};
+}
+if(isMainThread&&import.meta.main){
+  const n=Number(process.argv[2]||8),offset=Number(process.argv[3]||0);
+  const result=await contest(n,offset,{legacy:process.argv.includes('--legacy')});
+  const {stats}=result;
   console.log('Per cell: new wins / losses / draws. Columns:',keys.join(' '));
   for(const [deck,vs] of Object.entries(stats)){
     const total=[0,1,2].map(n=>Object.values(vs).reduce((s,c)=>s+c[n],0));
     console.log(deck,total.join('/'),Object.values(vs).map(c=>c.join('/')).join(' '));
   }
-  console.log(JSON.stringify({n,offset,games:rows.length*2,...newScore,pairs,stats}));
+  console.log(JSON.stringify(result));
 }
