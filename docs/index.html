@@ -461,9 +461,26 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .turn-limit{color:#ffdc85;font:700 clamp(14px,2vh,22px)/1.4 var(--serif);font-variant-numeric:tabular-nums;text-shadow:0 2px 3px #000}
 .end-area small{font-size:13px;color:#c6ddd6}
 .turn-count{color:#edd8a8;letter-spacing:1.35px;padding:4px 8px}
-.record{height:min(5.4vh,58px);aspect-ratio:1;position:relative;overflow:hidden;border:1px solid #8ce2d2;border-radius:50%;box-shadow:0 2px 6px #0008;background:#132d36;color:#aefff0}
-.record.foe{border-color:#fa9575;color:#ffbe8e}
-.record:hover{transform:scale(1.09)}
+.log-portrait{display:inline-grid;place-items:center;position:relative;overflow:hidden;flex:none;aspect-ratio:1;border:1px solid currentColor;border-radius:50%;box-shadow:0 2px 6px #0008;background:#132d36}
+.log-portrait.ally{color:#8ce2d2}
+.log-portrait.foe{color:#ff9979}
+.record{height:min(5.4vh,58px,3.15vw);border-radius:40px}
+.record .log-portrait{height:100%}
+.record:hover,.record:focus-visible{transform:scale(1.06);filter:brightness(1.14)}
+.hit-record{background:#071921e6;box-shadow:0 0 0 1px #dab56455,0 2px 6px #0005}
+.hit-arrow{display:grid;place-items:center;width:clamp(25px,2.4vw,39px);color:#fff2c4;font:700 clamp(12px,1.1vw,17px)/1 'Segoe UI',sans-serif}
+.hit-arrow .icon{width:1.55em;height:1em;stroke-width:2.6;color:#f5c470}
+.hit-kill,.hit-more{display:grid;place-items:center;position:absolute;bottom:-6%;right:-5%;background:#802c1a;color:#fff4de;box-shadow:0 0 0 1px #ffb078,0 1px 5px #0009;border-radius:50%;width:clamp(14px,1.2vw,20px);aspect-ratio:1;font-size:12px}
+.hit-kill .icon{width:86%;height:86%}
+.hit-more{width:auto;min-width:18px;padding:0 3px;border-radius:12px;background:#1a3345;box-shadow:0 0 0 1px #d1b067;aspect-ratio:auto}
+#peek:has(.history-entry){width:min(440px,65vw);color:#fff1cf;background:linear-gradient(130deg,#1d3644,#08131d);border:1px solid #d5ab64;border-radius:12px;font-variant-numeric:tabular-nums}
+#peek .history-entry{display:grid;grid-template-columns:1fr;padding:14px;gap:12px}
+#peek .history-totals{display:flex;justify-content:space-around}
+#peek .history-results{grid-column:1/-1}
+.history .picked-hit{background:#25464c;box-shadow:inset 3px 0 #f7c56e}
+.history-subject{display:inline-flex;align-items:center;gap:7px;min-width:0;overflow-wrap:anywhere}
+.history-result .log-portrait{width:25px}
+.history-result .history-subject:has(.log-portrait){font-weight:600}
 .end-turn{width:102%;height:clamp(48px,6.6vh,68px);font-size:clamp(15px,1.44vw,24px);gap:.21em;transform:translateX(7%);filter:drop-shadow(0 3px 4px #000)}
 .end-turn:not(:disabled):hover{transform:translate(7%,-3px)}
 .end-turn .icon{width:1em}
@@ -578,9 +595,14 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .playing{--cw:clamp(99px,min(26.5vw,16.3vh),140px);--head:46px;--avatar:clamp(54px,min(15.8vw,9vh),85px);--uw:clamp(41px,min(13.45vw,11vh),85px);--gutter:8px}
  .playing header,.opening header{padding:0 10px}.playing .brand{font-size:18px}.playing nav{gap:7px}.playing .round{width:28px;height:28px;font-size:12px}
  .playing .text-btn .icon{width:18px;height:18px}.playing .text-btn{gap:2px}.playing nav .text-btn{margin-right:1px}
- .battle{min-height:535px;grid-template-rows:calc(var(--avatar) + 32px) 1fr calc(var(--avatar) + 32px) calc(var(--cw)*1.47 + 28px) 23px}
+ .battle{min-height:535px;grid-template-rows:calc(var(--avatar) + 32px) 1fr calc(var(--avatar) + 32px) calc(var(--cw)*1.47 + 28px) 30px}
  .who strong{font-size:clamp(12.5px,3.8vw,18px);text-align:right;line-height:1.04}.who small{font-size:9px}
- .p-text,.crystals,.pile small,.end-area small,.end-turn .icon,.record{display:none}
+ .p-text,.crystals,.pile small,.end-area small,.end-turn .icon,.record:not(.hit-record),.hit-record~.hit-record{display:none}
+ .record.hit-record{height:min(6.1vw,25px)}
+ .hit-arrow{width:min(5.3vw,23px);font-size:10px}
+ .hit-arrow .icon{height:10px}
+ .hit-kill,.hit-more{width:12px;font-size:9px}
+ .hit-more{width:auto;min-width:12px}
  .fighter-left,.fighter-right{gap:clamp(6px,2.4vw,16px)}.fighter-left{margin-left:7px;margin-right:calc(var(--avatar)*.31)}.fighter-right{margin-left:calc(var(--avatar)*.35);margin-right:6px}
  .power-medal{width:calc(var(--avatar)*.74)}.power-medal .cost{font-size:13px}
  .pile{display:block;font-size:14px}.pile .icon{display:block;margin:auto}
@@ -598,7 +620,9 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .end-area{right:1%}.end-turn{font-size:clamp(12px,3.3vw,17px);height:44px;width:min(108%,140px)}.end-turn:after{inset:4px}
  .hand{pointer-events:auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#b79459 #0a1620;gap:10px;justify-content:safe center;padding:8px 11px 6px}
  .hand-card{margin:0}.hand-card.armed{transform:none}
- .last-action{font-size:11.5px}.cpu-card{width:min(28vw,130px);top:20vh;left:4vw}
+ .last-action{font-size:11.5px;line-height:1.15;text-align:center}
+ .last-action span{max-width:96vw;white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .cpu-card{width:min(28vw,130px);top:20vh;left:4vw}
 
 }
 @media(max-width:380px){
@@ -4316,8 +4340,7 @@ const CWOnline=(()=>{
     }
     document.body.className='playing';topbar();
     if(g.history.length!==(old?.history.length||0)){
-      const row=g.history.at(-1);
-      previousCard=row?label(row.side)+' · '+row.msg:null;
+      previousCard=actionCaption(old?.history.length||0);
     }else if(packet.change==='end')previousCard=null;
     if(!packet.change||resumed||packet.invalid)g.events=[];
     if(packet.change&&!packet.invalid)soundFX(packet.change);
@@ -4406,7 +4429,7 @@ const CWOnline=(()=>{
     ${location.protocol.startsWith('http')?`<button class="savegame text-btn" data-action="download">${icon('download')}<span>Offline game</span></button>`:''}`;
   }
   function showModal(kind,cl,html){
-    peek.hidden=true;modalKind=kind;
+    peek.hidden=true;peek.replaceChildren();modalKind=kind;
     modal.className=cl;
     modal.innerHTML=html;
     if(!modal.open) modal.showModal();
@@ -4436,7 +4459,7 @@ const CWOnline=(()=>{
       <p>Pick a deck. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
       <p>Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
-      <p>Open History to see who attacked, who died and both heroes’ health and armor after each action. The newest action is first.</p>
+      <p>In recent hits, the arrow points from the source to the target. A skull marks a kill. Select a hit to see its damage and both heroes’ remaining health and armor in History.</p>
       <h3>Warrior decks</h3>
       <p>Every Warrior starts with one Justicar in the deck. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. Your hand and deck become random Legendary minions.</p>
       <p>Open Card pools to see the October 2016 options for all five Portals, Golden Monkey and Raven Idol. Summons skip Battlecry. A minion played from your hand triggers it.</p>
@@ -4699,6 +4722,56 @@ const CWOnline=(()=>{
     el.setAttribute('aria-pressed',discards.has(id));
     $('[data-action="confirm"]').textContent=discards.size?'Swap '+discards.size:'Keep all';
   }
+  const isImpact=r=>['damage','shield','immune','destroy'].includes(r.type);
+  const targetName=r=>(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
+  const targetArt=r=>r.key?tile(cards[r.key].art):portrait(g.players[r.side].k);
+  // A minion may be dead, transformed or on the other side by the time the
+  // player reads this. Only use the target recorded when the hit landed.
+  function hitSummary(row){
+    if(row.hidden||row.cancelled)return null;
+    const hits=row.results.filter(r=>isImpact(r)&&r.id!==row.attackerId);
+    if(!hits.length)return null;
+    const first=hits[0],count=new Set(hits.map(r=>r.id)).size;
+    const source=row.source||(row.key?cards[row.key].name:row.msg);
+    const start=label(row.side)+' · '+source+' → ';
+    if(count>1)return {first,count,caption:start+count+' targets'};
+    const damage=hits.reduce((sum,r)=>sum+r.amount,0);
+    const killed=hits.at(-1).hp===0;
+    const outcome=damage?damage+' damage':first.type==='shield'?'Divine Shield broke':first.type==='immune'?'Immune':'';
+    const caption=start+targetName(first)+(first.slot?' (#'+first.slot+')':'')+
+      (outcome?' · '+outcome:'')+(killed?' · Killed':'');
+    return {first,count,damage,killed,caption};
+  }
+  function actionCaption(from){
+    // A hit can cause a Deathrattle or a draw which adds a later log entry.
+    const rows=g.history.slice(from);
+    for(const row of rows){
+      const hit=hitSummary(row);
+      if(hit)return hit.caption;
+    }
+    const last=rows.at(-1);
+    return last?label(last.side)+' · '+last.msg:null;
+  }
+  function historyArt(row){
+    if(row.hidden)return icon('trap');
+    if(row.key)return tile(cards[row.key].art);
+    return row.attackerId!=null?portrait(g.players[row.side].k):icon(decks[g.players[row.side].k].icon);
+  }
+  function recentAction(row,i){
+    const hit=hitSummary(row),side=row.side?'foe':'ally';
+    const card=row.key&&!row.hidden?`data-look="${row.key}" data-key="${row.key}"`:'';
+    const source=`<span class="log-portrait ${side}">${historyArt(row)}</span>`;
+    if(!hit)return `<button class="record ${side}" data-action="${card?'detail':'log'}" ${card}
+      aria-label="${label(row.side)} · ${row.msg}">${source}</button>`;
+    const {first,count,damage,killed}=hit;
+    const amount=damage?'−'+damage:first.type==='destroy'||count>1?'':'0';
+    return `<button class="record hit-record ${side}" data-action="log" data-record="${g.history.length-1-i}" ${card}
+        aria-label="${hit.caption}. Open battle history.">
+      ${source}<span class="hit-arrow">${amount}${icon('next')}</span>
+      <span class="log-portrait ${first.side?'foe':'ally'}">${targetArt(first)}</span>
+      ${count>1?`<b class="hit-more">+${count-1}</b>`:killed?`<b class="hit-kill">${icon('skull')}</b>`:''}
+    </button>`;
+  }
   function historyTotals(heroes){
     return `<div class="history-totals">${heroes.map(({hp,armor},side)=>`
       <div class="history-hero">
@@ -4708,7 +4781,7 @@ const CWOnline=(()=>{
       </div>`).join('')}</div>`;
   }
   function historyResult(r,row){
-    const who=(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
+    const who=targetName(r);
     const slot=r.slot?' (#'+r.slot+' from left)':'';
     const counter=row.attackerId===r.id;
     const unhurt=counter && r.type==='damage' && r.amount===0;
@@ -4721,16 +4794,16 @@ const CWOnline=(()=>{
     }[r.type];
     const end=r.hp===0?`<strong class="history-kill">${icon('skull')}Killed</strong>`:
       r.key&&!gone?`<span class="history-left">${r.hp} HP left</span>`:'';
-    const marker=counter?'reply':row.attackerId!=null?'next':'';
+    const marker=counter?'reply':row.attackerId!=null||isImpact(r)?'next':'';
     return `<div class="history-result">
-      ${marker?icon(marker):''}<span>${who}${slot}</span>
+      ${marker?icon(marker):''}<span class="history-subject">${marker?`<span class="log-portrait ${r.side?'foe':'ally'}">${targetArt(r)}</span>`:''}${who}${slot}</span>
       ${effect?`<span class="history-effect">${effect}</span>`:''}
       ${r.absorbed?`<span class="history-blocked">(${r.absorbed} absorbed by armor)</span>`:''}${end}
     </div>`;
   }
-  function historyEntry(row){
+  function historyEntry(row,limit=Infinity){
     const attack=row.attackerId!=null;
-    const art=row.key?tile(cards[row.key].art):icon(row.hidden?'trap':attack?'battle':decks[g.players[row.side].k].icon);
+    const art=historyArt(row);
     return `<article class="history-entry">
       <div class="history-action">
         <span class="tile-wrap">${art}</span>
@@ -4739,16 +4812,24 @@ const CWOnline=(()=>{
             ${row.cancelled?'<strong>Attack stopped</strong>':''}</div>
           <div class="history-title">${attack?`${row.source} <span>${icon('battle')} attacked</span>`:row.msg}</div>
         </div>
-        ${row.results.length?`<div class="history-results">${row.results.map(r=>historyResult(r,row)).join('')}</div>`:''}
+        ${row.results.length?`<div class="history-results">${row.results.slice(0,limit).map(r=>historyResult(r,row)).join('')}
+          ${row.results.length>limit?`<small>+${row.results.length-limit} more in History</small>`:''}</div>`:''}
       </div>
       ${historyTotals(row.heroes)}
     </article>`;
   }
-  function logView(){
+  function logView(index){
     const items=g.history.slice().reverse();
     openPanel('log','Battle History',`
       <div class="history-key">After each action <span>${icon('heart')} Health</span><span>${icon('shield')} Armor</span></div>
-      <div class="history" role="region" aria-label="Actions, newest first" tabindex="0">${items.map(historyEntry).join('') || '<p>Play a card to start your battle history.</p>'}</div>`,'battle-history');
+      <div class="history" role="region" aria-label="Actions, newest first" tabindex="0">${items.map(row=>historyEntry(row)).join('') || '<p>Play a card to start your battle history.</p>'}</div>`,'battle-history');
+    if(index!==undefined){
+      const entry=$('.history').children[items.length-1-index];
+      if(entry){
+        entry.classList.add('picked-hit');
+        entry.scrollIntoView({block:'nearest'});
+      }
+    }
   }
   function manaDisplay(p) {
     return `<div class="mana" aria-label="${p.mana} available mana, ${p.maxMana} maximum">
@@ -4917,9 +4998,7 @@ const CWOnline=(()=>{
         </div>
         <div class="side-log">
           <button data-action="log" class="turn-count">Turn ${g.turn}</button>
-          ${last.map(e=>`<button class="record ${e.side?'foe':'ally'}" data-action="${e.key?'detail':'log'}" ${e.key?`data-key="${e.key}" data-look="${e.key}"`:''} aria-label="${label(e.side)}. ${e.msg}">
-            ${e.key?tile(cards[e.key].art):icon(e.hidden?'trap':decks[g.players[e.side].k].icon)}
-          </button>`).join('')}
+          ${last.map(recentAction).join('')}
         </div>
         <div class="end-area">${R.turnLimit(g)?'<span class="turn-limit" role="timer" title="Nozdormu"></span>':''}<button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
           ${canEnd && heroReady()?'<small>Hero ready</small>':canEnd && moves.some(a=>a.type==='hit')?'<small>Minions ready</small>':''}
@@ -5154,14 +5233,12 @@ const CWOnline=(()=>{
         if(!roomSend({type:'move',move:a,v:remote.v}))busy=false;
         return;
       }
-      const before=g.history.at(-1);
+      const before=g.history.length;
       const played=a.type==='play'?g.players[actor].hand.find(c=>c.id===a.id):null;
       if(!R.act(g,a)){busy=false;return;}
       soundFX(a.type);
-      if(g.history.at(-1)!==before) {
-        const row=g.history.at(-1);
-        previousCard=label(row.side)+' · '+row.msg;
-      } else if(a.type==='end') previousCard=null;
+      if(g.history.length>before)previousCard=actionCaption(before);
+      else if(a.type==='end')previousCard=null;
       const cry=g.events.find(ev=>ev.type==='battlecry' && ['ghoul','cthun'].includes(ev.key));
       if(cry){
         const flashed=battlecryPulse(cry);
@@ -5215,7 +5292,9 @@ const CWOnline=(()=>{
   }
   function showPreview(button) {
     if(modal.open || busy || selected || drag?.live || compact() || !button) return;
-    if(button.dataset.look) {
+    if(button.dataset.record!==undefined){
+      peek.innerHTML=historyEntry(g.history[button.dataset.record],3);
+    }else if(button.dataset.look) {
       const key=button.dataset.look;
       const {owner,unit}=inspection(button);
       peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit)+auraNote(owner,unit);
@@ -5276,7 +5355,7 @@ const CWOnline=(()=>{
         if(link){roomSend({type:'swap',ids:[...discards]});break;}
         R.exchange(g,[[...discards],CWBot.opening(g.players[1])]);
         document.body.className='playing';afterMove();break;
-      case 'log':logView();break;
+      case 'log':logView(b.dataset.record);break;
       case 'leave':leave();break;
       case 'menu':exitRoom();break;
       case 'rematch':{
@@ -5603,14 +5682,14 @@ const CWOnline=(()=>{
     if(el && !busy && !modal.open) {e.preventDefault();inspectCard(el);}
   });
   document.addEventListener('pointermove',e=>{
-    const button=e.target.closest('[data-look],[data-hint]');
+    const button=e.target.closest('[data-look],[data-hint],[data-record]');
     if(!button || e.pointerType!=='mouse' || button===hovering) return;
     hovering=button;
     clearTimeout(previewTimer);
     previewTimer=setTimeout(()=>{if(button.isConnected && button.matches(':hover')) showPreview(button);},190);
   });
   document.addEventListener('pointerout',e=>{
-    const button=e.target.closest('[data-look],[data-hint]');
+    const button=e.target.closest('[data-look],[data-hint],[data-record]');
     if(button && !button.contains(e.relatedTarget)) {
       clearTimeout(previewTimer);hovering=null;peek.hidden=true;
     }

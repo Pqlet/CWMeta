@@ -27,6 +27,8 @@ Choose your deck, then press **Play a friend**. Press **Copy link** and send tha
 
 Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
+The recent hits on the board show the source, damage and target from left to right. A skull marks a kill. Hover over a hit to see the result or select it to jump to that action in **History**. On a phone, the latest hit appears below the turn number.
+
 Open **History** during a battle or on the result screen. The latest action appears first. Each attack shows the attacker, target and damage in both directions. **Killed** marks each defeat. Surviving minions show their remaining health. Hearts and shields show both heroes’ health and armor at that moment.
 
 ## Positioning
@@ -127,5 +129,6 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - `node tests/position.cjs` checks a hero attack past two Hyenas, insertion previews, targeted Battlecries and centered rows of up to seven minions on desktop and phone.
 - `node tests/choices.cjs` checks all seven Druid choices, cancellation, both Wrath effects, Discover and Tracking on desktop and phone.
 - `node tests/combat.cjs` checks hero drag, Taunt, retaliation, lethal Battlecry damage, Spider portraits, Shapeshift, Discover and the battle history on mouse and touch.
+- `node tests/history.cjs` checks Ragnaros against a minion, an armored hero and Divine Shield. It verifies the target on the board and in History after the turn changes.
 - `node tests/opponent.cjs` checks hidden hand counts, deck totals and hero power use on nine screen sizes.
 - [Illustrations and prompts](../assets/ART.md) document the art sheets.

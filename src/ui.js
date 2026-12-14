@@ -169,8 +169,7 @@
     }
     document.body.className='playing';topbar();
     if(g.history.length!==(old?.history.length||0)){
-      const row=g.history.at(-1);
-      previousCard=row?label(row.side)+' · '+row.msg:null;
+      previousCard=actionCaption(old?.history.length||0);
     }else if(packet.change==='end')previousCard=null;
     if(!packet.change||resumed||packet.invalid)g.events=[];
     if(packet.change&&!packet.invalid)soundFX(packet.change);
@@ -259,7 +258,7 @@
     ${location.protocol.startsWith('http')?`<button class="savegame text-btn" data-action="download">${icon('download')}<span>Offline game</span></button>`:''}`;
   }
   function showModal(kind,cl,html){
-    peek.hidden=true;modalKind=kind;
+    peek.hidden=true;peek.replaceChildren();modalKind=kind;
     modal.className=cl;
     modal.innerHTML=html;
     if(!modal.open) modal.showModal();
@@ -289,7 +288,7 @@
       <p>Pick a deck. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
       <p>Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
-      <p>Open History to see who attacked, who died and both heroes’ health and armor after each action. The newest action is first.</p>
+      <p>In recent hits, the arrow points from the source to the target. A skull marks a kill. Select a hit to see its damage and both heroes’ remaining health and armor in History.</p>
       <h3>Warrior decks</h3>
       <p>Every Warrior starts with one Justicar in the deck. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. Your hand and deck become random Legendary minions.</p>
       <p>Open Card pools to see the October 2016 options for all five Portals, Golden Monkey and Raven Idol. Summons skip Battlecry. A minion played from your hand triggers it.</p>
@@ -552,6 +551,56 @@
     el.setAttribute('aria-pressed',discards.has(id));
     $('[data-action="confirm"]').textContent=discards.size?'Swap '+discards.size:'Keep all';
   }
+  const isImpact=r=>['damage','shield','immune','destroy'].includes(r.type);
+  const targetName=r=>(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
+  const targetArt=r=>r.key?tile(cards[r.key].art):portrait(g.players[r.side].k);
+  // A minion may be dead, transformed or on the other side by the time the
+  // player reads this. Only use the target recorded when the hit landed.
+  function hitSummary(row){
+    if(row.hidden||row.cancelled)return null;
+    const hits=row.results.filter(r=>isImpact(r)&&r.id!==row.attackerId);
+    if(!hits.length)return null;
+    const first=hits[0],count=new Set(hits.map(r=>r.id)).size;
+    const source=row.source||(row.key?cards[row.key].name:row.msg);
+    const start=label(row.side)+' · '+source+' → ';
+    if(count>1)return {first,count,caption:start+count+' targets'};
+    const damage=hits.reduce((sum,r)=>sum+r.amount,0);
+    const killed=hits.at(-1).hp===0;
+    const outcome=damage?damage+' damage':first.type==='shield'?'Divine Shield broke':first.type==='immune'?'Immune':'';
+    const caption=start+targetName(first)+(first.slot?' (#'+first.slot+')':'')+
+      (outcome?' · '+outcome:'')+(killed?' · Killed':'');
+    return {first,count,damage,killed,caption};
+  }
+  function actionCaption(from){
+    // A hit can cause a Deathrattle or a draw which adds a later log entry.
+    const rows=g.history.slice(from);
+    for(const row of rows){
+      const hit=hitSummary(row);
+      if(hit)return hit.caption;
+    }
+    const last=rows.at(-1);
+    return last?label(last.side)+' · '+last.msg:null;
+  }
+  function historyArt(row){
+    if(row.hidden)return icon('trap');
+    if(row.key)return tile(cards[row.key].art);
+    return row.attackerId!=null?portrait(g.players[row.side].k):icon(decks[g.players[row.side].k].icon);
+  }
+  function recentAction(row,i){
+    const hit=hitSummary(row),side=row.side?'foe':'ally';
+    const card=row.key&&!row.hidden?`data-look="${row.key}" data-key="${row.key}"`:'';
+    const source=`<span class="log-portrait ${side}">${historyArt(row)}</span>`;
+    if(!hit)return `<button class="record ${side}" data-action="${card?'detail':'log'}" ${card}
+      aria-label="${label(row.side)} · ${row.msg}">${source}</button>`;
+    const {first,count,damage,killed}=hit;
+    const amount=damage?'−'+damage:first.type==='destroy'||count>1?'':'0';
+    return `<button class="record hit-record ${side}" data-action="log" data-record="${g.history.length-1-i}" ${card}
+        aria-label="${hit.caption}. Open battle history.">
+      ${source}<span class="hit-arrow">${amount}${icon('next')}</span>
+      <span class="log-portrait ${first.side?'foe':'ally'}">${targetArt(first)}</span>
+      ${count>1?`<b class="hit-more">+${count-1}</b>`:killed?`<b class="hit-kill">${icon('skull')}</b>`:''}
+    </button>`;
+  }
   function historyTotals(heroes){
     return `<div class="history-totals">${heroes.map(({hp,armor},side)=>`
       <div class="history-hero">
@@ -561,7 +610,7 @@
       </div>`).join('')}</div>`;
   }
   function historyResult(r,row){
-    const who=(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
+    const who=targetName(r);
     const slot=r.slot?' (#'+r.slot+' from left)':'';
     const counter=row.attackerId===r.id;
     const unhurt=counter && r.type==='damage' && r.amount===0;
@@ -574,16 +623,16 @@
     }[r.type];
     const end=r.hp===0?`<strong class="history-kill">${icon('skull')}Killed</strong>`:
       r.key&&!gone?`<span class="history-left">${r.hp} HP left</span>`:'';
-    const marker=counter?'reply':row.attackerId!=null?'next':'';
+    const marker=counter?'reply':row.attackerId!=null||isImpact(r)?'next':'';
     return `<div class="history-result">
-      ${marker?icon(marker):''}<span>${who}${slot}</span>
+      ${marker?icon(marker):''}<span class="history-subject">${marker?`<span class="log-portrait ${r.side?'foe':'ally'}">${targetArt(r)}</span>`:''}${who}${slot}</span>
       ${effect?`<span class="history-effect">${effect}</span>`:''}
       ${r.absorbed?`<span class="history-blocked">(${r.absorbed} absorbed by armor)</span>`:''}${end}
     </div>`;
   }
-  function historyEntry(row){
+  function historyEntry(row,limit=Infinity){
     const attack=row.attackerId!=null;
-    const art=row.key?tile(cards[row.key].art):icon(row.hidden?'trap':attack?'battle':decks[g.players[row.side].k].icon);
+    const art=historyArt(row);
     return `<article class="history-entry">
       <div class="history-action">
         <span class="tile-wrap">${art}</span>
@@ -592,16 +641,24 @@
             ${row.cancelled?'<strong>Attack stopped</strong>':''}</div>
           <div class="history-title">${attack?`${row.source} <span>${icon('battle')} attacked</span>`:row.msg}</div>
         </div>
-        ${row.results.length?`<div class="history-results">${row.results.map(r=>historyResult(r,row)).join('')}</div>`:''}
+        ${row.results.length?`<div class="history-results">${row.results.slice(0,limit).map(r=>historyResult(r,row)).join('')}
+          ${row.results.length>limit?`<small>+${row.results.length-limit} more in History</small>`:''}</div>`:''}
       </div>
       ${historyTotals(row.heroes)}
     </article>`;
   }
-  function logView(){
+  function logView(index){
     const items=g.history.slice().reverse();
     openPanel('log','Battle History',`
       <div class="history-key">After each action <span>${icon('heart')} Health</span><span>${icon('shield')} Armor</span></div>
-      <div class="history" role="region" aria-label="Actions, newest first" tabindex="0">${items.map(historyEntry).join('') || '<p>Play a card to start your battle history.</p>'}</div>`,'battle-history');
+      <div class="history" role="region" aria-label="Actions, newest first" tabindex="0">${items.map(row=>historyEntry(row)).join('') || '<p>Play a card to start your battle history.</p>'}</div>`,'battle-history');
+    if(index!==undefined){
+      const entry=$('.history').children[items.length-1-index];
+      if(entry){
+        entry.classList.add('picked-hit');
+        entry.scrollIntoView({block:'nearest'});
+      }
+    }
   }
   function manaDisplay(p) {
     return `<div class="mana" aria-label="${p.mana} available mana, ${p.maxMana} maximum">
@@ -770,9 +827,7 @@
         </div>
         <div class="side-log">
           <button data-action="log" class="turn-count">Turn ${g.turn}</button>
-          ${last.map(e=>`<button class="record ${e.side?'foe':'ally'}" data-action="${e.key?'detail':'log'}" ${e.key?`data-key="${e.key}" data-look="${e.key}"`:''} aria-label="${label(e.side)}. ${e.msg}">
-            ${e.key?tile(cards[e.key].art):icon(e.hidden?'trap':decks[g.players[e.side].k].icon)}
-          </button>`).join('')}
+          ${last.map(recentAction).join('')}
         </div>
         <div class="end-area">${R.turnLimit(g)?'<span class="turn-limit" role="timer" title="Nozdormu"></span>':''}<button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
           ${canEnd && heroReady()?'<small>Hero ready</small>':canEnd && moves.some(a=>a.type==='hit')?'<small>Minions ready</small>':''}
@@ -1007,14 +1062,12 @@
         if(!roomSend({type:'move',move:a,v:remote.v}))busy=false;
         return;
       }
-      const before=g.history.at(-1);
+      const before=g.history.length;
       const played=a.type==='play'?g.players[actor].hand.find(c=>c.id===a.id):null;
       if(!R.act(g,a)){busy=false;return;}
       soundFX(a.type);
-      if(g.history.at(-1)!==before) {
-        const row=g.history.at(-1);
-        previousCard=label(row.side)+' · '+row.msg;
-      } else if(a.type==='end') previousCard=null;
+      if(g.history.length>before)previousCard=actionCaption(before);
+      else if(a.type==='end')previousCard=null;
       const cry=g.events.find(ev=>ev.type==='battlecry' && ['ghoul','cthun'].includes(ev.key));
       if(cry){
         const flashed=battlecryPulse(cry);
@@ -1068,7 +1121,9 @@
   }
   function showPreview(button) {
     if(modal.open || busy || selected || drag?.live || compact() || !button) return;
-    if(button.dataset.look) {
+    if(button.dataset.record!==undefined){
+      peek.innerHTML=historyEntry(g.history[button.dataset.record],3);
+    }else if(button.dataset.look) {
       const key=button.dataset.look;
       const {owner,unit}=inspection(button);
       peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit)+auraNote(owner,unit);
@@ -1129,7 +1184,7 @@
         if(link){roomSend({type:'swap',ids:[...discards]});break;}
         R.exchange(g,[[...discards],CWBot.opening(g.players[1])]);
         document.body.className='playing';afterMove();break;
-      case 'log':logView();break;
+      case 'log':logView(b.dataset.record);break;
       case 'leave':leave();break;
       case 'menu':exitRoom();break;
       case 'rematch':{
@@ -1456,14 +1511,14 @@
     if(el && !busy && !modal.open) {e.preventDefault();inspectCard(el);}
   });
   document.addEventListener('pointermove',e=>{
-    const button=e.target.closest('[data-look],[data-hint]');
+    const button=e.target.closest('[data-look],[data-hint],[data-record]');
     if(!button || e.pointerType!=='mouse' || button===hovering) return;
     hovering=button;
     clearTimeout(previewTimer);
     previewTimer=setTimeout(()=>{if(button.isConnected && button.matches(':hover')) showPreview(button);},190);
   });
   document.addEventListener('pointerout',e=>{
-    const button=e.target.closest('[data-look],[data-hint]');
+    const button=e.target.closest('[data-look],[data-hint],[data-record]');
     if(button && !button.contains(e.relatedTarget)) {
       clearTimeout(previewTimer);hovering=null;peek.hidden=true;
     }

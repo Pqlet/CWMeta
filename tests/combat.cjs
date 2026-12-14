@@ -47,8 +47,12 @@ async function run(browser,tag,mobile){
       await gesture(play('axe'),self);
       await gesture(self,'.upper .unit[data-look=violet]');
       await page.waitForSelector('.self .hero.ready',{state:'detached'});
-      await act('log');
+      const recent=page.locator('.hit-record').first();
+      assert.equal(await recent.locator('.hit-arrow').textContent(),'−3');
+      assert.equal(await recent.locator('.hit-kill').count(),1);
+      await recent.click();
       const entries=page.locator('.history-entry'),hit=entries.first();
+      assert.ok(await hit.evaluate(el=>el.classList.contains('picked-hit')));
       assert.match(await hit.locator('.history-title').textContent(),/Hero .*Fiery War Axe.*attacked/);
       assert.match(await hit.locator('.history-result').first().textContent(),/Rival’s Violet Illusionist.*3 damage.*Killed/s);
       assert.match(await hit.locator('.history-result').last().textContent(),/Your hero.*4 damage.*2 absorbed by armor/s);
@@ -77,7 +81,9 @@ async function run(browser,tag,mobile){
       await page.waitForSelector('.cry-label',{state:'detached'});
       assert.equal(await page.locator('.upper .unit').count(),0);
       assert.equal(await stat('.lower .unit .life'),3);
-      await act('log');assert.match(await page.locator('.history').textContent(),/Ravaging Ghoul.*Battlecry/);
+      const area=page.locator('.hit-record[data-look=ghoul]');
+      assert.equal(await area.locator('.hit-more').textContent(),'+1');
+      await area.click();assert.match(await page.locator('.history .picked-hit').textContent(),/Ravaging Ghoul.*Battlecry/);
       const entries=page.locator('.history-entry');
       assert.equal(await entries.first().locator('.history-kill').count(),2);
       assert.match(await entries.nth(1).locator('.history-title').textContent(),/Sapling.*attacked/);
