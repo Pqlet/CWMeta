@@ -30,7 +30,7 @@ async function run(browser,scenario,mobile,side=''){
   const click=selector=>page.locator(selector).first().click();
   const act=key=>click('[data-action='+key+']');
   const next=async()=>{await act('end');await page.waitForSelector('.end-turn:not([disabled])');};
-  const power=async()=>{await click('.self .power.ready');if(mobile)await click('dialog[open] [data-confirm]');};
+  const power=()=>click('.self .power.ready');
   const hand=k=>'.hand-card.playable[data-key='+k+']';
   const unit=k=>'.lower .unit[data-look='+k+']';
   const order=()=>page.locator('.lower .unit').evaluateAll(els=>els.map(u=>u.dataset.look));

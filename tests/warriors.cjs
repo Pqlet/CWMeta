@@ -68,7 +68,6 @@ async function run(browser,k,mobile){
         await next();
         if(i<6){
           await page.locator('.self .power').click();
-          if(mobile)await page.locator('dialog[open] [data-confirm]').click();
         }
       }
       await play('cthun');

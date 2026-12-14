@@ -42,7 +42,6 @@ async function run(browser,tag,mobile){
     await act('start');await act('speed');await act('confirm');
     if(tag==='history'){
       await next();await click('.self .power.ready');
-      if(mobile)await click('dialog[open] [data-confirm]');
       await next();
       await gesture(play('axe'),self);
       await gesture(self,'.upper .unit[data-look=violet]');
@@ -108,7 +107,6 @@ async function run(browser,tag,mobile){
       await capture('discover');await click('dialog[open] [data-action=take]');
       await next();
       await click('.self .power.ready');
-      if(mobile)await click('dialog[open] [data-confirm]');
       assert.equal(await stat('.self .hero-atk'),1);
       const hp=await stat('.enemy .health');
       await gesture(self,opponent);

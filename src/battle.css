@@ -437,7 +437,7 @@
 .hand-card{touch-action:pan-x pinch-zoom;-webkit-touch-callout:none}
 .battle:has(.end-turn:enabled) .hand-card{touch-action:pinch-zoom}
 .lower .unit,.self .power{touch-action:none;-webkit-touch-callout:none}
-.hand-card.playable,.lower .unit.ready,.self .power.ready{cursor:grab}
+.hand-card.playable,.lower .unit.ready,.self .power.aimed{cursor:grab}
 .carrying,.carrying *{cursor:grabbing!important}
 .carrying .hand-card.drag-origin{opacity:.34;transform:none}
 .carrying .target:hover,.carrying .unit{transform:none}

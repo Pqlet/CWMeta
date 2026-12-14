@@ -103,7 +103,7 @@ async function run(){
       const pg=await ready(a)?a:b;
       if(pg===b&&turn>=3){
         const health=Number(await a.locator('.self .health').textContent());
-        await pg.locator('.self .power').click();await pg.locator('dialog [data-action=power][data-confirm]').click();
+        await pg.locator('.self .power').tap();
         await see(pg,'.self .power.used');
         await see(a,'.enemy .power.used');
         if(health===2 && !(await a.locator('.self .armor').count()))break;

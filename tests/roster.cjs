@@ -52,7 +52,7 @@ async function run(browser,mobile){
         await act('confirm');
         assert.equal(await page.locator('.self .p-text strong').textContent(),powers[h]);
         await tap('.self .power');
-        if(mobile)await tap('dialog [data-action=power][data-confirm]');
+        assert.equal(await page.locator('dialog[open]').count(),0);
         if(h==='mage')await tap('.enemy .hero');
         await page.locator('.self .power.used').waitFor();
         const state=await page.evaluate(()=>{

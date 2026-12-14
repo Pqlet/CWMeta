@@ -41,7 +41,9 @@ Choose your deck, then press **Play a friend**. Press **Copy link** and send tha
 3. Drag a minion to either end of your row or between two allies. The glowing preview shows its final spot. Click to play on the right. You can have up to [seven minions](https://hearthstone.wiki.gg/wiki/Minion).
 4. Drag a ready minion onto the enemy hero or any visible enemy minion. If an enemy has visible [Taunt](https://hearthstone.wiki.gg/wiki/Taunt), you must attack a Taunt minion first. A regular Hyena cannot block your path.
 5. Equip a weapon on the field or on your own portrait. Drag your glowing **hero portrait** to the target. You can also click your portrait and then an enemy. The same Taunt rule applies to your hero.
-6. Spend 2 mana on **Armor Up!** for 2 armor. Play [Justicar Trueheart](https://pqlet.github.io/CWMeta/?list=shtan&card=AT_132) for 6 mana to refresh the power and upgrade it to **Tank Up!** for the rest of the match. Every replay refreshes it again. With 10 mana and the upgrade in place, use Tank Up!, play a 6-mana Justicar, then use Tank Up! again for 8 armor in total.
+6. Release on **Armor Up!** to spend 2 mana and gain 2 armor. Slide off the button before releasing to cancel. Play [Justicar Trueheart](https://pqlet.github.io/CWMeta/?list=shtan&card=AT_132) for 6 mana to refresh the power and upgrade it to **Tank Up!** for the rest of the match. Every replay refreshes it again. With 10 mana and the upgrade in place, use Tank Up!, play a 6-mana Justicar, then use Tank Up! again for 8 armor in total.
+
+For powers that need a target, such as **Fireblast**, drag the button to a character or tap the button and then the character.
 
 Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
@@ -162,6 +164,7 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline. Set `CW_WARRIORS=1` for three complete Warrior matches.
 - `node tests/warriors.cjs` plays the Acolyte, Golden Monkey and C’Thun sequences from seeded starting hands on desktop and phone.
 - `node tests/roster.cjs` starts all 15 decks and uses all eight hero powers. `node tests/roster-rooms.cjs` pairs all nine additions across five private rooms on the local server.
+- `node tests/power.cjs` checks a long press, sliding off to cancel, one use per release, and aiming with Fireblast and Lesser Heal on mouse and touch screens.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
 - `node tests/silvername.cjs` checks the steal, a second Justicar from Golden Monkey, King Mukla, full-board Portals, friendly spells and Fandral in desktop and mobile Chrome. Each test supplies the initial position in an isolated tab and plays through the regular controls.
 - `node tests/position.cjs` checks a hero attack past two Hyenas, insertion previews, targeted Battlecries and centered rows of up to seven minions on desktop and phone.

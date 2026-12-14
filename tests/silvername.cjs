@@ -91,7 +91,7 @@ async function run(browser,mobile){
   });
   const mana=()=>read('.self .mana b');
   const confirm=()=>use('dialog[open] [data-confirm]');
-  const power=async()=>{await use('.self .power.ready');if(mobile)await confirm();};
+  const power=()=>use('.self .power.ready');
   const shot=async label=>{
     if(!shots)return;
     if(!mobile && label!=='aim')await page.mouse.move(5,5);

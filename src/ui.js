@@ -372,7 +372,7 @@
       <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
-      <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It normally costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
+      <p>Your mana refills each turn and grows up to 10. Tap the round button beside your hero to use your power. It normally costs 2 mana. For Armor Up!, release on the button to use it or slide off to cancel. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
       <h3>Place your minions</h3>
       <p>Drag a minion to either end of your row or between allies. The glowing preview shows where it will go. Release to place it. A click adds it on the right. Each row holds seven minions.</p>
       <p>For a targeted Battlecry, drop onto a target to play at once. To pick a position first, drop in an empty gap in your row, then choose the target.</p>
@@ -820,7 +820,7 @@
     const name=them?d.hero:decks[p.k].name;
     const atk=p.id===g.active?R.heroAttack(p):0;
     const ready=!them && heroReady();
-    const glow=!them && moves.some(a=>a.type==='power');
+    const powerMove=them?null:moves.find(a=>a.type==='power');
     const status=them?powerStatus(p):null;
     const ice=p.iceImmune?'Immune':p.frozen?'Frozen':'';
     const kind=R.powerKind(p);
@@ -844,7 +844,7 @@
         <div class="traps ${p.heroClass}">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
-        <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed&&!glow?'used':''}" data-action="power" data-id="${p.id}" data-hint="${hint}" aria-label="${power.name}. ${hint}">
+        <button class="power ${p.upgraded?'upgraded':''} ${powerMove?'ready':''} ${powerMove?.target!==undefined?'aimed':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed&&!powerMove?'used':''}" data-action="power" data-id="${p.id}" data-hint="${hint}" aria-label="${power.name}. ${hint}">
           <span class="power-medal">${emblem}<b class="cost">${number(R.powerCost(p))}</b></span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small>
             ${them?`<span class="power-status ${status.used?'spent':''}">${status.used?icon('tick'):''}${status.label}<span class="power-time"> ${status.when}</span></span>`:''}
@@ -1382,17 +1382,7 @@
             prepare('play',id);
           }
         }
-        if(action==='power'){
-          if(compact() && !b.dataset.confirm && selected?.type!=='power'){
-            const power=R.power(g.players[0]), ready=moves.some(a=>a.type==='power');
-            openPanel('tap',power.name,`<p>${power.text}</p>
-              ${ready?'<button class="primary small" data-action="power" data-id="0" data-confirm="yes">Use '+R.powerCost(g.players[0])+' mana</button>':
-                '<p>'+(g.players[0].powerUsed?'Power already used.':g.players[0].mana<R.powerCost(g.players[0])?'You need '+R.powerCost(g.players[0])+' mana.':'Your field is full.')+'</p>'}`,'narrow');
-          } else {
-            if(modal.open) dismiss();
-            prepare('power');
-          }
-        }
+        if(action==='power')prepare('power');
         if(action==='hero'){
           if(id===1 || selected?.options.some(m=>m.target===id)) target(id);
           else prepare('hit',id);
@@ -1444,8 +1434,7 @@
     document.body.append(d.overlay);
     if(!d.options.length){
       d.prompt.textContent=d.type==='play'?R.blocked(g.players[0],g.players[1],g.players[0].hand.find(c=>c.id===Number(d.source.dataset.id))):
-        d.type==='hit'?(d.source.matches('.hero')?R.heroBlocked(...g.players):'This ally is resting.'):g.players[0].powerUsed?'Power already used.':
-        g.players[0].mana<R.powerCost(g.players[0])?'You need '+R.powerCost(g.players[0])+' mana.':'Your field is full.';
+        d.source.matches('.hero')?R.heroBlocked(...g.players):'This ally is resting.';
       return;
     }
     if(d.type==='play'){
@@ -1482,7 +1471,7 @@
       d.prompt.textContent=portal && full?'Row full · No summon':portal?'Summons on the right':d.equip?'Drop to equip your hero':
         d.ghost?'Choose a spot in your row':'Drop on the field';
     }
-    if(d.aimed || d.type==='power'){
+    if(d.aimed){
       d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');
     }
   }
@@ -1522,6 +1511,8 @@
   function dragMove(e){
     const d=drag;
     if(!d || d.pointer!==e.pointerId) return;
+    // A power without a target stays a button even when the finger moves.
+    if(d.type==='power' && !d.aimed)return;
     const x=e.clientX,y=e.clientY;
     if(!d.live){
       const dx=x-d.x,dy=y-d.y;
@@ -1596,9 +1587,17 @@
     if(!d || (e?.pointerId!=null && e.pointerId!==d.pointer)) return;
     drag=null;
     if(d.source.hasPointerCapture(d.pointer)) d.source.releasePointerCapture(d.pointer);
-    if(!d.live) return;
-    const pick=drop && d.match===g && !busy && !modal.open && g?.active===0
-      ? dropAt(d,e.clientX,e.clientY) : null;
+    const released=drop && d.match===g && !busy && !modal.open && g?.active===0;
+    if(!d.live){
+      if(d.type==='power'){
+        // Pointer capture sends the release here even outside the button.
+        // Handle it once, including a long press with no subsequent click.
+        ignoreClick=true;
+        if(released && d.source.contains(pointTarget(e.clientX,e.clientY)))route(d.source);
+      }
+      return;
+    }
+    const pick=released?dropAt(d,e.clientX,e.clientY):null;
     document.body.classList.remove('carrying');
     d.ghost?.remove();
     d.overlay.remove();
@@ -1629,7 +1628,7 @@
     }
     // Mobile browsers can skip the next click after a drag. Route each in-game
     // tap once on release and suppress its synthetic click if one arrives.
-    if(!g || e.pointerType!=='touch' || !e.isPrimary || !compact())return;
+    if(ignoreClick || !g || e.pointerType!=='touch' || !e.isPrimary || !compact())return;
     const button=e.target.closest('button[data-action]:enabled');
     if(button && button.contains(pointTarget(e.clientX,e.clientY))){
       ignoreClick=true;route(button);
@@ -1650,7 +1649,7 @@
     else if(selected && !busy && !modal.open) { selected=null;board(); }
   });
   document.addEventListener('contextmenu',e=>{
-    if(drag?.live){e.preventDefault();return;}
+    if(drag?.live || drag?.type==='power'){e.preventDefault();return;}
     if(modal.open && modalKind==='branch'){e.preventDefault();closePanel();return;}
     const el=e.target.closest('[data-look]');
     if(el && !busy && !modal.open) {e.preventDefault();inspectCard(el);}
@@ -1669,7 +1668,7 @@
     }
   });
   document.addEventListener('keydown',e=>{
-    if(drag?.live){if(e.key==='Escape') endDrag();return;}
+    if(drag?.live || drag?.type==='power'){if(e.key==='Escape') endDrag();return;}
     if(modal.open && modal.classList.contains('choices') && ['ArrowLeft','ArrowRight'].includes(e.key)){
       e.preventDefault();
       const items=[...modal.querySelectorAll('[data-action=branch],[data-action=take]')];
