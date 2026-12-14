@@ -17,6 +17,15 @@ async function check(browser,mobile){
   const act=name=>tap('[data-action='+name+']');
   const skin=sel=>page.locator(sel+' .portrait').first().getAttribute('data-portrait');
   const pick=id=>tap('[data-action=set-portrait][data-skin='+id+']');
+  const checkSquare=async selector=>{
+    const artwork=await page.locator(selector+' .portrait').evaluate(async el=>{
+      const img=new Image();
+      img.src=getComputedStyle(el).backgroundImage.slice(5,-2);
+      await img.decode();
+      return img.naturalWidth===img.naturalHeight&&img.naturalWidth>=1024;
+    });
+    assert.ok(artwork);
+  };
   const shoot=async name=>{
     if(!out)return;
     if(!mobile)await page.mouse.move(5,5);
@@ -52,13 +61,7 @@ async function check(browser,mobile){
     assert.equal(await skin(card),'swim');
     assert.equal(await skin('.portrait-link'),'swim');
     assert.equal(await page.locator('.deck.chosen').getAttribute('data-deck'),'soggoth');
-    const artwork=await page.locator(card+' .portrait').evaluate(async el=>{
-      const img=new Image();
-      img.src=getComputedStyle(el).backgroundImage.slice(5,-2);
-      await img.decode();
-      return img.naturalWidth===img.naturalHeight&&img.naturalWidth>=1024;
-    });
-    assert.ok(artwork);
+    await checkSquare(card);
     await act('portraits');
     await tap('[data-action=portrait-class][data-key=preview]');
     assert.equal(await page.locator('[data-action=set-portrait]').count(),0);
@@ -76,15 +79,16 @@ async function check(browser,mobile){
       return img.naturalWidth===3*img.naturalHeight&&img.naturalHeight>=500;
     });
     assert.ok(strip);
-    for(const [k,id] of [['shaman','tempest'],['druid','oak'],['hunter','snow']]){
+    for(const [k,id] of [['shaman','tempest'],['druid','oak'],['hunter','snow'],['hunter','cowboy']]){
       await act('portraits');
       await tap('[data-action=portrait-class][data-key='+k+']');
-      assert.equal(await page.locator('.portrait-option').count(),2);
+      assert.equal(await page.locator('.portrait-option').count(),k==='hunter'?3:2);
       await pick(id);
       assert.equal(await skin('[data-deck='+k+']'),id);
     }
+    await checkSquare('[data-deck=hunter]');
     await page.reload({timeout:55000});await act('sound');await shoot('saved');
-    for(const [k,id] of [['warrior','watermelon'],['shaman','tempest'],['druid','oak'],['hunter','snow']]){
+    for(const [k,id] of [['warrior','watermelon'],['shaman','tempest'],['druid','oak'],['hunter','cowboy']]){
       assert.equal(await skin('[data-deck='+k+']'),id);
     }
     await act('portraits');
@@ -110,6 +114,19 @@ async function check(browser,mobile){
     assert.ok(await page.locator('dialog.portraits[open]').isVisible());
     assert.equal(await page.locator('.portrait-classes button[aria-pressed=true]').getAttribute('data-key'),'warrior');
     await act('close');
+    direct.searchParams.set('portraits','hunter');
+    await page.goto(direct.href,{timeout:55000});
+    assert.equal(await page.locator('.portrait-option[aria-pressed=true]').getAttribute('data-skin'),'cowboy');
+    await shoot('hunter-choice');await act('close');
+    await tap('[data-action=pick][data-key=hunter]');
+    await act('rivals');await tap('[data-action=set-rival][data-key=hunter]');
+    await act('start');
+    assert.equal(await skin('.rival-medal'),'cowboy');
+    await act('confirm');
+    assert.equal(await skin('.self .hero'),'cowboy');
+    assert.equal(await skin('.enemy .hero'),'cowboy');
+    assert.equal(await page.locator('.hero .cowboy-portrait.still-portrait').count(),2);
+    await shoot('hunter-game');
     direct.searchParams.set('portraits','preview');
     await page.goto(direct.href,{timeout:55000});
     assert.equal(await skin('[data-class=warlock]'),'shaved');

@@ -72,15 +72,16 @@ const CWArt = (() => {
   const corners='<i class="edge tl"></i><i class="edge tr"></i><i class="edge bl"></i><i class="edge br"></i>';
   function paintedPortrait(id){
     const x={watermelon:0,shaved:50,bandages:100}[id];
-    return `<span class="portrait painted-portrait" data-portrait="${id}" style="--px:${x}%"></span>`;
+    return `<span class="portrait painted-portrait still-portrait" data-portrait="${id}" style="--px:${x}%"></span>`;
   }
   function portrait(k,id='classic') {
     const {heroClass,art:n,portraits}=CWData.decks[k];
     if(!Object.hasOwn(portraits,id))id='classic';
     if(id==='watermelon')return paintedPortrait(id);
+    if(id==='cowboy')return '<span class="portrait cowboy-portrait still-portrait" data-portrait="cowboy"></span>';
     const original=heroClass==='warrior'&&id==='classic';
     const alternate=id!=='classic'&&id!=='lion';
-    const classes=original?'warrior-portrait':alternate?'alternate-portrait':'';
+    const classes=original?'warrior-portrait still-portrait':id==='swim'?'alternate-portrait still-portrait':alternate?'alternate-portrait':'';
     return `<span class="portrait ${classes}" data-portrait="${id}" style="--px:${n%2*100}%;--py:${Math.floor(n/2)*100}%"></span>`;
   }
   function tile(n){

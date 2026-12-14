@@ -16,7 +16,7 @@ const CWData = (() => {
     warrior:{classic:'Classic',swim:'Swim Cap',watermelon:'Watermelon',lion:'Lion Guard'},
     shaman:{classic:'Stormcaller',tempest:'Thunderweaver'},
     druid:{classic:'Moonkeeper',oak:'Oakwarden'},
-    hunter:{classic:'Falconer',snow:'Snow Tracker'}
+    hunter:{classic:'Falconer',snow:'Snow Tracker',cowboy:'Cowboy'}
   };
   // Keep the list distinct from its hero class. Every Warrior can use Justicar.
   for(const [k,d] of Object.entries(decks)){

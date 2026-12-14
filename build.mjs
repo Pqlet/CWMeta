@@ -6,7 +6,7 @@ const read = name => readFile('src/' + name, 'utf8');
 const [shell, style, match, viewer, choices, poolCards, cards, poolRules, engine, strategy, cpu, icons, archive, records, net, rooms, ui, ...textures] = await Promise.all([
   ...['index.html','style.css','battle.css','viewer.css','choices.css','pool-cards.js','cards.js','pool-rules.js','engine.js','strategy.js','cpu.js','icons.js','archive.js','records.js','online.js','online.css','ui.js'].map(read),
   ...['valley', 'champions', 'citrine', 'cobalt', 'lilac', 'pine', 'arcana', 'wilds', 'vanguard', 'grove', 'companions', 'guardians', 'relics', 'warrior', 'encounters',
-      'pool1', 'pool2', 'pool3', 'pool4', 'pool5', 'pool6', 'pool7', 'pool-spells', 'portraits', 'portraits-trio'].map(name => readFile('assets/' + name + '.webp', 'base64'))
+      'pool1', 'pool2', 'pool3', 'pool4', 'pool5', 'pool6', 'pool7', 'pool-spells', 'portraits', 'portraits-trio', 'cowboy'].map(name => readFile('assets/' + name + '.webp', 'base64'))
 ]);
 const local=process.argv.includes('--local-rooms');
 const css = [style,match,viewer,choices,rooms].join('\n').replace(/ASSET\((\d+)\)/g, (_, i) => 'url("data:image/webp;base64,' + textures[i] + '")');

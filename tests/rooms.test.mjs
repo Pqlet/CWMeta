@@ -175,7 +175,7 @@ test('portrait choices follow the player across seats, reconnects and rematches'
 });
 
 test('legacy clients and invalid or wrong-class portraits get the default artwork',()=>{
-  for(const portrait of ['swim','__proto__','constructor',['oak'],null,undefined]){
+  for(const portrait of ['swim','cowboy','__proto__','constructor',['oak'],null,undefined]){
     const {room}=server.enter(null,{...hello(0,'druid'),portrait},now);
     assert.equal(server.enter(room,hello(1,'hunter'),now).seat,1);
     assert.ok(room.game.players.every(p=>p.portrait==='classic'));
@@ -191,11 +191,12 @@ test('legacy clients and invalid or wrong-class portraits get the default artwor
   }
 });
 
-test('only the watermelon belongs to the active Warrior portraits',()=>{
+test('class portraits stay with their heroes and previews stay out of matches',()=>{
   assert.equal(Object.keys(data.decks).length,7);
   assert.equal(data.decks.warlock,undefined);
   for(const [k,d] of Object.entries(data.decks)){
     assert.equal(Object.hasOwn(d.portraits,'watermelon'),d.heroClass==='warrior');
+    assert.equal(Object.hasOwn(d.portraits,'cowboy'),d.heroClass==='hunter');
     for(const portrait of ['shaved','bandages']){
       const {room}=server.enter(null,{...hello(0,k),portrait},now);
       assert.equal(server.snapshot(room,0).portrait,'classic');

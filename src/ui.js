@@ -1017,7 +1017,7 @@
         tag.textContent=(ev.n>0?'+':'')+ev.n;
         el.append(tag);seen.add(ev.id);setTimeout(()=>tag.remove(),1000);
         if(ev.n<0){
-          const impact=el.querySelector('.warrior-portrait')?el.querySelector(ev.type==='armor'?'.armor':'.health'):el;
+          const impact=el.querySelector('.still-portrait')?el.querySelector(ev.type==='armor'?'.armor':'.health'):el;
           impact?.classList.add('hit');
         }
       }
@@ -1179,8 +1179,8 @@
     };
     if(a.type==='hit' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
       const source=$('[data-entity="'+a.id+'"]'), to=$('[data-entity="'+a.target+'"]');
-      // Keep the Warrior portrait still. Its attack badge carries the strike.
-      const el=source?.querySelector('.warrior-portrait ~ .hero-atk')||source;
+      // Move only the attack badge for static portraits.
+      const el=source?.querySelector('.still-portrait ~ .hero-atk')||source;
       if(el && to && el.animate) {
         const n=el.getBoundingClientRect(),m=to.getBoundingClientRect();
         source.style.zIndex='15';

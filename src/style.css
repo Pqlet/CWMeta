@@ -49,6 +49,8 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .hero-card .warrior-portrait{background-size:100% auto}
 .alternate-portrait{background-image:ASSET(23)}
 .painted-portrait{background:ASSET(24) var(--px) center/300% 100% no-repeat}
+.cowboy-portrait{background:ASSET(25) center top/110% auto no-repeat}
+.hero-card .cowboy-portrait,.portrait-art .cowboy-portrait{background-size:100% auto}
 .portrait[data-portrait=swim]{background-size:237% 237%;background-position:6.7% 0}
 .hero-card .portrait[data-portrait=swim],.portrait-art .portrait[data-portrait=swim]{background-size:200% 200%;background-position:0 0}
 .tile{background-size:410.4% 410.4%;background-position:var(--tx) var(--ty);background-repeat:no-repeat}
@@ -80,7 +82,7 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .chosen .portrait{filter:none}
 .chosen:before{box-shadow:0 0 6px #ffbb32,0 0 23px 4px #f7a30c88,0 0 52px 7px #ff8c1352,0 13px 24px #000a}
 @media(hover:hover){
-  .deck:hover .portrait:not(.warrior-portrait,.painted-portrait,[data-portrait=swim]){transform:scale(1.045)}
+  .deck:hover .portrait:not(.still-portrait){transform:scale(1.045)}
   .deck:not(.chosen):hover:before{box-shadow:0 0 22px var(--ink),0 13px 24px #0009}
   .deck:hover .hero-card{filter:brightness(1.09)}
 }

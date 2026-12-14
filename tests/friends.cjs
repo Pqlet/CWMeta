@@ -54,7 +54,7 @@ async function run(){
     b=await participant(browser,invite,true);
     await click(b,'pick','hunter');
     await click(b,'portraits');
-    await b.locator('[data-action=set-portrait][data-skin=snow]').click();
+    await b.locator('[data-action=set-portrait][data-skin=cowboy]').click();
     await shot(b,'join');
     await click(b,'join');
     await Promise.all([see(a,'.opening-rival'),see(b,'.opening-rival')]);
@@ -62,7 +62,7 @@ async function run(){
     assert.equal(await b.locator('.rival-identity strong').textContent(),'Garrosh Hellscream');
     assert.equal(await b.locator('.rival-identity>span').count(),0);
     const skin=(pg,selector)=>pg.locator(selector+' .portrait').getAttribute('data-portrait');
-    assert.equal(await skin(a,'.rival-medal'),'snow');
+    assert.equal(await skin(a,'.rival-medal'),'cowboy');
     assert.equal(await skin(b,'.rival-medal'),'watermelon');
     const c=await participant(browser,invite);
     await click(c,'join');await see(c,'dialog .window p:has-text("Two players")');await c.close();
@@ -75,7 +75,7 @@ async function run(){
     const before=await hand(b);
     await b.reload({timeout:55000});await see(b,'.battle');
     assert.deepEqual(await hand(b),before);
-    for(const [pg,me,other] of [[a,'watermelon','snow'],[b,'snow','watermelon']]){
+    for(const [pg,me,other] of [[a,'watermelon','cowboy'],[b,'cowboy','watermelon']]){
       assert.equal(await skin(pg,'.self .hero'),me);
       assert.equal(await skin(pg,'.enemy .hero'),other);
     }
@@ -110,7 +110,7 @@ async function run(){
     assert.equal(await a.locator('dialog h2').textContent(),'Defeat');
     assert.equal(await b.locator('dialog h2').textContent(),'Victory');
     assert.ok(usedArmor);
-    assert.equal(await skin(a,'.victor'),'snow');
+    assert.equal(await skin(a,'.victor'),'cowboy');
     assert.equal(await a.locator('dialog.outcome p').first().textContent(),'Rexxar won this battle.');
     assert.equal(await b.locator('dialog.outcome p').first().textContent(),'You defeated Garrosh Hellscream.');
     await click(a,'rematch');await see(b,'[data-action=rematch]:has-text("Accept")');
