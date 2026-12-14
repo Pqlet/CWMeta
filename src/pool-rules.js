@@ -2,7 +2,7 @@
 // Hooks share the regular match state, event log and seeded random generator.
 function poolRules(api){
   const {cards,pools}=CWData;
-  const {roll,pick,shuffle,draw,damage,destroy,armor,buff,event,note,result,addToHand,summon,
+  const {roll,pick,shuffle,draw,damage,damageAll,destroy,armor,buff,event,note,result,addToHand,summon,
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT}=api;
   const live=p=>p.board.filter(v=>v.hp>0);
   const other=(p,u)=>live(p).filter(v=>v!==u);
@@ -19,7 +19,9 @@ function poolRules(api){
   const choice=(g,items,fn)=>{if(items.length)fn(pick(g,items));};
   const weapon=(p,key)=>{const c=cards[key];p.gear={key,atk:c.atk+count(p,'buccaneer'),uses:c.hp};};
   const blast=(g,row,q,n)=>damage(g,row,pick(g,enemies(q)),n);
-  const volley=(g,row,q,n)=>{for(let i=0;i<n&&q.hp>0;i++)blast(g,row,q,1);};
+  const volley=(g,row,p,q,n)=>{
+    for(let i=0;i<n&&q.hp>0;i++)api.spellDamage(g,row,p,pick(g,enemies(q)),1);
+  };
   const plus=(u,a,h)=>{if(u)buff([u],a,h);};
   const temp=(u,n)=>{u.atk+=n;u.temp=(u.temp||0)+n;};
   const randomUnit=(g,p,cost,where=p.board.length)=>{
@@ -28,9 +30,9 @@ function poolRules(api){
     if(pool.length)return summon(g,p,pick(g,pool).key,where);
   };
   function transform(g,t,key){
-    const c=cards[key],id=t.id,ready=t.ready,fresh=t.fresh,hits=t.hits||0;
+    const c=cards[key],id=t.id,fresh=t.fresh,hits=t.hits||0;
     for(const prop of Object.keys(t))delete t[prop];
-    Object.assign(t,{key,id,atk:c.atk,hp:c.hp,maxHp:c.hp,fresh,hits,ready:ready||(!hits&&!!c.swift),
+    Object.assign(t,{key,id,atk:c.atk,hp:c.hp,maxHp:c.hp,fresh,hits,ready:!hits&&(!fresh||!!c.swift),
       guard:!!c.guard,shield:!!c.shield,hidden:!!c.hidden});
   }
   function silence(g,t){
@@ -38,14 +40,14 @@ function poolRules(api){
     transform(g,t,c.key);
     Object.assign(t,{hp,guard:false,shield:false,hidden:false,silenced:true,ready:!fresh&&(!hits||ready)});
   }
-  function clone(g,p,t,spot,small=false){
-    if(!t || p.board.length>=LIMIT)return;
-    const copy=summon(g,p,t.key,spot,small);
-    if(!copy)return;
+  function copyBody(copy,t,small=false){
     const id=copy.id;
+    for(const prop of Object.keys(copy))delete copy[prop];
     Object.assign(copy,t,{id,fresh:true,hits:0,ready:!!cards[t.key].swift&&!t.silenced});
     if(small)Object.assign(copy,{hp:1,atk:1,maxHp:1,temp:0,auraHp:0});
-    return copy;
+  }
+  function clone(g,p,t,spot,small=false){
+    if(t)return summon(g,p,t.key,spot,{small,copy:t});
   }
   function returnCard(g,row,u,delta=0){
     const p=owner(g,u);
@@ -67,7 +69,7 @@ function poolRules(api){
     for(const hero of g.players)for(const u of live(hero)){
       if(u.silenced)continue;
       if(u.key==='lightwarden'||u.key==='holyChampion')u.atk+=2;
-      if(u.key==='northshireCleric'&&t.id>=2)hero.pendingDraws++;
+      if(u.key==='northshireCleric'&&t.id>=2){hero.pendingDraws++;hero.clericDraws=(hero.clericDraws||0)+1;}
       if(u.key==='hoodedAcolyte')empower(hero,row,1);
     }
   }
@@ -109,7 +111,7 @@ function poolRules(api){
       case 'weak':return enemy.filter(u=>attack(q,u)<=3);
       case 'steal':return enemy.filter(u=>attack(q,u)<=2);
       case 'legendary':return both.filter(u=>cards[u.key].rarity==='Legendary');
-      case 'death':return p.board.filter(u=>!u.silenced&&(cards[u.key].deathrattle||u.trees));
+      case 'death':return p.board.filter(u=>u.trees||!u.silenced&&cards[u.key].deathrattle);
       case 'guard':return enemy.filter(u=>u.guard);
       default:return [];
     }
@@ -147,7 +149,8 @@ function poolRules(api){
   }
   function price(p,c,card,cost){
     if(card.free)return 0;
-    if(has(p,'nagaSeaWitch'))cost=5;
+    // Before the 2017 cost-order change, Giant discounts did not follow this override.
+    if(has(p,'nagaSeaWitch')&&!(p.freeSpells&&['Spell','Trap'].includes(c.type)))return 5;
     if(c.type==='Unit'){
       if(has(p,'aviana'))cost=1;
       if(c.race==='DRAGON')cost-=p.dragonDiscount||0;
@@ -185,9 +188,14 @@ function poolRules(api){
     if(tribe(u)==='BEAST')for(const c of p.hand)if(c.key==='knightOfTheWild')c.delta=(c.delta||0)-1;
     for(const v of other(p,u)){
       if(v.silenced)continue;
-      if(v.key==='addledGrizzly')plus(u,1,1);
       if(v.key==='starvingBuzzard'&&tribe(u)==='BEAST')draw(g,p);
       if(v.key==='murlocTidecaller'&&tribe(u)==='MURLOC')v.atk++;
+    }
+  }
+  function afterSummon(g,p,u,listeners=other(p,u)){
+    for(const v of listeners){
+      if(v===u||v.silenced||v.hp<=0||!p.board.includes(v))continue;
+      if(v.key==='addledGrizzly')plus(u,1,1);
       if(v.key==='knifeJuggler' && !(g.depth>16)){
         g.depth=(g.depth||0)+1;
         blast(g,note(g,p,cards[v.key].name,v.key),g.players[1-p.id],1);
@@ -195,12 +203,12 @@ function poolRules(api){
       }
     }
   }
-  function onDamage(g,row,u,amount){
+  function onDamage(g,row,u,amount,wave){
     if(!u.key || (g.depth||0)>16)return;
     const p=owner(g,u);if(!p)return;
     const q=g.players[1-p.id];
     g.depth=(g.depth||0)+1;
-    const smiths=count(p,'armorsmith')+Number(u.key==='armorsmith'&&!u.silenced&&u.hp<=0);
+    const smiths=wave?.[p.id].smiths??(count(p,'armorsmith')+Number(u.key==='armorsmith'&&!u.silenced&&u.hp<=0));
     if(smiths)armor(g,row,p,smiths);
     if(!u.silenced)switch(u.key){
       case 'wrathguard':damage(g,row,p,amount);break;
@@ -214,8 +222,9 @@ function poolRules(api){
     if(u.hp>0&&all(g).some(v=>v!==u&&active(v,'acidmaw')))destroy(g,row,u);
     g.depth--;
   }
-  function onCombat(g,row,u,t,n,shield){
-    if(!u.key||u.silenced||!n||shield)return;
+  function onCombat(g,row,u,dealt){
+    if(!u.key||u.silenced||!dealt)return;
+    const t=dealt.target;
     if(cards[u.key].poison&&t.key&&t.hp>0)destroy(g,row,t);
     if(u.key==='waterElemental')t.frozen=true;
   }
@@ -229,7 +238,7 @@ function poolRules(api){
   }
 
   function newPower(p,key,upgraded=false){
-    p.powerClass=key;p.upgraded=upgraded;p.powerUsed=false;p.powerChain=0;
+    p.powerClass=key;p.fishPower=false;p.upgraded=upgraded;p.powerUsed=false;p.powerChain=0;
   }
   const basics=['warrior','hunter','shaman','druid','mage','warlock','priest','paladin','rogue'];
   const powerKey=k=>'hp'+k[0].toUpperCase()+k.slice(1);
@@ -247,8 +256,9 @@ function poolRules(api){
     warlock:["Soul Tap","<b>Hero Power</b>\nDraw a card."],
     rogue:["Poisoned Daggers","<b>Hero Power</b>\nEquip a 2/2 Weapon."]
   };
-  const canUpgrade=p=>Object.hasOwn(upgrades,powerKind(p));
+  const canUpgrade=p=>!p.fishPower&&Object.hasOwn(upgrades,powerKind(p));
   function powerInfo(p){
+    if(p.fishPower)return {name:'The Tidal Hand',text:'Summon a 1/1 Murloc.'};
     const k=powerKind(p),c=cards[powerKey(k)];
     const [name,rules]=p.upgraded&&canUpgrade(p)?upgrades[k]:[c.name,c.rules];
     // The power button already has a title. The full card retains the heading.
@@ -269,9 +279,9 @@ function poolRules(api){
       case 'priest':heal(g,row,p,t,(p.upgraded?4:2)*factor);break;
       case 'mage':damage(g,row,t,((p.upgraded?2:1)+extra)*factor);break;
       case 'warlock':{
-        if(!p.upgraded)damage(g,row,p,(2+extra)*factor);
         const n=p.hand.length;draw(g,p);
         if(has(p,'wilfredFizzlebang')&&p.hand[n])p.hand[n].free=true;
+        if(!p.upgraded)damage(g,row,p,(2+extra)*factor);
         break;
       }
       case 'paladin':for(let i=0;i<(p.upgraded?2:1);i++)summon(g,p,p.fishPower?'fishRecruit':'recruit');break;
@@ -326,7 +336,8 @@ function poolRules(api){
         case 'doomsayer':{const r=row();for(const t of all(g))destroy(g,r,t);break;}
         case 'natPagle':if(roll(g,2))draw(g,p);break;
         case 'alarmobot':choice(g,p.hand.filter(c=>cards[c.key].type==='Unit'),c=>{
-          const i=p.board.indexOf(u);p.board.splice(i,1);summon(g,p,c.key,i);Object.assign(c,card(g,u.key));
+          const i=p.board.indexOf(u);p.board.splice(i,1);
+          p.hand[p.hand.indexOf(c)]=card(g,u.key);summon(g,p,c.key,i,c);
         });break;
         case 'demolisher':blast(g,row(),q,2);break;
         case 'validatedDoomsayer':u.atk=7;break;
@@ -341,7 +352,7 @@ function poolRules(api){
     switch(u.key){
       case 'bloodImp':case 'youngPriestess':choice(g,other(p,u),t=>plus(t,0,1));break;
       case 'masterSwordsmith':choice(g,other(p,u),t=>plus(t,1,0));break;
-      case 'dreadscale':{const r=row();for(const t of all(g))if(t!==u)damage(g,r,t,1);break;}
+      case 'dreadscale':damageAll(g,row(),all(g).filter(t=>t!==u),1);break;
       case 'impMaster':damage(g,row(),u,1);summon(g,p,'littleImp');break;
       case 'moroes':summon(g,p,'steward');break;
       case 'twilightElder':empower(p,row(),1);break;
@@ -355,7 +366,7 @@ function poolRules(api){
       }
       case 'ysera':get(g,p,pick(g,cards.ysera.related));break;
       case 'yshaarjRageUnbound':if(p.board.length<LIMIT)choice(g,p.deck.filter(c=>cards[c.key].type==='Unit'),c=>{
-        p.deck.splice(p.deck.indexOf(c),1);summon(g,p,c.key);
+        p.deck.splice(p.deck.indexOf(c),1);summon(g,p,c.key,p.board.length,c);
       });break;
     }
   }
@@ -374,20 +385,24 @@ function poolRules(api){
   }
   function drawWhere(g,p,match){
     choice(g,p.deck.filter(c=>match(cards[c.key])),c=>{
-      p.deck.splice(p.deck.indexOf(c),1);addToHand(g,p,c);
+      p.deck.splice(p.deck.indexOf(c),1);drawn(g,p,c);
     });
   }
-  function drawn(g,p,c){
+  function drawn(g,p,c,deploy=false){
+    if(p.hand.length>=10){addToHand(g,p,c);return;}
     if(c.key==='curse'){
       damage(g,note(g,p,'Ancient Curse','curse'),p,7);
       if(p.hp>0)draw(g,p);
       return;
     }
     addToHand(g,p,c);
-    for(let i=0;i<count(p,'chromaggus');i++)get(g,p,c.key);
+    for(let i=0;i<count(p,'chromaggus');i++)addToHand(g,p,{...c,id:g.nextId++});
     if(c.key==='seaReaver'){
       const r=note(g,p,'Sea Reaver',c.key);
-      for(const t of live(p))damage(g,r,t,1);
+      damageAll(g,r,live(p),1);
+    }
+    if(deploy&&cards[c.key].type==='Unit'&&p.board.length<LIMIT){
+      p.hand.splice(p.hand.indexOf(c),1);summon(g,p,c.key,p.board.length,c);
     }
   }
   function fallen(g,p,u){
@@ -406,13 +421,13 @@ function poolRules(api){
   function death(g,p,u,row,leave){
     const q=g.players[1-p.id];
     const explode=(n,heroes=false)=>{
-      for(const t of heroes?[p,q,...all(g)]:all(g))damage(g,row,t,n);
+      damageAll(g,row,heroes?[p,q,...all(g)]:all(g),n);
     };
     switch(u.key){
       case 'fieryBat':case 'hugeToad':blast(g,row,q,1);break;
       case 'leperGnome':damage(g,row,q,2);break;
       case 'possessedVillager':leave('shadowbeast',1);break;
-      case 'undercityHuckster':choice(g,pools.collectible.filter(c=>c.deck===q.heroClass),c=>get(g,p,c.key));break;
+      case 'undercityHuckster':choice(g,available.filter(c=>c.deck===q.heroClass),c=>get(g,p,c.key));break;
       case 'darkshireLibrarian':case 'runicEgg':case 'lootHoarder':case 'pollutedHoarder':draw(g,p);break;
       case 'selflessHero':choice(g,live(p).filter(v=>!v.shield),v=>v.shield=true);break;
       case 'tentacleOfNZoth':explode(1);break;
@@ -444,13 +459,19 @@ function poolRules(api){
       case 'majordomoExecutus':p.hp=p.maxHp=8;p.armor=0;newPower(p,'fire');result(g,row,p,'transform');break;
       case 'deathwingDragonlord':
         for(const c of [...p.hand])if(tribe(c)==='DRAGON'&&p.board.length<LIMIT){
-          p.hand.splice(p.hand.indexOf(c),1);leave(c.key,1);
+          p.hand.splice(p.hand.indexOf(c),1);leave(c.key,1,c);
         }
         break;
     }
   }
 
-  const spells=Object.values(cards).filter(c=>c.type==='Spell'&&(!c.token||['mage','paladin'].includes(c.deck)));
+  const available=Object.values(cards).filter(c=>!c.token||['fireball','missiles','frostbolt','holyLight','blessing'].includes(c.key));
+  const spells=available.filter(c=>c.type==='Spell'||c.type==='Trap');
+  function idolOptions(p,type){
+    if(p.heroClass==='druid')return pools.idol[type];
+    return type==='minion'?pools.minions.filter(c=>c.deck==='neutral'||c.deck===p.heroClass):
+      spells.filter(c=>c.deck===p.heroClass);
+  }
   const weapons=pools.collectible.filter(c=>c.type==='Weapon');
   function discard(g,p,n=p.hand.length){
     const lost=Math.min(n,p.hand.length);
@@ -464,9 +485,9 @@ function poolRules(api){
     for(const v of live(p)){
       if(v.silenced||v.hp<=0||!listeners.includes(v))continue;
       if(!after)switch(v.key){
+        case 'auctioneer':draw(g,p);break;
         case 'arcaneAnomaly':plus(v,0,1);break;
         case 'manaWyrm':v.atk++;break;
-        case 'cultSorcerer':empower(p,row,1);break;
         case 'manaAddict':temp(v,2);break;
         case 'dragonkinSorcerer':if(v===t)plus(v,1,1);break;
         case 'fjolaLightbane':if(v===t)v.shield=true;break;
@@ -478,26 +499,31 @@ function poolRules(api){
         case 'archmageAntonidas':get(g,p,'fireball');break;
       }
       else switch(v.key){
-        case 'wildPyromancer':for(const u of all(g))damage(g,row,u,1);break;
+        case 'cultSorcerer':empower(p,row,1);break;
+        case 'wildPyromancer':damageAll(g,row,all(g),1);break;
         case 'dementedFrostcaller':choice(g,enemies(q).filter(u=>!u.frozen),u=>u.frozen=true);break;
         case 'djinniOfZephyrs':
           if(t&&t!==v&&t.key&&p.board.includes(t))resolve(g,p,q,key,v,null,row.branch,row);
           break;
       }
     }
-    if(!after)for(const side of [p,q])for(const u of live(side))if(active(u,'lorewalkerCho'))get(g,g.players[1-side.id],key);
+    if(!after)for(const side of [p,q])for(const u of live(side))if(active(u,'lorewalkerCho'))get(g,q,key);
     if(after&&p.gear?.key==='staff'){
       randomUnit(g,p,price);
       if(--p.gear.uses<=0)p.gear=null;
     }
   }
-  function played(g,p,q,c,listeners,row){
+  function playing(g,p,c,listeners){
     for(const v of listeners){
       if(v.silenced||v.hp<=0||!p.board.includes(v))continue;
       if(v.key==='questingAdventurer')plus(v,1,1);
       if(v.key==='crowdFavorite'&&c.battlecry)plus(v,1,1);
-      if(v.key==='rumblingElemental'&&c.battlecry)blast(g,row,q,2);
       if(v.key==='illidanStormrage')summon(g,p,'flameToken');
+    }
+  }
+  function played(g,p,q,c,listeners,row){
+    if(c.battlecry)for(const v of listeners){
+      if(active(v,'rumblingElemental')&&p.board.includes(v))blast(g,row,q,2);
     }
     p.played=(p.played||0)+1;
     if(c.type==='Unit')p.playedMinions=(p.playedMinions||0)+1;
@@ -516,7 +542,7 @@ function poolRules(api){
       for(const v of [p.board[i-1],p.board[i+1]])if(v)fn(v);
     };
     const factor=2**count(p,'prophetVelen');
-    const magicHit=(target,n)=>damage(g,row,target,(n+magic(p))*factor);
+    const magicHit=(target,n)=>api.spellDamage(g,row,p,target,(n+magic(p))*factor);
     const restore=n=>heal(g,row,p,t,n*factor);
     switch(key){
       // Druid spells. Fandral combines both branches of a single damage spell.
@@ -537,7 +563,9 @@ function poolRules(api){
       case 'mulch':destroy(g,row,t);rollCard(pools.minions,q);break;
       case 'savageRoar':p.tempAttack+=2;for(const v of live(p))temp(v,2);break;
       case 'astralCommunion':{
-        const full=p.maxMana===10;grow(p,10,true);discard(g,p);if(full)get(g,p,'excess');break;
+        const full=p.maxMana===10||p.mana===10;
+        if(!full){p.mana=p.maxMana=10;p.locked=0;}
+        discard(g,p);if(full)get(g,p,'excess');break;
       }
       case 'soulOfTheForest':for(const v of live(p))v.trees=(v.trees||0)+1;break;
       case 'forceOfNature':call('treant',3);break;
@@ -552,7 +580,7 @@ function poolRules(api){
       // Spells and objects created by the pool cards.
       case 'dream':returnCard(g,row,t);break;
       case 'nightmare':plus(t,5,5);t.nightmare=p.id;break;
-      case 'awakens':for(const v of [p,q,...all(g)])if(v.key!=='ysera')magicHit(v,5);break;
+      case 'awakens':damageAll(g,row,[p,q,...all(g)].filter(v=>v.key!=='ysera'),5,p);break;
       case 'kingsblood':draw(g,p);break;
       case 'bloodthistle':returnCard(g,row,t,-2);break;
       case 'briarthorn':plus(t,3,0);break;
@@ -560,7 +588,7 @@ function poolRules(api){
       case 'firebloom':magicHit(t,2);break;
       case 'lantern':plus(t,10,10);break;
       case 'mirror':call('mummy',7);break;
-      case 'timepiece':case 'missiles':volley(g,row,q,((key==='missiles'?3:10)+magic(p))*factor);break;
+      case 'timepiece':case 'missiles':volley(g,row,p,q,((key==='missiles'?3:10)+magic(p))*factor);break;
       case 'fireball':magicHit(t,6);break;
       case 'frostbolt':magicHit(t,3);t.frozen=true;break;
       case 'blessing':plus(t,4,4);break;
@@ -575,16 +603,16 @@ function poolRules(api){
         break;
       case 'kingsElekk':joust(g,p,q,row,true);break;
       case 'sparringPartner':if(t)t.guard=true;break;
-      case 'darkPeddler':show(pools.collectible.filter(c=>c.cost===1&&['neutral',p.heroClass].includes(c.deck)));break;
+      case 'darkPeddler':show(available.filter(c=>c.cost===1&&['neutral',p.heroClass].includes(c.deck)));break;
       case 'museumCurator':show(pools.minions.filter(c=>c.deathrattle&&['neutral',p.heroClass].includes(c.deck)));break;
       case 'wyrmrestAgent':if(dragon(p)){u.atk++;u.guard=true;}break;
       case 'onyxBishop':choice(g,p.fallen,k=>call(k));break;
-      case 'darkIronSkulker':for(const v of live(q))if(v.hp===v.maxHp)damage(g,row,v,2);break;
+      case 'darkIronSkulker':damageAll(g,row,live(q).filter(v=>v.hp===v.maxHp),2);break;
       case 'shadoPanRider':if(p.played)u.atk+=3;break;
       case 'cruelTaskmaster':if(t){damage(g,row,t,1);t.atk+=2;}break;
       case 'eternalSentinel':p.mana+=p.locked;p.locked=p.nextLock=0;break;
       case 'etherealPeddler':
-        for(const c of p.hand)if(!['neutral',p.heroClass].includes(cards[c.key].deck))c.delta=(c.delta||0)-2;
+        for(const c of p.hand)if(basics.includes(cards[c.key].deck)&&cards[c.key].deck!=='rogue')c.delta=(c.delta||0)-2;
         break;
       case 'etherealConjurer':show(spells.filter(c=>c.deck===p.heroClass));break;
       case 'tuskarrJouster':if(joust(g,p,q,row))heal(g,row,p,p,7);break;
@@ -610,7 +638,7 @@ function poolRules(api){
       case 'reliquarySeeker':if(p.board.length===7)gain(4,4);break;
       case 'sirFinleyMrrgglton':
         offer(g,key,shuffle(g,basics.filter(k=>k!==powerKind(p))).slice(0,3).map(k=>({...card(g,powerKey(k)),power:k})));break;
-      case 'swashburglar':rollCard(pools.collectible.filter(c=>c.deck===q.heroClass));break;
+      case 'swashburglar':rollCard(available.filter(c=>c.deck===q.heroClass));break;
       case 'twilightWhelp':if(dragon(p))gain(0,2);break;
       case 'vilefinInquisitor':newPower(p,'paladin');p.fishPower=true;break;
       case 'voodooDoctor':heal(g,row,p,t,2);break;
@@ -618,7 +646,7 @@ function poolRules(api){
       case 'bilefinTidehunter':call('bileOoze');break;
       case 'bloodsailRaider':gain(gearAttack(p),0);break;
       case 'crazedAlchemist':
-        if(t){const a=attack(owner(g,t),t);t.atk=t.hp;t.hp=t.maxHp=a;if(!a)result(g,row,t,'destroy');}
+        if(t){const a=attack(owner(g,t),t);t.temp=0;t.atk=t.hp;t.hp=t.maxHp=a;if(!a)result(g,row,t,'destroy');}
         break;
       case 'darnassusAspirant':grow(p,1);break;
       case 'druidOfTheSaber':case 'druidOfTheClaw':case 'druidOfTheFlame':
@@ -629,12 +657,12 @@ function poolRules(api){
         if(key==='druidOfTheFlame'){u.atk=one('attack')?5:2;u.hp=u.maxHp=one('guard')?5:2;}
         break;
       case 'flameJuggler':blast(g,row,q,1);break;
-      case 'jeweledScarab':show(pools.collectible.filter(c=>c.cost===3&&['neutral',p.heroClass].includes(c.deck)));break;
+      case 'jeweledScarab':show(available.filter(c=>c.cost===3&&['neutral',p.heroClass].includes(c.deck)));break;
       case 'lanceCarrier':plus(t,2,0);break;
       case 'madBomber':for(let i=0;i<3;i++)damage(g,row,pick(g,[p,q,...all(g).filter(v=>v!==u)]),1);break;
       case 'millhouseManastorm':q.nextFree=true;break;
       case 'murlocTidehunter':call('fishScout');break;
-      case 'netherspiteHistorian':if(dragon(p))show(pools.idol.minion.filter(c=>c.race==='DRAGON'));break;
+      case 'netherspiteHistorian':if(dragon(p))show(pools.minions.filter(c=>['neutral',p.heroClass].includes(c.deck)&&c.race==='DRAGON'));break;
       case 'noviceEngineer':case 'gnomishInventor':draw(g,p);break;
       case 'sunfuryProtector':nextTo(v=>v.guard=true);break;
       case 'twilightGeomancer':p.cthunTaunt=true;for(const v of live(p))if(v.key==='cthun')v.guard=true;break;
@@ -649,7 +677,7 @@ function poolRules(api){
       case 'injuredBlademaster':damage(g,row,u,4);break;
       case 'ironbeakOwl':case 'lightsChampion':case 'spellbreaker':if(t)silence(g,t);break;
       case 'ironforgeRifleman':damage(g,row,t,1);break;
-      case 'masterOfCeremonies':if(magic(p)>0)gain(2,2);break;
+      case 'masterOfCeremonies':if(magic(p)>(p.otherMagic||0))gain(2,2);break;
       case 'mindControlTech':if(live(q).length>=4)choice(g,live(q),v=>take(g,row,p,q,v));break;
       case 'pantrySpider':call('cellarSpider');break;
       case 'razorfenHunter':call('piglet');break;
@@ -675,20 +703,20 @@ function poolRules(api){
       case 'facelessShambler':if(t){u.atk=attack(p,t);u.hp=u.maxHp=t.hp;}break;
       case 'fireguardDestroyer':gain(1+roll(g,4),0);break;
       case 'gorillabotA3':
-        if(other(p,u).some(v=>tribe(v)==='MECHANICAL'))show(pools.idol.minion.filter(c=>c.race==='MECHANICAL'));break;
+        if(other(p,u).some(v=>tribe(v)==='MECHANICAL'))show(pools.minions.filter(c=>['neutral',p.heroClass].includes(c.deck)&&c.race==='MECHANICAL'));break;
       case 'gormokTheImpaler':case 'northSeaKraken':damage(g,row,t,4);break;
       case 'hungryDragon':randomUnit(g,q,1);break;
       case 'keeperOfTheGrove':
         if(t&&one('silence')&&t.key)silence(g,t);
         if(t&&one('damage'))damage(g,row,t,2);break;
-      case 'keeperOfUldaman':if(t)t.atk=t.hp=t.maxHp=3;break;
+      case 'keeperOfUldaman':if(t){t.temp=0;t.atk=t.hp=t.maxHp=3;}break;
       case 'klaxxiAmberWeaver':if(p.cthunPower>=10)gain(0,5);break;
       case 'masterOfDisguise':if(t){t.hidden=true;t.veil=p.id;}break;
       case 'masterOfEvolution':if(t)choice(g,pools.minions.filter(c=>c.cost===cards[t.key].cost+1),c=>transform(g,t,c.key));break;
       case 'midnightDrake':gain(p.hand.length,0);break;
       case 'pitLord':damage(g,row,p,5);break;
       case 'refreshmentVendor':for(const v of [p,q])heal(g,row,p,v,4);break;
-      case 'tombSpider':show(pools.idol.minion.filter(c=>c.race==='BEAST'));break;
+      case 'tombSpider':show(pools.minions.filter(c=>['neutral',p.heroClass].includes(c.deck)&&c.race==='BEAST'));break;
       case 'twilightDrake':gain(0,p.hand.length);break;
       case 'twilightGuardian':if(dragon(p)){gain(1,0);u.guard=true;}break;
       case 'wildwalker':case 'templeEnforcer':plus(t,0,3);break;
@@ -703,7 +731,7 @@ function poolRules(api){
       case 'darkscaleHealer':for(const v of [p,...live(p)])heal(g,row,p,v,2);break;
       case 'darkspeaker':if(t)swapStats(u,t);break;
       case 'facelessManipulator':
-        if(t)Object.assign(u,t,{id:u.id,hits:0,ready:!!cards[t.key].swift,fresh:true});
+        if(t)copyBody(u,t);
         break;
       case 'frostwolfWarlord':{const n=other(p,u).length;gain(n,n);break;}
       case 'leeroyJenkins':call('whelp',2,q);break;
@@ -712,11 +740,11 @@ function poolRules(api){
       case 'silverHandKnight':call('newSquire');break;
       case 'stampedingKodo':choice(g,live(q).filter(v=>attack(q,v)<=2),v=>destroy(g,row,v));break;
       case 'stormpikeCommando':damage(g,row,t,2);break;
-      case 'corruptedSeer':for(const v of all(g))if(tribe(v)!=='MURLOC')damage(g,row,v,2);break;
+      case 'corruptedSeer':damageAll(g,row,all(g).filter(v=>tribe(v)!=='MURLOC'),2);break;
       case 'darkArakkoa':empower(p,row,3);break;
       case 'drakonidCrusher':if(q.hp<=15)gain(3,3);break;
       case 'frostElemental':if(t)t.frozen=true;break;
-      case 'grandCrusader':rollCard(Object.values(cards).filter(c=>c.deck==='paladin'));break;
+      case 'grandCrusader':rollCard(available.filter(c=>c.deck==='paladin'));break;
       case 'heraldVolazj':for(const v of other(p,u))clone(g,p,v,p.board.length,true);break;
       case 'masterJouster':if(joust(g,p,q,row))u.guard=u.shield=true;break;
       case 'menagerieWarden':clone(g,p,t,pos);break;
@@ -732,7 +760,7 @@ function poolRules(api){
         break;
       case 'ancientOfLore':if(one('draw'))draw(g,p);if(one('heal'))heal(g,row,p,t,5);break;
       case 'chogall':p.bloodSpell=true;break;
-      case 'eadricThePure':for(const v of live(q))v.atk=1;break;
+      case 'eadricThePure':for(const v of live(q)){v.temp=0;v.atk=1;}break;
       case 'malkorok':weapon(p,pick(g,weapons).key);break;
       case 'theCurator':for(const r of ['BEAST','DRAGON','MURLOC'])drawWhere(g,p,c=>c.race===r);break;
       case 'fossilizedDevilsaur':if(other(p,u).some(v=>tribe(v)==='BEAST'))u.guard=true;break;
@@ -755,7 +783,7 @@ function poolRules(api){
       case 'varianWrynn':
         for(let i=0;i<3;i++){
           const next=p.deck[0];
-          if(next && cards[next.key].type==='Unit'&&p.board.length<LIMIT)summon(g,p,p.deck.shift().key);
+          if(next)drawn(g,p,p.deck.shift(),true);
           else draw(g,p);
         }
         break;
@@ -770,8 +798,13 @@ function poolRules(api){
           if(spell.requiresSpace&&p.board.length>=LIMIT)continue;
           const step=note(g,p,spell.name,spell.key);
           const nOffers=g.offers.length;
-          resolve(g,p,q,spell.key,target,null,mode,step);
-          while(g.offers.length>nOffers)addToHand(g,p,pick(g,g.offers.pop().cards));
+          if(spell.type==='Trap'){
+            if(!p.traps.includes(spell.key)&&p.traps.length<5)p.traps.push(spell.key);
+          }else resolve(g,p,q,spell.key,target,null,mode,step);
+          while(g.offers.length>nOffers){
+            const offer=g.offers.splice(nOffers,1)[0],selected=pick(g,offer.cards);
+            if(offer.key==='tracking')drawn(g,p,selected);else addToHand(g,p,selected);
+          }
           finish(g);
         }
         break;
@@ -782,10 +815,10 @@ function poolRules(api){
       }break;
       case 'ivoryKnight':show(spells.filter(c=>c.deck===p.heroClass));break;
       case 'facelessSummoner':randomUnit(g,p,3);break;
-      case 'dreadInfernal':for(const v of [p,q,...all(g)])if(v!==u)damage(g,row,v,1);break;
+      case 'dreadInfernal':damageAll(g,row,[p,q,...all(g)].filter(v=>v!==u),1);break;
     }
   }
-  return {cast,allowed,specializedTargets,tribe,count,canSwing,swings,auraAttack,sync,price,heal,weapon,transform,
-    onDamage,onSummon,onCombat,attackExtras,fallen,death,drawn,played,spellHooks,start,end,expire,
+  return {cast,allowed,idolOptions,specializedTargets,tribe,count,canSwing,swings,auraAttack,sync,price,heal,weapon,transform,
+    onDamage,onSummon,afterSummon,copyBody,playing,onCombat,attackExtras,fallen,death,drawn,played,spellHooks,start,end,expire,
     powerInfo,powerCost,powerKind,powerReady,canUpgrade,newPower,usePower,inspire};
 }

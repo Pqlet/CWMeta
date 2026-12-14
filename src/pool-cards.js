@@ -53,7 +53,7 @@ function registerPoolCards(cards,assign,glossary){
     ["kingsblood","Kingsblood Toxin","OG_080b",1,null,null,null,"SPELL",43,"-","Draw a card."],
     ["bloodthistle","Bloodthistle Toxin","OG_080c",1,null,null,null,"SPELL",44,"ally","Return a friendly minion to your hand.\nIt costs (2) less."],
     ["briarthorn","Briarthorn Toxin","OG_080d",1,null,null,null,"SPELL",36,"minion","Give a minion +3 Attack."],
-    ["fadeleaf","Fadeleaf Toxin","OG_080e",1,null,null,null,"SPELL",45,"minion","Give a friendly minion <b>Stealth</b> until your next turn."],
+    ["fadeleaf","Fadeleaf Toxin","OG_080e",1,null,null,null,"SPELL",45,"ally","Give a friendly minion <b>Stealth</b> until your next turn."],
     ["firebloom","Firebloom Toxin","OG_080f",1,null,null,null,"SPELL",1,"character","Deal $2 damage."],
     ["lantern","Lantern of Power","LOEA16_3",10,null,null,null,"SPELL",14,"minion","Give a minion +10/+10."],
     ["mirror","Mirror of Doom","LOEA16_5",10,null,null,null,"SPELL",10,"-","Fill your board with 3/3 Mummy Zombies."],
@@ -84,12 +84,23 @@ function registerPoolCards(cards,assign,glossary){
       else card.target=tag;
     }
   }
-  assign('fireball missiles frostbolt',{deck:'mage'});
+  // Class checks also apply to cards generated during a match.
+  assign('fireball missiles frostbolt hpMage',{deck:'mage'});
+  assign('wolfToken hpShaman',{deck:'shaman'});
+  assign('slime sapling wildPanther treant treeGuard hpDruid',{deck:'druid'});
+  assign('frog coin',{deck:'neutral'});
+  assign('bandit nerubian dagger kingsblood bloodthistle briarthorn fadeleaf firebloom hpRogue',{deck:'rogue'});
+  assign('shadowbeast infernal bloodFury hpWarlock hpDemon',{deck:'warlock'});
+  assign('recruit fishRecruit ash hpPaladin',{deck:'paladin'});
+  assign('emeraldDrake laughingSister dream nightmare awakens',{deck:'dream'});
+  assign('battleAxe hook hpWarrior',{deck:'warrior'});
+  assign('hpHunter',{deck:'hunter'});
+  assign('hpPriest',{deck:'priest'});
   assign('blessing holyLight',{deck:'paladin'});
   assign('moongladePortal',{portalCost:6});
   assign('silvermoonPortal',{portalCost:2,target:'minion'});
   assign('firelandsPortal',{portalCost:5,target:'character'});
-  assign('forceOfNature',{requiresSpace:true});
+  assign('forceOfNature mirror',{requiresSpace:true});
   assign('naturalize savagery markOfTheWild markOfYShaarj markOfNature mulch starfall',{target:'minion'});
   assign('healingTouch moongladePortal starfire ancientOfLore',{target:'character'});
   // A minion with no suitable Battlecry target can still be played.

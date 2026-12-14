@@ -118,6 +118,7 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - `node --test tests/rooms.test.mjs` checks private views, valid actions and the 49 player pairings. `server/build.mjs` assembles the server from the same rules as the offline game.
 - `pnpm deploy:rooms` publishes the backend with Wrangler. For a fork, set your own Workers URL in `build.mjs` and your Pages address in `src/online.js` and `server/worker.mjs` before building. Keep credentials and the account ID out of the repository.
 - `node build.mjs` packs both standalone files. GitHub Pages serves the `docs` directory on `main`.
+- [Card behavior report](card-checks.md) covers all 626 entries, with a [per-card comparison](card-audit.csv) and commands to repeat the checks.
 - `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
 - `node --test tests/pools.test.mjs` checks IDs, base stats and every random result against archived list fingerprints. `node tests/pools.cjs` checks all eight lists and plays a Raven Idol sequence on desktop and phone.
 - `node tests/matches.mjs 64` runs 64 seeded games for each of the 49 pairings on Node.js 24.
