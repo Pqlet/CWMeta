@@ -544,7 +544,7 @@ function poolRules(api){
     p.played=(p.played||0)+1;
     if(c.type==='Unit')p.playedMinions=(p.playedMinions||0)+1;
   }
-  function cast(g,p,q,key,t,u,mode,row,both,modifiers){
+  function cast(g,p,q,key,t,u,mode,row,both,modifiers,onCast){
     const one=m=>both||mode===m;
     const pos=u?p.board.indexOf(u)+1:p.board.length;
     const call=(k,n=1,side=p)=>{
@@ -845,7 +845,8 @@ function poolRules(api){
           const options=api.targets(spell,p,q,mode),target=options.length?pick(g,options):null;
           if(spell.target && !target && allowed(spell,p,q,mode)!=='none')continue;
           if(spell.requiresSpace&&p.board.length>=LIMIT)continue;
-          const step=note(g,p,spell.name,spell.key);
+          onCast?.(spell,target,mode,key);
+          const step=spell.type==='Trap'?note(g,p,'Played a Secret.',null,true):note(g,p,spell.name,spell.key);
           const nOffers=g.offers.length;
           if(spell.type==='Trap'){
             if(!p.traps.includes(spell.key)&&p.traps.length<5)p.traps.push(spell.key);

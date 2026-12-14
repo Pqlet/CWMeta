@@ -47,6 +47,8 @@ For powers that need a target, such as **Fireblast**, drag the button to a chara
 
 Bring the other hero to zero health to win. Armor absorbs damage first. Drawing from an empty deck deals 1 damage, then 2, then 3 and so on.
 
+When Yogg-Saron casts several spells, the game shows them in order. The counter shows how many spells will resolve. **Skip** takes you straight to the result. In solo games, **2×** also shortens each spell animation.
+
 The recent hits on the board show the source, damage and target from left to right. A skull marks a kill. Hover over a hit to see the result or select it to jump to that action in **History**. On a phone, the latest hit appears below the turn number.
 
 Open **History** during a battle or on the result screen. The latest action appears first. Each attack shows the attacker, target and damage in both directions. **Killed** marks each defeat. Surviving minions show their remaining health. Hearts and shields show both heroes’ health and armor at that moment.

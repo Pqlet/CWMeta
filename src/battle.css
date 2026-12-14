@@ -508,3 +508,88 @@
 .guard.shielded .unit-frame{inset:0 6% -3%}
 .guard.shielded .divine-shield{z-index:-1}
 .unit.guard.shielded{isolation:isolate}
+
+/* The hand is idle during a spell chain. Keep the whole battlefield visible. */
+.spell-cast{
+  position:fixed;z-index:12;pointer-events:none;color:#f8eaca;left:clamp(12px,4.4vw,86px);
+  top:calc(var(--head) + var(--avatar) + 4vh);width:min(382px,calc(100vw - 24px));
+  --cast-color:#93e5d6;--cast-rise:9px
+}
+.spell-cast.foe{--cast-color:#ffc59e;--cast-rise:-9px}
+.spell-cast.chain{
+  top:auto;bottom:max(15px,env(safe-area-inset-bottom),calc(var(--cw)*.73 - 29px));
+  left:50%;transform:translateX(-50%);width:min(448px,calc(100vw - 24px))
+}
+.cast-note{
+  display:grid;grid-template-columns:78px 1fr;gap:15px;align-items:center;
+  position:relative;overflow:hidden;padding:13px 17px 14px 13px;
+  background:linear-gradient(110deg,#22363c,#0d202b 48%,#091821);
+  border:1px solid #cfa86b;border-radius:11px;box-shadow:inset 0 0 0 3px #08161b,0 6px 21px #000b
+}
+.cast-art{
+  position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:1;
+  color:#efd190;font-size:32px;border-radius:6px;border:1px solid #dcb771;box-shadow:0 2px 6px #0009
+}
+.cast-source{
+  display:flex;align-items:baseline;gap:10px;font:650 11px/1.3 'Segoe UI',sans-serif;
+  letter-spacing:1.15px;text-transform:uppercase;color:var(--cast-color)
+}
+.cast-count{font-variant-numeric:tabular-nums;color:#f4d18e;letter-spacing:.5px;white-space:nowrap}
+.cast-copy strong{display:block;color:#ffebbe;font:700 22px/1.12 var(--serif);letter-spacing:-.4px;margin:3px 0 5px}
+.cast-rules{font-size:15px;line-height:1.28;color:#e0e6e5}
+.cast-rules .spell-gain{color:#a7f5ba}
+.cast-target{display:flex;align-items:center;gap:6px;font-size:14px;color:#edce95;margin-top:5px}
+.cast-target .icon{font-size:12px}
+.spell-cast button{
+  pointer-events:auto;position:absolute;right:5px;top:3px;display:flex;align-items:center;gap:5px;
+  padding:8px 10px 11px;color:#f3d9a8;font-size:13px;font-weight:600;line-height:1.1
+}
+.spell-cast button:hover{color:white}
+.spell-cast button .icon{font-size:11px}
+.spell-cast:has(button) .cast-source{padding-right:60px}
+.spell-trace{
+  position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10;
+  fill:none;stroke:#ffe7ab;filter:drop-shadow(0 0 3px #efb858)
+}
+.spell-trace path{
+  opacity:.7;stroke-width:2;stroke-linecap:round;stroke-dasharray:.24 1.3;
+  animation:spell-flight var(--flight) ease-in-out both
+}
+.spell-trace .spark{opacity:1;stroke:#fff8d3;stroke-width:5;stroke-dasharray:.022 1.3;animation-name:spell-spark}
+.spell-trace circle{
+  stroke-width:2;transform-box:fill-box;transform-origin:center;
+  animation:spell-contact var(--flight) ease-out both
+}
+/* Both dashes travel 1.25 path lengths. Numeric endpoints interpolate in SVG. */
+@keyframes spell-flight{from{stroke-dashoffset:.24}to{stroke-dashoffset:-1.01}}
+@keyframes spell-spark{from{stroke-dashoffset:.022}to{stroke-dashoffset:-1.228}}
+@keyframes spell-contact{
+  0%,64%{opacity:0;transform:scale(.48)}
+  78%{opacity:1}100%{opacity:0;transform:scale(1.23)}
+}
+.spell-target{filter:drop-shadow(0 0 5px #edcf84)}
+@media(prefers-reduced-motion:no-preference){
+  .cast-note{animation:spell-in .17s ease-out both,spell-out .15s ease-in calc(var(--cast-ms) - .15s) forwards}
+  .cast-note:after{
+    content:'';position:absolute;bottom:2px;left:6px;right:6px;height:2px;
+    background:var(--cast-color);transform-origin:left;animation:spell-time var(--cast-ms) linear forwards
+  }
+  @keyframes spell-in{from{opacity:0;transform:translateY(var(--cast-rise))}to{opacity:1;transform:translateY(0)}}
+  @keyframes spell-out{to{opacity:0}}
+  @keyframes spell-time{to{transform:scaleX(0)}}
+}
+@media(max-width:760px){
+  .spell-cast{left:50%;transform:translateX(-50%);top:calc(var(--head) + var(--avatar) + 41px)}
+  .cast-note{grid-template-columns:clamp(51px,16vw,70px) 1fr;gap:11px;padding:12px}
+  .cast-source{font-size:10px;letter-spacing:.6px;gap:6px}
+  .cast-copy strong{font-size:19px}
+  .cast-rules,.cast-target{font-size:14px}
+  .spell-cast button{padding:9px;font-size:12px}
+  .spell-cast.chain{bottom:max(12px,env(safe-area-inset-bottom),calc(var(--cw)*.62 - 27px))}
+}
+@media(max-height:500px){
+  .spell-cast,.spell-cast.chain{bottom:8px;top:auto}
+  .cast-note{padding:9px 13px;grid-template-columns:60px 1fr;gap:12px}
+  .cast-copy strong{font-size:18px}
+  .cast-rules,.cast-target{font-size:13px}
+}

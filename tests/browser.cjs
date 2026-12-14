@@ -39,8 +39,10 @@ async function play(browser,k,opp,width,height){
   await action('speed');await action('confirm');
   let i=0,steps=0,attacks=0,turns=0,upgrade=false,shown=false;
   while(++i<=360) {
-    await pg.waitForSelector('dialog.outcome[open],.end-turn:not([disabled])',{timeout:14000});
+    await pg.waitForSelector('dialog.outcome[open],dialog[open] [data-action=take],.end-turn:not([disabled])',{timeout:14000});
     if(await available('.outcome[open]')) break;
+    // Discover and Tracking open after the spell animation has finished.
+    if(await available('dialog[open] [data-action=take]')){await action('take');continue;}
     if(!steps){await action('remaining');await action('close');await action('log');await action('close');}
     if(!shown && (await pg.locator('.unit').count())>=3){
       shown=true;await shot('board');
@@ -65,7 +67,6 @@ async function play(browser,k,opp,width,height){
       await before.dispose();before=await pg.locator('.battle').elementHandle();
       await click((await available('.hero.target'))?'.hero.target':'.unit.target');
     }
-    while(await available('dialog[open] [data-action=take]'))await action('take');
     await pg.waitForFunction(el=>!el.isConnected,before,{timeout:3500});
     await before.dispose();steps++;
   }

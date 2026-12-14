@@ -160,6 +160,7 @@
       return;
     }
     clearTimeout(replyTimer);clearTimeout(botTimer);
+    clearCasts();
     endDrag();selected=null;busy=false;
     remote=packet;picked=packet.deck;
     roomDeadline=packet.until?Date.now()+packet.until-packet.now:0;
@@ -167,6 +168,12 @@
     if(modal.open && modalKind!=='feedback' && (['room','offer','branch','tap','finish'].includes(modalKind) ||
         packet.game.phase!=='play'||old?.phase==='swap'))dismiss();
     g=packet.game;
+    // Some rooms still send generated Secrets by name, including on reconnect.
+    for(const row of g.history){
+      if(row.side===1 && cards[row.key]?.type==='Trap' && row.msg===cards[row.key].name){
+        row.key=null;row.hidden=true;row.msg='Played a Secret.';
+      }
+    }
     if(packet.invalid)showNotice('Position updated. Please try again.');
     if(g.phase==='swap'){
       if(old?.phase!=='swap')discards=new Set();
@@ -182,11 +189,13 @@
       return;
     }
     document.body.className='playing';topbar();
+    const spells=packet.change==='play' && old && !resumed && !packet.invalid?roomSpells(old):[];
     if(g.history.length!==(old?.history.length||0)){
       previousCard=actionCaption(old?.history.length||0);
     }else if(packet.change==='end')previousCard=null;
     if(!packet.change||resumed||packet.invalid)g.events=[];
     if(packet.change&&!packet.invalid)soundFX(packet.change);
+    if(spells.length && !modal.open)return showSpells(spells);
     const cry=g.events.find(ev=>ev.type==='battlecry'&&['ghoul','cthun'].includes(ev.key));
     if(cry && $('.field') && g.phase==='play' && !modal.open){
       busy=true;
@@ -209,13 +218,14 @@
       ${g?'':`<button class="text-btn portrait-link" data-action="portraits" aria-label="Hero portraits" title="Hero portraits" aria-haspopup="dialog"><span class="portrait-slot">${portrait(picked)}</span>${icon('pencil')}<span class="portrait-label">Portraits</span></button>
         <button class="text-btn archive-link" data-action="archive" aria-label="October 2016 deck lists" title="October 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
-        ${link?roomStatus():`<button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`}`:''}
+        ${link?roomStatus():`<button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent and spell speed" aria-label="Opponent and spell speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`}`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
       ${utility('sound',sound?'volume':'mute',sound?'Mute game sounds':'Turn on game sounds')}
       ${document.fullscreenEnabled?utility('full',document.fullscreenElement?'exitfull':'full',document.fullscreenElement?'Exit full screen':'Full screen'):''}
       ${g?utility('leave','flag','Leave battle'):''}</nav>`;
   }
   function renderMenu() {
+    clearCasts();
     stopPlanner();
     stopClock();busy=false;g=null;selected=null;previousCard=null;
     document.body.className='lobby';topbar();
@@ -644,6 +654,7 @@
     showOpening();
   }
   function showOpening(){
+    clearCasts();
     document.body.className='opening';
     topbar();
     stage.innerHTML=`<section class="opening-inner">
@@ -695,7 +706,7 @@
     if(row.key)return tile(cards[row.key].art);
     return row.attackerId!=null?playerPortrait(g.players[row.side]):icon(classes[g.players[row.side].heroClass].icon);
   }
-  function recentAction(row,i){
+  function recentAction(row,i,end){
     const hit=hitSummary(row),side=row.side?'foe':'ally';
     const card=row.key&&!row.hidden?`data-look="${row.key}" data-key="${row.key}"`:'';
     const source=`<span class="log-portrait ${side}">${historyArt(row)}</span>`;
@@ -703,7 +714,7 @@
       aria-label="${label(row.side)} · ${row.msg}">${source}</button>`;
     const {first,count,damage,killed}=hit;
     const amount=damage?'−'+damage:first.type==='destroy'||count>1?'':'0';
-    return `<button class="record hit-record ${side}" data-action="log" data-record="${g.history.length-1-i}" ${card}
+    return `<button class="record hit-record ${side}" data-action="log" data-record="${end-1-i}" ${card}
         aria-label="${hit.caption}. Open battle history.">
       ${source}<span class="hit-arrow">${amount}${icon('next')}</span>
       <span class="log-portrait ${first.side?'foe':'ally'}">${targetArt(first)}</span>
@@ -902,7 +913,7 @@
       ${p.hand.map((c,i)=>{
         const ready=moves.some(a=>a.type==='play' && a.id===c.id);
         const price=R.cost(p,c);
-        return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price)}</button>`;
+        return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price,false,p)}</button>`;
       }).join('')||'<span class="empty-hand">Your hand is empty</span>'}
     </div>`;
   }
@@ -940,28 +951,30 @@
       }
     }
   }
-  function board(){
+  function board(frame){
     const frozenBefore=new Set(Array.from(stage.querySelectorAll('.frozen[data-entity]'),el=>el.dataset.entity));
     peek.hidden=true;
     const scroll=$('#hand')?.scrollLeft || 0;
-    moves=g.active===0?R.legal(g):[];
-    const [p,q]=g.players, canEnd=g.active===0 && g.phase==='play' && !busy;
-    const last=g.history.slice(-4).reverse();
-    const latest=previousCard;
+    moves=!busy && g.active===0?R.legal(g):[];
+    const [p,q]=frame?.players??g.players, canEnd=g.active===0 && g.phase==='play' && !busy;
+    const n=frame?.history??g.history.length;
+    const last=g.history.slice(Math.max(0,n-4),n).reverse();
+    const latest=frame?null:previousCard;
+    const hint=casting?.blocking?'Casting…':instruction();
     stage.innerHTML=`<section class="battle">
       ${portraitRow(q)}
       <div class="field">${corners}
         <div class="sigil"><i></i><b></b></div>
         <div class="battle-rows">
           ${fieldRow(q)}
-          <div class="divider"><span>${instruction()}</span>${selected?`<button class="cancel" data-action="cancel" title="Cancel">${icon('close')}</button>`:''}</div>
+          <div class="divider"><span>${hint}</span>${selected?`<button class="cancel" data-action="cancel" title="Cancel">${icon('close')}</button>`:''}</div>
           ${fieldRow(p)}
         </div>
         <div class="side-log">
           <button data-action="log" class="turn-count">Turn ${g.turn}</button>
-          ${last.map(recentAction).join('')}
+          ${last.map((row,i)=>recentAction(row,i,n)).join('')}
         </div>
-        <div class="end-area">${R.turnLimit(g)?'<span class="turn-limit" role="timer" title="Nozdormu"></span>':''}<button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
+        <div class="end-area">${R.turnLimit(g)?'<span class="turn-limit" role="timer" title="Nozdormu"></span>':''}<button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'&&!frame?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
           ${canEnd && heroReady()?'<small>Hero ready</small>':canEnd && moves.some(a=>a.type==='hit')?'<small>Minions ready</small>':''}
         </div>
       </div>
@@ -972,8 +985,8 @@
     renderFrost(frozenBefore);
     if(selected?.position!==undefined)showPosition(placement(selected.key),selected.position);
     if(scroll) $('#hand').scrollLeft=scroll;
-    syncClock();
-    $('#announce').textContent='Turn '+g.turn+'. '+instruction()+(latest?' · '+latest:'');
+    if(!frame)syncClock();
+    $('#announce').textContent='Turn '+g.turn+'. '+hint+(latest?' · '+latest:'');
   }
   function shieldBurst(slot){
     if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -1041,9 +1054,9 @@
     }
     return new Set(hits.keys());
   }
-  function effects(skip=null) {
+  function effects(skip=null,events=g.events) {
     const seen=new Set();
-    for(const ev of g.events) {
+    for(const ev of events) {
       const el=$('[data-entity="'+ev.id+'"]');
       if(!el || skip?.has(ev.id)) continue;
       if(ev.type==='enter') el.classList.add('summoned');
@@ -1099,7 +1112,7 @@
       if(id!==request||link||g!==snapshot||g.turn!==turn||g.phase!=='play'||g.active!==1||busy||modal.open)return;
       // Browsers that disallow blob workers still have a bounded offline bot.
       doMove(choice??CWBot.choose(g,{ms:8,nodes:80}));
-    },fast?230:1050);
+    },Math.max(fast?230:1050,(casting?.until||0)-performance.now()));
   }
   function finishScreen(){
     const won=g.winner===0, tied=g.winner===-1;
@@ -1177,8 +1190,137 @@
     const content=offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}. ${escapeText(CWData.plain(cardRules(cards[c.key],g.players[0])))}">${cardFace(c.key)}</button>`).join('');
     showChoices('offer',totem?'Totemic Slam':tracking?'Tracking':'Discover',content,hint);
   }
-  function afterMove(skip=null){
-    busy=false;selected=null;board();effects(skip);
+  // Keep the text and target as they were when the spell was cast. A spell
+  // can remove its own Spell Damage source, transform the target or end play.
+  function spellCue(owner,spell,target,mode,source){
+    const hidden=!spell || (owner.id===1 && spell.type==='Trap');
+    const branch=!combined(owner)&&spell?.choiceRules?.[mode]?mode:undefined;
+    return {
+      side:owner.id,source,key:hidden?null:spell.key,
+      rules:hidden?'Revealed when triggered.':cardRules(spell,owner,branch),
+      target:target?.id,
+      aim:!source && target && spellPoint($('[data-entity="'+target.id+'"]')),
+      targetName:target && (target.key?cards[target.key].name:classes[target.heroClass].hero)
+    };
+  }
+  // Friends receive a public action log, never a replay of private draws.
+  // Ignore incidental entries such as a discard, burn or triggered Secret.
+  function roomSpells(old){
+    const rows=g.history.slice(old.history.length),first=rows[0];
+    if(!first)return [];
+    const source=['yoggsaronHopesEnd','servantOfYoggSaron'].includes(first.key)?first.key:null;
+    const mine=g.players[0].traps.filter(key=>!old.players[0].traps.includes(key));
+    const steps=[];
+    for(const row of source?rows.slice(1):[first]){
+      const spell=cards[row.hidden && row.side===0?mine.shift():row.key];
+      const secret=row.hidden || (spell?.type==='Trap' && row.msg===spell.name);
+      if(!secret && (spell?.type!=='Spell' || !row.msg.startsWith(spell.name)))continue;
+      const hit=row.results.find(r=>r.type==='damage'||r.type==='heal'||r.type==='transform');
+      const target=spell?.target && hit && (hit.key?hit:old.players[hit.id]);
+      steps.push(spellCue(old.players[row.side],spell,target,row.branch,source));
+    }
+    return steps;
+  }
+  function spellPoint(node){
+    if(!node)return null;
+    const r=node.getBoundingClientRect();
+    return {x:r.x+r.width/2,y:r.y+r.height/2,r:Math.min(r.width,r.height)/2};
+  }
+  function traceSpell(step,ms){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const source=step.source && g.events.find(e=>e.type==='battlecry' && e.key===step.source);
+    const entity=id=>$('[data-entity="'+id+'"]');
+    const from=spellPoint(entity(source?.id))||spellPoint(entity(step.side));
+    const to=step.aim||spellPoint(entity(step.target))||spellPoint($('.field'));
+    if(!from||!to)return;
+    const arc=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    arc.setAttribute('class','spell-trace');
+    arc.setAttribute('aria-hidden','true');
+    arc.style.setProperty('--flight',ms+'ms');
+    const x=(from.x+to.x)/2+(to.y-from.y)*.19;
+    const y=(from.y+to.y)/2-(to.x-from.x)*.19;
+    const path=`M${from.x} ${from.y} Q${x} ${y} ${to.x} ${to.y}`;
+    arc.innerHTML=`<path pathLength="1" d="${path}"/><path class="spark" pathLength="1" d="${path}"/>
+      <circle cx="${to.x}" cy="${to.y}" r="${Math.min(40,to.r)}"/>`;
+    stage.append(arc);
+    return arc;
+  }
+  let casting=null;
+  function clearCasts(){
+    if(!casting)return;
+    clearTimeout(casting.timer);
+    casting.panel.remove();
+    casting.trace?.remove();
+    casting.target?.classList.remove('spell-target');
+    casting=null;
+  }
+  function finishCasts(){
+    const run=casting;
+    clearCasts();
+    if(run?.blocking && run.game===g)afterMove(null,[]);
+  }
+  function showSpells(steps){
+    const first=steps[0],chain=!!first.source;
+    const panel=document.createElement('aside');
+    panel.className='spell-cast'+(chain?' chain':'')+(first.side?' foe':' ally');
+    panel.innerHTML='<div role="status" aria-atomic="true"></div>'+
+      (steps.length>1?'<button data-action="skip-casts" aria-label="Skip spell animations">Skip '+icon('speed')+'</button>':'');
+    const run=casting={game:g,panel,blocking:chain||g.phase==='over'||(g.active===0 && g.offers.length>0),timer:0};
+    const duration=step=>(fast?1000:1650)+(step.rules.length>70?350:0);
+    if(run.blocking){
+      busy=true;selected=null;
+      board(first.frame);
+      effects(null,first.frame?g.events.slice(0,first.frame.event):g.events);
+    }else{
+      // Hand casts leave the controls responsive. Only the bot waits to act.
+      run.until=performance.now()+duration(first);
+      afterMove();
+      if(modal.open)return clearCasts();
+    }
+    document.body.append(panel);
+    function show(i){
+      if(casting!==run || g!==run.game)return;
+      if(i===steps.length)return finishCasts();
+      const step=steps[i],spell=cards[step.key],ms=duration(step);
+      const source=step.source?cards[step.source].name.split(',')[0]:'Spell';
+      const count=chain?`<span class="cast-count">${i+1} / ${steps.length}</span>`:'';
+      panel.style.setProperty('--cast-ms',ms+'ms');
+      panel.firstElementChild.innerHTML=`<div class="cast-note">
+        <span class="cast-art" aria-hidden="true">${spell?tile(spell.art):icon('trap')}</span>
+        <div class="cast-copy">
+          <div class="cast-source">${step.side?'Opponent':'You'} · ${source} ${count}</div>
+          <strong>${spell?spell.name:'Secret'}</strong>
+          <div class="cast-rules">${ruleMarkup(step.rules)}</div>
+          ${step.targetName?`<div class="cast-target">${icon('next')}${step.targetName}</div>`:''}
+        </div>
+      </div>`;
+      const impact=Math.round(ms*.36);
+      run.target=$('[data-entity="'+step.target+'"]');
+      run.target?.classList.add('spell-target');
+      run.trace=traceSpell(step,impact);
+      const next=()=>{
+        run.target?.classList.remove('spell-target');
+        run.trace?.remove();
+        show(i+1);
+      };
+      if(!step.frame){
+        run.timer=setTimeout(next,ms);
+        return;
+      }
+      // Show the cast first, then its actual impacts. Only the final action
+      // state is playable. Skipping never resolves or samples spells twice.
+      run.timer=setTimeout(()=>{
+        if(casting!==run || g!==run.game)return;
+        const frame=steps[i+1]?.frame;
+        board(frame);
+        effects(null,g.events.slice(step.frame.event,frame?.event));
+        run.timer=setTimeout(next,ms-impact);
+      },impact);
+    }
+    show(0);
+  }
+  function afterMove(skip=null,events=g.events){
+    busy=false;selected=null;board();effects(skip,events);
     if(modalKind==='feedback')return;
     if(g.phase==='over')finishScreen();
     else if(g.active===0 && g.offers.length)showOffer();
@@ -1192,6 +1334,7 @@
     if(busy || modal.open || g?.phase!=='play') return;
     if(!a || !R.legal(g).some(m=>m.id===a.id && m.type===a.type && m.target===a.target && m.mode===a.mode)) return;
     peek.hidden=true;
+    clearCasts();
     const actor=g.active;
     busy=true;
     const run=()=>{
@@ -1201,13 +1344,19 @@
       }
       const before=g.history.length;
       const played=a.type==='play'?g.players[actor].hand.find(c=>c.id===a.id):null;
-      // A spell can remove its own damage source. Capture its face before resolution.
-      const rivalFace=actor===1&&played&&!fast&&cards[played.key].type!=='Trap'?
+      const rivalFace=actor===1&&played&&!fast&&!['Spell','Trap'].includes(cards[played.key].type)?
         cardFace(played.key,cards[played.key].cost,false,g.players[1]):null;
-      if(!R.act(g,a)){busy=false;return;}
+      const spells=[];
+      const record=(spell,target,mode,source)=>{
+        const step=spellCue(g.players[actor],spell,target,mode,source);
+        if(source)step.frame={players:structuredClone(g.players),event:g.events.length,history:g.history.length};
+        spells.push(step);
+      };
+      if(!R.act(g,a,record)){busy=false;return;}
       soundFX(a.type);
       if(g.history.length>before)previousCard=actionCaption(before);
       else if(a.type==='end')previousCard=null;
+      if(spells.length)return showSpells(spells);
       const cry=g.events.find(ev=>ev.type==='battlecry' && ['ghoul','cthun'].includes(ev.key));
       if(cry){
         const flashed=battlecryPulse(cry);
@@ -1232,6 +1381,7 @@
     run();
   }
   function prepare(type,id){
+    clearCasts();
     const p=g.players[0], q=g.players[1], card=p.hand.find(c=>c.id===id);
     if(selected?.type===type && selected.id===id){selected=null;board();return;}
     const options=moves.filter(m=>m.type===type && m.id===id);
@@ -1312,6 +1462,8 @@
   }
   function route(b){
     const {action,key,left}=b.dataset, id=Number(b.dataset.id);
+    if(action==='skip-casts')return finishCasts();
+    if(action==='feedback' && casting?.blocking)finishCasts();
     if(busy && !['sound','full','speed','feedback'].includes(action) &&
        !(action==='close'&&modalKind==='feedback'))return;
     peek.hidden=true;
@@ -1434,6 +1586,7 @@
     source.setPointerCapture(e.pointerId);
   }
   function startDrag(d){
+    clearCasts();
     d.live=true;
     ignoreClick=true;
     selected=null;
@@ -1703,6 +1856,7 @@
       return;
     }
     if(modal.open && modalKind==='detail' && ['ArrowLeft','ArrowRight'].includes(e.key)) flipCard(e.key==='ArrowRight'?1:-1);
+    if(!modal.open && casting && e.key==='Escape')return finishCasts();
     if(modal.open || busy) return;
     if(e.key==='Escape' && selected) {selected=null;board();}
     if(e.key==='Escape') peek.hidden=true;

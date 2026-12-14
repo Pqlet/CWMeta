@@ -400,7 +400,7 @@ const CWRules=(()=>{
     }
     row.results=combined;
   }
-  function resolve(g,p,q,key,t,body,mode,row){
+  function resolve(g,p,q,key,t,body,mode,row,onCast){
     const all=[...p.board,...q.board],modifiers=cards[key].type==='Spell'?spellPower(p):null;
     const hit=(v,n)=>spellDamage(g,row,p,v,modifiers.damage(n));
     // Minions summon beside themselves. Spells and powers add to the right.
@@ -540,7 +540,7 @@ const CWRules=(()=>{
       case 'companion':spawn(pick(g,['misha','huffer','leokk']));break;
       case 'houndmaster':if(t){buff([t],2,2);t.guard=true;}break;
       case 'quick':hit(t,3);flushDraws(g);if(!p.hand.length)draw(g,p);break;
-      default:E.cast(g,p,q,key,t,body,mode,row,both,modifiers);
+      default:E.cast(g,p,q,key,t,body,mode,row,both,modifiers,onCast);
     }
   }
   function gearAttack(p){
@@ -637,11 +637,12 @@ const CWRules=(()=>{
       if(p.gear.uses<=0)p.gear=null;
     }
   }
-  function play(g,p,q,a,t){
+  function play(g,p,q,a,t,onCast){
     const index=p.hand.findIndex(c=>c.id===a.id),instance=p.hand[index],price=cost(p,instance);
     p.hand.splice(index,1);
     const {key}=instance,d=cards[key];
     const spell=d.type==='Spell'||d.type==='Trap',blood=p.bloodSpell&&spell;
+    if(spell)onCast?.(d,t,a.mode);
     if(!blood)p.mana-=price;
     if(spell)p.prepared=false;
     const msg=t?' → '+(t===q||t===p?classes[t.heroClass].hero:cards[t.key].name):'';
@@ -674,7 +675,7 @@ const CWRules=(()=>{
       if(cry)g.events.push(cry);
       for(let i=0;i<times;i++){
         if(i&&t?.key&&![...p.board,...q.board].includes(t))break;
-        if(d.type!=='Trap')resolve(g,p,q,key,t,body,a.mode,row);
+        if(d.type!=='Trap')resolve(g,p,q,key,t,body,a.mode,row,onCast);
       }
       if(d.overload)lock(p,d.overload);
       if(spell){
@@ -695,7 +696,7 @@ const CWRules=(()=>{
       if(q.board.length<LIMIT && reveal(g,q,'cat'))summon(g,q,'panther');
     }
   }
-  function apply(g,a){
+  function apply(g,a,onCast){
     const p=g.players[g.active],q=g.players[1-g.active];
     const t=[q,...q.board,...p.board,p].find(v=>v.id===a.target);
     g.events=[];
@@ -734,7 +735,7 @@ const CWRules=(()=>{
       }
       E.inspire(g,p,q,row);
     }else if(a.type==='hit')strike(g,p,q,a,t);
-    else play(g,p,q,a,t);
+    else play(g,p,q,a,t,onCast);
     finish(g);
   }
   // A played minion can go in any gap. Omission means the rightmost gap.
@@ -745,10 +746,12 @@ const CWRules=(()=>{
     if(!card || cards[card.key].type!=='Unit')return [];
     return Array.from({length:p.board.length+1},(_,i)=>i);
   }
-  function act(g,a){
+  // The UI can record each cast before it resolves. Callbacks stay out of
+  // match state, server snapshots and the bot's hypothetical moves.
+  function act(g,a,onCast){
     if(!a || !legal(g).some(m=>m.type===a.type && m.id===a.id && m.target===a.target && m.mode===a.mode))return false;
     if(a.position!==undefined && !positions(g,a).includes(a.position))return false;
-    apply(g,a);return true;
+    apply(g,a,onCast);return true;
   }
   // Unknown draws are placeholders for scoring only, never actual cards in the game.
   function preview(g,a,seed=42,secrets=[]){
