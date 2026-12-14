@@ -30,8 +30,8 @@ function preparePosition(name){
       hand('sylvanas','slam');p.deck=[];p.armor=9;p.upgraded=true;q.cthunPower=16;
       add(q,'cthun',{atk:16,hp:16,maxHp:16});
     }else if(name==='replay'||name==='mukla'){
-      // Seed 1 rolls Justicar in the first slot and seed 3 rolls Mukla.
-      g.seed=CWRules.create('soggoth','cthun',name==='replay'?1:3,0).seed;
+      // Seed 23 rolls Justicar in the first slot and seed 354 rolls Mukla.
+      g.seed=CWRules.create('soggoth','cthun',name==='replay'?23:354,0).seed;
       if(name==='replay')hand('justicar','monkey','block');
       else hand('monkey','block');
     }else if(name==='full'){

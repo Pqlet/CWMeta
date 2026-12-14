@@ -79,6 +79,42 @@
 .atlas9{background-image:ASSET(11)}
 .atlas10{background-image:ASSET(12);background-size:205.2% 205.2%}
 .atlas11{background-image:ASSET(14);background-size:205.2% 205.2%}
+.atlas12,.atlas13,.atlas14,.atlas15,.atlas16,.atlas17,.atlas18{background-size:820.8% 820.8%}
+.atlas12{background-image:ASSET(15)}
+.atlas13{background-image:ASSET(16)}
+.atlas14{background-image:ASSET(17)}
+.atlas15{background-image:ASSET(18)}
+.atlas16{background-image:ASSET(19)}
+.atlas17{background-image:ASSET(20)}
+.atlas18{background-image:ASSET(21)}
+.atlas19{background-image:ASSET(22);background-size:513% 513%}
+.pool-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:940px;margin:17px auto 13px}
+.pool-tabs button{display:flex;align-items:center;gap:11px;padding:7px 12px;border:1px solid #816441;border-radius:7px;background:#0b1924;color:#eedbbb;font-size:15px;font-weight:600;min-width:0}
+.pool-tabs .tile-wrap{position:relative;width:32px;aspect-ratio:1;border-radius:50%;border:1px solid #cca568;overflow:hidden;flex:none}
+.pool-tabs b{margin-left:auto;color:#f8cc77;font-variant-numeric:tabular-nums}
+.pool-tabs [aria-pressed=true]{border-color:#ffe097;background:linear-gradient(115deg,var(--ink),#122433);color:#fff7d9;box-shadow:inset 0 0 10px #ffd7843b}
+.pool-tabs button:hover{border-color:white}
+.pool-count{color:#e6c997;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:76px;text-align:center}
+.pool-note{text-align:center;color:#d4e4e6;line-height:1.4;font-size:14px}
+.pool-catalog .gallery-tools{max-width:540px}
+.pool-catalog .gallery-grid{row-gap:25px}
+.pool-catalog .gallery-card{content-visibility:auto;contain-intrinsic-size:auto 19vw;overflow-clip-margin:18px}
+.pool-class{display:block;color:#ecd1a3;font-size:13px;font-weight:600;letter-spacing:.3px;margin-top:12px}
+.browse-pools{margin:10px auto 0;color:#ffcf80;font-size:14px}
+.card-face strong.long-title{overflow-wrap:anywhere}
+@media(max-width:740px){
+ .pool-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:11px auto}
+ .pool-tabs button{padding:5px 7px;gap:5px;font-size:clamp(11px,3vw,14px)}
+ .pool-tabs .tile-wrap{width:24px}
+ .pool-note,.pool-count,.pool-class{font-size:12px}
+ .pool-catalog .gallery-card{contain-intrinsic-size:auto 60vw}
+ .pool-catalog .gallery-tools{display:flex;flex-wrap:wrap}
+ .pool-catalog #find-card{min-width:105px;width:50%;flex:1}
+ .pool-catalog .gallery-tools .select-list{min-width:auto;padding:5px 7px}
+ .pool-count{min-width:auto}
+}
+@media(max-width:400px){.pool-tabs .tile-wrap{display:none}.pool-tabs button{min-height:36px}.lobby .brand{font-size:19px}.lobby nav{gap:4px}}
+@media(max-width:345px){.lobby header{padding:0 6px}.lobby .brand .crest{display:none}.lobby nav .text-btn{margin-right:0}}
 .card-face .effect b{font-weight:750;color:#50250c}
 .card-face .effect.long-effect,.hand-card .card-face .effect.long-effect{font-size:7.05cqw;line-height:1.12}
 .window p.definition{line-height:1.36;font-size:14px;text-align:left;padding:0 6px}

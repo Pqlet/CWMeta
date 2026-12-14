@@ -4,10 +4,43 @@
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
   const keys=Object.keys(decks);
-  const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon'})[d.type];
+  const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power'})[d.type];
   let picked='warrior', rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, fast=false, audio, moves=[];
   let previewTimer=0, hovering=null;
+  let clock=null;
+  function stopClock(){
+    if(clock)clearInterval(clock.timer);
+    clock=null;
+  }
+  // The rules give the active limit. Keep wall time outside match state so a
+  // simulation, replay or bot preview never starts a real countdown.
+  function syncClock(){
+    const limit=R.turnLimit(g);
+    if(!limit)return stopClock();
+    if(clock?.turn!==g.turn){
+      stopClock();
+      clock={turn:g.turn,left:limit*1000,last:performance.now(),timer:setInterval(tick,100)};
+    }
+    $('.turn-limit').textContent=Math.max(0,Math.ceil(clock.left/1000))+'s';
+  }
+  function tick(){
+    if(!clock||!g||g.phase!=='play')return stopClock();
+    const now=performance.now(),elapsed=now-clock.last;
+    clock.last=now;
+    if(document.hidden||busy||clock.turn!==g.turn)return;
+    if(modal.open&&!['branch','tap','offer'].includes(modalKind))return;
+    clock.left-=elapsed;
+    const label=Math.max(0,Math.ceil(clock.left/1000))+'s';
+    const indicator=$('.turn-limit');
+    if(indicator&&indicator.textContent!==label)indicator.textContent=label;
+    if(clock.left>0)return;
+    endDrag();
+    if(modal.open)dismiss();
+    // Complete a pending choice before passing. Its first option is random.
+    if(g.offers.length)doMove(R.legal(g)[0]);
+    else doMove({type:'end'});
+  }
   let previousCard=null;
   const setTheme=k=>decks[k]?'--tone:'+decks[k].tone+';--ink:'+decks[k].ink+';':'--tone:#e8bc73;--ink:#74532d;';
   const label=i=>i?'Rival':'You';
@@ -38,7 +71,7 @@
   function topbar(){
     $('#header').innerHTML=`<div class="brand">${crest}<strong>CW<span>Meta</span></strong></div>
       <nav aria-label="Game controls">
-      ${g?'':`<button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button>`}
+      ${g?'':`<button class="text-btn archive-link" data-action="archive" aria-label="Autumn 2016 deck lists" title="Autumn 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
         <button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent speed" aria-label="Opponent speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
@@ -51,7 +84,7 @@
   }
   function renderMenu() {
     clearTimeout(botTimer);
-    busy=false;g=null;selected=null;previousCard=null;
+    stopClock();busy=false;g=null;selected=null;previousCard=null;
     document.body.className='lobby';topbar();
     stage.innerHTML=`<section class="lobby-inner">
       ${title('Autumn 2016','Choose Your Deck')}
@@ -131,16 +164,16 @@
       <p>Open History to see who attacked, who died and both heroes’ health and armor after each action. The newest action is first.</p>
       <h3>Warrior decks</h3>
       <p>Every Warrior starts with one Justicar in the deck. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. Your hand and deck become random Legendary minions.</p>
-      <p>Random effects draw from the seven lists plus Elven Archer, Stonetusk Boar and King Mukla. Summoned minions skip Battlecry. A minion played from your hand triggers it.</p>
-      <p>For C’Thun, each cultist adds +2/+2. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
+      <p>Open Card pools to see the October 2016 options for all five Portals, Golden Monkey and Raven Idol. Summons skip Battlecry. A minion played from your hand triggers it.</p>
+      <p>For C’Thun, cultists give different bonuses. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
       <p>Shield Slam, Hex and Wrath can target your own minions. Shield Slam keeps your armor. You can use it on your own Sylvanas to steal an enemy minion. Execute and Swipe still require enemies.</p>
       <p>With Fandral, Wrath deals 4 damage in a single hit and draws one card. Spell Damage applies once. Divine Shield absorbs the entire hit.</p>
-      <p>Portals still give armor or deal damage when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
+      <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
-      <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
+      <p>Your mana refills each turn and grows up to 10. The round button beside your hero is your power. It normally costs 2 mana. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
       <h3>Place your minions</h3>
       <p>Drag a minion to either end of your row or between allies. The glowing preview shows where it will go. Release to place it. A click adds it on the right. Each row holds seven minions.</p>
       <p>For a targeted Battlecry, drop onto a target to play at once. To pick a position first, drop in an empty gap in your row, then choose the target.</p>
@@ -159,6 +192,49 @@
   let gallery=null;
   function showArchive(k){showList(k);}
   const byPrice=(a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name);
+  const {pools}=CWData;
+  const poolLists={
+    maelstrom:{name:'Maelstrom Portal',tab:'Maelstrom',source:'maelstrom',items:pools.portals[1],tag:'1-mana minions',theme:'shaman'},
+    silvermoon:{name:'Silvermoon Portal',tab:'Silvermoon',source:'silvermoonPortal',items:pools.portals[2],tag:'2-mana minions',theme:'druid'},
+    ironforge:{name:'Ironforge Portal',tab:'Ironforge',source:'ironforge',items:pools.portals[4],tag:'4-mana minions',theme:'warrior'},
+    firelands:{name:'Firelands Portal',tab:'Firelands',source:'firelandsPortal',items:pools.portals[5],tag:'5-mana minions',theme:'warrior'},
+    moonglade:{name:'Moonglade Portal',tab:'Moonglade',source:'moongladePortal',items:pools.portals[6],tag:'6-mana minions',theme:'druid'},
+    monkey:{name:'Golden Monkey',tab:'Golden Monkey',source:'monkey',items:pools.legendary,tag:'Legendary minions',theme:'warrior'},
+    spells:{name:'Raven Idol · Spells',tab:'Idol spells',source:'idol',items:pools.idol.spell,tag:'Druid spells',theme:'druid'},
+    minions:{name:'Raven Idol · Minions',tab:'Idol minions',source:'idol',items:pools.idol.minion,tag:'Druid and neutral minions',theme:'druid'}
+  };
+  function showPool(k,restore=false){
+    const pool=poolLists[k],weighted=k==='minions';
+    const items=pool.items.map(c=>c.key).sort(byPrice);
+    if(!restore)gallery={k,y:0,filter:'',historical:true};
+    const hint=weighted?'Three distinct choices. Each Druid minion has four times the weight of a neutral one.':
+      k==='spells'?'Three distinct Druid spells. Raven Idol can offer another copy of itself.':
+      k==='monkey'?'One independent roll per card in hand and deck. Duplicates are possible.':
+      'Each minion has an equal chance. Summons go on the right and skip Battlecry.';
+    const tabs=Object.entries(poolLists).map(([id,group])=>`<button data-action="pool" data-key="${id}" aria-pressed="${id===k}">
+        <span class="tile-wrap">${tile(cards[group.source].art)}</span>
+        <span>${group.tab}</span><b>${group.items.length}</b></button>`).join('');
+    openPanel('archive',pool.name,`
+      <div class="archive pool-catalog" style="${setTheme(pool.theme)}">
+        <div class="gallery-info"><b>${items.length} cards</b><span>${pool.tag}</span><span>October 2016</span></div>
+        <div class="pool-tabs" role="group" aria-label="Random effects">${tabs}</div>
+        <div class="pool-note">${hint}</div>
+        <div class="gallery-tools">
+          <input type="search" id="find-card" maxlength="64" autocomplete="off" placeholder="Name, class, tribe or ID" aria-label="Find a card">
+          <span class="pool-count" aria-live="polite"></span>
+          <button class="select-list" data-action="archive" data-key="${picked}">${icon('cards')} Decks</button>
+        </div>
+        <div class="list-grid gallery-grid">${items.map(key=>{
+          const c=cards[key],weight=c.deck==='druid'?4:1;
+          return `<button class="gallery-card" data-action="detail" data-key="${key}" data-return="${k}"
+            aria-label="${c.name}. ${c.cost} mana. ${c.cls}. ${c.text}">
+            ${cardFace(key,c.cost,true)}
+            <span class="pool-class">${c.cls}${weighted?' · '+weight+'×':''}</span></button>`;
+        }).join('')}</div>
+        <p id="no-results" hidden>No matching cards.</p>
+      </div>`,'gallery');
+    setupFilter(true,restore);
+  }
   const termPattern=new RegExp('\\b('+Object.keys(glossary).join('|')+')\\b','g');
   const keywordText=value=>value.replace(termPattern,'<b>$1</b>');
   function definitions(card){
@@ -184,11 +260,16 @@
     return `<span class="attack-source"><span class="tile-wrap">${tile(c.art)}</span>
       <span>${c.name}<b>+${bonus} Attack</b></span></span>`;
   }
+  function battleText(c,owner=g?.players[0]){
+    const power=owner?R.powerKind(owner):decks[gallery?.k]?.heroClass;
+    if(c.key==='justicar' && power==='warrior')return 'Battlecry: Your power grants 4 armor. Refresh it on every play.';
+    return c.text;
+  }
   function cardFace(key,price=cards[key].cost,historical=false,owner=g?.players[0],unit=null){
     const c=cards[key],weapon=c.type==='Weapon';
     const combined=key==='wrath' && !historical && owner?.board.some(u=>u.key==='fandral');
     const value=combined?'Fandral: Deal '+(4+R.magic(owner))+' damage in one hit and draw a card.':
-      historical && c.reference?c.reference:c.text;
+      historical && c.reference?c.reference:battleText(c,owner);
     const power=key==='cthun' && !historical?owner?.cthunPower:null;
     const atk=unit?R.attack(owner,unit):power??c.atk;
     const hp=unit?.hp??power??c.hp;
@@ -197,11 +278,12 @@
       <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
       <strong class="${c.name.length>14?'long-title':''}">${c.name}</strong>
       <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''}"><span>${keywordText(value)}</span></span>
-      <span class="kind">${c.race?c.race:cardType(c)}</span>
+      <span class="kind">${c.race==='MECHANICAL'?'Mech':c.race||cardType(c)}</span>
       ${c.atk!=null?`<b class="stat atk ${unit && atk>c.atk?'buffed':''}" title="Attack">${number(atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(hp)}</b>`:''}
     </span>`;
   }
   function showList(k,remaining=false,restore=false){
+    if(Object.hasOwn(poolLists,k))return showPool(k,restore);
     const item=deckHistory[k],list=remaining?g.players[0].deck.map(c=>c.key):decks[k].list;
     const items=[...new Set(list)].sort(byPrice);
     if(!restore)gallery={k,remaining,y:0,filter:'',historical:!g};
@@ -225,15 +307,19 @@
           ${!g?`<button class="select-list" data-action="choose" data-key="${k}">${picked===k?icon('tick'):''}Use deck</button>`:''}
         </div>
         <div class="gallery-meta">${ref?'Historical effects':'Battle effects'} · ${remaining?'Draw order hidden':`${item.by} · <a target="_blank" rel="noopener noreferrer" href="${item.source}">HearthPwn</a>`}</div>
+        ${!g?'<button class="text-btn browse-pools" data-action="pool">Browse random card pools →</button>':''}
         <div class="list-grid gallery-grid">${items.map(key=>{
           const c=cards[key],count=list.filter(n=>n===key).length;
           return `<button class="gallery-card" data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}"
-            aria-label="${c.name}. ${c.cost} mana. ${count} ${count===1?'copy':'copies'}. ${ref?c.reference:c.text}">
+            aria-label="${c.name}. ${c.cost} mana. ${count} ${count===1?'copy':'copies'}. ${ref?c.reference:battleText(c)}">
             ${cardFace(key,c.cost,ref)}
             <span class="copies">×${count}</span></button>`;
         }).join('')}</div>
         <p id="no-results" hidden>${items.length?'No matching cards.':'Your next draw causes fatigue.'}</p>
       </div>`,'gallery');
+    setupFilter(false,restore);
+  }
+  function setupFilter(pool,restore){
     const filter=$('#find-card');
     filter.value=gallery.filter;
     function update(){
@@ -242,10 +328,12 @@
       const term=normalize(filter.value);
       gallery.filtered=[];
       for(const b of modal.querySelectorAll('.gallery-card')){
-        b.hidden=!normalize(cards[b.dataset.key].name).includes(term);
+        const c=cards[b.dataset.key];
+        b.hidden=!normalize(pool?[c.name,c.cls,c.race,c.id].join(' '):c.name).includes(term);
         if(!b.hidden)gallery.filtered.push(b.dataset.key);
       }
       $('#no-results').hidden=!!gallery.filtered.length;
+      if(pool)modal.querySelector('.pool-count').textContent=gallery.filtered.length+' / '+poolLists[gallery.k].items.length;
     }
     filter.addEventListener('input',update);update();
     if(restore){
@@ -262,7 +350,7 @@
     }
     const ref=inside && gallery.historical;
     const group=inside && !parent?gallery.filtered:[key],index=group.indexOf(key);
-    const other=ref?c.text:c.reference;
+    const other=ref?battleText(c,owner):c.reference;
     const nav=`data-return="${back||''}" data-left="${left||0}"`;
     const links=(c.related||[]).map(k=>{
       const token=cards[k];
@@ -271,6 +359,7 @@
         ${token.atk!=null?`<b>${token.atk}/${token.hp}</b>`:''}${icon('next')}</button>`;
     }).join('');
     const extras=[c.cls,c.rarity,c.race,c.set,c.id].filter(Boolean).join(' · ');
+    const sources=Object.entries(poolLists).filter(([,p])=>p.source===key);
     openPanel('detail',c.name,`
       <div class="card-inspector">
       ${group.length>1?utility('previous-card','back','Previous card'):''}
@@ -278,10 +367,11 @@
       ${group.length>1?utility('next-card','next','Next card'):''}</div>
       ${auraNote(owner,unit)}
       <p class="card-caption">${ref?'2016 rules':'CWMeta'}${extras?' · '+extras:''}</p>
-      ${other && other!==(ref?c.reference:c.text)?`<p class="also"><b>${ref?'CWMeta battle':'2016 rules'}</b> ${other}</p>`:''}
+      ${other && other!==(ref?c.reference:battleText(c,owner))?`<p class="also"><b>${ref?'CWMeta battle':'2016 rules'}</b> ${other}</p>`:''}
       ${links?`<div class="related-cards">${links}</div>`:''}
+      ${!g?sources.map(([k,p])=>`<button class="text-btn browse-pools" data-action="pool" data-key="${k}">${p.tag} · ${p.items.length} cards →</button>`).join(''):''}
       ${definitions(c)}
-      ${parent?`<button class="text-btn to-parent" data-action="detail" data-key="${parent}" ${nav}>${icon('back')} ${cards[parent].name}</button>`:inside?`<button class="text-btn" data-action="list" data-key="${back}" data-left="${left}" data-restore="yes">${icon('back')} Back to deck · ${index+1}/${group.length}</button>`:''}`,inside && !parent?'focus-card browsing':'focus-card');
+      ${parent?`<button class="text-btn to-parent" data-action="detail" data-key="${parent}" ${nav}>${icon('back')} ${cards[parent].name}</button>`:inside?`<button class="text-btn" data-action="list" data-key="${back}" data-left="${left}" data-restore="yes">${icon('back')} Back to ${poolLists[back]?'pool':'deck'} · ${index+1}/${group.length}</button>`:''}`,inside && !parent?'focus-card browsing':'focus-card');
   }
   function flipCard(step){
     if(modalKind!=='detail'||!modal.classList.contains('browsing'))return;
@@ -335,7 +425,7 @@
       damage:unhurt?'':r.amount+' damage'+(counter?' in return':''),
       shield:'Divine Shield broke',immune:'Immune',survived:'Survived',
       armor:'+'+r.amount+' armor',heal:'+'+r.amount+' health',
-      returned:'Returned to hand',discarded:'Hand full',stolen:'Changed sides',buff:'+1/+1'
+      returned:'Returned to hand',discarded:'Hand full',stolen:'Changed sides',buff:'+'+r.amount+'/+'+r.amount,transform:'Transformed'
     }[r.type];
     const end=r.hp===0?`<strong class="history-kill">${icon('skull')}Killed</strong>`:
       r.key&&!gone?`<span class="history-left">${r.hp} HP left</span>`:'';
@@ -437,8 +527,8 @@
         <div class="traps">${p.traps.map(k=>`<button data-action="${them?'hidden':'detail'}" ${them?'':`data-key="${k}" data-look="${k}"`} aria-label="${them?'Secret':cards[k].name}">${icon('trap')}</button>`).join('')}</div>
       </div>
       <div class="fighter-right">
-        <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed?'used':''}" data-action="power" data-id="${p.id}" data-hint="${hint}" aria-label="${power.name}. ${hint}">
-          <span class="power-medal">${icon(p.upgraded?'tankUp':d.icon)}<b class="cost">${number(2)}</b></span>
+        <button class="power ${p.upgraded?'upgraded':''} ${glow?'ready':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed&&!glow?'used':''}" data-action="power" data-id="${p.id}" data-hint="${hint}" aria-label="${power.name}. ${hint}">
+          <span class="power-medal">${icon(p.upgraded&&R.powerKind(p)==='warrior'?'tankUp':decks[R.powerKind(p)]?.icon||(p.powerClass?'bolt':d.icon))}<b class="cost">${number(R.powerCost(p))}</b></span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small>
             ${them?`<span class="power-status ${status.used?'spent':''}">${status.used?icon('tick'):''}${status.label}<span class="power-time"> ${status.when}</span></span>`:''}
           </span>
@@ -454,7 +544,7 @@
         const c=cards[u.key],atk=R.attack(p,u),bonus=R.flametongueBonus(p,u);
         const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
-        const tag=u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
+        const tag=u.frozen?'❄':u.silenced?'×':u.shield?'◇':u.hidden?'◌':u.guard?icon('shield'):c.magic?'+'+c.magic:!u.ready&&u.fresh?'z':'';
         return `<button class="unit ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${source}${c.text}">
           <span class="unit-frame">${tile(c.art)}</span>
           <span class="unit-tag">${tag}</span>
@@ -533,7 +623,7 @@
             ${e.key?tile(cards[e.key].art):icon(e.hidden?'trap':decks[g.players[e.side].k].icon)}
           </button>`).join('')}
         </div>
-        <div class="end-area"><button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
+        <div class="end-area">${R.turnLimit(g)?'<span class="turn-limit" role="timer" title="Nozdormu"></span>':''}<button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
           ${canEnd && heroReady()?'<small>Hero ready</small>':canEnd && moves.some(a=>a.type==='hit')?'<small>Minions ready</small>':''}
         </div>
       </div>
@@ -543,6 +633,7 @@
     </section>`;
     if(selected?.position!==undefined)showPosition(placement(selected.key),selected.position);
     if(scroll) $('#hand').scrollLeft=scroll;
+    syncClock();
     $('#announce').textContent='Turn '+g.turn+'. '+instruction()+(latest?' · '+latest:'');
   }
   // Show the pulse on the original positions, including any minions that
@@ -649,11 +740,21 @@
     mire:    {grow:[86,"Yogg-Saron’s Magic"],slime:[cards.slime.art,"Y’Shaarj’s Strength"]},
     ancient: {attack:[32,'Uproot'],guard:[113,'Rooted']},
     nourish: {grow:[37],draw:[42]},
-    idol:    {spell:[34],minion:[74]}
+    idol:    {spell:[34],minion:[74]},
+    druidOfTheSaber:{charge:[cards.wildPanther.art],stealth:[cards.junglePanther.art]},
+    druidOfTheFlame:{attack:[cards.fieryBat.art],guard:[cards.ironfurGrizzly.art]},
+    druidOfTheClaw:{charge:[cards.stranglethornTiger.art],guard:[cards.ironfurGrizzly.art]},
+    keeperOfTheGrove:{damage:[41],silence:[cards.ironbeakOwl.art]},
+    ancientOfLore:{draw:[42],heal:[cards.healingTouch.art]},
+    cenarius:{buff:[43],trees:[cards.treeGuard.art]},
+    powerOfTheWild:{buff:[36],panther:[cards.wildPanther.art]},
+    markOfNature:{attack:[35],guard:[113]},
+    starfall:{damage:[41],area:[47]},
+    wispsOfTheOldGods:{wisps:[cards.wisp.art],buff:[36]}
   };
   function branchCard(c,mode){
     const [art,name=c.name]=branchArt[c.key][mode];
-    const text=c.choices[mode].replace(/(\d+) damage/,(_,n)=>(Number(n)+R.magic(g.players[0]))+' damage')+'.';
+    const text=c.choices[mode].replace(/(\d+) damage/,(_,n)=>(Number(n)+(c.type==='Spell'?R.magic(g.players[0]):0))+' damage')+'.';
     const effect=keywordText(text).replace(/\+?\d+(?:\/\d+)?/g,'<b>$&</b>').replace('. ','.<br>');
     return `<button data-action="branch" data-key="${mode}" aria-label="${name}. ${text}">
       <span class="choice-face">
@@ -681,9 +782,10 @@
   }
   function showOffer(){
     const offer=g.offers[0],tracking=offer.key==='tracking';
-    const hint=tracking?'Keep one card. The others are discarded.':'Choose a card to add to your hand.';
+    const totem=offer.key==='hpShaman';
+    const hint=totem?'Summon one basic Totem.':offer.cards[0].power?'Choose your new hero power.':tracking?'Keep one card. The others are discarded.':'Choose a card to add to your hand.';
     const content=offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}">${cardFace(c.key)}</button>`).join('');
-    showChoices('offer',tracking?'Tracking':'Discover',content,hint);
+    showChoices('offer',totem?'Totemic Slam':tracking?'Tracking':'Discover',content,hint);
   }
   function afterMove(skip=null){
     busy=false;selected=null;board();effects(skip);
@@ -737,7 +839,7 @@
     const options=moves.filter(m=>m.type===type && m.id===id);
     if(!options.length){
       if(card) return showNotice(R.blocked(p,q,card));
-      if(type==='power') return showNotice(p.powerUsed?'Power already used.':p.mana<2?'You need 2 mana.':'Your field is full.');
+      if(type==='power') return showNotice(p.powerUsed?'Power already used.':p.mana<R.powerCost(p)?'You need '+R.powerCost(p)+' mana.':'Your field is full.');
       if(type==='hit' && id===0)return showNotice(R.heroBlocked(p,q));
       return showNotice('This minion must wait until your next turn.');
     }
@@ -805,6 +907,7 @@
       case 'next-card':flipCard(1);break;
       case 'previous-card':flipCard(-1);break;
       case 'archive': showArchive(key||picked);break;
+      case 'pool':showPool(key||'maelstrom');break;
       case 'choose': dismiss();activate(key);break;
       case 'rivals': chooseRival();break;
       case 'set-rival': rival=key;dismiss();renderMenu();break;
@@ -824,9 +927,14 @@
         const {id,options,drop}=pendingChoice;
         const chosen=options.filter(a=>a.mode===key);
         dismiss();
-        const aimed=chosen.find(a=>a.target===drop?.target);
+        const aimed=chosen.find(a=>a.target===drop?.target)||chosen.find(a=>a.target===undefined);
         if(aimed)doMove(drop?.position===undefined?aimed:{...aimed,position:drop.position});
-        else{selected={type:'play',id,options:chosen};board();}
+        else{
+          const position=drop?.position;
+          selected={type:'play',id,key:g.players[0].hand.find(c=>c.id===id).key,position,
+            options:position===undefined?chosen:chosen.map(a=>({...a,position}))};
+          board();
+        }
         break;
       }
       case 'take':dismiss();doMove({type:'take',id});break;
@@ -866,8 +974,8 @@
           if(compact() && !b.dataset.confirm && selected?.type!=='power'){
             const power=R.power(g.players[0]), ready=moves.some(a=>a.type==='power');
             openPanel('tap',power.name,`<p>${power.text}</p>
-              ${ready?'<button class="primary small" data-action="power" data-id="0" data-confirm="yes">Use 2 mana</button>':
-                '<p>'+(g.players[0].powerUsed?'Power already used.':g.players[0].mana<2?'You need 2 mana.':'Your field is full.')+'</p>'}`,'narrow');
+              ${ready?'<button class="primary small" data-action="power" data-id="0" data-confirm="yes">Use '+R.powerCost(g.players[0])+' mana</button>':
+                '<p>'+(g.players[0].powerUsed?'Power already used.':g.players[0].mana<R.powerCost(g.players[0])?'You need '+R.powerCost(g.players[0])+' mana.':'Your field is full.')+'</p>'}`,'narrow');
           } else {
             if(modal.open) dismiss();
             prepare('power');
@@ -902,7 +1010,7 @@
     const origin=source.getBoundingClientRect();
     drag={source,type,options,match:g,pointer:e.pointerId,x:e.clientX,y:e.clientY,
       fromX:origin.left+origin.width/2,fromY:origin.top+origin.height/2,
-      aimed:options[0]?.target!==undefined,live:false};
+      aimed:options.some(a=>a.target!==undefined),live:false};
     source.setPointerCapture(e.pointerId);
   }
   function startDrag(d){
@@ -925,7 +1033,7 @@
     if(!d.options.length){
       d.prompt.textContent=d.type==='play'?R.blocked(g.players[0],g.players[1],g.players[0].hand.find(c=>c.id===Number(d.source.dataset.id))):
         d.type==='hit'?(d.source.matches('.hero')?R.heroBlocked(...g.players):'This ally is resting.'):g.players[0].powerUsed?'Power already used.':
-        g.players[0].mana<2?'You need 2 mana.':'Your field is full.';
+        g.players[0].mana<R.powerCost(g.players[0])?'You need '+R.powerCost(g.players[0])+' mana.':'Your field is full.';
       return;
     }
     if(d.type==='play'){
@@ -979,6 +1087,7 @@
       if(el?.closest('.lower')){
         if(d.saplings && !entity)return d.saplings;
         if(d.ghost)return {position,needsTarget:true};
+        if(!entity)return d.options.find(a=>a.mode&&a.target===undefined);
       }
     }else if(d.equip && el?.closest('.self .hero'))return d.options[0];
     else if(el && d.field.contains(el) && !el.closest('.end-area,.side-log')){
@@ -1085,7 +1194,8 @@
     d.field.classList.remove('drop-zone','drop-ready');
     stage.querySelectorAll('.target,.under-pointer').forEach(el=>el.classList.remove('target','under-pointer'));
     if(g?.phase==='play') d.prompt.textContent=instruction();
-    if(pick?.needsTarget){
+    if(pick?.needsTarget && d.options[0]?.mode)chooseBranch(d.options,pick);
+    else if(pick?.needsTarget){
       const position=pick.position;
       selected={type:'play',id:d.options[0].id,key:d.source.dataset.key,position,
         options:d.options.map(a=>({...a,position}))};
@@ -1168,7 +1278,11 @@
   $('#sparks').innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*47)%100}%;top:${(i*31)%96+4}%;animation-delay:-${i%11}s;animation-duration:${6+i%8}s"></i>`).join('');
   renderMenu();
   const query=new URLSearchParams(location.search);
-  if(keys.includes(query.get('list'))){
+  if(Object.hasOwn(poolLists,query.get('pool'))){
+    const k=query.get('pool');showPool(k);
+    const key=gallery.filtered.find(n=>cards[n].id===query.get('card'));
+    if(key)detail(key,k,'0');
+  }else if(keys.includes(query.get('list'))){
     const k=query.get('list');showArchive(k);
     const key=gallery.filtered.find(n=>cards[n].id===query.get('card'));
     if(key)detail(key,k,'0');

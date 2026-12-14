@@ -9,7 +9,7 @@ const shots=process.env.CW_SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
 const url=process.argv.slice(2).find(arg=>!arg.startsWith('--'))||pathToFileURL(path.resolve('docs/index.html')).href;
 const hands={
-  right:['warrior','hunter',121],
+  right:['warrior','hunter',2463],
   flame:['druid','shaman',311],
   hyenas:['warrior','hunter',1988],
   placement:['shaman','warrior',324],
@@ -165,12 +165,11 @@ async function run(browser,scenario,mobile,side=''){
         assert.equal(await page.locator('.divider').innerText(),'Summons on the right');
         if(side==='left')await capture('cast');
       });
-      // With the expanded 1-cost pool this seed rolls a 1/1 with Charge.
-      assert.deepEqual(await order(),[...before,iron?'infested':'boar']);
-      if(!iron){
-        const boar=page.locator('.lower .unit.ready[data-look=boar]');
-        assert.deepEqual(await boar.locator('.stat').allTextContents(),['1','1']);
-      }
+      const after=await order();
+      assert.equal(after.length,before.length+1);
+      assert.deepEqual(after.slice(0,-1),before);
+      assert.ok(await page.evaluate(({key,cost})=>CWData.pools.portals[cost].some(c=>c.key===key),
+        {key:after.at(-1),cost:iron?4:1}));
       assert.equal(await page.locator('.lower .unit:last-child.summoned').count(),1);
       if(iron)assert.equal(await page.locator('.self .armor').textContent(),'4');
       await centered();

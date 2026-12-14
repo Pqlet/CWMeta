@@ -2,6 +2,103 @@
 
 Made with the built-in ImageGen tool. The WebP files in this folder include both the current assets and earlier illustrations. The game selects cells from the card sheets and portrait sheet in CSS. The prompts below describe each original generated sheet.
 
+## pool1.webp through pool7.webp
+
+These seven original portrait sheets use the following common ImageGen prompt. Each sheet uses its own group of eight rows below, followed by the common ending.
+
+Use case: stylized-concept. A single square sprite atlas of exactly SIXTY FOUR small square hand-painted fantasy character portraits. A precision 8 by 8 grid, EIGHT ROWS, EIGHT COLUMNS. Each cell has the same width and height, exactly 1/8 of image. Full bleed paintings abut directly edge to edge, straight boundary lines at 12.5% grid steps without any gaps, no framing lines or borders. Each tile shows one LARGE closeup centered character face or creature portrait, highly readable as a tiny game icon, sharp silhouette and gleaming eyes, colorful dramatic light with strong contrasts and dark contours, premium traditional painted RPG gouache style. Color varies per tile, fill every tile with its own separate lighting and background. All designs must be entirely original characters, NOT specific characters from any existing game or movie. The descriptions are concepts, never draw letters/numbers/typography or logos. First row at top, order left to right, exactly eight per row.
+
+### pool1.webp
+
+turquoise baby fishling, orb of blue soul fire with eyes, shouting moustached sergeant, furious white hen, violet energy sprite, gold-armored squire, talking spellbook, shrouded red cultist
+scarlet imp, shark pirate, adult elven huntress, green bandana pirate, cracked dragon egg with eyes, sand tornado spirit, enchanted black raven, fiery winged bat
+amber imp, sapling colossus, goggle-clad jouster, iron footman, black-fin fish prophet, huge red crab, injured sea raider, sickly green gnome
+sun priestess, eager young squire, purple imp, blue mana serpent, fish pirate, tide shaman fish, tattooed first mate, white-robed healer
+emerald viper, possessed farmer, ruin explorer, glimmering rune egg, helmetless paladin, iron shield guard, cosmic shapeshifter, amphibian scientist
+crimson scarf sailor, sneaky pirate, single giant sea tentacle, grey wolf, cheering fan, baby purple dragon, stern finned judge, indigo smoke ghost
+masked healer, lurking werewolf, red winged lizard, young adult priestess, amber novice, green slime beast, teal orc berserker, mossy stone gargoyle
+silver watchman, toxic fish soldier, swift green raptor, pirate raider, bluegill fish warrior, armored skeleton officer, cackling alchemist, purple-leaf apprentice druid
+
+### pool2.webp
+
+fang-baring wolf, prophet shouting, saber-toothed cat druid, twilight wild boar, tiny butterfly dragon, fiery juggler, fur-clad orc, grey-haired commander
+huge frog, scarab beetle with jewels, carnival acrobat, lance knight, grinning treasure looter, elder scholar, crazy goblin, blue-eyed sorceress
+mana ghost, white beard blacksmith, eccentric mage in crimson vest, aquatic finned raider, jolly angler, undead angler, purple elf historian, cheerful inventor
+small hooded summoner, theatrical actor, river crocodile, female sun elf in gold, purple geomancer, twisted wolfman, wild flame mage, beaming young brewer
+confused grizzly bear, red alarm robot, ice spirit, arcane construct, black-wing goggle technician, blood red knight, glowing fish seer, arena manager
+violet robed magician, catapult machine with eyes, red-feather rider, green poison serpent, fiery lynx druid, elder shaman, masked dark bandit, gold king cobra
+midnight armored maiden, grizzled fencing coach, radiant warrior maiden, hunched ghoul, harvest automaton, ice elemental, imp sorceress, wounded blademaster
+great horned owl, bearded mountain dwarf, grizzly bear, black jungle panther, white-haired cleric, lava elemental, elegant ringmaster, goggled tinkerer
+
+### pool3.webp
+
+ghostly butler, saddled velociraptor, armored fish chieftain, huge cellar spider, dashing adventurer, enraged werewolf, shouting military leader, boar hunter
+masked saboteur, scarlet knight, elven sun priest, silent silver knight, violet insect, regal paladin, silverback gorilla, pirate captain
+abyssal tentacled spawn, coiling tentacle monster, armored bull warrior, mystic shaman, wild-haired inventor, hooded elder, grim wolf rider, copper beast automaton
+mutant berserker, elderly brewer, ancient wizard, dark shade, haunted plate armor, smith in red, purple runesmith, warhorse in barding
+shadow priest, raging orc, dark pirate, white shaggy yeti, molten fire beast, laughing arena champion, masked cult master, one-eyed giant
+arcane apprentice, coal-skinned dwarf, shielded blue knight, mad frost witch, totem sculptor, dragon mage, dragon engineer, scarred corsair
+undead horse wreathed in fire, spell devouring beast, eerie winged statue, ghostly sorcerer, rude goblin, candle-crowned mole, faceless ooze, burning guardian
+fire tentacle creature, snow mole, gnome inventor, mechanical gorilla, massive tusked ogre, glowing holy champion, deep hooded acolyte, hungry roaring dragon
+
+### pool4.webp
+
+undead minotaur, tropical owl bear, forest keeper, bearded sun guard, amber insect mage, charging orc, pure light spirit, mammoth centaur
+water maiden, masked spy, toad shaman, midnight blue dragon, terracotta warden, armored fish knight, huge snapping turtle, two-headed ogre
+green horned demon, sickly treasure hunter, portly holy priest, cheery fruit vendor, rumbling stone spirit, bear gladiator, blue-tusk guardian, shimmering shadow
+elf in silver armor, squid-face pirate, shadow demon, silver-haired spellbreaker, blue royal knight, swirling violet portal with ghost eyes, tomb thief, black crypt spider
+red cross healer, violet dragon, winged guardian, hooded summoner, violet teacher, water elemental, skull-masked doctor, wood nymph
+air shaman, toxic mantis, stitched hulking monster, jackal guardian, raven sentry, bearded tracker, dark winged priest, goblin bodyguard
+olive-skinned pirate captain, clockwork rider, purple repair robot, fanatical cultist, plague alchemist, dark fin healer, whispering shadow mage, wind genie
+roaring bear druid, faceless squid, swamp treant, horned warlord, hearty dwarf tavern patron, tusked berserker, lightning elemental, undead sea raider
+
+### pool5.webp
+
+shouting red-haired adventurer, top hat magician, mighty gorilla, female sea serpent mage, cosmic champion, female night elf, scarred brawler, demonic prince
+iridescent wasp queen, golden robot, recruiting officer, silver knight, angry blacksmith, stampeding horned beast, rugged commando, orange tiger
+summoning monolith with eyes, mad purple prophet, green brute, ancient oracle, azure archmage, female gold commander, ram knight, bookish worm dragon
+huge ogre, elder bison, corrupted fish seer, shadow bird mage, muscular dragonkin, frost elemental, white-haired paladin, hooded cosmic tentacle magician
+hyena brute, midnight-winged forest demon, horned rhino rider, arena lord, jousting champion, jungle warden, moat serpent, large tusked bruiser
+jungle ape tyrant, spider prophet, moon priestess, reckless goblin pilot, bearded treasure explorer, nightmare dragon, circus mask imp, purple mantis priest
+sun knight, enraged great beast, onyx dark knight, sea mystic, skeletal knight, volcanic dragon, eccentric warlock, red-feathered harpy
+imp acrobat, dark poisonous worm, wise treant, fire mage in dark blue, bog beast, deep sea worm, icy skeletal dragon, two-headed ogre mystic
+
+### pool6.webp
+
+radiant confessor, fiery hellhound, knight in gold, twisted dragon hawk, corrupted hyena, antlered elf knight, grey orc boss, holy elder
+purple masked assassin, dark orc warlord, goggled pirate, silver commander, floating gold automaton, iron war golem, whirlwind lord, purple void sprite
+two headed purple dragon, twisted tentacle horror, fossil tyrannosaurus, horned cave giant, ironbark treant, black raven wizard, golden sun titan, ginger flame mage
+giant many-eyed beast, aging holy knight, ruby dragon, beetle monarch, cloth-wrapped treasure thief, white harpy queen, red slime monster, green forest demigod
+white yeti, emerald tyrannosaurus, grand crimson demon, lava salamander priest, onyx dragon, deep sea kraken, bronze dragon, black and purple dragon
+fiery tree giant, emerald dream dragon, molten dragon, obsidian dragon emperor, huge squid monster, frost giant, eldritch tentacle king, sea giant
+bearded king in cobalt, smoke tendril god, huge cosmic eye, mountain giant, molten giant, flame elemental, violet shadow fiend, shadow witch
+mysterious masked knight, ivory paladin, golden temple guard, faceless tentacle magician, green infernal giant, blue ice dragon, brutal sea reaver, hooded bandit
+
+### pool7.webp
+
+fallen spectral knight, horned red fiend, undead street thug, rugged shepherd, witch librarian, devious valet, young war elephant, invisible hooded assassin
+masked pickpocket, female spell apprentice, goblin warrior, cloaked potion merchant, museum dwarf curator, winged shadow angel, dragon guard, small evil knight
+black-robe bishop, dark grey dwarf, panda martial artist, harsh orc overseer, red demon sentinel, blue lightning elemental, glowing cloaked merchant, astral wizard
+tusked walrus knight, female armorsmith, cult sorceress, silver armored defender, red scarf brigand, purple-robed healer, big vulture, red dragon warrior
+spotted hyena, servant with many eyes, dragon matriarch, undead salesman, tundra rhinoceros, rock elemental, red-haired alchemist, shadow sorcerer
+adult purple winged demoness, golden well of light, glowing lava fire portal, glowing silver city portal with golden light, cute red squirrel, winged purple apprentice, forest treant, tree with bark shield
+tiny red whelp, tiny black dragon, blue sea serpent hatchling, green gelatinous slime, forest shadow lynx, bright jungle panther, broken farm robot, imp smiling
+jolly steward in vest, kitchen spider, brown boar piglet, armored soldier recruit, red tyrannosaurus, enchanted floating shield, mechanical dragonling, towering violet monster
+
+### Common ending
+
+Render all eight rows. Exactly eight equally-sized portraits in each row. NO text, single square atlas, perfect 8x8, no spacing.
+
+## pool-spells.webp
+
+Use case: stylized-concept. A single square sprite atlas of 25 original fantasy spell paintings, EXACTLY five columns AND five rows, no gaps. Each of the 25 equal square cells fills precisely 20% each way. Hard edge-to-edge cuts on every 20% line. No grid lines, outlines, labels, letters, logos, text, watermarks or UI. Rich green and gold nature magic, saturated high-contrast brushwork, luminous painted RPG gouache, each motif large in its square, centered, simple and iconic, very different colors on adjacent tiles. No recognizable franchise designs.
+Row 1: a large dark bear paw slashing three golden claw marks, a tree monster dissolving into white leaves, fierce amber tiger eyes amid orange lightning, glowing gold pawprint floating on green enchanted leaves, violet blossom with luminous crimson eye in middle.
+Row 2: roaring midnight panther against sunrise with other faint beasts behind, a hand cradling a bright healing emerald flame, oak leaf icon in intricate vines, tree trunk crumbling into soil under a green beam, roaring bear silhouetted against brilliant red sun.
+Row 3: teal stars converging into a tall arch of blue light, snarling open wolf jaws with white fangs, a sunlit forest of soul wisps, three living tree spirits marching, purple meteor shower in the night.
+Row 4: a round portal of green light and vines opening in moonlit forest, brilliant cyan star crashing into blue ground in a splash of light, many tiny violet wisps circling a single glowing tree, a blazing orange fireball, spiky ice shard streaking with white frost.
+Row 5: three small violet comet projectiles, a sunlit golden crown, dazzling yellow healing light from an open hand, a stylized silver rogue emblem on purple cloth, a dark magical wizard staff with a glowing raven.
+No text. Exactly five separate square icons per row, all five rows together in one square.
+
 ## encounters.webp
 
 Use case: stylized-concept

@@ -35,7 +35,7 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 - Drag **Wrath** onto either side’s minion or choose the effect first. [In 2016](https://hearthstone.wiki.gg/wiki/Patch_9.0.0.20457), Fandral combined both choices into one hit for 4 plus Spell Damage and one draw. Divine Shield absorbs the whole hit.
 - **Shield Slam** and **Hex** can target friendly minions. [SilverName’s play](https://www.youtube.com/watch?v=qecnYoiuryU&t=592s) works with 9 armor. Play Sylvanas and cast Shield Slam on her to steal the lone 16/16. Use Tank Up! to finish with 13 armor and 1 mana. Check History for the new owner.
 - Bash, Lightning Bolt, Moonfire, Living Roots, Quick Shot and Kill Command can target friendly characters. Soggoth is protected from targeted spells on either side. Execute and Swipe require enemy targets.
-- **Portals** grant armor or deal damage even with seven allies. Only the summon needs room. **The Coin** and **Innervate** still count as spells at 10 mana. A friendly Gadgetzan Auctioneer still draws a card.
+- **Portals** grant armor, deal damage, buff a minion or heal even with seven allies. Only the summon needs room. **The Coin** and **Innervate** still count as spells at 10 mana. A friendly Gadgetzan Auctioneer still draws a card.
 - **Discover** adds one offered card to your hand. **Tracking** keeps one of the top three cards and discards the others. Once you see these cards, you must choose one.
 
 ## Three more Control Warrior decks
@@ -67,7 +67,28 @@ The counts group similar decks among the 80 submissions from 16 players at the [
 
 **CWMeta** shows how cards work on this board. The [hero attack rules](https://hearthstone.wiki.gg/wiki/Attack), [Battlecry damage](https://hearthstone.wiki.gg/wiki/Ravaging_Ghoul) and [Wolf summons](https://www.hearthpwn.com/cards/35215) follow the historical examples. The game uses independent rules, original illustrations and its own effect summaries. This project is unaffiliated with Blizzard Entertainment.
 
-Random effects use a limited catalog of playable cards. The seven starting lists stay unchanged. Maelstrom Portal can roll Elven Archer or Stonetusk Boar as a 1/1. The archer skips her Battlecry on summon and the boar has Charge. Golden Monkey can generate [King Mukla](https://www.hearthpwn.com/cards/373). Playing him gives the opponent two Bananas. Each costs 1 mana and grants a minion +1/+1. Raven Idol offers three distinct choices with the [pre-2019 class bonus](https://hearthstone.blizzard.com/en-gb/news/23097372). Each Druid minion has four times the weight of an individual neutral minion.
+## October 2016 random cards
+
+Open **Card pools** from the main menu. Pick a source and search by name, class, tribe or card ID. The eight lists contain 497 distinct cards in total. Some cards appear in several lists. The starting decks are unchanged.
+
+| Source | Possible results | Count |
+|---|---|---:|
+| [Maelstrom Portal](https://pqlet.github.io/CWMeta/?pool=maelstrom) | 1-mana minion | 55 |
+| [Silvermoon Portal](https://pqlet.github.io/CWMeta/?pool=silvermoon) | 2-mana minion | 74 |
+| [Ironforge Portal](https://pqlet.github.io/CWMeta/?pool=ironforge) | 4-mana minion | 90 |
+| [Firelands Portal](https://pqlet.github.io/CWMeta/?pool=firelands) | 5-mana minion | 61 |
+| [Moonglade Portal](https://pqlet.github.io/CWMeta/?pool=moonglade) | 6-mana minion | 55 |
+| [Golden Monkey](https://pqlet.github.io/CWMeta/?pool=monkey) | Legendary minion | 89 |
+| [Raven Idol · Spells](https://pqlet.github.io/CWMeta/?pool=spells) | Druid spell | 27 |
+| [Raven Idol · Minions](https://pqlet.github.io/CWMeta/?pool=minions) | Druid or neutral minion | 329 |
+
+The reference is [HearthstoneJSON build 15181, October 2016](https://api.hearthstonejson.com/v1/15181/enUS/cards.collectible.json). The [Standard rotation](https://hearthstone.blizzard.com/en-gb/news/19995505/a-new-way-to-play-2-2-2016) includes Basic, Classic, Blackrock Mountain, The Grand Tournament, League of Explorers, Whispers of the Old Gods and One Night in Karazhan. Tokens and adventure-only cards are excluded.
+
+- Portals give every eligible minion the same chance. The minion appears on the right and skips its Battlecry. A full board still allows the spell's other effect. Raven Idol can find Moonglade Portal. Other random effects can bring in Firelands and Silvermoon.
+- Golden Monkey rolls independently for each remaining card in hand and deck. Duplicates are possible.
+- Raven Idol offers three distinct choices. It can offer another Raven Idol. Each Druid minion has four times the weight of an individual neutral minion, using the [class bonus before 2019](https://hearthstone.blizzard.com/en-gb/news/23097372).
+
+The table covers direct results. Further random effects on generated cards, such as the spells cast by Yogg-Saron, use the cards supported by CWMeta. Some secondary effects and timing interactions are simplified.
 
 ## Run locally
 
@@ -76,9 +97,11 @@ Open `CWMeta.html` or `docs/index.html` in a browser. All art and game logic are
 ## Development
 
 - `src/archive.js` lists the seven decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
+- `src/pool-cards.js` registers secondary cards and choices. `src/pool-rules.js` handles effects for generated cards.
 - `src/engine.js` validates actions and resolves effects. `src/cpu.js` chooses moves without seeing the opponent's hidden cards.
 - `node build.mjs` packs both standalone files. GitHub Pages serves the `docs` directory on `main`.
 - `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
+- `node --test tests/pools.test.mjs` checks IDs, base stats and every random result against archived list fingerprints. `node tests/pools.cjs` checks all eight lists and plays a Raven Idol sequence on desktop and phone.
 - `node tests/matches.mjs 64` runs 64 seeded games for each of the 49 pairings on Node.js 24.
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline. Set `CW_WARRIORS=1` for three complete Warrior matches.
 - `node tests/warriors.cjs` plays the Acolyte, Golden Monkey and C’Thun sequences from seeded starting hands on desktop and phone.
