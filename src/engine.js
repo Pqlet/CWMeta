@@ -375,9 +375,9 @@ const CWRules=(()=>{
     for(const u of p.board)if(u.key==='trogg'&&!u.silenced)u.atk+=n;
   }
   function grow(p,n,ready=false){
-    const gain=Math.min(10-p.maxMana,n);
-    p.maxMana+=gain;
-    if(ready)p.mana=Math.min(10,p.mana+gain);
+    p.maxMana=Math.min(10,p.maxMana+n);
+    // Nourish also refills spent crystals when permanent mana is capped.
+    if(ready)p.mana=Math.min(10,p.mana+n);
   }
   function offer(g,key,cards){
     // Tracking exposes actual deck instances. Discover produces new cards.

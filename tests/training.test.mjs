@@ -54,20 +54,34 @@ test('mirrored perturbations and opening hands are independent of game randomnes
   assert.deepEqual(base,start);
 });
 
-test('initial weights reproduce the frozen planner and the learned policy changes real moves',()=>{
+test('initial weights match the frozen planner except for the proven Hex win',()=>{
   const control=makeBot(initial());
+  const alternatives=[];
   let changed=0;
   for(const k of keys){
     const g=scenario(k,k,801);
     R.exchange(g,g.players.map(planner.opening));
     for(let i=0;i<60&&g.phase==='play';i++){
-      const move=planner.choose(g);
-      // The reference bot is loaded from a separate VM context.
-      assert.equal(JSON.stringify(control.choose(g)),JSON.stringify(move));
-      if(JSON.stringify(bot.choose(g))!==JSON.stringify(move))changed++;
+      const move=planner.choose(g),current=control.choose(g);
+      // The original planner won with Azure Drake. The new search also
+      // finds Hex followed by a 1/1 attack. Verify both on the same board.
+      if(JSON.stringify(current)!==JSON.stringify(move)){
+        const p=g.players[g.active],q=g.players[1-g.active];
+        const key=a=>p.hand.find(c=>c.id===a.id)?.key;
+        alternatives.push([k,g.turn,key(move),key(current),q.board.find(u=>u.id===current.target)?.key]);
+        for(const policy of [planner,control]){
+          const copy=structuredClone(g);
+          for(let n=0;n<10&&copy.active===g.active&&copy.phase==='play';n++)
+            assert.ok(R.act(copy,policy.choose(copy)));
+          assert.equal(copy.winner,g.active);
+        }
+      }
+      // Compare learned and initial weights using the same search algorithm.
+      if(JSON.stringify(bot.choose(g))!==JSON.stringify(current))changed++;
       assert.ok(R.act(g,move));
     }
   }
+  assert.deepEqual(alternatives,[['shaman',17,'azure','hex','below']]);
   assert.ok(changed>0);
 });
 

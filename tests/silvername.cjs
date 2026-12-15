@@ -71,6 +71,8 @@ function preparePosition(name){
       p.armor=3;p.tempAttack=2;
       add(p,'malygos');add(p,'prophetVelen');add(p,'fandral');
       add(q,'azure');
+    }else if(name==='nourish'){
+      hand('fandral','nourish','growth');
     }else if(name==='cap'){
       hand('coin','innervate','wrath','wrath');add(p,'auctioneer');add(p,'fandral');add(p,'thalnos');
       add(q,'chosen');add(q,'doomcaller');
@@ -345,6 +347,14 @@ async function run(browser,mobile){
     assert.match(await read(card('slam')+' .effect'),/Deal 1 damage.*\n\(16 damage\)/);
     assert.deepEqual(await page.locator('.hand-card .effect').evaluateAll(nodes=>nodes.filter(n=>
       n.scrollHeight>n.clientHeight+1||n.scrollWidth>n.clientWidth+1).map(n=>n.textContent)),[]);
+    await start('nourish','yogg');
+    await drag('fandral','.lower');
+    await drag('nourish','.lower');
+    assert.equal(await mana(),'3');
+    assert.equal(await page.locator('.hand-card').count(),4);
+    await drag('growth','.lower');
+    assert.equal(await mana(),'1');
+    assert.equal(await page.locator('.hand-card[data-key=excess]').count(),1);
     await start('cap','druid');
     assert.deepEqual(await gains(card('wrath')),['5','5']);
     for(const k of ['coin','innervate']){

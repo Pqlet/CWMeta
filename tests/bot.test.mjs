@@ -88,6 +88,71 @@ test('Shaman puts Flametongue between two ready minions before attacking',()=>{
   assert.equal(bot.choose(g).position,1);
   turn(g);assert.equal(g.winner,0);
 });
+test('Shaman transforms Bloodhoof Brave before spending an attack or a board clear',()=>{
+  for(const config of [{},{nodes:80},{ms:0,nodes:80}]){
+    const {g,p,q,unit}=position('shaman',['maelstrom','hex'],8,30,'soggoth');
+    p.maxMana=10;p.powerUsed=true;p.gear={key:'claws',atk:1,uses:2};q.armor=6;
+    const trogg=unit(p,'trogg');
+    unit(p,'heal',{fresh:true,ready:false});
+    const guard=unit(q,'brave');
+    const first=bot.choose(g,config);
+    assert.equal(first.id,p.hand[1].id);
+    assert.equal(first.target,guard.id);
+    assert.ok(R.act(g,first));
+    assert.equal(guard.key,'frog');
+    turn(g);
+    assert.equal(q.board.length,0);
+    assert.equal(trogg.hp,3);
+  }
+});
+test('even on a cold start Hex opens lethal and the smallest attacker kills the Frog',()=>{
+  const {g,p,q,unit}=position('shaman',['bolt','hex','golem'],3,6,'soggoth');
+  unit(p,'below');const small=unit(p,'fire');unit(p,'golem');
+  const guard=unit(q,'brave');
+  const step=()=>{
+    const move=bot.choose(g,{ms:0,nodes:80});
+    assert.ok(R.act(g,move));
+    return move;
+  };
+  const hex=p.hand[1].id;
+  assert.equal(step().id,hex);
+  assert.equal(guard.key,'frog');
+  assert.equal(step().id,small.id);
+  step();step();
+  assert.equal(g.winner,p.id);
+});
+test('Shaman keeps Hex when a normal attack already kills the target',()=>{
+  const {g,p,q,unit}=position('shaman',['hex'],3,30,'soggoth');
+  unit(p,'golem');unit(q,'acolyte');
+  turn(g);
+  assert.equal(q.board.length,0);
+  assert.ok(p.hand.some(c=>c.key==='hex'));
+});
+test('a limited search can Hex Sylvanas before Lightning Storm and clear the Frog',()=>{
+  const {g,p,q,unit}=position('shaman',['bolt','storm','hex'],7,30,'soggoth');
+  p.maxMana=10;q.armor=6;unit(p,'trogg');
+  unit(q,'geddon');unit(q,'monkey');const sylvanas=unit(q,'sylvanas');
+  const move=()=>bot.choose(g,{nodes:80});
+  const first=move();
+  assert.equal(first.id,p.hand[2].id);
+  assert.equal(first.target,sylvanas.id);
+  assert.ok(R.act(g,first));
+  assert.equal(sylvanas.key,'frog');
+  const second=move();
+  assert.equal(second.id,p.hand[1].id);
+  assert.ok(R.act(g,second));
+  assert.ok(!q.board.includes(sylvanas));
+});
+test('damage from a previous turn does not stop removal and Shaman does not buff the enemy',()=>{
+  const {g,p,q,unit}=position('shaman',['bananas','hex'],4,30,'soggoth');
+  const target=unit(q,'grom',{hp:5});
+  p.powerUsed=true;
+  const action=bot.choose(g);
+  assert.equal(action.id,p.hand[1].id);
+  assert.equal(action.target,target.id);
+  assert.ok(R.act(g,action));
+  assert.equal(bot.choose(g,{ms:0,nodes:80}).type,'end');
+});
 test('Druid saves Moonfire and can set up Malygos with The Coin',()=>{
   const {g,p,q,unit}=position('druid',['moonfire','malygos'],6);
   unit(q,'snakeToken');turn(g);

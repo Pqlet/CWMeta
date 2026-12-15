@@ -46,6 +46,25 @@ test('mulligans are private, simultaneous and lock independently',()=>{
     assert.deepEqual(Array.from(p.hand.slice(0,expected[i].length),c=>c.id),expected[i]);
   }
 });
+test('Nourish funds the next spell for a guest with nine mana and Fandral',()=>{
+  const room=start('paladin','yogg'),g=room.game;
+  g.active=g.first=1;
+  swap(room,0);swap(room,1);
+  const p=g.players[1];
+  p.mana=p.maxMana=9;
+  const sequence=['fandral','nourish','growth'].map(key=>({id:g.nextId++,key}));
+  p.hand=sequence.slice();
+  for(const [index,c] of sequence.entries()){
+    assert.ok(submit(room,1,{type:'play',id:c.id}));
+    for(const seat of [0,1]){
+      const me=view(g,seat).players[1-seat];
+      assert.equal(me.mana,[5,2,0][index]);
+      assert.equal(me.maxMana,index===0?9:10);
+    }
+  }
+  assert.equal(p.hand.length,4);
+});
+
 test('a guest sees only its own cards and cannot act twice or for the host',()=>{
   const room=start(),g=room.game;
   g.active=g.first=1;

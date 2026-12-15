@@ -1,6 +1,6 @@
 // Old self-play missed a direct win on each of these turns. Rebuild the
 // exact decision point with the original bot. Only the tests see the seed.
-// [first deck, second deck, shuffle index, turn, actions left including End, recorded opening attack]
+// [first deck, second deck, shuffle index, turn, actions left including End, recorded move]
 import {old,scenario} from './baseline.mjs';
 import {rules as R} from './load.mjs';
 import assert from 'node:assert/strict';
@@ -13,7 +13,9 @@ const misses=[
   ['shaman','hunter',4,14,8],
   ['shaman','soggoth',2,26,6],
   ['shaman','cthun',1,41,4],
-  ['druid','warrior',1,25,4],
+  // The extra mana from Nourish now lets the old bot Shapeshift. Replay
+  // its original Raven Idol from 8c03ff7 to preserve the turn 25 position.
+  ['druid','warrior',1,25,4,{turn:10,after:'moonfire',card:'idol',mode:'spell'}],
   ['druid','shaman',7,15,5],
   // Replaying with summon-ordered Deathrattles changes the old bot's choice
   // against another Sylvanas. Keep the original turn 13 attack from af7d9a3.
@@ -53,7 +55,7 @@ const misses=[
   ['cthun','cthun',7,31,7]
 ];
 export function missedPositions(){
-  return misses.map(([a,b,k,turn,remaining,openingAttack])=>{
+  return misses.map(([a,b,k,turn,remaining,recorded])=>{
     const g=scenario(a,b==='warrior'?'shtan':b,k);
     if(b==='warrior'){
       const player=g.players[1];
@@ -65,13 +67,16 @@ export function missedPositions(){
     const states=[];
     while(g.phase==='play'&&g.turn<=turn){
       if(g.turn===turn)states.push(structuredClone({...g,history:g.history.slice()}));
-      if(g.turn===openingAttack?.turn){
-        const id=g.players[g.active].board.find(u=>u.key===openingAttack.attacker).id;
-        const target=g.players[1-g.active].board.find(u=>u.key===openingAttack.target).id;
-        assert.ok(R.act(g,{type:'hit',id,target}));
-        openingAttack=null;
+      if(g.turn===recorded?.turn&&(!recorded.after||g.history.at(-1)?.key===recorded.after)){
+        const p=g.players[g.active],q=g.players[1-g.active];
+        const move=recorded.card?
+          {type:'play',id:p.hand.find(c=>c.key===recorded.card).id,mode:recorded.mode}:
+          {type:'hit',id:p.board.find(u=>u.key===recorded.attacker).id,target:q.board.find(u=>u.key===recorded.target).id};
+        assert.ok(R.act(g,move));
+        recorded=null;
       }else assert.ok(R.act(g,old.choose(g)));
     }
+    assert.ok(!recorded,'Recorded move was never reached');
     const position=states.at(-remaining);
     assert.ok(position&&g.winner!==position.active);
     if(b==='warrior')position.players[1].k='shtan';

@@ -44,6 +44,29 @@ function createCWBot(plans){
   const held=(p,key)=>p.hand.some(c=>c.key===key&&c.id>=0);
   const has=(p,key)=>p.board.some(u=>u.key===key&&!u.silenced);
   const keyOf=(p,a)=>a.type==='play'?p.hand.find(c=>c.id===a.id)?.key:undefined;
+  const transforms=new Set(['hex','polymorph']);
+  const sweeps=new Set(['maelstrom','storm','flamestrike','blizzard']);
+  const hitPower=(p,a)=>a.id===p.id?R.heroAttack(p):R.attack(p,p.board.find(u=>u.id===a.id));
+
+  // Only propose legal attacks. The preview below still has to prove the win
+  // through retaliation, Deathrattles and changes to adjacent attack bonuses.
+  function clearGuard(p,q,actions){
+    if(q.traps.length)return;
+    const guard=q.board.find(u=>u.guard&&!u.hidden);
+    if(!guard)return;
+    let hit,transform,smallest=Infinity,attackers=0;
+    for(const a of actions){
+      if(a.target!==guard.id)continue;
+      if(a.type==='hit'){
+        attackers++;
+        const n=hitPower(p,a);
+        if(!guard.shield&&n>=guard.hp&&n<smallest){
+          hit=a;smallest=n;
+        }
+      }else if(transforms.has(keyOf(p,a)))transform=a;
+    }
+    if(attackers>1)return hit??transform;
+  }
   const burn=new Set(['bash','kill','quick','bolt','moonfire','roots','swipe','disciple','archer','frostbolt','iceLance','forgottenTorch','roaringTorch','fireball','eviscerate','shiv','shadowStrike','si7Agent','soulfire']);
   const setup=new Set(['coin','innervate','rage','malygos','horserider','grom','huffer','boar','flameTotem','preparation','leeroyJenkins','bluegillWarrior','doomguard','argentCommander','korkronElite','unleash','alexstraszasChampion','sorcerersApprentice']);
 
@@ -56,7 +79,8 @@ function createCWBot(plans){
   function lethal(g,moves,expired){
     const i=g.active,j=1-i;
     let used=0;
-    const exhausted=()=>used>=72||(used>=minimumPreviews&&expired());
+    const minimum=minimumPreviews+(g.players[j].board.some(u=>u.guard&&!u.hidden)?2:0);
+    const exhausted=()=>used>=72||(used>=minimum&&expired());
     function search(t,actions,depth){
       const p=t.players[i],q=t.players[j];
       if(q.heroClass==='mage'&&q.traps.length)return null;
@@ -67,7 +91,7 @@ function createCWBot(plans){
         if(a.id<0)continue;
         if(a.type==='hit'&&a.target===j){
           const bait=a.id!==i&&mightFreeze;
-          const n=a.id===i?R.heroAttack(p):R.attack(p,p.board.find(u=>u.id===a.id));
+          const n=hitPower(p,a);
           // If Freezing Trap is possible, prove the line even if the
           // smallest minion returns to hand. Prefer a safe hero hit.
           const rank=bait?-n:n;
@@ -85,6 +109,10 @@ function createCWBot(plans){
       }
       if(swing?.bait)damage.push(swing.a);
       else if(swing)damage.unshift(swing.a);
+      else{
+        const clear=clearGuard(p,q,actions);
+        if(clear)damage.unshift(clear);
+      }
       // Avoid spending the search budget on setups without a damage source.
       if(!damage.length&&!enablers.length)return null;
       const branches=[];
@@ -334,21 +362,38 @@ function createCWBot(plans){
   }
 
   function options(g,moves){
-    const p=g.players[g.active],out=[],seen=new Set();
+    const p=g.players[g.active],q=g.players[1-g.active],out=[],seen=new Set();
+    const removal=[];
     const adjacent=has(p,'flameTotem')||has(p,'direWolfAlpha');
     for(const a of moves){
       if(a.type==='end'||a.id<0)continue;
       if(a.type!=='play'){out.push(a);continue;}
       const c=p.hand.find(c=>c.id===a.id);
       if(a.target===p.id&&burn.has(c.key))continue;
+      if(c.key==='bananas'&&q.board.some(u=>u.id===a.target))continue;
       const signature=[c.key,c.delta,c.boost,c.small,c.free,a.target,a.mode].join('/');
       if(seen.has(signature))continue;
       seen.add(signature);
+      // Check enemy transformations before expensive random previews use
+      // up the time budget. Keep friendly transformations available too.
+      if(transforms.has(c.key)&&q.board.some(u=>u.id===a.target)){removal.push(a);continue;}
       if(cards[c.key].type==='Unit'&&(adjacent||['flameTotem','direWolfAlpha','defenderOfArgus','sunfuryProtector'].includes(c.key))){
         for(const position of R.positions(g,a).reverse())out.push({...a,position});
       }else out.push(a);
     }
-    return out;
+    return removal.length?removal.concat(out):out;
+  }
+
+  // Avoid lines that spend an attack, spell or shield break on a body we
+  // could have transformed first. Compare only this turn's search, so earlier
+  // damage, new targets and newly affordable spells don't block removal.
+  function erasesDamage(root,moves,t,a){
+    if(a.type!=='play'||a.target==null||!transforms.has(keyOf(t.players[t.active],a)))return false;
+    const j=1-root.active;
+    const before=root.players[j].board.find(u=>u.id===a.target);
+    const now=t.players[j].board.find(u=>u.id===a.target);
+    return before&&now&&before.key===now.key&&(before.hp>now.hp||before.shield&&!now.shield)&&
+      moves.some(m=>m.type==='play'&&m.id===a.id&&m.target===a.target);
   }
 
   function offer(g,moves,expired){
@@ -382,12 +427,24 @@ function createCWBot(plans){
     if(win)return win;
     const ctx={used:0};
     const end={type:'end'};
-    let frontier=[{g,offset:0}],best={score:-Infinity,a:end};
+    let frontier=[{g,offset:0,steps:0}],best={score:-Infinity,a:end};
     // Preserve move order when scores differ by floating-point noise.
     const consider=(score,a)=>{if(score>best.score+1e-7)best={score,a};};
     const finish=node=>{
       const result=simulate(node.g,end,ctx);
       consider(result.score+node.offset,node.first??end);
+    };
+    const extend=(branch,node,a)=>{
+      const {t:v,score,offset,bonus}=simulate(node.g,a,ctx);
+      const first=node.first??a,total=score+node.offset;
+      if(v.phase!=='play'||v.offers.length){
+        consider(total,first);
+        return;
+      }
+      // Carry only one-off incentives and the adjustment for sampled outcomes.
+      const next={g:v,first,offset:node.offset+offset+bonus,rank:total+v.players[i].mana*.22,steps:node.steps+1};
+      branch.push(next);
+      return next;
     };
     for(let depth=0;depth<10&&frontier.length;depth++){
       const branch=[];
@@ -395,21 +452,22 @@ function createCWBot(plans){
         if(expired()&&best.score!==-Infinity)break;
         finish(node);
         if(best.score>=900)return best.a;
+        if(node.steps>=10)continue;
         const t=node.g;
         for(const a of options(t,depth?R.legal(t):moves)){
           if(ctx.used>=nodes||(ctx.used>minimumPreviews&&expired()))break;
-          const {t:v,score,offset,bonus}=simulate(t,a,ctx);
-          const first=node.first??a;
-          const total=score+node.offset;
-          if(v.phase!=='play'||v.offers.length){
-            consider(total,first);
-            if(total>=900)return first;
-            continue;
+          if(depth&&erasesDamage(g,moves,t,a))continue;
+          const next=extend(branch,node,a);
+          if(best.score>=900)return best.a;
+          // On a crowded board a sweep can look better than Hex alone. Score
+          // the pair before pruning the first move, still within the same budget.
+          if(!depth&&next&&transforms.has(keyOf(t.players[i],a))&&
+             t.players[1-i].board.some(u=>u.id===a.target)&&next.g.players[i].hand.some(c=>sweeps.has(c.key))){
+            for(const follow of options(next.g,R.legal(next.g))){
+              if(ctx.used>=nodes||expired())break;
+              if(sweeps.has(keyOf(next.g.players[i],follow)))extend(branch,next,follow);
+            }
           }
-          // Preserve the actual positional score at the next depth, including
-          // only one-off incentives and the adjustment for sampled outcomes.
-          const rank=total+v.players[i].mana*.22;
-          branch.push({g:v,first,offset:node.offset+offset+bonus,rank});
         }
       }
       branch.sort((a,b)=>Math.round(b.rank*1e6)-Math.round(a.rank*1e6));

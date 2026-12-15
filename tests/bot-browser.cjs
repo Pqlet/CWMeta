@@ -75,17 +75,38 @@ async function checkStrategy(page,disabled){
   assert.equal(g.players[0].hand.find(c=>c.id===previous.id)?.key,'bolt');
   assert.equal(previous.target,1);
   assert.equal(await page.evaluate(()=>JSON.stringify(CWStrategy)),JSON.stringify(strategy));
-  const next=await page.evaluate(async ({disabled,state})=>{
+  const choose=position=>page.evaluate(async ({disabled,state})=>{
     if(disabled)return CWBot.choose(state,{ms:8,nodes:80});
     const w=window.testWorker;
     return new Promise(resolve=>{
       w.addEventListener('message',e=>resolve(e.data.move),{once:true});
       w.postMessage({id:-2,state});
     });
-  },{disabled,state:bot.observe(g)});
+  },{disabled,state:bot.observe(position)});
+  const next=await choose(g);
   assert.equal(next.type,'power');
   assert.ok(R.act(g,next));
   console.log(disabled?'Fallback':'Worker','keeps both Lightning Bolts and uses Totemic Call');
+
+  const match=R.create('soggoth','shaman',120,1);
+  R.exchange(match);
+  const [enemy,shaman]=match.players;
+  const unit=(key,atk,hp,guard=false)=>({key,id:match.nextId++,atk,hp,maxHp:hp,guard,ready:true});
+  enemy.hp=6;enemy.board=[unit('brave',2,6,true)];
+  shaman.mana=shaman.maxMana=3;
+  shaman.board=[unit('below',5,5,true),unit('fire',1,1),unit('golem',3,4)];
+  shaman.hand=['bolt','hex','golem'].map(key=>({id:match.nextId++,key}));
+  const first=await choose(match);
+  assert.equal(first.id,shaman.hand[1].id);
+  assert.ok(R.act(match,first));
+  assert.equal(enemy.board[0].key,'frog');
+  const clear=await choose(match);
+  assert.equal(clear.id,shaman.board[1].id);
+  assert.ok(R.act(match,clear));
+  for(let i=0;i<2;i++)assert.ok(R.act(match,await choose(match)));
+  assert.equal(match.winner,1);
+  assert.equal(await page.evaluate(()=>window.leaks),0);
+  console.log(disabled?'Fallback':'Worker','uses Hex, clears the Frog with a 1/1 and wins this turn');
 }
 async function check(browser,disabled){
   const page=await browser.newPage({offline:url.startsWith('file:'),viewport:{width:disabled?390:1366,height:800}});

@@ -39,7 +39,9 @@ Each cell gives the trained bot’s **wins out of 128 games**. The only draw was
 ## How the bot plays
 
 1. **Look for a win this turn.** Two Bashes can finish a hero at 6 health before the bot spends mana on an armor upgrade.
+   Against Taunt, the bot checks whether a small attacker can clear the way. For example, after Hex it can send a 1/1 into the Frog and save a 5/5 for the opposing hero.
 2. **Plan several moves.** Keep up to four promising lines. Check what happens at the end of the turn. Replan after every action.
+   The bot checks Hex or Polymorph followed by an area spell before narrowing the choices. That lets the same spell clear the transformed minion and its neighbors.
 3. **Check survival.** Count visible threats, equipment and hero powers. Include armor, Taunt, shields and frozen characters.
 4. **Preserve combos.** Save Moonfire for Malygos or pair Coldlight Oracle with Brann in fatigue.
 5. **Account for uncertainty.** Use public clues to weigh possible Secrets. Try several outcomes for random effects.

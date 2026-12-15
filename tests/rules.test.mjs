@@ -446,6 +446,34 @@ test('Choose One, Fandral and Shapeshift grant attack until the end of the turn'
   assert.equal(q.hp,23);
 });
 
+test('Fandral and Nourish leave enough mana for a 2-cost spell at nine or ten crystals',()=>{
+  for(const mana of [9,10]){
+    const {g,p}=setup('yogg','paladin');
+    p.mana=p.maxMana=mana;
+    const before=p.deck.length;
+    cast(g,'fandral');
+    cast(g,'nourish');
+    assert.deepEqual([p.mana,p.maxMana,p.hand.length,p.deck.length],[mana-7,10,3,before-3]);
+    cast(g,'growth');
+    assert.equal(p.mana,mana-9);
+    assert.equal(p.hand.at(-1).key,'excess');
+  }
+});
+
+test('Nourish restores two usable mana independently of the permanent crystal cap',()=>{
+  for(const [max,mana,delta,mode,left,capacity] of [
+    [8,8,0,'grow',5,10],[9,9,0,'grow',6,10],[10,10,0,'grow',7,10],
+    [10,5,0,'grow',2,10],[10,10,-5,'grow',10,10],[10,10,0,'draw',5,10]
+  ]){
+    const {g,p}=setup('druid','paladin');
+    p.maxMana=max;p.mana=mana;
+    const id=give(g,p,'nourish');
+    p.hand[0].delta=delta;
+    assert.ok(R.act(g,{type:'play',id,mode}));
+    assert.deepEqual([p.mana,p.maxMana,p.hand.length],[left,capacity,mode==='draw'?3:0]);
+  }
+});
+
 test('Tracking and Discover require a real selection, without previewing hidden cards',()=>{
   for(const key of ['tracking','idol']){
     const {g,p}=setup(key==='tracking'?'hunter':'druid');
