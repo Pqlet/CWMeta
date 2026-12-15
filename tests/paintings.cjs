@@ -16,6 +16,10 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
       frame.style.cssText='position:fixed;left:-600px;top:0;width:120px;height:120px';
       document.body.append(frame);
       const failures=[],seen=new Set();
+      const background=new Image();
+      background.src=getComputedStyle(document.querySelector('.sky')).backgroundImage.match(/url\("(data:image\/webp;base64,[^"]+)"\)/)[1];
+      await background.decode();
+      if(background.naturalWidth!==1672||background.naturalHeight!==941)failures.push('valley dimensions');
       for(const [sheet,keys] of Object.entries(CWPaintings.sheets)){
         const uri=key=>{
           if(key==='hero-preview-bandages')return CWArt.paintedPortrait('bandages');
@@ -29,7 +33,9 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
         await img.decode();
         const cols=keys.length===3?3:Math.sqrt(keys.length),rows=keys.length/cols;
         if(Math.abs(img.naturalWidth/cols-img.naturalHeight/rows)>1)failures.push(sheet+' shape');
-        if(img.naturalWidth/cols<300)failures.push(sheet+' resolution');
+        const cellSize=sheet.startsWith('heroes-')?(keys.length===1?1024:512):
+          ({1:512,4:384,16:256})[keys.length];
+        if(img.naturalWidth!==cols*cellSize||img.naturalHeight!==rows*cellSize)failures.push(sheet+' resolution');
         for(const [i,el] of [...frame.children].entries()){
           const style=getComputedStyle(el),key=keys[i];
           if(el.dataset.art!==key||!el.classList.contains('oil-'+sheet))failures.push(key+' mapping');

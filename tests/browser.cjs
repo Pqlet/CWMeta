@@ -47,7 +47,8 @@ async function play(browser,k,opp,width,height){
     if(!shown && (await pg.locator('.unit').count())>=3){
       shown=true;await shot('board');
     }
-    let before=await pg.locator('.battle').elementHandle();
+    // The battle container stays mounted to preserve hand scrolling. The field is redrawn.
+    let before=await pg.locator('.field').elementHandle();
     let command=await pg.evaluate(()=>{
       if(document.querySelector('.playable[data-key=justicar]'))return '.playable[data-key=justicar]';
       if(document.querySelector('.self .hero.ready'))return '.self .hero.ready';
@@ -64,7 +65,7 @@ async function play(browser,k,opp,width,height){
     if(await available('dialog[open] [data-confirm]')) await click('dialog[open] [data-confirm]');
     if(await available('dialog[open] [data-action=branch]'))await action('branch');
     if(await available('.target')){
-      await before.dispose();before=await pg.locator('.battle').elementHandle();
+      await before.dispose();before=await pg.locator('.field').elementHandle();
       await click((await available('.hero.target'))?'.hero.target':'.unit.target');
     }
     await pg.waitForFunction(el=>!el.isConnected,before,{timeout:3500});
