@@ -6,9 +6,13 @@ For new artwork, start with the [approved oil painting style and working prompt]
 
 Show status through the portrait itself when possible. Keep numbers and the Taunt silhouette clear. A brief transition should settle into a quiet, readable state. Frozen uses a cool tint and frost along the edge.
 
-## Existing sheets
+## Current art
 
-Made with the built-in ImageGen tool. The WebP files in this folder include both the current assets and earlier illustrations. The game selects cells from the card sheets and portrait sheet in CSS. The prompts below document how the original sheets were made.
+The game reads [the oil painting index](oil/index.json). The [production guide](../guide/art-direction/production/README.md) lists the scene, location and prompt for each painting. The landscape behind the board still uses `valley.webp`.
+
+## Earlier sheets
+
+Made with the built-in ImageGen tool. These sheets are kept as references for the earlier look of the game.
 
 ## pool1.webp through pool7.webp
 

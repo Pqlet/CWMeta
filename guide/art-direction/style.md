@@ -1,6 +1,6 @@
 # CWMeta illustration style
 
-[Composition guide and nine scene plans](composition.md) · [Study 01 prompts](study-01/prompts.md) · [Previous game assets](../../assets/ART.md)
+[Composition guide and nine scene plans](composition.md) · [Study 01 prompts](study-01/prompts.md) · [Current paintings and prompts](production/README.md) · [Previous game assets](../../assets/ART.md)
 
 **Study 01 is the approved painting reference.** Retain the oil brushwork, natural anatomy, weathered surfaces and controlled colour. The repeated close-ups in this study came from the old framing instructions. Choose a fresh composition for each card.
 

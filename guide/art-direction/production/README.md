@@ -1,0 +1,36 @@
+# CWMeta illustrations
+
+The game uses **665 card illustrations**. The first 41 sheets hold 656 scenes. The [nine paintings from Study 02](study-02.md) are separate images. Cards with two modes have 34 additional scenes. Two more images show Fireblast before and after the upgrade.
+
+## Finding an illustration
+
+[The index](../../../assets/oil/index.json) maps each game ID to one image. Read each sheet from left to right, then top to bottom. The `windows` values set the height of the centre of the wide opening as a percentage of the original painting. The default is 36% for minions and 47% for other cards. Move the opening to keep the gesture, object or horizon in view. The board fits the same square painting by height inside a round or shield-shaped frame.
+
+- [Deck cards · 1–10](sheets-1-10.md)
+- [Summons, powers, items and spells · 11–18](sheets-11-18.md)
+- [Card pools · 19–26](sheets-19-26.md)
+- [Card pools · 27–34](sheets-27-34.md)
+- [Card pools · 35–41](sheets-35-41.md)
+- [Choices and Fireblast · 42–44](sheets-42-44.md)
+- [Hero portraits](heroes.md)
+
+## Painting references
+
+Follow the [style](../style.md) and [composition](../composition.md) guides. The built-in ImageGen tool painted the sheets using [the rider at the ford](../../../assets/oil/justicar-trueheart.webp) and [the totem on the ridge](../../../assets/oil/flametongue-totem.webp) as references. Production WebP files preserve the original dimensions.
+
+## Shared prompt for sheets 01–43
+
+Use this introduction. Insert the sixteen scenes in the linked tables, labelled ROW 1 through ROW 4 with columns 1 through 4 in each row. Finish with the painting instructions below. The last sheet has its own prompt.
+
+### Introduction
+
+Use case: illustration-story. Produce ONE square 4 by 4 sprite atlas for a fantasy tabletop game, 16 different square paintings, four columns and exactly four equal-height rows. This sheet will be used directly as a texture. Hard straight seams at x=25%,50%,75% and y=25%,50%,75%. No spacing at all: adjacent paintings touch edge to edge, zero borders or gutters anywhere. Grid anchored exactly to the outermost edges of the square image. No labels, lettering, titles, symbols, numbers, UI or frames.
+Images 1 and 2 are our own reference paintings for the oil medium, visible strokes, colour, detail and mood only. Fill the grid with entirely new original designs from these directions in strict reading order. Never repeat the reference characters.
+
+### Painting instructions
+
+Art direction for EVERY tile: mature narrative oil illustration from a serious sword-and-sorcery book. Large interlocking planes of light and dark. Natural anatomy, palpable weight, worn materials, expressive poses. Fine scumbled brush marks, a luminous sky or reflected light, clear midtones, thin glazes in shadow, a few thick highlights. One rich saturated accent per painting over restrained earth pigments, vary warm and cool across neighbors. Strong silhouettes, an actual environment behind each scene. The key action remains readable across the middle horizontal two-thirds of each cell even in a small round frame. Vary subject scale, viewpoint, pose, horizons, space and light. Leave room for movement, no centring on faces. No anime, cartoon proportions, glossy 3D, trading-card UI, writing, typographic marks, neon aura, collage overlaps, thick outlines or murky gloom. Highest detail square 4x4 atlas.
+
+## Checks
+
+Run `node build.mjs`, then `node --test tests/paintings.test.mjs`. With Playwright and Chrome installed, run `node tests/paintings.cjs` to decode each file and check every cell in the offline game.
