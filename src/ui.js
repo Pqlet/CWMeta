@@ -264,7 +264,7 @@
             const d=decks[k];
             return `<div class="deck variant" style="${setTheme(k)}" data-deck="${k}">
               <button class="variant-pick" data-action="pick" data-key="${k}" aria-label="${deckHistory[k].name}. ${d.tip}">
-                ${tile(cards[d.feature].art)}
+                ${tile(d.feature)}
                 <span class="variant-text"><strong>${d.tab}</strong><span>${d.tagline}</span></span>
                 <span class="check">${icon('tick')}</span>
               </button>
@@ -423,7 +423,7 @@
       k==='monkey'?'One independent roll per card in hand and deck. Duplicates are possible.':
       'Each minion has an equal chance. Summons go on the right and skip Battlecry.';
     const tabs=Object.entries(poolLists).map(([id,group])=>`<button data-action="pool" data-key="${id}" aria-pressed="${id===k}">
-        <span class="tile-wrap">${tile(cards[group.source].art)}</span>
+        <span class="tile-wrap">${tile(group.source)}</span>
         <span>${group.tab}</span><b>${group.items.length}</b></button>`).join('');
     openPanel('archive',pool.name,`
       <div class="archive pool-catalog" style="${setTheme(pool.theme)}">
@@ -508,7 +508,7 @@
     const bonus=unit && R.flametongueBonus(owner,unit);
     if(!bonus)return '';
     const c=cards.flameTotem;
-    return `<span class="attack-source"><span class="tile-wrap">${tile(c.art)}</span>
+    return `<span class="attack-source"><span class="tile-wrap">${tile(c.key)}</span>
       <span>${c.name}<b>+${bonus} Attack</b></span></span>`;
   }
   function battleNote(c,owner){
@@ -529,7 +529,7 @@
     const atk=unit?R.attack(owner,unit):power??c.atk;
     const hp=unit?.hp??power??c.hp;
     return `<span class="card-face ${c.rarity==='Legendary'?'legendary':''}" style="${setTheme(c.deck)}">
-      <span class="card-image">${tile(c.art)}</span>
+      <span class="card-image">${tile(c.key)}</span>
       <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
       <strong class="${c.name.length>14?'long-title':''}">${c.name}</strong>
       <span class="effect ${value.length>44?'dense':''} ${value.length>56?'long-effect':''} ${value.length>76?'extra-long':''}"><span>${ruleMarkup(rules)}</span></span>
@@ -604,7 +604,7 @@
     const links=(c.related||[]).map(k=>{
       const token=cards[k];
       return `<button class="linked-card" data-action="detail" data-key="${k}" data-parent="${key}" ${nav}>
-        <span class="tile-wrap">${tile(token.art)}</span><span>${token.name}</span>
+        <span class="tile-wrap">${tile(token.key)}</span><span>${token.name}</span>
         ${token.atk!=null?`<b>${token.atk}/${token.hp}</b>`:''}${icon('next')}</button>`;
     }).join('');
     const extras=[c.cls,c.rarity,c.race,c.set,c.id].filter(Boolean).join(' · ');
@@ -684,7 +684,7 @@
   }
   const isImpact=r=>['damage','shield','immune','destroy'].includes(r.type);
   const targetName=r=>(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
-  const targetArt=r=>r.key?tile(cards[r.key].art):playerPortrait(g.players[r.side]);
+  const targetArt=r=>r.key?tile(r.key):playerPortrait(g.players[r.side]);
   // A minion may be dead, transformed or on the other side by the time the
   // player reads this. Only use the target recorded when the hit landed.
   function hitSummary(row){
@@ -714,7 +714,7 @@
   }
   function historyArt(row){
     if(row.hidden)return icon('trap');
-    if(row.key)return tile(cards[row.key].art);
+    if(row.key)return tile(row.key);
     return row.attackerId!=null?playerPortrait(g.players[row.side]):icon(classes[g.players[row.side].heroClass].icon);
   }
   function recentAction(row,i,end){
@@ -828,7 +828,7 @@
     if(!item)return '';
     const c=cards[item.key],caption=c.name+' · '+R.gearAttack(p)+' attack · '+item.uses+' durability';
     return `<button class="gear" data-action="detail" data-key="${item.key}" data-look="${item.key}" aria-label="${caption}" title="${caption}">
-      <span class="tile-wrap">${tile(c.art)}</span>
+      <span class="tile-wrap">${tile(c.key)}</span>
       <b class="stat atk">${number(R.gearAttack(p))}</b><b class="stat uses">${number(item.uses)}</b>
     </button>`;
   }
@@ -838,7 +838,7 @@
     if(p.cthunPower===cards.cthun.atk && (p.id===1 || p.k!=='cthun'))return '';
     const n=p.cthunPower;
     return `<button class="ritual ${n>=10?'awakened':''}" data-action="ritual" data-id="${p.id}" data-look="cthun" title="C’Thun · ${n} attack · ${n} health" aria-label="${label(p.id)} · C’Thun · ${n} attack · ${n} health">
-      <span class="tile-wrap">${tile(cards.cthun.art)}</span>${n}/${n}</button>`;
+      <span class="tile-wrap">${tile('cthun')}</span>${n}/${n}</button>`;
   }
   function portraitRow(p){
     const d=classes[p.heroClass], power=R.power(p), them=p.id===1;
@@ -848,7 +848,7 @@
     const powerMove=them?null:moves.find(a=>a.type==='power');
     const status=them?powerStatus(p):null;
     const kind=R.powerKind(p);
-    const emblem=kind==='mage'?tile(p.upgraded?686:685):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
+    const emblem=kind==='mage'?tile(p.upgraded?'medal-fireblast-upgraded':'medal-fireblast'):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
     const hint=them?status.detail+' · '+power.text:power.text;
     return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.heroClass)}">
       <div class="fighter-left">
@@ -892,7 +892,7 @@
         const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield','Divine Shield spent'):c.text;
         const tag=u.silenced?'×':u.hidden?'◌':c.magic?'+'+c.magic:!u.frozen&&!u.ready&&u.fresh?'z':'';
         return `<button class="unit ${u.frozen?'frozen':''} ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${u.frozen?'Frozen. ':''}${originText(u.createdBy)}${source}${granted}${taunt}${shield}${escapeText(text)}">
-          <span class="unit-frame">${tile(c.art)}</span>
+          <span class="unit-frame">${tile(c.key)}</span>
           ${u.shield?CWArt.divineShield:''}
           <span class="unit-tag">${tag}</span>
           ${deathrattle?icon('deathrattle','deathrattle'):''}
@@ -906,7 +906,7 @@
     const ghost=document.createElement('span');
     ghost.className='placement';
     ghost.setAttribute('aria-hidden','true');
-    ghost.innerHTML=`<span class="unit-frame">${tile(cards[key].art)}</span>`;
+    ghost.innerHTML=`<span class="unit-frame">${tile(key)}</span>`;
     return ghost;
   }
   function showPosition(ghost,position){
@@ -1080,7 +1080,7 @@
     const summary=volley?hitsTotal+' hits on '+targets+(targets===1?' target':' targets'):
       cry.count?'1 damage to '+cry.count+' other minion'+(cry.count===1?'':'s'):'No other minions';
     $('.divider').innerHTML=`<div class="cry-label" role="status">
-      <div class="tile-wrap">${tile(cards[cry.key].art)}</div><div><b>${label}</b><small>${summary}</small></div>
+      <div class="tile-wrap">${tile(cry.key)}</div><div><b>${label}</b><small>${summary}</small></div>
     </div>`;
     $('#announce').textContent=cards[cry.key].name+'. '+label+'. '+summary;
     const hits=new Map();
@@ -1183,29 +1183,15 @@
   // A Choose One decision precedes the play. Discover and Tracking choices
   // follow a committed play, so cancelling can never reveal future draws.
   let pendingChoice=null;
-  // Display the 2016 option names with art from our existing sheets. These
-  // are presentations of legal moves, never extra cards in a hand or deck.
-  const branchArt={
-    wrath:   {damage:[65],cycle:[73]},
-    roots:   {damage:[38],saplings:[cards.sapling.art]},
-    rage:    {attack:[35,'Evolve Spines'],armor:[79,'Evolve Scales']},
-    mire:    {grow:[86,"Yogg-Saron’s Magic"],slime:[cards.slime.art,"Y’Shaarj’s Strength"]},
-    ancient: {attack:[32,'Uproot'],guard:[113,'Rooted']},
-    nourish: {grow:[37],draw:[42]},
-    idol:    {spell:[34],minion:[74]},
-    druidOfTheSaber:{charge:[cards.wildPanther.art],stealth:[cards.junglePanther.art]},
-    druidOfTheFlame:{attack:[cards.fieryBat.art],guard:[cards.ironfurGrizzly.art]},
-    druidOfTheClaw:{charge:[cards.stranglethornTiger.art],guard:[cards.ironfurGrizzly.art]},
-    keeperOfTheGrove:{damage:[41],silence:[cards.ironbeakOwl.art]},
-    ancientOfLore:{draw:[42],heal:[cards.healingTouch.art]},
-    cenarius:{buff:[43],trees:[cards.treeGuard.art]},
-    powerOfTheWild:{buff:[36],panther:[cards.wildPanther.art]},
-    markOfNature:{attack:[35],guard:[113]},
-    starfall:{damage:[41],area:[47]},
-    wispsOfTheOldGods:{wisps:[cards.wisp.art],buff:[36]}
+  // The two illustrations belong to the choice, not to additional cards in a deck.
+  const branchNames={
+    rage:{attack:'Evolve Spines',armor:'Evolve Scales'},
+    mire:{grow:"Yogg-Saron’s Magic",slime:"Y’Shaarj’s Strength"},
+    ancient:{attack:'Uproot',guard:'Rooted'}
   };
   function branchCard(c,mode){
-    const [art,name=c.name]=branchArt[c.key][mode];
+    const art='choice-'+c.key+'-'+mode;
+    const name=branchNames[c.key]?.[mode]||c.name;
     const rules=cardRules(c,g.players[0],mode);
     const text=escapeText(CWData.plain(rules));
     const effect=ruleMarkup(rules,true);
@@ -1336,7 +1322,7 @@
       panel.style.setProperty('--cast-ms',ms+'ms');
       panel.setAttribute('aria-label',CWData.plain(step.rules));
       panel.firstElementChild.innerHTML=`<div class="cast-note">
-        <span class="cast-art" aria-hidden="true">${spell?tile(spell.art):icon('trap')}</span>
+        <span class="cast-art" aria-hidden="true">${spell?tile(spell.key):icon('trap')}</span>
         <div class="cast-copy">
           <div class="cast-source">${source||(step.side?'Opponent':'You')} ${count}</div>
           <strong>${spell?spell.name:'Secret'}</strong>
@@ -1679,7 +1665,7 @@
     }
     if(d.source.matches('.hero')){
       const p=g.players[0];
-      const marker=p.heroClass==='warrior' && p.gear?tile(cards[p.gear.key].art):playerPortrait(p);
+      const marker=p.heroClass==='warrior' && p.gear?tile(p.gear.key):playerPortrait(p);
       d.overlay.innerHTML=`<div class="flying-hero">${marker}<span class="hero-atk">${number(R.heroAttack(p))}</span></div>`;
     }
     if(R.positions(g,d.options[0]).length){

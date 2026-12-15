@@ -81,27 +81,40 @@ const CWArt = (() => {
     <path fill="url(#gold)" d="m30 0 4 6-4 5-4-5Zm0 53 4 5-4 6-4-6Z"/></svg>`;
   const ornament='<span class="orn" aria-hidden="true"><i></i><b></b><i></i></span>';
   const corners='<i class="edge tl"></i><i class="edge tr"></i><i class="edge bl"></i><i class="edge br"></i>';
+  // Index by card or portrait ID. The old numeric art field can be shared by unrelated cards.
+  const paintings=new Map();
+  for(const [sheet,keys] of Object.entries(CWPaintings.sheets)){
+    const cols=keys.length===3?3:Math.sqrt(keys.length),rows=keys.length/cols;
+    // Leave a narrow safety edge inside shared sheets when the browser scales the texture.
+    const inset=keys.length===1?0:.024;
+    const axis=(cell,n)=>n===1 ? .5 : +((cell+inset)/(n-1+2*inset)).toFixed(7);
+    keys.forEach((key,i)=>{
+      const x=axis(i%cols,cols),y=axis(Math.floor(i/cols),rows);
+      // Only the wide card window shifts. Keep upright figures clear of the top edge.
+      const shift=CWPaintings.windows[key]??(CWData.cards[key]?.type==='Unit'?36:null);
+      const style='--paint-x:'+x+';--paint-y:'+y+';--sheet-height:'+(100*rows/(1-2*inset)).toFixed(4)+'%'+
+        (shift?';--card-shift:-'+shift+'%':'');
+      paintings.set(key,{sheet,style});
+    });
+  }
+  function painting(key,classes,skin=''){
+    const art=paintings.get(key);
+    if(!art)throw new Error('No painting for '+key);
+    const id=skin?' data-portrait="'+skin+'"':'';
+    return `<span class="${classes} oil-${art.sheet}" data-art="${key}"${id} style="${art.style}"></span>`;
+  }
   function paintedPortrait(id){
-    const x={watermelon:0,shaved:50,bandages:100}[id];
-    return `<span class="portrait painted-portrait still-portrait" data-portrait="${id}" style="--px:${x}%"></span>`;
+    return painting('hero-preview-'+id,'portrait still-portrait',id);
   }
-  function portrait(k,id='classic') {
-    const {heroClass,art:n,portraits}=CWData.classes[k]||CWData.decks[k];
+  function portrait(k,id='classic'){
+    const {heroClass,portraits}=CWData.classes[k]||CWData.decks[k];
     if(!Object.hasOwn(portraits,id))id='classic';
-    if(id==='watermelon'||id==='shaved')return paintedPortrait(id);
-    if(n>=672)return `<span class="portrait roster-portrait atlas${n<688?20:21}" data-portrait="${id}" style="--px:${n<688 ? .8 : ((n-688)+.026)/5.052*100}%;--py:.55%"></span>`;
-    if(id==='cowboy')return '<span class="portrait cowboy-portrait still-portrait" data-portrait="cowboy"></span>';
-    const original=heroClass==='warrior'&&id==='classic';
-    const alternate=id!=='classic'&&id!=='lion';
-    const classes=original?'warrior-portrait still-portrait':id==='swim'?'alternate-portrait still-portrait':alternate?'alternate-portrait':'';
-    return `<span class="portrait ${classes}" data-portrait="${id}" style="--px:${n%2*100}%;--py:${Math.floor(n/2)*100}%"></span>`;
+    const still=(heroClass==='warrior'&&id!=='lion')||id==='shaved'||id==='cowboy';
+    const extra=(still?' still-portrait':'')+(id==='cowboy'?' cowboy-portrait':'');
+    return painting('hero-'+heroClass+'-'+id,'portrait'+extra,id);
   }
-  function tile(n){
-    // A small inset prevents atlas seams while the cards scale.
-    const size=n>=688?6:n>=672?4:n>=640?5:n>=192?8:n>=160?2:4;
-    const sheet=n>=688?21:n>=672?20:n>=640?19:n>=192?12+Math.floor((n-192)/64):Math.floor(n/16);
-    const cell=n>=688?n-688:n>=672?n-672:n>=640?n-640:n%(size*size);
-    return '<span class="tile atlas'+sheet+'" style="--tx:'+((cell%size+.026)/(size-.948)*100)+'%;--ty:'+((Math.floor(cell/size)+.026)/(size-.948)*100)+'%"></span>';
+  function tile(key){
+    return painting(key,'tile');
   }
   // Center the visible shape of a number instead of the font's line box.
   // Measuring once at a large size keeps rounding below one screen pixel.

@@ -3,7 +3,7 @@
 body{margin:0;min-height:100vh;min-height:100dvh;color:var(--cream);background:#07141e;font:16px/1.35 'Segoe UI',Arial,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
 body:has(dialog[open]){overflow:hidden}
 .sky,#sparks{position:fixed;inset:0;pointer-events:none;z-index:-2}
-.sky{background:linear-gradient(#020a1799,#02121e0a 40%,#0009094d),ASSET(0) center center/cover}
+.sky{background:linear-gradient(#020a1799,#02121e0a 40%,#0009094d),ASSET(valley) center center/cover}
 #sparks{z-index:-1;overflow:hidden}
 #sparks i{position:absolute;background:#fff0a7;box-shadow:0 0 5px 1px #ffae36,0 0 13px 3px #f3812859;width:2px;height:2px;border-radius:50%;animation:drift 8s linear infinite}
 #sparks i:nth-child(3n){width:3px;height:3px}
@@ -47,21 +47,10 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .hero-choice:before{content:'';position:absolute;inset:1px;z-index:-1;border-radius:22px;box-shadow:0 13px 28px 5px #000a;transition:.3s}
 .hero-card{width:100%;aspect-ratio:.61;display:block;padding:3px;clip-path:var(--chamfer);background:linear-gradient(140deg,#a98147,#e3c586 17%,#5f4c38 38%,#b98146 61%,#785d35 80%,#c1975a);isolation:isolate}
 .hero-card .inner{display:block;position:relative;height:100%;width:100%;clip-path:var(--chamfer);background:#09141c;overflow:hidden}
-.portrait,.tile{position:absolute;display:block;aspect-ratio:1;width:100%;top:0;left:0;pointer-events:none}
-.portrait{background:ASSET(1) var(--px) var(--py)/200% 200% no-repeat}
-.warrior-portrait{background:ASSET(13) center top/124% auto no-repeat}
-.hero-card .warrior-portrait{background-size:100% auto}
-.alternate-portrait{background-image:ASSET(23)}
-.painted-portrait{background:ASSET(24) var(--px) center/300% 100% no-repeat}
-.cowboy-portrait{background:ASSET(25) center top/110% auto no-repeat}
-.hero-card .cowboy-portrait,.portrait-art .cowboy-portrait{background-size:100% auto}
-.portrait[data-portrait=swim]{background-size:237% 237%;background-position:6.7% 0}
-.hero-card .portrait[data-portrait=swim],.portrait-art .portrait[data-portrait=swim]{background-size:200% 200%;background-position:0 0}
-.tile{background-size:410.4% 410.4%;background-position:var(--tx) var(--ty);background-repeat:no-repeat}
-.atlas0{background-image:ASSET(2)}
-.atlas1{background-image:ASSET(3)}
-.atlas2{background-image:ASSET(4)}
-.atlas3{background-image:ASSET(5)}
+.portrait,.tile{position:absolute;display:block;aspect-ratio:1;width:100%;top:0;left:0;pointer-events:none;
+  background-repeat:no-repeat;background-size:auto var(--sheet-height);
+  background-position:calc(var(--paint-x) * 100%) calc(var(--paint-y) * 100%)
+}
 .hero-card .portrait{width:111%;left:-5.5%;transition:transform .45s;filter:saturate(.89)}
 .mist{position:absolute;inset:0;background:linear-gradient(transparent 39%,#0710174a 51%,#081119fa 72%,#061019 98%),linear-gradient(0deg,var(--ink),transparent 55%);box-shadow:inset 0 0 30px 6px #0006}
 .mist:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 101%,var(--ink),transparent 70%);opacity:.28}
@@ -285,7 +274,6 @@ dialog.portraits{width:min(94vw,850px)}
 .portrait-preview[data-class=unassigned]{border-color:#719cb5;background:linear-gradient(0deg,#132d43,#101527 31%)}
 .portrait-preview small{display:block;margin-top:6px;color:#c1d0df;font:500 13px/1.1 'Segoe UI',sans-serif;letter-spacing:.3px}
 .portrait-art{display:block;position:relative;aspect-ratio:1;border-radius:9px 9px 0 0;overflow:hidden}
-.portrait-art .warrior-portrait{background-size:100%}
 .portrait-name{display:block;padding:13px 1px;border-top:1px solid #bb935e85;font:600 clamp(14px,2.4vw,20px)/1.2 var(--serif)}
 .portrait-option[aria-pressed=true]{border-color:#ffe097;background:linear-gradient(0deg,#563118,#161821 30%);color:#fff3d4;box-shadow:0 0 0 1px #ffba37,0 0 18px #ffa72e55}
 .portrait-tick{position:absolute;top:7px;right:7px;display:grid;place-items:center;background:linear-gradient(#fff4bf,#ecb038);width:26px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px #764713,0 2px 8px #0008;color:#301903}
