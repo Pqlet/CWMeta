@@ -28,16 +28,31 @@ async function run(browser,mobile){
       CWRules.create=(me,other)=>window.matchForTest=create(me,other,1531,0);
       CWRules.exchange=(g,swaps)=>{exchange(g,swaps);g.players[0].mana=g.players[0].maxMana=2;};
     });
-    let count=0;
+    let count=0,layout;
     for(const [h,lists] of Object.entries(groups)){
       const hero='[data-hero='+h+']';
       await tap(hero+' .hero-card');
       const variants=page.locator('.variant:visible');
-      assert.deepEqual(await variants.evaluateAll(nodes=>nodes.map(el=>el.dataset.deck)),lists.length>1?lists:[]);
+      assert.deepEqual(await variants.evaluateAll(nodes=>nodes.map(el=>el.dataset.deck)),lists);
+      const bounds=await page.evaluate(()=>['.decks','.deck-picker','.setup'].map(sel=>{
+        const {x,y,width,height}=document.querySelector(sel).getBoundingClientRect();
+        return [x,y,width,height];
+      }));
+      layout??=bounds;
+      assert.deepEqual(bounds,layout,h+' moved the menu');
+      assert.equal(await page.locator('.class-lists:not([inert])').count(),1);
+      assert.equal(await page.locator('.check').evaluateAll(nodes=>nodes.filter(el=>{
+        const style=getComputedStyle(el);
+        return style.visibility==='visible'&&Number(style.opacity)>0;
+      }).length),2,'One hero and one deck should be checked');
+      assert.equal(await page.locator(hero+' .hero-card').getAttribute('aria-expanded'),'true');
+      assert.ok(await variants.evaluateAll(nodes=>nodes.every(el=>
+        getComputedStyle(el.querySelector('.tile')).backgroundImage.startsWith('url') &&
+        el.querySelector('.variant-text').scrollWidth<=el.querySelector('.variant-text').clientWidth+1)));
       assert.equal(await page.locator('.hero-choice.chosen').getAttribute('data-hero'),h);
       await shot(h);
       for(const k of lists){
-        if(lists.length>1)await tap('[data-deck='+k+'] .variant-pick');
+        await tap('[data-deck='+k+'] .variant-pick');
         assert.equal(await page.locator('.deck.chosen').getAttribute('data-deck'),k);
         await tap(hero+' .inspect');
         assert.equal(await page.locator('.archive-tabs [aria-pressed=true]').getAttribute('data-key'),k);

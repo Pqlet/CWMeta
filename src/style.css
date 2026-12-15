@@ -17,6 +17,8 @@ svg{display:block;flex-shrink:0}
 .icon{display:inline-block;width:1.25em;height:1.25em;vertical-align:middle}
 [hidden]{display:none!important}
 .sr{position:absolute;overflow:hidden;clip-path:inset(100%);width:1px;height:1px}
+/* Keep the live region inside the page when returning to the menu. */
+#announce{top:0;left:0}
 header{height:var(--head);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,3.8vw,76px);position:relative;z-index:5}
 .brand,nav,.text-btn,.round,.opponent,.primary,.cta,.meta-plaque,.inspect,.badge-row,.badge-row b,.check,.orn,.setup,.heading,.opening-inner,.lobby-inner,.deck-title{display:flex;align-items:center;justify-content:center}
 .brand{font:700 clamp(26px,2.1vw,38px)/1 var(--serif);color:var(--pale);letter-spacing:-1px;text-shadow:0 2px 6px black;gap:8px}
@@ -44,7 +46,7 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .badge-row i:last-child,.orn i:last-child{transform:rotate(180deg)}
 .decks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--deck-gap);align-items:center;margin-top:8px}
 .hero-choice,.variant{position:relative;isolation:isolate;container-type:inline-size}
-.hero-choice:before{content:'';position:absolute;inset:1px;z-index:-1;border-radius:22px;box-shadow:0 13px 28px 5px #000a;transition:.3s}
+.hero-choice:before{content:'';position:absolute;inset:1px;z-index:-1;border-radius:22px;box-shadow:0 13px 28px 5px #000a}
 .hero-card{width:100%;aspect-ratio:.61;display:block;padding:3px;clip-path:var(--chamfer);background:linear-gradient(140deg,#a98147,#e3c586 17%,#5f4c38 38%,#b98146 61%,#785d35 80%,#c1975a);isolation:isolate}
 .hero-card .inner{display:block;position:relative;height:100%;width:100%;clip-path:var(--chamfer);background:#09141c;overflow:hidden}
 .portrait,.tile{position:absolute;display:block;aspect-ratio:1;width:100%;top:0;left:0;pointer-events:none;
@@ -66,7 +68,7 @@ h1{font-size:clamp(40px,min(4.4vw,6.8vh),82px);background:linear-gradient(#fffce
 .tagline{font-size:5.25cqw;color:var(--tone);font-weight:500;letter-spacing:.1px}
 .inspect{position:absolute;bottom:3.7%;width:78%;left:11%;border-top:1px solid #f1d7ac33;padding:3.1cqw 0 1cqw;font-size:4.7cqw;gap:1.9cqw;color:#d9cdb6}
 .inspect .icon{font-size:1.08em}
-.check{border-radius:50%;height:13.5cqw;aspect-ratio:1;position:absolute;right:6%;top:4.2%;color:#351907;border:2px solid #fff1ad;background:radial-gradient(circle at 35% 20%,#fff5b4 1%,#ffd267 43%,#c68825 93%);box-shadow:0 0 0 3px #75421f,0 2px 6px 3px #0008;z-index:3;opacity:0;transform:scale(.7);transition:.25s;font-size:6.5cqw}
+.check{border-radius:50%;height:13.5cqw;aspect-ratio:1;position:absolute;right:6%;top:4.2%;color:#351907;border:2px solid #fff1ad;background:radial-gradient(circle at 35% 20%,#fff5b4 1%,#ffd267 43%,#c68825 93%);box-shadow:0 0 0 3px #75421f,0 2px 6px 3px #0008;z-index:3;opacity:0;transform:scale(.7);transition:transform .16s;font-size:6.5cqw}
 .hero-choice.chosen{transform:translateY(-7px)}
 .chosen .check{opacity:1;transform:scale(1)}
 .chosen .hero-card{background:linear-gradient(120deg,#ffbb37,#ffeda3 10%,#ffb124 30%,#fff4aa 50%,#f39913 82%,#ffdd84);padding:4px}
@@ -145,9 +147,14 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
   *,:before,:after{animation-duration:.01ms!important;transition:none!important;animation-iteration-count:1!important}
   #sparks{display:none}
 }
-/* Show a second row only for heroes with multiple lists. */
+/* Keep the hero and deck controls in the same place for every class. */
 .lobby-inner{--row-width:min(94vw,169vh,1790px);--deck-gap:clamp(8px,1vw,22px);padding:4px 18px clamp(10px,1.6vh,22px);gap:clamp(12px,2.1vh,28px)}
-.decks,.class-lists{width:var(--row-width)}
+.decks,.deck-picker{width:var(--row-width)}
+/* All lists share one grid cell. The tallest list reserves the space for
+   every hero, even when the five Warrior decks wrap on a phone. */
+.deck-picker{display:grid}
+.class-lists{grid-area:1/1;min-width:0;display:flex;flex-direction:column}
+.class-lists[inert]{visibility:hidden}
 .hero-choice .deck-title{gap:2.5cqw;bottom:17%}
 .hero-choice .deck-title strong{font-size:11.2cqw;letter-spacing:-.25cqw}
 .hero-choice .tagline{font-size:7.7cqw;line-height:1.15;letter-spacing:0}
@@ -159,8 +166,8 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .class-lists h2{display:flex;align-items:center;gap:14px;color:#ebce90;letter-spacing:1.55px;font:600 clamp(11px,1.44vh,15px)/1.4 'Segoe UI',sans-serif;text-align:center;text-transform:uppercase;margin-bottom:10px;text-shadow:0 2px 4px #000}
 .class-lists h2:before,.class-lists h2:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,#dfb268a6)}
 .class-lists h2:after{transform:rotate(180deg)}
-.deck-options{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--deck-gap)}
-.deck-options .variant{flex:1 1 0;max-width:clamp(240px,24vw,390px);min-width:0}
+.deck-options{display:flex;flex:1;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--deck-gap)}
+.deck-options .variant{flex:0 0 calc((100% - 4*var(--deck-gap))/5);min-width:0}
 .variant{border:2px solid #937342;border-radius:10px;overflow:hidden;background:#0b1c28;box-shadow:0 6px 16px #000a}
 .variant.chosen{transform:none;border-color:#ffe08b;box-shadow:0 0 16px #ffae3566}
 .variant-pick{display:block;width:100%;height:clamp(78px,11.7vh,135px);background:linear-gradient(110deg,#3b2119,#142735 58%,#07131d)}
@@ -206,7 +213,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .lobby .savegame{bottom:2px;left:8px;padding:3px}
 }
 @media(max-width:560px) and (min-height:586px), (max-width:519px){
- .lobby-inner{--row-width:min(94vw,58dvh)}
+ .lobby-inner{--row-width:min(94vw,clamp(42dvh,100dvh - 430px,58dvh))}
  .deck-options .variant{flex:0 0 calc((100% - 2*var(--deck-gap))/3)}
  .hero-choice .deck-title strong{font-size:11.8cqw}
  .hero-choice .inspect .icon{display:none}
@@ -227,6 +234,9 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .variant-pick{height:clamp(74px,13dvh,99px)}
  .view-variant .icon{display:none}
 }
+@media(min-width:561px) and (max-width:1020px) and (min-height:586px) and (max-height:750px){
+ .lobby-inner{--row-width:min(94vw,61dvh)}
+}
 @media(max-height:610px) and (max-width:519px){
  .lobby h1{position:absolute;clip-path:inset(100%)}
  .lobby-inner{gap:5px}
@@ -245,8 +255,9 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .hero-choice .inspect{font-size:clamp(9px,8cqw,13px);padding:1cqw 0;bottom:5%}
  .class-lists h2{font-size:10px;margin-bottom:4px}
  .deck-options .variant-pick{height:clamp(50px,15dvh,72px)}
+ .variant-text,.view-variant{left:30%;width:70%}
  .variant-text{top:0;height:55%}
- .variant-text strong{font-size:clamp(10px,7.65cqw,16px)}
+ .variant-text strong{font-size:clamp(10px,7.65cqw,16px);letter-spacing:-.15px}
  .view-variant{height:45%;font-size:11px}
  .variant-pick .check{width:16px;height:16px;left:4px;top:4px;font-size:9px}
  .setup{flex-direction:row;gap:16px}

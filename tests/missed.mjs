@@ -1,6 +1,6 @@
 // Old self-play missed a direct win on each of these turns. Rebuild the
 // exact decision point with the original bot. Only the tests see the seed.
-// [first deck, second deck, shuffle index, turn, actions left including End]
+// [first deck, second deck, shuffle index, turn, actions left including End, recorded opening attack]
 import {old,scenario} from './baseline.mjs';
 import {rules as R} from './load.mjs';
 import assert from 'node:assert/strict';
@@ -15,7 +15,9 @@ const misses=[
   ['shaman','cthun',1,41,4],
   ['druid','warrior',1,25,4],
   ['druid','shaman',7,15,5],
-  ['druid','druid',0,16,6],
+  // Replaying with summon-ordered Deathrattles changes the old bot's choice
+  // against another Sylvanas. Keep the original turn 13 attack from af7d9a3.
+  ['druid','druid',0,16,6,{turn:13,attacker:'sylvanas',target:'arcaneGiant'}],
   ['druid','druid',5,22,7],
   ['druid','druid',7,17,5],
   ['druid','shtan',0,20,5],
@@ -51,7 +53,7 @@ const misses=[
   ['cthun','cthun',7,31,7]
 ];
 export function missedPositions(){
-  return misses.map(([a,b,k,turn,remaining])=>{
+  return misses.map(([a,b,k,turn,remaining,openingAttack])=>{
     const g=scenario(a,b==='warrior'?'shtan':b,k);
     if(b==='warrior'){
       const player=g.players[1];
@@ -63,7 +65,12 @@ export function missedPositions(){
     const states=[];
     while(g.phase==='play'&&g.turn<=turn){
       if(g.turn===turn)states.push(structuredClone({...g,history:g.history.slice()}));
-      assert.ok(R.act(g,old.choose(g)));
+      if(g.turn===openingAttack?.turn){
+        const id=g.players[g.active].board.find(u=>u.key===openingAttack.attacker).id;
+        const target=g.players[1-g.active].board.find(u=>u.key===openingAttack.target).id;
+        assert.ok(R.act(g,{type:'hit',id,target}));
+        openingAttack=null;
+      }else assert.ok(R.act(g,old.choose(g)));
     }
     const position=states.at(-remaining);
     assert.ok(position&&g.winner!==position.active);

@@ -89,6 +89,7 @@
 .p-text strong{font:700 clamp(16px,2vh,23px) var(--serif)}
 .p-text small{display:block;color:#d2d7cf;font-size:clamp(12px,1.5vh,16px);line-height:1.2;margin-top:3px}
 .ready .power-medal,.ready .unit-frame,.hand-card.playable .card-face{box-shadow:0 0 0 2px #82ead1,0 0 12px 2px #26deae88,0 5px 15px #000a}
+.hand-card.combo-ready .card-face{box-shadow:0 0 0 2px #ffe56a,0 0 13px 3px #ffb515cb,0 5px 15px #000a}
 .power.ready:hover .power-medal,.unit.ready:hover .unit-frame{filter:brightness(1.23)}
 .mana{gap:3px;text-shadow:0 1px 3px #000}
 .mana b,.pile{font:700 clamp(18px,2.6vh,32px) var(--serif)}

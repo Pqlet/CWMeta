@@ -73,6 +73,8 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 - A hero normally attacks once per turn, even after changing equipment. [Fool’s Bane](https://hearthstone.wiki.gg/wiki/Fool%27s_Bane) allows repeated attacks on minions only. [Gorehowl](https://hearthstone.wiki.gg/wiki/Gorehowl) spends attack instead of durability against a minion. [Shapeshift](https://hearthstone.blizzard.com/en-gb/cards/1123-shapeshift/) grants temporary attack and armor.
 - **Battlecry** activates when you play the card from your hand. [Ravaging Ghoul](https://pqlet.github.io/CWMeta/?list=shtan&card=OG_149) hits every other minion for 1, including allies. Damage numbers appear before defeated minions leave. Brann doubles the effect. A copy summoned by Barnes skips it.
 - A skull between Attack and Health marks an active **Deathrattle**. It triggers when the minion dies. [Infested Wolf](https://pqlet.github.io/CWMeta/?list=hunter&card=OG_216) summons two [1/1 Spiders](https://pqlet.github.io/CWMeta/?list=hunter&card=OG_216a) if there is space. Select a related card to inspect the summoned creature. These additional portraits are separate from the 30 cards in each deck.
+- When minions die together, their Deathrattles trigger in summon order. If two opposing [Sylvanas Windrunners](https://hearthstone.wiki.gg/wiki/Sylvanas_Windrunner) kill each other with just one other minion in play, the player who summoned Sylvanas second ends up with that minion.
+- Play a card to activate [Combo](https://hearthstone.wiki.gg/wiki/Combo) for the rest of your turn. Playable Combo cards glow gold. The Coin counts. Your hero power does not.
 - **Choose One** shows the two effects as illustrated cards. Click or tap one, or use the arrow keys and Enter. Cancel, right-click or press Escape to return to your hand before spending mana. Fandral grants both effects.
 - Green damage numbers include your current **Spell Damage** bonus. With +1, **Wrath** deals 4 damage or deals 2 and draws a card. [Snipe](https://hearthstone.wiki.gg/wiki/Snipe) uses the bonus when the Secret triggers.
 - Drag **Wrath** onto either side’s minion or choose the effect first. [In 2016](https://hearthstone.wiki.gg/wiki/Patch_9.0.0.20457), Fandral combined both choices into one hit for 4 plus Spell Damage and one draw. A golden bubble marks **Divine Shield**. It breaks and blocks the whole hit.
@@ -83,7 +85,7 @@ For targeted Battlecries, drop the card directly on a highlighted target for a q
 
 ## Deck sources
 
-Choose a hero. Warrior has five decks. Druid has three. Mage and Hunter each have two. Shaman, Rogue, Warlock and Paladin each have one. Returning to a hero restores your last choice until you reload the page. **View deck** opens that list. An orange frame marks a Legendary card.
+Choose a hero. Their decks appear below the portraits, with the selected deck marked in gold. Warrior has five decks. Druid has three. Mage and Hunter each have two. Shaman, Rogue, Warlock and Paladin each have one. Returning to a hero restores your last choice until you reload the page. **View deck** opens that list. An orange frame marks a Legendary card.
 
 **Random** gives each hero a 1 in 8 chance. Decks for that hero are equally likely. A specific Warrior deck has a 1 in 40 chance overall and a 1 in 5 chance if you pick Garrosh. You can face your own deck.
 
@@ -175,10 +177,10 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - [Bot training and testing](bot.md#reproducing-the-comparison) covers self-play, matched games, missed wins and offline performance. Some browser tests use a fixed opponent to reproduce exact board positions. Full matches in `tests/browser.cjs` use the current bot.
 - The optional browser checks use Playwright and local Chrome. Run `node tests/gallery.cjs` for the gallery, `node tests/gestures.cjs` for mouse and touch controls and `node tests/browser.cjs` for four complete games offline. Set `CW_WARRIORS=1` for three complete Warrior matches.
 - `node tests/warriors.cjs` plays the Acolyte, Golden Monkey and C’Thun sequences from seeded starting hands on desktop and phone.
-- `node tests/roster.cjs` starts all 16 decks and uses all eight hero powers. `node tests/roster-rooms.cjs` checks six private matchups on the local server, including Yogg Maly against Thijs’s Druid.
+- `node tests/roster.cjs` starts all 16 decks, checks that the menu stays in place and uses all eight hero powers. `node tests/roster-rooms.cjs` checks six private matchups on the local server, including Yogg Maly against Thijs’s Druid.
 - `node tests/power.cjs` checks a long press, sliding off to cancel, one use per release, and aiming with Fireblast and Lesser Heal on mouse and touch screens.
 - `node tests/upgrade.cjs` opens the Justicar Trueheart link, verifies the remaining deck and plays the 10-mana armor turn in Chrome.
-- `node tests/silvername.cjs` checks the steal, a second Justicar from Golden Monkey, King Mukla, full-board Portals, friendly spells and Fandral in desktop and mobile Chrome. Each test supplies the initial position in an isolated tab and plays through the regular controls.
+- `node tests/silvername.cjs` checks simultaneous Sylvanas Deathrattles, the Combo glow, a second Justicar from Golden Monkey, King Mukla, full-board Portals, friendly spells and Fandral in desktop and mobile Chrome. Each test supplies the initial position in an isolated tab and plays through the regular controls.
 - `node tests/position.cjs` checks a hero attack past two Hyenas, insertion previews, targeted Battlecries and centered rows of up to seven minions on desktop and phone.
 - `node tests/choices.cjs` checks all seven Druid choices, cancellation, both Wrath effects, Discover and Tracking on desktop and phone.
 - `node tests/card-display.cjs` checks both counters, hand scroll, generated cards and notification placement across desktop and phone layouts.

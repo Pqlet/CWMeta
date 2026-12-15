@@ -242,8 +242,8 @@
       <div class="decks" role="group" aria-label="Your hero">
         ${heroes.map(k=>{
           const multi=byHero[k].length>1,d=classes[k];
-          return `<div class="hero-choice${multi?'':' deck'}" style="${setTheme(k)}" data-hero="${k}" ${multi?'':'data-deck="'+k+'"'}>
-          <button class="hero-card" data-action="pick" data-key="${k}" ${multi?'aria-controls="'+k+'-lists"':''} aria-label="${d.tab}. ${multi?'Choose a deck below.':d.tip}">
+          return `<div class="hero-choice" style="${setTheme(k)}" data-hero="${k}">
+          <button class="hero-card" data-action="pick" data-key="${k}" aria-controls="${k}-lists" aria-label="${d.tab}. ${multi?'Choose a deck below.':d.tip}">
             <span class="inner">${portrait(k)}<span class="mist"></span>
               <span class="deck-title"><span class="badge-row"><i></i><b>${icon(d.icon)}</b><i></i></span>
                 <strong>${d.tab}</strong><span class="tagline"></span>
@@ -256,9 +256,10 @@
         </div>`;
         }).join('')}
       </div>
-      ${heroes.filter(h=>byHero[h].length>1).map(h=>`
-      <section id="${h}-lists" class="class-lists" aria-labelledby="${h}-heading" hidden>
-        <h2 id="${h}-heading">${classes[h].tab} decks</h2>
+      <div class="deck-picker">
+      ${heroes.map(h=>`
+      <section id="${h}-lists" class="class-lists" aria-labelledby="${h}-heading" inert>
+        <h2 id="${h}-heading">${classes[h].tab} ${byHero[h].length===1?'deck':'decks'}</h2>
         <div class="deck-options">
           ${byHero[h].map(k=>{
             const d=decks[k];
@@ -273,6 +274,7 @@
           }).join('')}
         </div>
       </section>`).join('')}
+      </div>
       <div class="setup">
         ${invited?`<button class="text-btn" data-action="cancel-invite">${icon('back')}Main menu</button>
           <div class="cta">${ornament}<button class="primary" data-action="join">${icon('friends')}Join match</button>${ornament}</div>`:`
@@ -366,7 +368,7 @@
   function help(){
     openPanel('help','How to Play',`<div class="rules">
       <h3>Bring your rival to 0 health</h3>
-      <p>Select a hero. If the hero has several decks, pick one below the portraits. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
+      <p>Select a hero. Their decks appear below the portraits. The gold checkmark shows your selection. Battle starts a solo game. Play a friend creates a private invitation. Your friend opens the link, chooses a deck and presses Join match. Reload the same tab to reconnect.</p>
       <p>Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>In recent hits, the arrow points from the source to the target. A skull marks a kill. Select a hit to see its damage and both heroes’ remaining health and armor in History.</p>
@@ -375,11 +377,12 @@
       <p>Open Card pools to see the October 2016 options for all five Portals, Golden Monkey and Raven Idol. Summons skip Battlecry. A minion played from your hand triggers it.</p>
       <p>For C’Thun, cultists give different bonuses. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
       <h3>Spells and combos</h3>
-      <p>Drag Fireblast to a character. Frost around a portrait means the character is Frozen and cannot attack. Ice Block stops a lethal hit during your opponent’s turn. Activate Combo by playing another card first.</p>
+      <p>Drag Fireblast to a character. Frost around a portrait means the character is Frozen and cannot attack. Ice Block stops a lethal hit during your opponent’s turn. Play a card to activate Combo. Playable Combo cards glow gold for the rest of your turn.</p>
       <p>With Discard Zoo, put Malchezaar’s Imp in play before discarding. With Anyfin Paladin, let your Murlocs die before bringing them back.</p>
       <h3>Play the glowing cards</h3>
       <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
       <p>Shield Slam, Hex and Wrath can target your own minions. Shield Slam keeps your armor. You can use it on your own Sylvanas to steal an enemy minion. Execute and Swipe still require enemies.</p>
+      <p>When minions die together, the one summoned first triggers its Deathrattle first.</p>
       <p>With Fandral, Wrath deals 4 damage in a single hit and draws one card. Spell Damage applies once. The golden bubble is <b>Divine Shield</b>. It breaks and blocks the entire hit.</p>
       <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
@@ -961,8 +964,9 @@
   function hand(p) {
     return p.hand.map((c,i)=>{
       const ready=moves.some(a=>a.type==='play' && a.id===c.id);
+      const combo=ready&&R.comboActive(p,cards[c.key]);
       const price=R.cost(p,c);
-      return `<button class="hand-card ${ready?'playable':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${originText(c.createdBy)}${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price,false,p,null,c.createdBy)}</button>`;
+      return `<button class="hand-card ${ready?'playable':''} ${combo?'combo-ready':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${combo?'Combo active. ':''}${originText(c.createdBy)}${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price,false,p,null,c.createdBy)}</button>`;
     }).join('')||'<span class="empty-hand">Your hand is empty</span>';
   }
   function attackPrompt(options,over){
@@ -1459,10 +1463,8 @@
       const deck=lastDeck[h];
       el.querySelector('.tagline').textContent=byHero[h].length===1||on?decks[deck].tab:byHero[h].length+' decks';
       el.querySelector('.inspect').setAttribute('aria-label','View '+deckHistory[deck].name+' cards');
-      if(byHero[h].length>1){
-        button.setAttribute('aria-expanded',String(on));
-        $('#'+h+'-lists').hidden=!on;
-      }
+      button.setAttribute('aria-expanded',String(on));
+      $('#'+h+'-lists').toggleAttribute('inert',!on);
     }
   }
   function showPreview(button) {

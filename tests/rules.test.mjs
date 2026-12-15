@@ -782,6 +782,56 @@ test('Battlecries summon beside the source, spells and powers add on the right',
   assert.equal(cards[p.board.at(-1).key].race,'TOTEM');
 });
 
+test('Combo tracks earlier cards this turn for the entire pool, including cards created later',()=>{
+  const {g,p,q}=setup('rogue','druid');
+  const active=()=>Object.keys(cards).filter(k=>R.comboActive(p,cards[k])).sort();
+  assert.deepEqual(active(),[]);
+  assert.ok(R.act(g,{type:'power'}));
+  assert.deepEqual(active(),[]);
+  cast(g,'coin');
+  assert.deepEqual(active(),['bladedCultist','defiasRingleader','edwinVanCleef','eviscerate',
+    'kidnapper','shadoPanRider','si7Agent','undercityValiant']);
+  cast(g,'eviscerate',q.id);
+  assert.equal(q.hp,26);
+  assert.match(g.history.at(-1).msg,/Combo/);
+  assert.ok(R.comboActive(p,cards.si7Agent));
+  end(g);end(g);
+  assert.deepEqual(active(),[]);
+});
+
+test('the second Sylvanas gets the sole survivor regardless of seat, attacker or initial owner',()=>{
+  for(const first of [0,1])for(const attacker of [0,1])for(const owner of [0,1]){
+    const g=R.create('druid','soggoth',144,first);
+    R.exchange(g);
+    for(const p of g.players)p.mana=p.maxMana=10;
+    for(let i=0;i<2;i++){
+      cast(g,'sylvanas');
+      if(g.active===owner)cast(g,'wisp');
+      end(g);
+    }
+    if(g.active!==attacker)end(g);
+    const [a,b]=g.players;
+    const survivor=g.players[owner].board[1];
+    const start=g.history.length;
+    assert.ok(R.act(g,{type:'hit',id:g.players[attacker].board[0].id,target:g.players[1-attacker].board[0].id}));
+    const deaths=g.history.slice(start+1);
+    assert.deepEqual(Array.from(deaths,r=>r.side),[first,1-first]);
+    assert.deepEqual(Array.from(deaths,r=>r.results.filter(e=>e.type==='stolen').length),[Number(owner!==first),1]);
+    assert.equal(g.players[first].board.length,0);
+    assert.equal(g.players[1-first].board[0],survivor);
+    assert.equal(a.board.length+b.board.length,1);
+  }
+});
+
+test('Deathrattles resolve in summon order even when the newer minion was played on the left',()=>{
+  const {g,p,q}=setup('hunter','shtan');
+  cast(g,'grandmother');cast(g,'infested',undefined,0);cast(g,'golem');end(g);
+  q.hp=12;q.mana=10;cast(g,'revenge');
+  const deaths=g.history.filter(r=>r.msg.includes('Deathrattle'));
+  assert.deepEqual(Array.from(deaths,r=>r.key),['grandmother','infested']);
+  assert.deepEqual(Array.from(p.board,u=>u.key),['spider','spider','wolf','golem']);
+});
+
 test('simultaneous Deathrattles refill the original positions without displacing survivors',()=>{
   const {g,p,q}=setup('hunter','shtan');
   cast(g,'golem');cast(g,'infested');cast(g,'grandmother');cast(g,'golem');end(g);

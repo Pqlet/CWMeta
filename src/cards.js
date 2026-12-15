@@ -33,7 +33,7 @@ const CWData = (() => {
     d.power=source.power.split(' → ')[0];
   }
   const decks={
-    shaman:{...classes.shaman,tab:'Midrange'},
+    shaman:{...classes.shaman,tab:'Midrange',feature:'flameTotem',tagline:'Amnesiac'},
     druid:{...classes.druid,tab:'Malygos',feature:'malygos',tagline:'Thijs'},
     hunter:{...classes.hunter,tab:'Secret',feature:'huntress',tagline:'Thijs'},
     shtan:{...classes.warrior,name:'ShtanUdachi',tab:'ShtanUdachi',feature:'brave',

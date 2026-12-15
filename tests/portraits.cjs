@@ -40,7 +40,8 @@ async function check(browser,mobile){
     assert.equal(await page.locator('.meta-plaque span').textContent(),'Karazhan');
     assert.equal(await page.locator('[data-deck=warrior]').count(),0);
     assert.equal(await skin(card),'classic');
-    const sizes=mobile?[[320,568],[568,320],[320,640],[360,740],[390,844]]:[[761,880],[844,390],[850,680],[1000,700],[1366,768]];
+    const sizes=mobile?[[320,568],[520,320],[568,320],[561,586],[540,760],[320,640],[360,740],[390,844]]:
+      [[761,880],[844,390],[850,586],[1020,640],[850,680],[1000,700],[1366,768]];
     for(const [width,height] of sizes){
       await page.setViewportSize({width,height});
       assert.ok(await page.locator('.portrait-link .portrait').isVisible());
@@ -57,6 +58,8 @@ async function check(browser,mobile){
           return box.width>0&&box.height>0&&box.top>=0&&box.bottom<=innerHeight+1;
         }));
       assert.ok(menuFits,'Menu at '+width+'x'+height);
+      assert.ok(await page.locator('.variant:visible .variant-text').evaluateAll(nodes=>
+        nodes.every(el=>el.scrollWidth<=el.clientWidth+1)),'Deck labels at '+width+'x'+height);
       if(height<640)continue;
       await act('portraits');await shoot('picker');
       const fits=await page.locator('.portrait-option,.portrait-classes button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1));

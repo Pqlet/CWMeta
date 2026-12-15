@@ -194,14 +194,20 @@ const CWRules=(()=>{
     if(!played)E.afterSummon(g,p,u);
     return u;
   }
-  function trigger(g,p,u,right=p.board.slice(p.board.indexOf(u)+1)){
+  function trigger(g,p,u,layout=p.board.slice()){
     if(u.silenced&&!u.trees)return;
     const q=g.players[1-p.id];
     const death=(!u.silenced&&cards[u.key].deathrattle||u.trees)&&note(g,p,cards[u.key].name+' · Deathrattle',u.key);
+    // Keep replacements in the original row so a later Deathrattle to
+    // their left can still find them, even when both parents died together.
+    let slot=layout.indexOf(u)+1;
     const leave=(key,n,instance={createdBy:u.key})=>{
-      const next=right.find(v=>p.board.includes(v));
+      const next=layout.slice(slot).find(v=>p.board.includes(v));
       const start=next?p.board.indexOf(next):p.board.length;
-      for(let i=0;i<n;i++)summon(g,p,key,start+i,instance);
+      for(let i=0;i<n;i++){
+        const child=summon(g,p,key,start+i,instance);
+        if(child)layout.splice(slot++,0,child);
+      }
     };
     if(!u.silenced)switch(u.key){
       case 'thalnos':draw(g,p);break;
@@ -234,19 +240,19 @@ const CWRules=(()=>{
     // Remove simultaneous losses before filling spaces with their effects.
     const lost=[];
     for(const p of g.players){
-      // Keep the surviving neighbors to the right as anchors. Several minions
-      // can die at once, and earlier summons may already have shifted the row.
-      p.board.forEach((u,i)=>{
-        if(u.hp<=0)lost.push([p,u,p.board.slice(i+1).filter(v=>v.hp>0)]);
-      });
-      p.board=p.board.filter(u=>u.hp>0);
+      if(!p.board.some(u=>u.hp<=0))continue;
+      const layout=p.board.slice();
+      for(const u of layout)if(u.hp<=0)lost.push({p,u,layout});
+      p.board=layout.filter(u=>u.hp>0);
     }
-    for(const [p,u] of lost){
+    // summon() allocates a fresh, increasing ID across both sides of the board.
+    if(lost.length>1)lost.sort((a,b)=>a.u.id-b.u.id);
+    for(const {p,u} of lost){
       event(g,'exit',u.id,1);
       if(u.key==='cthun')p.cthunDied=true;
       E.fallen(g,p,u);
     }
-    for(const [p,u,right] of lost)trigger(g,p,u,right);
+    for(const {p,u,layout} of lost)trigger(g,p,u,layout);
     E.sync(g);
     // Area Deathrattles can start another simultaneous wave.
     if(g.players.some(p=>p.pendingDraws||p.board.some(u=>u.hp<=0)))return finish(g);
@@ -653,6 +659,7 @@ const CWRules=(()=>{
       if(p.gear.uses<=0)p.gear=null;
     }
   }
+  const comboActive=(p,card)=>p.played>0 && card.rules.includes('Combo:');
   function play(g,p,q,a,t,onCast){
     const index=p.hand.findIndex(c=>c.id===a.id),instance=p.hand[index],price=cost(p,instance);
     p.hand.splice(index,1);
@@ -668,7 +675,7 @@ const CWRules=(()=>{
     const times=d.battlecry && has(p,'brann')?2:1;
     const count=p.board.length+q.board.length;
     const effect=key==='ghoul'?(count?': 1 damage to '+count+' other minion'+(count===1?'':'s'):': No other minions'):'';
-    const combo=p.played&&d.rules.includes('Combo:');
+    const combo=comboActive(p,d);
     const action=combo?' · Combo':d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
     const row=d.type==='Trap'?note(g,p,'Played a Secret.',null,true):note(g,p,d.name+action+msg,key);
     if(instance.createdBy && !row.hidden)row.createdBy=instance.createdBy;
@@ -783,5 +790,5 @@ const CWRules=(()=>{
   }
   const E=poolRules({roll,pick,shuffle,draw,damage,damageAll,spellDamage,destroy,armor,buff,event,note,result,addToHand,summon,setTrap,
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger});
-  return {create,exchange,legal,act,turnLimit,cost,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
+  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
 })();

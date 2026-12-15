@@ -27,7 +27,7 @@ The four Control Warrior decks run Justicar Trueheart. She upgrades **Armor Up!*
 
 ## Match setup
 
-Select a hero. If several decks are available, choose one below the portraits. **View deck** shows all 30 cards. An orange frame marks a Legendary.
+Select a hero. Their decks appear below the portraits. The gold checkmark shows your selection. **View deck** shows all 30 cards. An orange frame marks a Legendary.
 
 **Random** gives each hero a 12.5% chance, then picks one of that hero’s decks with equal odds. **Play again** keeps your deck and repeats the draw. If you chose an opposing hero, only their deck is drawn again.
 

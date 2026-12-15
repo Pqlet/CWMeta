@@ -29,6 +29,10 @@ function preparePosition(name){
     if(name==='steal'){
       hand('sylvanas','slam');p.deck=[];p.armor=9;p.upgraded=true;q.cthunPower=16;
       add(q,'cthun',{atk:16,hp:16,maxHp:16});
+    }else if(name==='mirror'){
+      hand();add(q,'sylvanas');add(p,'sylvanas');add(p,'wisp');
+    }else if(name==='combo'){
+      hand('coin','eviscerate','si7Agent','edwinVanCleef','shiv','kidnapper');
     }else if(name==='replay'||name==='mukla'){
       // Seed 23 rolls Justicar in the first slot and seed 354 rolls Mukla.
       g.seed=CWRules.create('soggoth','cthun',name==='replay'?23:354,0).seed;
@@ -141,6 +145,35 @@ async function run(browser,mobile){
     assert.match(history,/Your C'Thun.*Changed sides.*16 HP left/s);
     assert.match(history,/Your Sylvanas.*9 damage.*Killed/s);
     await shot('history');await act('close');
+
+    await start('mirror','druid');
+    await gesture(mine('sylvanas'),foe('sylvanas'));
+    await page.locator(mine('sylvanas')).waitFor({state:'detached'});
+    assert.equal(await page.locator('.upper .unit').count(),0);
+    assert.equal(await page.locator(mine('wisp')).count(),1);
+    await act('log');
+    assert.equal((await read('.history')).match(/Changed sides/g).length,2);
+    await shot('mirror');await act('close');
+
+    await start('combo','rogue');
+    const glowing=()=>page.locator('.hand-card.combo-ready').evaluateAll(nodes=>nodes.map(el=>el.dataset.key));
+    const glow=k=>page.locator(hand(k)+' .card-face').evaluate(el=>getComputedStyle(el).boxShadow);
+    const ordinary=await glow('eviscerate');
+    await power();assert.deepEqual(await glowing(),[]);
+    await drag('coin','.lower');
+    assert.deepEqual(await glowing(),['eviscerate','si7Agent','edwinVanCleef','kidnapper']);
+    assert.match(await page.locator(hand('si7Agent')).getAttribute('aria-label'),/Combo active/);
+    assert.notEqual(await glow('eviscerate'),ordinary);
+    assert.equal(await glow('shiv'),ordinary);
+    await shot('combo');
+    await drag('eviscerate','.enemy .hero');
+    assert.equal(await read('.enemy .health'),'26');
+    await drag('edwinVanCleef','.lower');
+    assert.deepEqual(await glowing(),['si7Agent']);
+    await act('end');assert.deepEqual(await glowing(),[]);
+    await page.waitForSelector('.end-turn:enabled');
+    assert.deepEqual(await glowing(),[]);
+    assert.equal(await glow('si7Agent'),ordinary);
 
     await start('replay');await act('speed');
     await drag('justicar','.lower');await drag('monkey','.lower');
@@ -323,7 +356,7 @@ async function run(browser,mobile){
     await drag('wrath',foe('doomcaller'));assert.equal(await read(foe('doomcaller')+' .life'),'4');
     assert.equal(await page.locator('.hand-card').count(),6);
     assert.deepEqual(errors,[]);
-    console.log(tag,'passed the steal, Justicar replay, Mukla, full board, Deathrattle icons, Freeze, Divine Shield, friendly casts, mana cap and live Spell Damage.');
+    console.log(tag,'passed the steal, double Sylvanas, Combo glow, Justicar replay, Mukla, full board, Deathrattle icons, Freeze, Divine Shield, friendly casts, mana cap and live Spell Damage.');
   }catch(e){await shot('error');console.error(tag,errors);throw e;}
   finally{await ctx.close();}
 }
