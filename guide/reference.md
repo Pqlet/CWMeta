@@ -161,11 +161,12 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - `src/archive.js` lists the 15 decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
 - `src/pool-cards.js` registers secondary cards and choices. `src/pool-rules.js` handles effects for generated cards.
 - `src/engine.js` validates actions and resolves effects. `src/cpu.js` scores moves with six learned profiles and nine hand-tuned profiles in `src/strategy.js`. It cannot see opposing hands or future draws.
-- `pnpm install` installs the optional browser and server tools. Use Node.js 24 and a local Chrome installation for browser checks.
+- `pnpm install` installs the development tools. Use Node.js 24 and a local Chrome installation for browser checks.
 - `pnpm dev:rooms` starts the local Worker on 127.0.0.1:8794. In a second terminal, `pnpm test:friends` builds `work/rooms.html` and runs a complete two-browser match with a reconnect, rematch and concession.
 - `node --test tests/rooms.test.mjs` checks private views, valid actions and the 225 player pairings. `server/build.mjs` assembles the server from the same rules as the offline game.
 - `pnpm deploy:rooms` publishes the backend with Wrangler. For a fork, set your own Workers URL in `build.mjs` and your Pages address in `src/online.js` and `server/worker.mjs` before building. Keep credentials and the account ID out of the repository.
-- `node build.mjs` packs both standalone files. GitHub Pages serves the `docs` directory on `main`.
+- `node compress-art.cjs` regenerates the [compact artwork](art-direction/production/README.md#compact-artwork) with Sharp. Run this only when the original images change.
+- `node build.mjs` packs both standalone files using the committed compact images. GitHub Pages serves the `docs` directory on `main`.
 - [Card behavior report](card-checks.md) explains the original 626-entry comparison. The [current tests](../tests/card-effects.test.mjs) cover 665 entries.
 - `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
 - `node --test tests/pools.test.mjs` checks IDs, base stats and every random result against archived list fingerprints. `node tests/pools.cjs` checks all eight lists and plays a Raven Idol sequence on desktop and phone.

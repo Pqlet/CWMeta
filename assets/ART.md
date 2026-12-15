@@ -8,7 +8,9 @@ Show status through the portrait itself when possible. Keep numbers and the Taun
 
 ## Current art
 
-The game reads [the oil painting index](oil/index.json). The [production guide](../guide/art-direction/production/README.md) lists the scene, location and prompt for each painting. The landscape behind the board still uses `valley.webp`.
+The [original paintings](oil/) and [background](valley.webp) are the sources for the [compact WebP files](compact/) embedded in the game. Both sets share [one index](oil/index.json) and the same framing.
+
+After replacing an original, run `node compress-art.cjs` with Sharp installed, then `node build.mjs`. The [production guide](../guide/art-direction/production/README.md) describes the compression settings and the scene and prompt for each painting.
 
 ## Earlier sheets
 

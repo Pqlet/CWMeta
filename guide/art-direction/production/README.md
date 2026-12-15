@@ -16,7 +16,21 @@ The game uses **665 card illustrations**. The first 41 sheets hold 656 scenes. T
 
 ## Painting references
 
-Follow the [style](../style.md) and [composition](../composition.md) guides. The built-in ImageGen tool painted the sheets using [the rider at the ford](../../../assets/oil/justicar-trueheart.webp) and [the totem on the ridge](../../../assets/oil/flametongue-totem.webp) as references. Production WebP files preserve the original dimensions.
+Follow the [style](../style.md) and [composition](../composition.md) guides. The built-in ImageGen tool painted the sheets using [the rider at the ford](../../../assets/oil/justicar-trueheart.webp) and [the totem on the ridge](../../../assets/oil/flametongue-totem.webp) as references. The [source WebP files](../../../assets/oil/) retain their original dimensions.
+
+## Compact artwork
+
+Both HTML builds embed the [compact copies](../../../assets/compact/). A normal build reads these files directly. After changing the sources, install the development dependencies and run `node compress-art.cjs` followed by `node build.mjs`. Commit the updated sources, compact files and Pages build together.
+
+The script uses Sharp with WebP quality 68 and effort 5. It scales each sheet as a whole so that the positions in the index remain valid.
+
+| Artwork | Size in the game |
+| --- | --- |
+| Cards on 4 × 4 sheets | 256 × 256 per cell |
+| Choices and power icons on the 2 × 2 card sheet | 384 × 384 per cell |
+| Nine individual paintings and portraits on shared sheets | 512 × 512 each |
+| Individual hero portraits | 1024 × 1024 each |
+| Landscape | 1672 × 941 |
 
 ## Shared prompt for sheets 01–43
 

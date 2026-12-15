@@ -2,6 +2,7 @@
   "name": "pqlet-cwmeta",
   "private": true,
   "scripts": {
+    "compress:art": "node compress-art.cjs",
     "build": "node build.mjs",
     "test": "node --test tests/*.test.mjs",
     "dev:rooms": "wrangler dev --local --ip 127.0.0.1 --port 8794",
@@ -10,6 +11,7 @@
   },
   "devDependencies": {
     "playwright": "1.62.1",
+    "sharp": "0.35.5",
     "wrangler": "4.173.1"
   }
 }
