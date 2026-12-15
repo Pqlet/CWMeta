@@ -16,3 +16,5 @@ const CWStrategy = {
   token: {"face":0.96,"control":1.06,"life":0.55,"hand":2.22,"finish":0.93,"develop":1.36,"gear":0.96,"vsArmor":1.08},
   face: {"face":1.61,"control":0.76,"life":0.38,"hand":1.65,"finish":1.2,"develop":1.08,"gear":1.3,"vsArmor":1.16}
 };
+// SilverName's list shares the Malygos Druid checkpoint.
+CWStrategy.yogg = CWStrategy.druid;

@@ -34,7 +34,7 @@ The CSV lists the previously failing entries first. A shared rule can affect sev
 ## Repeat the checks
 
 - `node --test --test-reporter=spec tests/card-effects.test.mjs` runs one test per entry plus a coverage check. Some tests exercise several scenarios.
-- `node --test tests/*.test.mjs` also tests 15 decks, the bot, multiplayer and all 225 pairings.
+- `node --test tests/*.test.mjs` also tests 16 decks, the bot, multiplayer and all 256 pairings.
 - `node tests/audit/stress.mjs 5000` runs 5,000 mixed positions with a fixed sequence of random choices. It checks board size, health, mana, unique IDs and history totals after each move.
 
 The report compares the same scenarios against both versions. It covers the stated checks, including individual choices, trigger order and selected combinations. Further random effects use the [supported card pools](reference.md#october-2016-random-cards). Exhaustive combinations and exact probabilities for every sequence have not been verified.

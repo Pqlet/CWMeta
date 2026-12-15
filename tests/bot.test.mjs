@@ -92,9 +92,11 @@ test('Druid saves Moonfire and can set up Malygos with The Coin',()=>{
   const {g,p,q,unit}=position('druid',['moonfire','malygos'],6);
   unit(q,'snakeToken');turn(g);
   assert.ok(p.hand.some(c=>c.key==='moonfire'));
-  const burst=position('druid',['moonfire','malygos','coin'],8,6);
-  assert.deepEqual(turn(burst.g),['coin','malygos','moonfire']);
-  assert.equal(burst.g.winner,0);
+  for(const deck of ['druid','yogg']){
+    const burst=position(deck,['moonfire','malygos','coin'],8,6);
+    assert.deepEqual(turn(burst.g),['coin','malygos','moonfire']);
+    assert.equal(burst.g.winner,0);
+  }
 });
 test('Hunter plays Huntress before the Secrets and preserves Kill Command for a Beast',()=>{
   const {g,p}=position('hunter',['cat','snake','huntress','snipe'],3);

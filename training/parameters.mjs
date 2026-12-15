@@ -51,5 +51,6 @@ const expansion={
 export function render(weights){
   const all={...expansion,...weights};
   return '// Six self-play checkpoints followed by nine hand-tuned October profiles.\nconst CWStrategy = {\n'+
-    [...keys,...Object.keys(expansion)].map(key=>'  '+key+': '+JSON.stringify(all[key])).join(',\n')+'\n};\n';
+    [...keys,...Object.keys(expansion)].map(key=>'  '+key+': '+JSON.stringify(all[key])).join(',\n')+'\n};\n'+
+    "// SilverName's list shares the Malygos Druid checkpoint.\nCWStrategy.yogg = CWStrategy.druid;\n";
 }

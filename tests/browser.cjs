@@ -29,7 +29,7 @@ async function play(browser,k,opp,width,height){
   await click('.hero-card[data-key="'+hero+'"]');
   if(hero!==k)await click('.variant-pick[data-key="'+k+'"]');
   await click('[data-action="list"][data-key="'+k+'"]');
-  assert.equal(await pg.locator('.list-grid button').count(),({"shaman":17,"druid":18,"hunter":18,"shtan":19,"soggoth":20,"cthun":20,"freeze":18,"tempo":17,"rogue":18,"warlock":16,"nzoth":21,"paladin":20,"dragon":20,"token":19,"face":17})[k]);
+  assert.equal(await pg.locator('.list-grid button').count(),({"shaman":17,"druid":18,"hunter":18,"shtan":19,"soggoth":20,"cthun":20,"freeze":18,"tempo":17,"rogue":18,"warlock":16,"nzoth":21,"paladin":20,"dragon":20,"token":19,"face":17,"yogg":19})[k]);
   await click('.list-grid button');
   await click('dialog [data-action="list"]');await action('choose');
   await action('rivals');await require('./select-hero.cjs')(pg,opp);
@@ -88,7 +88,7 @@ async function play(browser,k,opp,width,height){
   await pg.waitForSelector('.opening-card');
   assert.equal(await pg.locator('.opening-rival').innerText(),opponent);
   await action('leave');await action('menu');
-  assert.equal(await pg.locator('.deck').count(),15);
+  assert.equal(await pg.locator('.deck').count(),16);
  } catch(e) {console.error(k,'page errors',errors);await shot('error');throw e;}
  finally{await ctx.close();}
 }
@@ -99,7 +99,7 @@ async function play(browser,k,opp,width,height){
       ['shaman','hunter',390,844],['hunter','druid',1280,720]];
     const warriors=[['shtan','soggoth',1366,768],['soggoth','cthun',390,844],['cthun','shtan',1280,720]];
     const october=[['freeze','rogue',1366,768],['tempo','paladin',390,844],['warlock','nzoth',1280,720],
-      ['dragon','token',1440,900],['face','shtan',390,844]];
+      ['dragon','token',1440,900],['face','shtan',390,844],['yogg','token',1366,768]];
     const selected=process.env.CW_OCTOBER?october:process.env.CW_WARRIORS?warriors:matches;
     const results=await Promise.allSettled(selected.map(args=>play(browser,...args)));
     const fails=results.filter(s=>s.status==='rejected');

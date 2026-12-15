@@ -42,7 +42,7 @@ async function check(browser,mobile){
       }finally{Math.random=original;}
       return sample;
     });
-    assert.deepEqual(rolls,["shtan","soggoth","cthun","nzoth","dragon","shaman","druid","token","hunter","face","freeze","tempo","rogue","warlock","paladin"]);
+    assert.deepEqual(rolls,["shtan","soggoth","cthun","nzoth","dragon","shaman","druid","token","yogg","hunter","face","freeze","tempo","rogue","warlock","paladin"]);
     const hands=new Set();
     for(const [i,key] of ['random',...Object.keys(decks)].entries()){
       // Alternate first and second player, including the default random rival.
@@ -115,7 +115,7 @@ async function check(browser,mobile){
     }
     assert.deepEqual([...hands].sort(),[3,4]);
     assert.deepEqual(issues,[]);
-    console.log(mobile?'Phone':'Desktop','all fifteen decks and random rival, both hand sizes, swap, board and solo rerolls passed.');
+    console.log(mobile?'Phone':'Desktop','all sixteen decks and random rival, both hand sizes, swap, board and solo rerolls passed.');
   }finally{await ctx.close();}
 }
 (async()=>{

@@ -369,5 +369,30 @@ const deckHistory = {
       ["Argent Horserider", 2],
       ["Leeroy Jenkins", 1]
     ]
+  },
+  yogg: {
+    name: 'Yogg-Saron Malygos Druid', hero: 'Malfurion Stormrage', power: 'Shapeshift',
+    by: 'SilverName · Ranked · Oct 23, 2016', source: 'https://www.hearthpwn.com/decks/656093-silvernames-malygos-druid',
+    cards: [
+      ["Innervate", 2],
+      ["Moonfire", 2],
+      ["Living Roots", 2],
+      ["Raven Idol", 2],
+      ["Wild Growth", 2],
+      ["Wrath", 2],
+      ["Feral Rage", 1],
+      ["Mulch", 1],
+      ["Swipe", 2],
+      ["Fandral Staghelm", 1],
+      ["Mire Keeper", 2],
+      ["Nourish", 2],
+      ["Ancient of War", 1],
+      ["Azure Drake", 2],
+      ["Emperor Thaurissan", 1],
+      ["Ragnaros the Firelord", 1],
+      ["Malygos", 1],
+      ["Yogg-Saron, Hope's End", 1],
+      ["Arcane Giant", 2]
+    ]
   }
 };

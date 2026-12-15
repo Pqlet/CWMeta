@@ -10,13 +10,13 @@
 
 This browser game uses Hearthstone’s **October 2016 Standard** card values from the *One Night in Karazhan* era. At the [World Championship group stage](https://www.hearthpwn.com/news/1810-blizzcon-2016-group-stage-decklists-groups), all 16 players brought Midrange Shaman and 13 brought Malygos Druid.
 
-## 15 decks · 8 heroes
+## 16 decks · 8 heroes
 
 | Hero | Decks |
 | --- | --- |
 | Warrior | [ShtanUdachi](https://pqlet.github.io/CWMeta/?list=shtan) · [Soggoth](https://pqlet.github.io/CWMeta/?list=soggoth) · [C’Thun](https://pqlet.github.io/CWMeta/?list=cthun) · [N’Zoth](https://pqlet.github.io/CWMeta/?list=nzoth) · [Dragon](https://pqlet.github.io/CWMeta/?list=dragon) |
 | Shaman | [Midrange](https://pqlet.github.io/CWMeta/?list=shaman) |
-| Druid | [Malygos](https://pqlet.github.io/CWMeta/?list=druid) · [Token](https://pqlet.github.io/CWMeta/?list=token) |
+| Druid | [Malygos](https://pqlet.github.io/CWMeta/?list=druid) · [Token](https://pqlet.github.io/CWMeta/?list=token) · [Yogg Maly](https://pqlet.github.io/CWMeta/?list=yogg) |
 | Hunter | [Secret](https://pqlet.github.io/CWMeta/?list=hunter) · [Face](https://pqlet.github.io/CWMeta/?list=face) |
 | Mage | [Freeze](https://pqlet.github.io/CWMeta/?list=freeze) · [Tempo](https://pqlet.github.io/CWMeta/?list=tempo) |
 | Rogue | [Malygos Miracle](https://pqlet.github.io/CWMeta/?list=rogue) |

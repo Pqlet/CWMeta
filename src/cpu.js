@@ -11,6 +11,7 @@ function createCWBot(plans){
     paladin:'doomsayer bluegillWarrior lootHoarder acolyte truesilver equality',
     dragon:'axe faerieDragon alexstraszasChampion fierceMonkey frothingBerserker sirFinleyMrrgglton twilightGuardian',
     token:'growth innervate idol roots wrath violetTeacher mire',
+    yogg:'growth innervate idol roots wrath mire',
     face:'keeper fieryBat argentSquire grandmother huntress bow quick'
   };
   function opening(p){
@@ -186,7 +187,7 @@ function createCWBot(plans){
         if(key==='violet'&&p.deck.length>3)n+=p.k==='shtan'?7:3;
         if(key==='harrison'&&!q.gear)n+=3;
         if(key==='monkey'&&(held(p,'justicar')||p.deck.length>12))n+=8;
-      }else if(p.k==='druid'){
+      }else if(p.k==='druid'||p.k==='yogg'){
         if(key==='moonfire')n+=has(p,'malygos')?0:held(p,'malygos')?5:1.9;
         if(key==='roots'&&held(p,'malygos'))n+=2;
       }else if(p.heroClass==='hunter'){

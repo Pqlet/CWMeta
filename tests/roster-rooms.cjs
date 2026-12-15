@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const url=process.argv[2]||pathToFileURL(path.resolve('work/rooms.html')).href;
-const pairs=[['freeze','rogue'],['tempo','paladin'],['warlock','nzoth'],['dragon','token'],['face','shtan']];
+const pairs=[['freeze','rogue'],['tempo','paladin'],['warlock','nzoth'],['dragon','token'],['face','shtan'],['yogg','druid']];
 async function check(browser,left,right){
   const [a,b]=await Promise.all([browser.newPage(),browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})]);
   const errors=[];

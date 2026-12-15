@@ -160,7 +160,7 @@ async function check(browser,mobile){
     direct.searchParams.set('portraits','preview');
     await page.goto(direct.href,{timeout:55000});
     assert.equal(await skin('[data-hero=warlock]'),'shaved');
-    assert.equal(await page.locator('.deck').count(),15);
+    assert.equal(await page.locator('.deck').count(),16);
     await act('close');
     assert.equal(await skin(card),'classic');
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));

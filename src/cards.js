@@ -59,7 +59,9 @@ const CWData = (() => {
     token:{...classes.druid,name:'Token Druid',tab:'Token',feature:'violetTeacher',tagline:'OmegaZero',
       tip:'Fill the board with Violet Apprentices and boost them with Power of the Wild.'},
     face:{...classes.hunter,name:'Face Hunter',tab:'Face',feature:'leeroyJenkins',tagline:'Ranked',
-      tip:'Push early damage with cheap Beasts and finish with Kill Command.'}
+      tip:'Push early damage with cheap Beasts and finish with Kill Command.'},
+    yogg:{...classes.druid,name:'Yogg Maly Druid',tab:'Yogg Maly',feature:'yoggsaronHopesEnd',tagline:'SilverName',
+      tip:'Save Moonfire for Malygos. Play Yogg-Saron when you need a way back into the game.'}
   };
   // Choose the hero first, so adding a list never changes a class's odds.
   const heroKeys=Object.keys(classes);

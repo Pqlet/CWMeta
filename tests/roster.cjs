@@ -7,7 +7,7 @@ const {pathToFileURL}=require('node:url');
 const url=process.argv[2]||pathToFileURL(path.resolve('CWMeta.html')).href;
 const out=process.env.CW_SHOTS;
 if(out)fs.mkdirSync(out,{recursive:true});
-const groups={"warrior":["shtan","soggoth","cthun","nzoth","dragon"],"shaman":["shaman"],"druid":["druid","token"],"hunter":["hunter","face"],"mage":["freeze","tempo"],"rogue":["rogue"],"warlock":["warlock"],"paladin":["paladin"]};
+const groups={"warrior":["shtan","soggoth","cthun","nzoth","dragon"],"shaman":["shaman"],"druid":["druid","token","yogg"],"hunter":["hunter","face"],"mage":["freeze","tempo"],"rogue":["rogue"],"warlock":["warlock"],"paladin":["paladin"]};
 const powers={warrior:'Armor Up!',shaman:'Totemic Call',druid:'Shapeshift',hunter:'Steady Shot',mage:'Fireblast',
   rogue:'Dagger Mastery',warlock:'Life Tap',paladin:'Reinforce'};
 async function run(browser,mobile){
@@ -67,7 +67,7 @@ async function run(browser,mobile){
         count++;
       }
     }
-    assert.equal(count,15);
+    assert.equal(count,16);
     assert.deepEqual(errors,[]);
     console.log(viewport.width, count, 'decks, 8 classes, selected lists, start, hero powers and return to menu');
   }catch(error){console.error(errors);await shot('failed');throw error;}

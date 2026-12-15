@@ -23,7 +23,7 @@ function cast(g,key,target,position) {
 function end(g) { assert.ok(R.act(g,{type:'end'})); }
 
 test('Random draws a hero first and then one of its decks with an independent roll',()=>{
-  const groups={"warrior":["shtan","soggoth","cthun","nzoth","dragon"],"shaman":["shaman"],"druid":["druid","token"],"hunter":["hunter","face"],"mage":["freeze","tempo"],"rogue":["rogue"],"warlock":["warlock"],"paladin":["paladin"]};
+  const groups={"warrior":["shtan","soggoth","cthun","nzoth","dragon"],"shaman":["shaman"],"druid":["druid","token","yogg"],"hunter":["hunter","face"],"mage":["freeze","tempo"],"rogue":["rogue"],"warlock":["warlock"],"paladin":["paladin"]};
   assert.deepEqual(Object.keys(data.classes),Object.keys(groups));
   for(const [i,[hero,lists]] of Object.entries(groups).entries()){
     for(const [j,key] of lists.entries()){
@@ -36,11 +36,11 @@ test('Random draws a hero first and then one of its decks with an independent ro
   }
 });
 
-test('the gallery and both shuffled decks contain exactly the fifteen autumn lists',()=>{
-  assert.deepEqual(Object.keys(decks),["shaman","druid","hunter","shtan","soggoth","cthun","freeze","tempo","rogue","warlock","nzoth","paladin","dragon","token","face"]);
+test('the gallery and both shuffled decks contain exactly the sixteen autumn lists',()=>{
+  assert.deepEqual(Object.keys(decks),["shaman","druid","hunter","shtan","soggoth","cthun","freeze","tempo","rogue","warlock","nzoth","paladin","dragon","token","face","yogg"]);
   assert.deepEqual(Object.keys(decks).sort(),Object.keys(history).sort());
   const keys=new Set();
-  for(const [k,n] of Object.entries({"shaman":17,"druid":18,"hunter":18,"shtan":19,"soggoth":20,"cthun":20,"freeze":18,"tempo":17,"rogue":18,"warlock":16,"nzoth":21,"paladin":20,"dragon":20,"token":19,"face":17})){
+  for(const [k,n] of Object.entries({"shaman":17,"druid":18,"hunter":18,"shtan":19,"soggoth":20,"cthun":20,"freeze":18,"tempo":17,"rogue":18,"warlock":16,"nzoth":21,"paladin":20,"dragon":20,"token":19,"face":17,"yogg":19})){
     const expected=history[k].cards.flatMap(([name,copies])=>Array(copies).fill(name)).sort();
     assert.equal(expected.length,30);
     assert.equal(new Set(expected).size,n);
@@ -69,6 +69,19 @@ test('the gallery and both shuffled decks contain exactly the fifteen autumn lis
     const d=cards[key];
     assert.deepEqual([d.id,d.cost,d.atk,d.hp],[id,mana,atk,hp]);
   }
+});
+
+test("SilverName's October Yogg Maly list includes both finishers and 18 spells",()=>{
+  const pairs=['innervate','moonfire','roots','idol','growth','wrath','swipe','mire','nourish','azure','arcaneGiant'];
+  const singles=['rage','mulch','fandral','ancient','emperor','firelord','malygos','yoggsaronHopesEnd'];
+  assert.deepEqual([...decks.yogg.list].sort(),[...pairs,...pairs,...singles].sort());
+  assert.equal(decks.yogg.list.filter(key=>cards[key].type==='Spell').length,18);
+  const {g,p,q}=setup('yogg','hunter');
+  cast(g,'malygos');cast(g,'moonfire',q.id);
+  assert.equal(q.hp,24);
+  assert.equal(p.spells,1);
+  p.mana=10;cast(g,'yoggsaronHopesEnd');
+  assert.equal(g.history.filter(row=>row.createdBy==='yoggsaronHopesEnd').length,1);
 });
 
 // Fingerprints from HearthstoneJSON build 15181, enUS. The printed field
@@ -784,8 +797,8 @@ test('a full row opens exactly one spot when a Highmane dies',()=>{
   assert.equal(p.board.length,7);assert.equal(p.board[0].key,'hyena');
 });
 
-test('all 225 matchups finish with legal actions from either starting seat',()=>{
+test('all 256 matchups finish with legal actions from either starting seat',()=>{
   const rows=Object.values(simulate(8));
-  assert.equal(rows.length,15);
-  for(const row of rows)assert.equal(Object.keys(row).length,15);
+  assert.equal(rows.length,16);
+  for(const row of rows)assert.equal(Object.keys(row).length,16);
 });
