@@ -16,7 +16,7 @@ type sprite struct {
 	Key                      string
 	ID                       int
 	X, Y, W, H, Angle, Alpha float64
-	DX, DY, MS               float64
+	DX, DY, MS, Lift         float64
 	Effect                   string
 }
 
@@ -42,7 +42,7 @@ func (t *table) draw(dst *ebiten.Image, items []sprite, elapsed float64) {
 		if img == nil || s.Alpha <= 0 {
 			continue
 		}
-		x, y, opacity, scale := s.X, s.Y, s.Alpha, 1.0
+		x, y, opacity, scale := s.X, s.Y-s.Lift, s.Alpha, 1.0
 		if s.MS > 0 {
 			f := math.Min(1, math.Max(0, elapsed/s.MS))
 			k := math.Pow(1-f, 3)
@@ -161,6 +161,17 @@ func (t *table) bind() {
 	bind("overlay", func(a []js.Value) any {
 		unpack(a[0], &t.overlay)
 		t.stamp = a[1].Float()
+		return nil
+	})
+	// Keep hit testing in the original card slots while the hand moves.
+	bind("lift", func(a []js.Value) any {
+		id := a[0].Int()
+		for i := range t.base {
+			if t.base[i].ID == id {
+				t.base[i].Lift = a[1].Float()
+				break
+			}
+		}
 		return nil
 	})
 	bind("hit", func(a []js.Value) any { return t.hit(a[0].Float(), a[1].Float()) })

@@ -3,7 +3,46 @@
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), sleep=ms=>new Promise(r=>setTimeout(r,ms));
   let g=startingTurn(), board=[], actions=[], targets=new Map(), pick=null, selection=null;
   let renderer, busy=false, epoch=0, scroll=0, limit=0, middle=0, area=0, step=0, mobile=false;
-  let previewTimer, noticeTimer;
+  let previewTimer, noticeTimer, fieldH, edge, hover=null, pointer=null;
+  const lifts=new Map();
+  let liftFrame=0;
+  // Animate the drawn card only. The hit areas never move during a sweep.
+  const rise=o=>clamp(o.h*.075,8,15);
+  function tickLift(t){
+    liftFrame=0;
+    let pending=false;
+    for(const [id,lift] of lifts){
+      const k=clamp((t-lift.start)/lift.ms,0,1);
+      lift.value=lift.to+(lift.from-lift.to)*(1-k)**3;
+      renderer.lift(id,lift.value);
+      if(k<1)pending=true;
+      else if(!lift.to)lifts.delete(id);
+    }
+    if(pending)liftFrame=requestAnimationFrame(tickLift);
+  }
+  function raiseCard(o,up){
+    if(o?.kind!=='card')return;
+    const to=up?rise(o):0;
+    if(!motion()){renderer.lift(o.id,to);return}
+    // Match the classic 9px lift on the first input, then finish the short rise.
+    const from=Math.max(lifts.get(o.id)?.value||0,Math.min(to,9));
+    lifts.set(o.id,{value:from,from,to,start:performance.now(),ms:up?48:78});
+    renderer.lift(o.id,from);
+    if(!liftFrame)liftFrame=requestAnimationFrame(tickLift);
+  }
+  function clearHover(){
+    clearTimeout(previewTimer);
+    cancelAnimationFrame(liftFrame);liftFrame=0;
+    for(const id of lifts.keys())renderer.lift(id,0);
+    if(hover?.kind==='card')renderer.lift(hover.id,0);
+    lifts.clear();hover=null;
+    document.body.style.cursor='';
+  }
+  function hovered(x,y){
+    const h=hover;
+    if(h?.kind==='card'&&y<h.y-h.h/2&&y>=h.y-h.h/2-rise(h)&&Math.abs(x-h.x)<h.w/2)return h;
+    return point(x,y);
+  }
   const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keys=()=>g.players.flatMap(p=>['hero-'+p.heroClass+'-classic',...p.board.map(u=>u.key),...(p.id?[]:p.hand.map(c=>c.key))]);
   const wasm=location.search.includes('go');
@@ -15,7 +54,9 @@
   const node=id=>targets.get(id);
   const point=(x,y)=>node(renderer.hit(x,y)-1);
   function layer(list,stamp=0){renderer.overlay(list,stamp)}
-  const art=(u,p)=>Ink.token(p,u);
+  const art=(u,p)=>Ink.token(p,u,p.id===0&&actions.some(a=>a.type==='hit'&&a.id===(u??p).id));
+  const face=o=>o.kind==='unit'?Ink.card(o.entity.key,undefined,false,o.entity,g.players.find(p=>p.board.includes(o.entity))):
+    o.kind==='card'?o.key:Ink.card(o.entity.key);
   function heroInfo(p,y,size){
     const ability=R.power(p);
     return '<div class="meta'+(p.gear?' armed':'')+'" style="--y:'+y+'px;--avatar:'+size+'px">'+
@@ -23,22 +64,33 @@
       '<span title="Cards in deck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="3" width="14" height="16" rx="2"/><path d="M3 6v14q0 2 2 2h11M13 7l3 4-3 4-3-4Z"/></svg>'+p.deck.length+'</span></div>'+
       '<div class="name"><small>'+(p.id?'OPPONENT':'YOU')+'</small><strong>'+(p.id?'Shaman':'Warrior')+'</strong></div>'+
       '<div class="power"><strong>'+ability.name+'</strong><span>'+(p.powerUsed?(p.id?'Used last turn':'Used this turn'):ability.text)+'</span></div>'+
-      '<div class="crystals"><div>'+Array.from({length:10},(_,i)=>'<i class="'+(i<p.mana?'fill':'')+'"></i>').join('')+'</div>'+
-      '<span>'+p.mana+' / '+p.maxMana+' mana</span></div></div>';
+      '<div class="crystals" aria-label="'+p.mana+' of '+p.maxMana+' mana"><div aria-hidden="true">'+
+      Array.from({length:p.maxMana},(_,i)=>'<i class="'+(i<p.mana?'fill':'')+'"></i>').join('')+'</div>'+
+      '<span><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1 23 15 12 29 1 15Z" fill="#2170d1" stroke="#87dbff"/>'+
+      '<path d="M12 1 12 16 1 15Z" fill="#caefff"/><path d="M12 1 23 15 12 16Z" fill="#76cfff"/>'+
+      '<path d="M1 15 12 16 12 29Z" fill="#418cf7"/><path d="M12 6 18 15 12 22 6 15Z" fill="#55bdff"/></svg>'+
+      '<b>'+p.mana+'</b>/'+p.maxMana+'</span></div></div>';
   }
   function layout(prev=null, events=[]){
     const w=innerWidth,h=innerHeight;
     mobile=w<=760;
     const compact=h<500;
-    const handW=mobile?Math.min(w/4.35,h*.183,117):Math.min(w*.106,h*.174,w*.094,165);
+    clearHover();layer([]);
+    const handW=mobile?Math.min(w/4.35,h*.183,117):Math.min(h*.174,w*.093,165);
     const handH=handW*460/320;
-    const tray=handH+(mobile?29:Math.max(19,h*.035));
+    const tray=handH+(mobile?29:Math.max(21,h*.036));
     area=h-tray;middle=area*.5;
-    const avatar=Math.min(area*.207,w*.206,124);
-    const size=Math.min(area*.254,w*(mobile?.138:.103),162);
-    step=Math.min(size*1.065,(w-(mobile?13:64))/7);
-    const gap=mobile&&!compact?Math.min(area*.166,102):area*.145;
-    const heroTop=Math.min(area*.163,Math.max(avatar*.69,area*.127));
+    edge=mobile?9:Math.max(w*.071,(w-1610)/2);
+    fieldH=Math.min(area*(mobile ? .564 : .574),compact?248:mobile?Math.max(234,w*.68):Math.min(510,w*.42));
+    const margin=(area-fieldH)/2;
+    const avatar=Math.min(margin*.87,w*(mobile ? .206 : .108),123);
+    const size=Math.min(fieldH*.374,(w-edge*2-(mobile?12:56))/(mobile?7:8.15),156);
+    step=Math.min(size*1.065,(w-edge*2-(mobile?10:54))/7);
+    const gap=fieldH*(mobile ? .262 : .244);
+    const heroTop=margin*.495;
+    const table=$('#table');
+    table.style.setProperty('--edge',edge+'px');
+    table.style.setProperty('--fieldH',fieldH+'px');
     const [p,q]=g.players;
     targets=new Map();board=[];
     actions=g.phase==='play'&&g.active===0?R.legal(g):[];
@@ -55,7 +107,7 @@
       const y=side.id?heroTop:area-heroTop, uy=middle+gap*(side.id?-1:1);
       info+=heroInfo(side,y,avatar);
       register(item(art(null,side),w*.5,y,avatar),side,'hero');
-      register(item(Ink.power(side),w*.5+avatar*(mobile?.96:1.05),y,avatar*.71),side,'power');
+      register(item(Ink.power(side,!side.id&&actions.some(a=>a.type==='power')),w*.5+avatar*(mobile?.96:1.05),y,avatar*.71),side,'power');
       if(side.gear){
         const gear={...side.gear,id:-8-side.id,hp:side.gear.uses};
         register(item(art(gear,{...side,board:[gear]}),Math.max(23,w*.5-avatar*.61-(mobile?104:152)),y,Math.min(avatar*.68,mobile?47:72)),gear,'gear');
@@ -74,8 +126,9 @@
     p.hand.forEach((card,i)=>{
       const off=i-(p.hand.length-1)/2;
       const x=limit?13+handW/2+i*pitch-scroll:w/2+off*pitch;
-      const y=h-handH/2-(mobile?17:tray-handH-6)+(mobile?0:(off/4.5)**2*handH*.066);
-      register(item(Ink.card(card.key,R.cost(p,card)),x,y,handW,handH,{angle:mobile?0:off*.014}),card,'card');
+      const y=h-handH/2-(mobile?17:tray-handH-6)+(mobile?0:(off/4.5)**2*handH*.028);
+      const ready=actions.some(a=>a.type==='play'&&a.id===card.id);
+      register(item(Ink.card(card.key,R.cost(p,card),ready),x,y,handW,handH,{angle:mobile?0:off*.006}),card,'card');
     });
     const bar=$('#scroll');
     bar.hidden=!limit;
@@ -94,7 +147,7 @@
     Ink.tools();
     const active=new Set([...board.map(s=>s.key),'line','active','lineRing','activeRing','lineShield','activeShield','lineDot','activeDot']);
     for(const o of targets.values()){
-      if(o.kind==='unit'||o.kind==='gear')active.add(Ink.card(o.entity.key));
+      if(o.kind==='unit'||o.kind==='gear')active.add(face(o));
     }
     if(prev&&motion()){
       for(const s of board){
@@ -119,7 +172,7 @@
     Ink.select(active);
   }
   function clear(){
-    clearTimeout(previewTimer);selection=null;pick=null;layer([]);show('');
+    clearHover();selection=null;pick=null;layer([]);show('');
   }
   async function move(a){
     if(busy||g.active!==0||g.phase!=='play'||!a)return;
@@ -144,10 +197,11 @@
   }
   function preview(o){
     if(!o||!['card','unit','gear'].includes(o.kind))return;
-    const ww=Math.min(233,innerWidth*.53,innerHeight*.41),hh=ww*460/320;
-    const x=clamp(o.x+(o.x>innerWidth/2?-1:1)*(ww*.5+o.w*.55),ww*.52,innerWidth-ww*.52);
-    const y=clamp(o.y,hh*.53,innerHeight-hh*.53);
-    layer([item(o.kind==='card'?o.key:Ink.card(o.entity.key),x,y,ww,hh)]);
+    const ww=Math.min(272,innerWidth*.55,innerHeight*.385),hh=ww*460/320;
+    const inHand=o.kind==='card';
+    const x=clamp(o.x+(inHand?0:(o.x>innerWidth/2?-1:1)*(ww*.5+o.w*.55)),ww*.52,innerWidth-ww*.52);
+    const y=clamp(o.y-(inHand?o.h/2+hh/2+rise(o)+5:0),hh*.52,innerHeight-hh*.52);
+    layer([item(face(o),x,y,ww,hh)]);
   }
   function allowed(o,x,y){
     const to=point(x,y);
@@ -156,13 +210,14 @@
     if(o.kind!=='card')return;
     const card=D.cards[o.entity.key];
     if(y<0||y>area||x<0||x>innerWidth)return;
+    if(card.type==='Weapon'&&to?.num===0)return o.opts[0];
+    if(x<edge||x>innerWidth-edge||Math.abs(y-middle)>fieldH/2)return;
     if(card.type==='Unit'){
-      if(y<middle||y>area*.805)return;
+      if(y<middle)return;
       const position=g.players[0].board.filter(u=>node(u.id).x<x).length;
       return {...o.opts[0],position};
     }
-    if(card.type==='Weapon'&&to?.num===0)return o.opts[0];
-    if(y>area*.16&&y<area*.85)return o.opts[0];
+    return o.opts[0];
   }
   function indicate(o,x,y,stamp=0,touch=false){
     const aim=allowed(o,x,y), list=[];
@@ -213,8 +268,8 @@
   function input(type,src,x,y,touch=mobile,stamp=0){
     if(busy||g.active!==0)return;
     if(type==='down'){
-      clearTimeout(previewTimer);
-      const o=point(x,y);
+      const o=hovered(x,y);
+      clearHover();
       if(selection){
         const a=allowed(selection,x,y);
         clear();if(a){move(a);return}
@@ -264,7 +319,7 @@
   window.painted=stamp=>parent.labPaint?.(stamp);
   const boot=async()=>{
     if(!wasm)return domStage();
-    if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2 is unavailable. Try Felt HTML.');
+    if(!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2 is unavailable. Try Valley HTML.');
     await new Promise((yes,no)=>{
       const script=document.createElement('script');script.src='wasm_exec.js';
       script.onload=yes;script.onerror=()=>no(Error('Go runtime unavailable'));document.head.append(script);
@@ -273,22 +328,26 @@
   };
   [renderer]=await Promise.all([boot(),Ink.load(keys())]);
   Ink.init(renderer);
-  let hover=null,pointer=null;
   const handle=e=>{
-    if(!e.isPrimary||e.target.closest('button'))return;
+    if(!e.isPrimary)return;
+    if(e.target.closest('button')){
+      if(hover&&!pick&&!selection){clearHover();layer([])}
+      return;
+    }
     const x=e.clientX,y=e.clientY;
     if(e.type==='pointerdown'){
       if(e.button!==0)return;
       window.focus();
-      e.preventDefault();hover=null;pointer=e.pointerId;e.target.setPointerCapture(pointer);
+      e.preventDefault();pointer=e.pointerId;e.target.setPointerCapture(pointer);
       input('down',null,x,y,e.pointerType==='touch');
     }else if(e.type==='pointermove'&&pointer===null){
       if(!selection&&!busy&&e.pointerType==='mouse'){
-        const o=point(x,y);
+        const o=hovered(x,y);
         if(o!==hover){
+          raiseCard(hover,false);raiseCard(o,true);
           hover=o;clearTimeout(previewTimer);layer([]);
-          document.body.style.cursor=o?'pointer':'default';
-          if(o)previewTimer=setTimeout(()=>preview(o),210);
+          document.body.style.cursor=o?.opts.length?'grab':o?'pointer':'default';
+          if(o)previewTimer=setTimeout(()=>{if(hover===o&&!busy&&!pick&&!selection)preview(o)},190);
         }
       }
     }else if(e.pointerId===pointer){
@@ -298,6 +357,9 @@
     }
   };
   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,handle,true);
+  document.documentElement.addEventListener('pointerleave',()=>{
+    if(!pick&&!selection){clearHover();layer([])}
+  });
   window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
   window.addEventListener('blur',()=>{pointer=null;clear()});
   window.addEventListener('resize',()=>{clear();layout()});

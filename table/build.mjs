@@ -40,6 +40,7 @@ await Promise.all([
   writeFile(out+'/rules.js',rules.join('\n')+'\nconst CWPaintings='+art+';\n'),
   ...files.map(f=>copyFile(f,join(out,f))),
   ...Object.keys(JSON.parse(art).sheets).map(s=>copyFile('../assets/compact/'+s+'.webp',out+'/art/'+s+'.webp')),
+  copyFile('../assets/compact/valley.webp',out+'/art/valley.webp'),
   copyFile(join(root,'lib','wasm','wasm_exec.js'),out+'/wasm_exec.js'),
   copyFile(join(root,'LICENSE'),out+'/go-license.txt')
 ]);

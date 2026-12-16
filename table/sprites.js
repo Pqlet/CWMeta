@@ -59,15 +59,37 @@ const Ink = (() => {
     if(fill){c.fillStyle=fill;c.fill()}
     if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
   }
-  const colors={hp:['#b74e3c','#702620'],atk:['#ca913a','#774316'],buff:['#41835d','#174834'],mana:['#387597','#123c5e'],armor:['#8198a4','#374758']};
+  const serif="Georgia, 'Times New Roman', serif";
+  const colors={
+    hp:['#ffb09b','#ce392b','#711308'],atk:['#fff19b','#efac38','#864509'],
+    buff:['#c4ef9c','#48a066','#154632'],mana:['#aff3ff','#1b91df','#063579'],
+    armor:['#b9e3ee','#587d96','#263852']
+  };
   function badge(c,v,x,y,r,t){
     c.save();
-    c.shadowBlur=6;c.shadowOffsetY=4;c.shadowColor='#081810bb';
-    dot(c,x,y,r,band(c,y-r,r*2,colors[t]),'#211d18',2);
+    const shade=c.createRadialGradient(x-r*.3,y-r*.55,0,x,y,r);
+    colors[t].forEach((tone,i)=>shade.addColorStop([0,.42,1][i],tone));
+    c.shadowBlur=5;c.shadowOffsetY=3;c.shadowColor='#1e0c06df';
+    dot(c,x,y,r,shade,'#39210c',2);
     c.shadowColor='transparent';
-    dot(c,x,y,r-2,null,t==='hp'?'#f1b395':t==='mana'||t==='armor'?'#c6dce5':'#ffda89',2.6);
-    type(c,v,x,y,r*(String(v).length===1?1.38:1.14),'#fffbee','bold','Georgia, serif',r*1.64);
+    dot(c,x,y,r-1.8,null,band(c,y-r,r*2,['#ffe9a6','#bb8945','#f5d694']),2.7);
+    // Fit and align the visible numeral, as in the classic client's SVG badges.
+    c.font='700 100px Cambria, Georgia, serif';
+    c.textAlign='left';c.textBaseline='alphabetic';
+    const s=String(v),m=c.measureText(s);
+    const height=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+    const width=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
+    const scale=Math.min(r*1.14/height,r*1.60/width);
+    c.translate(x,y);c.scale(scale,scale);
+    c.fillStyle='#fff';c.shadowColor='#250e06';c.shadowBlur=3;c.shadowOffsetY=2;
+    c.fillText(s,(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
     c.restore();
+  }
+  function readyEdge(c,width){
+    c.save();
+    c.strokeStyle='#85ffcf';c.lineWidth=width;
+    c.shadowOffsetY=0;c.shadowBlur=width*1.45;c.shadowColor='#14ff9c';
+    c.stroke();c.restore();
   }
   function rim(c,r,guard){
     c.beginPath();
@@ -78,12 +100,12 @@ const Ink = (() => {
       c.closePath();
     }else c.arc(0,0,r,0,Math.PI*2);
   }
-  function token(p,u) {
+  function token(p,u,ready=false) {
     const hero=!u,k=u?.key??('hero-'+p.heroClass+'-classic');
     const a=hero?CWRules.heroAttack(p):CWRules.attack(p,u);
     const hp=(u??p).hp,shield=u?.shield,guard=u?.guard;
     const info=CWData.cards[k],legend=info?.rarity==='Legendary';
-    return make(['token',k,hp,a,shield,guard,u?.ready,hero?p.armor:0].join('.'),256,256,c=>{
+    return make(['token',k,hp,a,shield,guard,ready,u?.ready,hero?p.armor:0].join('.'),256,256,c=>{
       c.translate(128,121);
       c.shadowColor='#00110dda';c.shadowOffsetY=10;c.shadowBlur=14;
       rim(c,105,guard);c.fillStyle='#271d13';c.fill();c.shadowColor='transparent';
@@ -97,6 +119,9 @@ const Ink = (() => {
       v.addColorStop(0,'#100e0500');v.addColorStop(1,'#100c056e');
       c.fillStyle=v;c.fillRect(-108,-108,216,222);
       c.restore();
+      if(ready){
+        rim(c,106,guard);readyEdge(c,4.5);
+      }
       if(shield){
         const g=c.createRadialGradient(-4,-4,64,0,0,113);
         g.addColorStop(0,'#fff0a112');g.addColorStop(.8,'#ffe67377');g.addColorStop(1,'#ffdb51a0');
@@ -115,45 +140,105 @@ const Ink = (() => {
       }
     });
   }
-  function card(key,cost=CWData.cards[key].cost){
-    const d=CWData.cards[key];
-    return make('card.'+key+cost,320,460,(c,w,h)=>{
-      const leg=d.rarity==='Legendary';
-      const border=leg?'#db933a':'#ad9160';
-      c.beginPath();c.roundRect(8,9,304,442,18);
-      c.fillStyle=band(c,10,445,['#fcf3d9','#eddfc2','#f6ebcf','#ded0ad']);c.fill();
-      c.strokeStyle='#312919';c.lineWidth=9;c.stroke();
-      c.strokeStyle=border;c.lineWidth=leg?6:3;c.stroke();
-      c.save();c.beginPath();c.roundRect(18,19,284,220,[11,11,3,3]);c.clip();
-      image(c,key,18,19,284,220);c.restore();
-      c.fillStyle=leg?'#9c652b':'#89724d';c.fillRect(18,239,284,3);
-      c.fillStyle='#ad9767';c.fillRect(45,306,230,1.4);
-      type(c,d.name,160,274,32,ink,'bold','Georgia, serif',274);
-      const text=d.text.replace(/\s+/g,' ').trim();
-      let px=26, lines=[];
-      do {
-        c.font=px+'px Georgia, serif';
-        lines=[];
-        for(const word of text.split(' ')){
-          const last=lines.at(-1);
-          if(last&&c.measureText(last+' '+word).width<=274)lines[lines.length-1]+=' '+word;
-          else lines.push(word);
+  // All card sizes share a 320 x 460 face. The rules have their own box.
+  // The stat circles start at y=385, even when the text needs a fourth line.
+  const bodyBox={left:24,right:296,top:261,bottom:376};
+  function ruleLayout(c,d){
+    const raw=CWData.printed(d.rules)|| (d.type==='Weapon'?d.atk+' Attack · '+d.hp+' Durability':'');
+    const words=[];
+    let bold=false,italic=false,breakBefore=false;
+    for(const word of raw.split(/(\n)|[^\S\n]+/).filter(Boolean)){
+      if(word==='\n'){breakBefore=true;continue}
+      const parts=[];
+      for(const token of word.split(/(<\/?[bi]>)/i).filter(Boolean)){
+        if(token==='<b>'||token==='</b>')bold=token==='<b>';
+        else if(token==='<i>'||token==='</i>')italic=token==='<i>';
+        else parts.push({text:token,bold,italic});
+      }
+      if(parts.length){words.push({parts,breakBefore});breakBefore=false}
+    }
+    const {left,right,top,bottom}=bodyBox;
+    const length=d.text.length;
+    const maxPx=length>76?21:length>56?23:length>44?24:27;
+    for(let px=maxPx;px>=9;px--){
+      const font=(bold,italic)=>(italic?'italic ':'')+(bold?'750 ':'500 ')+px+'px "Segoe UI", Arial, sans-serif';
+      c.font=font(false,false);
+      const space=c.measureText(' ').width, lines=[];
+      let line=null;
+      for(const {parts,breakBefore} of words){
+        let width=0;
+        for(const p of parts){
+          c.font=p.font=font(p.bold,p.italic);
+          p.width=c.measureText(p.text).width;
+          width+=p.width;
         }
-        if(lines.length*px*1.12<=98||px<=18)break;
-        px--;
-      }while(true);
-      if(text)lines.forEach((line,j)=>type(c,line,160,359+(j-(lines.length-1)/2)*px*1.12,px,ink,'normal','Georgia, serif',275));
-      else type(c,d.atk+' Attack   ·   '+d.hp+' Durability',160,357,24,ink,'normal','Georgia, serif',270);
-      type(c,d.type==='Unit'?'MINION':d.type.toUpperCase(),160,422,16,'#735e40','bold','Arial, sans-serif',160);
-      badge(c,cost,38,39,35,'mana');
-      if(d.atk!=null){badge(c,d.atk,38,417,34,'atk');badge(c,d.hp,282,417,34,d.type==='Weapon'?'armor':'hp')}
+        if(breakBefore||!line||line.width+space+width>right-left){
+          line={runs:[],width:0};lines.push(line);
+        }
+        if(line.width)line.width+=space;
+        for(const p of parts){
+          p.x=line.width;line.runs.push(p);
+          line.width+=p.width;
+        }
+      }
+      const leading=px*(length>44?1.12:1.17);
+      if(leading*lines.length>bottom-top||lines.some(l=>l.width>right-left))continue;
+      for(const [n,l] of lines.entries()){
+        const x=(left+right-l.width)/2;
+        const y=(top+bottom)/2+(n-(lines.length-1)/2)*leading+px*.335;
+        for(const p of l.runs){p.x+=x;p.y=y}
+      }
+      return lines.flatMap(l=>l.runs);
+    }
+    throw Error('Rules exceed card bounds for '+d.name);
+  }
+  function card(key,cost=CWData.cards[key].cost,ready=false,unit=null,owner=null){
+    const d=CWData.cards[key];
+    const atk=unit&&owner?CWRules.attack(owner,unit):d.atk;
+    const hp=unit?.hp??d.hp;
+    return make(['card',key,cost,ready,atk,hp].join('.'),320,460,c=>{
+      const leg=d.rarity==='Legendary';
+      c.beginPath();c.roundRect(11,11,298,438,17);
+      c.fillStyle=band(c,10,445,['#fcf3d9','#eddfc2','#fff0c9','#e4c990']);c.fill();
+      c.strokeStyle='#261c12';c.lineWidth=9;c.stroke();
+      c.strokeStyle=leg?'#f1a237':'#b89558';c.lineWidth=leg?6:3;c.stroke();
+      if(ready)readyEdge(c,5.5);
+      c.save();c.beginPath();c.roundRect(19,19,282,190,[11,11,3,3]);c.clip();
+      image(c,key,19,19,282,190);c.restore();
+
+      const title=c.createRadialGradient(160,211,5,160,219,166);
+      title.addColorStop(0,CWData.classes[d.deck]?.ink||'#604122');
+      title.addColorStop(1,'#19151d');
+      c.beginPath();c.roundRect(10,201,300,50,6);
+      c.fillStyle=title;c.fill();
+      c.strokeStyle=leg?'#ffb337':'#c59953';c.lineWidth=2.6;c.stroke();
+      c.save();c.shadowColor='#160806';c.shadowBlur=4;c.shadowOffsetY=2;
+      c.font='700 30px '+serif;
+      const titleSize=Math.min(30,30*278/c.measureText(d.name).width);
+      type(c,d.name,160,226,titleSize,'#fff4d3','700',serif,278);
+      c.restore();
+      c.save();c.textAlign='left';c.textBaseline='alphabetic';
+      for(const run of ruleLayout(c,d)){
+        c.font=run.font;c.fillStyle=run.bold?'#50250c':'#281c13';
+        c.fillText(run.text,run.x,run.y);
+      }
+      c.restore();
+      c.save();c.letterSpacing='1.6px';
+      type(c,d.type==='Unit'?'MINION':d.type.toUpperCase(),160,418,20,'#735536','700',serif,156);
+      c.restore();
+      badge(c,cost,41,41,36,'mana');
+      if(atk!=null){
+        badge(c,atk,40,418,33,atk>d.atk?'buff':'atk');
+        badge(c,hp,280,418,33,d.type==='Weapon'?'armor':'hp');
+      }
     });
   }
-  function power(p){
+  function power(p,ready=false){
     const used=p.powerUsed;
-    return make('power.'+p.id+used+p.upgraded,162,162,c=>{
+    return make('power.'+p.id+used+p.upgraded+ready,162,162,c=>{
       c.translate(78,77);
       dot(c,0,0,64,band(c,-64,130,used?['#37433b','#13231e']:p.upgraded?['#447895','#142d47']:['#894022','#3d2216']),used?'#877e62':gold,4);
+      if(ready){c.beginPath();c.arc(0,0,67,0,2*Math.PI);readyEdge(c,4)}
       dot(c,0,0,56,null,'#bea46d70',2);
       c.fillStyle=used?'#afa88e':ivory;
       const path=p.id?'M4 -35 L-24 5 L-4 5 L-12 36 L26 -8 L5 -8 L16 -35Z':
@@ -177,7 +262,7 @@ const Ink = (() => {
       make(k+'Dot',48,48,c=>dot(c,24,24,20,'#14362b90',color,4));
     }
   }
-  return {load,init(s){stage=s;tools()},token,card,mark,power,select,tools,
+  return {load,init(s){stage=s;tools()},token,card,mark,power,select,tools,ruleLayout,
     memory:()=>({sheets:loaded.size,decoded:[...loaded].reduce((n,k)=>{const {img}=sheets.get(k);return n+img.naturalWidth*img.naturalHeight*4},0),
       sprites:[...sizes.values()].reduce((sum,n)=>sum+n,0)})};
 })();

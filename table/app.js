@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),modal=$('dialog'),article=$('article');
-const variants={a:'Original',b:'Felt HTML',c:'Felt Go'};
+const variants={a:'Original',b:'Valley HTML',c:'Valley Go'};
 let mode,frame,start,resolveFrame,rejectFrame,watchdog,live=0,run=null;
 const active=()=>frame.contentWindow;
 const report=[];
@@ -77,7 +77,7 @@ function stats(){
   const summary=report.length?'<table><thead><tr><th>Median</th>'+report.map(r=>'<th>'+r.mode.toUpperCase()+'</th>').join('')+'</tr></thead><tbody>'+
     titles.map((name,i)=>'<tr><td>'+name+'</td>'+report.map(r=>'<td>'+r.display[i]+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
     '<p>Frame timing uses browser callbacks. Input time ends at the frame after a drawing update. Pauses are totals during drags. Ready and file size describe this load.</p>':
-    '<p>Compare the original (A), Felt HTML (B) and Felt Go (C) on this device. Each starts with the same 14 minions and 10 cards.</p>';
+    '<p>Compare the original (A), Valley HTML (B) and Valley Go (C) on this device. Each starts with the same 14 minions and 10 cards.</p>';
   openPanel('Performance',summary+
     '<label><input type="checkbox" id="live"> Show frame rate while playing</label>'+
     '<p>10 rounds per table. Keep this tab visible for about 2 minutes. Running the test restarts the turn. Results stay on this device.</p>'+

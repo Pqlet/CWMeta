@@ -2,11 +2,18 @@
 function domStage() {
   const images=new Map(),root=document.querySelector('#pieces'),hover=document.querySelector('#overlay');
   let items=[];
-  function node(s){
+  const pixelScale=2;
+  function node(s,onBoard){
     const source=images.get(s.key);
     const canvas=document.createElement('canvas');
-    canvas.width=source.width;canvas.height=source.height;
-    canvas.getContext('2d').drawImage(source,0,0);
+    // Filter small type at double resolution. Moving overlays keep their
+    // original resolution, so dragging never causes a resample or allocation.
+    const ratio=pixelScale;
+    canvas.width=onBoard?Math.max(1,Math.round(s.w*ratio)):source.width;
+    canvas.height=onBoard?Math.max(1,Math.round(s.h*ratio)):source.height;
+    const c=canvas.getContext('2d');
+    c.imageSmoothingQuality='high';
+    c.drawImage(source,0,0,canvas.width,canvas.height);
     canvas.dataset.sprite=s.key;
     return canvas;
   }
@@ -14,6 +21,7 @@ function domStage() {
     const pose=(dx=0,dy=0,k=1)=>'translate3d('+(s.x-s.w/2+dx)+'px,'+(s.y-s.h/2+dy)+'px,0) rotate('+s.angle+'rad) scale('+k+')';
     const t=pose();
     box.style.transform=t;
+    box.style.translate='';box.style.zIndex='';
     box.style.width=s.w+'px';box.style.height=s.h+'px';box.style.opacity=s.alpha;
     if(!s.ms)return;
     let frames=[{transform:pose(s.dx,s.dy)},{transform:t}], easing='cubic-bezier(.22,.8,.4,1)';
@@ -28,8 +36,9 @@ function domStage() {
   function draw(parent,sprites) {
     for(let i=0;i<sprites.length;i++){
       const s=sprites[i];let el=parent.children[i];
-      if(!el||el.dataset.sprite!==s.key){
-        const next=node(s);
+      const resize=parent===root&&el&&el.width!==Math.round(s.w*pixelScale);
+      if(!el||el.dataset.sprite!==s.key||resize){
+        const next=node(s,parent===root);
         if(el)el.replaceWith(next);else parent.appendChild(next);
         el=next;
       }else if(parent===root)el.getAnimations().forEach(a=>a.cancel());
@@ -43,6 +52,13 @@ function domStage() {
     overlay(list,stamp){
       draw(hover,list);
       if(stamp)painted(stamp);
+    },
+    lift(id,dy){
+      const i=items.findIndex(s=>s.id===id);
+      if(i<0)return;
+      const el=root.children[i];
+      el.style.translate=dy?'0 '+(-dy)+'px':'';
+      el.style.zIndex=dy?'1':'';
     },
     hit(x,y){
       for(let i=items.length-1;i>=0;i--){
@@ -68,6 +84,7 @@ async function wasmStage(){
     drop:k=>goTable.drop(k),
     commit:list=>goTable.commit(JSON.stringify(list)),
     overlay:(list,stamp)=>goTable.overlay(JSON.stringify(list),stamp||0),
+    lift:(id,dy)=>goTable.lift(id,dy),
     hit:(x,y)=>goTable.hit(x,y),
     heap:()=>wasm.instance.exports.mem.buffer.byteLength
   };
