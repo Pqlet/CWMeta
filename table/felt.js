@@ -279,6 +279,7 @@
     const x=e.clientX,y=e.clientY;
     if(e.type==='pointerdown'){
       if(e.button!==0)return;
+      window.focus();
       e.preventDefault();hover=null;pointer=e.pointerId;e.target.setPointerCapture(pointer);
       input('down',null,x,y,e.pointerType==='touch');
     }else if(e.type==='pointermove'&&pointer===null){
@@ -303,6 +304,6 @@
   $('#end').onclick=()=>move({type:'end'});
   function reset(){epoch++;clear();g=startingTurn();busy=false;scroll=0;hover=null;pointer=null;layout()}
   layout();
-  window.lab={state:()=>g,reset,busy:()=>busy,node,move,input,memory:()=>({...Ink.memory(),wasm:renderer.heap?.()??0}),frames:()=>window.goTable?.frames()};
+  window.lab={state:()=>g,reset,cancel:clear,busy:()=>busy,node,move,input,memory:()=>({...Ink.memory(),wasm:renderer.heap?.()??0}),frames:()=>window.goTable?.frames()};
   requestAnimationFrame(()=>requestAnimationFrame(()=>parent.readyLab()));
 })().catch(err=>{console.error(err);parent.labError(String(err))});

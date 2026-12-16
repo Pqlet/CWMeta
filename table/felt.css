@@ -56,7 +56,7 @@ strong{font:normal 21px/1.05 Georgia,serif}
   .crystals span{font-size:11px}
   #turn{left:5%;gap:3px}#turn strong{font-size:16px}small{font-size:9px;letter-spacing:.13em}
   #end{right:4.5%;height:39px;font-size:15px;gap:4px;padding:0 11px}
-  .spine i{width:14%}#notice{font-size:12px;padding:6px;max-width:40%;width:38%}
+  .spine i{width:14%}#notice{font-size:12px;padding:6px;left:46%;max-width:min(38%,calc(100% - 244px));overflow-wrap:anywhere}
 }
 @media(max-height:500px){
   .seam{inset:3px}#turn strong,.power span{display:none}

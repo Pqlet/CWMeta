@@ -126,6 +126,9 @@ async function compare(versions,count=10){
 }
 window.compare=compare;
 $('#stop').onclick=()=>run?.abort();
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!modal.open&&!run)active().lab?.cancel?.();
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)run?.abort()});
 $('#close').onclick=()=>modal.close();
 $('#history').onclick=log;$('#stats').onclick=stats;$('#reset').onclick=reset;

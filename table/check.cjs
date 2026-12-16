@@ -23,7 +23,7 @@ async function test(browser,v,mobile) {
     const touch=mobile?await page.context().newCDPSession(page):null;
     const point=async key=>f.evaluate(key=>{
       const [p,q]=lab.state().players;
-      if(key==='power'&&!window.Ink&&document.querySelector('.self .power')){
+      if(key==='power'&&document.querySelector('.self .power')){
         const b=document.querySelector('.self .power').getBoundingClientRect();
         return {x:b.x+b.width/2,y:b.y+b.height/2};
       }
