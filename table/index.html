@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10251e">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+<title>CWMeta · Table study</title>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 40" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.45">
+      <path d="m13 10-9 3 6 21 10-3 10 3 6-21-9-3M12 30V5h16v25z"/>
+      <path d="M20 9 15 18 20 26 25 18Z" fill="currentColor" stroke="none"/>
+    </svg><span>CWMeta</span></div>
+    <nav aria-label="Renderer">
+      <button data-v="a" title="A · Original HTML"><b>A</b> <span>Original</span></button>
+      <button data-v="b" title="B · Felt HTML"><b>B</b> <span>Felt HTML</span></button>
+      <button data-v="c" title="C · Felt Go / Ebitengine"><b>C</b> <span>Felt Go</span></button>
+    </nav>
+    <div class="tools">
+      <button id="history" aria-label="History" title="History"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 1.5 6M12 7v5l3 2"/></svg></button>
+      <button id="reset" aria-label="Restart turn" title="Restart turn"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6m6 0a9 9 0 1 0-1 7"/></svg></button>
+      <button id="stats" title="Performance" aria-label="Performance"><svg viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0H3zm9-4 5-6M5 12h1M12 5v1m6 6h1"/><circle cx="12" cy="14" r="1"/></svg><span id="meter">Test</span></button>
+    </div>
+  </header>
+  <main></main>
+  <div id="load" role="status">Preparing table…</div>
+  <div id="progress" hidden><span></span><button id="stop">Stop</button></div>
+  <dialog><button id="close" aria-label="Close">×</button><article></article></dialog>
+  <script src="bench.js"></script><script src="app.js"></script>
+</body></html>
