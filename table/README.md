@@ -6,7 +6,7 @@
 
 Play Warrior against Shaman on turn 21. Both rows are full. You have 10 mana and 10 cards. Try dragging the 4/3 Violet Illusionist onto the 5/5 Taunt at the far left. Play Ravaging Ghoul in the space you just opened. You can also try other plays. **End turn** finishes the study. The circular arrow restores the same opening.
 
-Green edges mark available plays and attackers. On desktop, move across the hand for an immediate 9 px lift. Pause for 190 ms to inspect a card. The [Tunnel Trogg preview](results/trogg-c.jpg) shows the reserved space below the rules.
+Green edges mark available plays and attackers. The hand follows the original layout. Cards overlap when space is tight. On desktop, a hovered card rises 9 px over 200 ms and comes to the front. Pause for 190 ms to inspect it. The [Tunnel Trogg preview](results/trogg-c.jpg) shows the reserved space below the rules.
 
 On a phone, swipe sideways through your hand. Drag up to play. Hold a card to read it. **Test → Compare all three** plays the benchmark on your device. Keep the tab visible. **Save results** exports a local JSON file. The prototype sends no gameplay telemetry.
 
@@ -24,6 +24,8 @@ This comparison covers one crowded turn. It excludes bot planning, multiplayer, 
 
 ## Drag measurements
 
+These measurements predate the return to the original hand spacing and hover timing.
+
 Chrome 159.0.8154.59 on Windows, AMD Radeon Graphics. Each row summarizes ten runs in an isolated browser. B was measured again after its layer cache changed. A and C retain their results from the same valley layout. Phone means Chrome touch emulation on the **same PC**, at 390 × 844 and 2× pixel density. Desktop was 1366 × 768 at 1×. A frame is a browser animation callback. The Go build also counts completed calls to Draw per second.
 
 | View | Table | Drag FPS | Frame p95 | Input proxy p95 | Worst frame | Pauses >100 ms | Local ready |
@@ -35,7 +37,7 @@ Chrome 159.0.8154.59 on Windows, AMD Radeon Graphics. Each row summarizes ten ru
 | Phone | B | 144.1 | 7.2 ms | 7.2 ms | 13.9 ms | 0 | 479 ms |
 | Phone | C | 144.1 | 7.2 ms | 13.2 ms | 7.6 ms | 0 | 627 ms |
 
-The test sweeps Bash across the opposing row, cancels the drag, trades into Taunt, plays Ravaging Ghoul, then casts Revenge. The [round data](results/measurements.json) also covers idle frames, the attack, damage and shifting units. Separate browser tests use actual mouse and emulated touch events. The hand test checks the text bounds of all 665 cards, a fast sweep in both directions, delayed enlargement, cancellation and mana visibility.
+The test sweeps Bash across the opposing row, cancels the drag, trades into Taunt, plays Ravaging Ghoul, then casts Revenge. The [round data](results/measurements.json) also covers idle frames, the attack, damage and shifting units. Separate browser tests use actual mouse and emulated touch events. The hand test compares placement with A at nine window sizes. It checks all 665 descriptions, including empty ones, hover timing, overlapping cards, a fast sweep in both directions, cancellation and mana visibility.
 
 Each round's p95 is its nearest-rank 95th percentile. The table takes the median across rounds, with the two middle values averaged. Pauses are totals and worst frame is a maximum. The in-browser dashboard uses the nearest-rank 50th percentile for live summaries. Local ready measures ten cache-disabled iframe starts over localhost, including asset preparation. The first load can take longer.
 

@@ -144,7 +144,7 @@ const Ink = (() => {
   // The stat circles start at y=385, even when the text needs a fourth line.
   const bodyBox={left:24,right:296,top:261,bottom:376};
   function ruleLayout(c,d){
-    const raw=CWData.printed(d.rules)|| (d.type==='Weapon'?d.atk+' Attack · '+d.hp+' Durability':'');
+    const raw=CWData.printed(d.rules);
     const words=[];
     let bold=false,italic=false,breakBefore=false;
     for(const word of raw.split(/(\n)|[^\S\n]+/).filter(Boolean)){

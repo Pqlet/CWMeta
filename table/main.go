@@ -17,6 +17,7 @@ type sprite struct {
 	ID                       int
 	X, Y, W, H, Angle, Alpha float64
 	DX, DY, MS, Lift         float64
+	FrameW, FrameH, Light    float64
 	Effect                   string
 }
 
@@ -24,7 +25,7 @@ type table struct {
 	images              map[string]*ebiten.Image
 	base, overlay       []sprite
 	scale, start, stamp float64
-	frame               int
+	frame, front        int
 	ready               bool
 }
 
@@ -70,7 +71,15 @@ func (t *table) draw(dst *ebiten.Image, items []sprite, elapsed float64) {
 			continue
 		}
 		w, h := float64(img.Bounds().Dx()), float64(img.Bounds().Dy())
+		// Card textures extend beyond the face to leave room for the glow.
+		if s.FrameW > 0 {
+			s.W, s.H = s.FrameW, s.FrameH
+		}
 		var opt ebiten.DrawImageOptions
+		if s.Light > 0 && s.Light != 1 {
+			b := float32(s.Light)
+			opt.ColorScale.Scale(b, b, b, 1)
+		}
 		opt.GeoM.Translate(-w/2, -h/2)
 		opt.GeoM.Scale(s.W*scale*t.scale/w, s.H*scale*t.scale/h)
 		if s.Angle != 0 {
@@ -90,7 +99,15 @@ func (t *table) Draw(screen *ebiten.Image) {
 		js.Global().Call("engineReady")
 	}
 	t.frame++
-	t.draw(screen, t.base, now()-t.start)
+	elapsed := now() - t.start
+	if i := t.front; i >= 0 {
+		// Put the hovered face above its neighbours, below the preview.
+		t.draw(screen, t.base[:i], elapsed)
+		t.draw(screen, t.base[i+1:], elapsed)
+		t.draw(screen, t.base[i:i+1], elapsed)
+	} else {
+		t.draw(screen, t.base, elapsed)
+	}
 	t.draw(screen, t.overlay, 0)
 	if t.stamp != 0 {
 		js.Global().Call("painted", t.stamp)
@@ -155,6 +172,7 @@ func (t *table) bind() {
 	})
 	bind("commit", func(a []js.Value) any {
 		unpack(a[0], &t.base)
+		t.front = -1
 		t.start = now()
 		return nil
 	})
@@ -169,6 +187,12 @@ func (t *table) bind() {
 		for i := range t.base {
 			if t.base[i].ID == id {
 				t.base[i].Lift = a[1].Float()
+				t.base[i].Light = a[3].Float()
+				if a[2].Bool() {
+					t.front = i
+				} else if t.front == i {
+					t.front = -1
+				}
 				break
 			}
 		}
@@ -181,7 +205,7 @@ func (t *table) bind() {
 
 func main() {
 	ebiten.SetRunnableOnUnfocused(true)
-	g := &table{images: make(map[string]*ebiten.Image)}
+	g := &table{images: make(map[string]*ebiten.Image), front: -1}
 	err := ebiten.RunGameWithOptions(g, &ebiten.RunGameOptions{ScreenTransparent: true, SingleThread: true})
 	if err != nil {
 		panic(err)

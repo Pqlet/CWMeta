@@ -3,44 +3,54 @@
   const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), sleep=ms=>new Promise(r=>setTimeout(r,ms));
   let g=startingTurn(), board=[], actions=[], targets=new Map(), pick=null, selection=null;
   let renderer, busy=false, epoch=0, scroll=0, limit=0, middle=0, area=0, step=0, mobile=false;
-  let previewTimer, noticeTimer, fieldH, edge, hover=null, pointer=null;
+  let previewTimer, noticeTimer, fieldH, edge, hand, hover=null, pointer=null;
   const lifts=new Map();
   let liftFrame=0;
-  // Animate the drawn card only. The hit areas never move during a sweep.
-  const rise=o=>clamp(o.h*.075,8,15);
+  // Use the browser's CSS "ease" curve for both renderers. If the pointer
+  // reverses, CSS transitions shorten the return by the distance travelled.
+  const ease=new Animation(new KeyframeEffect(null,[],{duration:1,easing:'ease',fill:'both'}));
+  function tween(from,to,elapsed,ms){
+    const duration=Math.abs(to-from)*ms;
+    if(elapsed>=duration)return to;
+    ease.currentTime=elapsed/duration;
+    return from+(to-from)*ease.effect.getComputedTiming().progress;
+  }
   function tickLift(t){
     liftFrame=0;
     let pending=false;
     for(const [id,lift] of lifts){
-      const k=clamp((t-lift.start)/lift.ms,0,1);
-      lift.value=lift.to+(lift.from-lift.to)*(1-k)**3;
-      renderer.lift(id,lift.value);
-      if(k<1)pending=true;
-      else if(!lift.to)lifts.delete(id);
+      const elapsed=Math.max(0,t-lift.start);
+      const {to,rest}=lift;
+      lift.height=tween(lift.from,to,elapsed,200);
+      lift.glow=tween(lift.startGlow,to,elapsed,160);
+      renderer.lift(id,lift.height*9,!!to,rest+(1.12-rest)*lift.glow);
+      if(lift.height!==to||lift.glow!==to)pending=true;
+      else if(!to)lifts.delete(id);
     }
     if(pending)liftFrame=requestAnimationFrame(tickLift);
   }
   function raiseCard(o,up){
     if(o?.kind!=='card')return;
-    const to=up?rise(o):0;
-    if(!motion()){renderer.lift(o.id,to);return}
-    // Match the classic 9px lift on the first input, then finish the short rise.
-    const from=Math.max(lifts.get(o.id)?.value||0,Math.min(to,9));
-    lifts.set(o.id,{value:from,from,to,start:performance.now(),ms:up?48:78});
-    renderer.lift(o.id,from);
+    const last=lifts.get(o.id),to=up?1:0,animate=motion();
+    const from=animate?(last?.height??0):to;
+    const startGlow=animate?(last?.glow??0):to;
+    lifts.set(o.id,{height:from,from,to,glow:startGlow,startGlow,rest:o.light,start:performance.now()});
+    renderer.lift(o.id,from*9,up,o.light+(1.12-o.light)*startGlow);
     if(!liftFrame)liftFrame=requestAnimationFrame(tickLift);
   }
   function clearHover(){
     clearTimeout(previewTimer);
     cancelAnimationFrame(liftFrame);liftFrame=0;
-    for(const id of lifts.keys())renderer.lift(id,0);
-    if(hover?.kind==='card')renderer.lift(hover.id,0);
+    for(const [id,lift] of lifts)renderer.lift(id,0,false,lift.rest);
     lifts.clear();hover=null;
     document.body.style.cursor='';
   }
   function hovered(x,y){
-    const h=hover;
-    if(h?.kind==='card'&&y<h.y-h.h/2&&y>=h.y-h.h/2-rise(h)&&Math.abs(x-h.x)<h.w/2)return h;
+    // The raised card covers its neighbours until the pointer leaves its edge.
+    if(hover?.kind==='card'&&Math.abs(x-hover.x)<=hover.w/2){
+      const dy=(lifts.get(hover.id)?.height||0)*9;
+      if(y>=hover.y-hover.h/2-dy&&y<=hover.y+hover.h/2)return hover;
+    }
     return point(x,y);
   }
   const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,15 +81,41 @@
       '<path d="M1 15 12 16 12 29Z" fill="#418cf7"/><path d="M12 6 18 15 12 22 6 15Z" fill="#55bdff"/></svg>'+
       '<b>'+p.mana+'</b>/'+p.maxMana+'</span></div></div>';
   }
+  // Mirror the classic .playing, .hand and .hand-card breakpoints. The
+  // face size follows viewport height. Negative margins fit a crowded hand.
+  function handLayout(w,h,count){
+    let width=clamp(.158*h,109,168),pitch,bottom=31;
+    if(mobile){
+      width=h<=620?clamp(.16*h,86,99):clamp(Math.min(.265*w,.163*h),99,140);
+      pitch=width+10;
+      bottom=h<=700?40:43;
+    }else{
+      const narrow=w<=1040;
+      if(h<=640)width=95;
+      else if(narrow)width=Math.min(.158*h,.14*w);
+      const spacing=((narrow ? .87 : .92)*w/Math.max(1,count)-width)/2;
+      const margin=narrow?clamp(spacing,-.03*w,.0035*w):clamp(spacing,-.032*w,.005*w);
+      pitch=width+2*margin;
+    }
+    const height=width/.68;
+    const reach=width+(count-1)*pitch;
+    limit=mobile?Math.max(0,reach+22-w):0;
+    scroll=clamp(scroll,0,limit);
+    return {width,pitch,left:limit?11+width/2:(w-(count-1)*pitch)/2,
+      y:h-bottom-height/2,tray:height+bottom+(mobile?15:6)};
+  }
+  // The texture has transparent padding for the border glow. Keep that
+  // padding outside the classic face dimensions and outside the hit box.
+  const cardItem=(key,x,y,w,light=1)=>item(key,x,y,w,w/.68,{
+    frameW:w*320/298,frameH:w/.68*460/438,light
+  });
   function layout(prev=null, events=[]){
     const w=innerWidth,h=innerHeight;
     mobile=w<=760;
     const compact=h<500;
     clearHover();layer([]);
-    const handW=mobile?Math.min(w/4.35,h*.183,117):Math.min(h*.174,w*.093,165);
-    const handH=handW*460/320;
-    const tray=handH+(mobile?29:Math.max(21,h*.036));
-    area=h-tray;middle=area*.5;
+    hand=handLayout(w,h,g.players[0].hand.length);
+    area=h-hand.tray;middle=area*.5;
     edge=mobile?9:Math.max(w*.071,(w-1610)/2);
     fieldH=Math.min(area*(mobile ? .564 : .574),compact?248:mobile?Math.max(234,w*.68):Math.min(510,w*.42));
     const margin=(area-fieldH)/2;
@@ -119,16 +155,10 @@
     }
     $('#stats').innerHTML=info;
     $('#table').style.setProperty('--middle',middle+'px');
-    const pitch=mobile?handW+4:Math.min(handW*1.025,(w*.968-handW)/Math.max(1,p.hand.length-1));
-    const reach=(p.hand.length-1)*pitch+handW;
-    limit=mobile?Math.max(0,reach-w+26):0;
-    scroll=clamp(scroll,0,limit);
     p.hand.forEach((card,i)=>{
-      const off=i-(p.hand.length-1)/2;
-      const x=limit?13+handW/2+i*pitch-scroll:w/2+off*pitch;
-      const y=h-handH/2-(mobile?17:tray-handH-6)+(mobile?0:(off/4.5)**2*handH*.028);
+      const x=hand.left+i*hand.pitch-scroll;
       const ready=actions.some(a=>a.type==='play'&&a.id===card.id);
-      register(item(Ink.card(card.key,R.cost(p,card),ready),x,y,handW,handH,{angle:mobile?0:off*.006}),card,'card');
+      register(cardItem(Ink.card(card.key,R.cost(p,card),ready),x,hand.y,hand.width,ready?1.05:.85),card,'card');
     });
     const bar=$('#scroll');
     bar.hidden=!limit;
@@ -142,6 +172,7 @@
       b.style.cssText='left:'+(o.x-o.w/2)+'px;top:'+(o.y-o.h/2)+'px;width:'+o.w+'px;height:'+o.h+'px';
       b.setAttribute('aria-label',o.kind==='power'?R.power(o.entity).name:D.cards[o.entity.key]?.name??o.entity.heroClass);
       b.onclick=()=>tap(o);
+      if(o.kind==='card')o.button=b;
       accessibility.appendChild(b);
     }
     Ink.tools();
@@ -182,7 +213,7 @@
       const from=node(a.id),to=node(a.target);
       if(!from||!to){busy=false;layout();return}
       const source=board.find(v=>v.id===a.id+1);
-      const still=board.filter(v=>v!==source&&v.id).map(({key,x,y,w,h,id,angle})=>item(key,x,y,w,h,{id,angle}));
+      const still=board.filter(v=>v!==source&&v.id).map(({ms,effect,dx,dy,...sprite})=>sprite);
       renderer.commit([...still,item(from.key,from.x,from.y,from.w,from.h,{ms:230,effect:'attack',dx:(to.x-from.x)*.8,dy:(to.y-from.y)*.8})]);
       await sleep(215);
       if(rev!==epoch)return;
@@ -197,10 +228,16 @@
   }
   function preview(o){
     if(!o||!['card','unit','gear'].includes(o.kind))return;
+    if(o.kind==='card'){
+      const w=Math.min(205,innerWidth-14,(innerHeight-14)*.68),h=w/.68;
+      const x=clamp(o.x,w/2+7,innerWidth-w/2-7);
+      const dy=(lifts.get(o.id)?.height||0)*9;
+      const y=clamp(o.y-o.h/2-dy-8-h/2,h/2+7,innerHeight-h/2-7);
+      return layer([cardItem(o.key,x,y,w)]);
+    }
     const ww=Math.min(272,innerWidth*.55,innerHeight*.385),hh=ww*460/320;
-    const inHand=o.kind==='card';
-    const x=clamp(o.x+(inHand?0:(o.x>innerWidth/2?-1:1)*(ww*.5+o.w*.55)),ww*.52,innerWidth-ww*.52);
-    const y=clamp(o.y-(inHand?o.h/2+hh/2+rise(o)+5:0),hh*.52,innerHeight-hh*.52);
+    const x=clamp(o.x+(o.x>innerWidth/2?-1:1)*(ww*.5+o.w*.55),ww*.52,innerWidth-ww*.52);
+    const y=clamp(o.y,hh*.52,innerHeight-hh*.52);
     layer([item(face(o),x,y,ww,hh)]);
   }
   function allowed(o,x,y){
@@ -269,7 +306,9 @@
     if(busy||g.active!==0)return;
     if(type==='down'){
       const o=hovered(x,y);
-      clearHover();
+      // Keep a raised card under the pointer until a drag actually begins.
+      if(o?.kind==='card'&&o===hover)clearTimeout(previewTimer);
+      else clearHover();
       if(selection){
         const a=allowed(selection,x,y);
         clear();if(a){move(a);return}
@@ -286,7 +325,7 @@
         if(o.kind==='power')return;
         if(!pick.mode){
           if(Math.hypot(dx,dy)<(touch?10:5))return;
-          clearTimeout(previewTimer);layer([]);
+          clearHover();layer([]);
           pick.mode=o.kind==='card'&&mobile&&Math.abs(dx)>Math.abs(dy)*1.4?'scroll':'drag';
           if(pick.mode==='drag'&&!o.opts.length){
             if(o.kind==='card')show(R.blocked(...g.players,o.entity));
@@ -299,9 +338,10 @@
         }else if(o.opts.length)indicate(o,x,y,stamp,touch);
       }else{
         const {mode}=pick;
+        const tapped=!mode&&hovered(x,y)?.num===o.num;
         clear();
         if(mode==='drag')move(allowed(o,x,y));
-        else if(!mode&&point(x,y)?.num===o.num)tap(o);
+        else if(tapped)tap(o);
       }
     }
   }
@@ -310,7 +350,8 @@
     for(const s of board){
       const o=node(s.id-1);
       if(o?.kind!=='card')continue;
-      o.x=s.x=13+s.w/2+i++*(s.w+4)-scroll;
+      o.x=s.x=hand.left+i++*hand.pitch-scroll;
+      o.button.style.left=(o.x-o.w/2)+'px';
     }
     $('#scroll span').style.transform='translateX('+scroll/innerWidth*100+'%)';
     renderer.commit(board);

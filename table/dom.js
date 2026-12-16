@@ -29,6 +29,7 @@ function domStage() {
     const t=pose();
     box.style.transform=t;
     box.style.translate='';box.style.zIndex='';
+    box.style.filter=s.light&&s.light!==1?'brightness('+s.light+')':'';
     box.style.width=s.w+'px';box.style.height=s.h+'px';box.style.opacity=s.alpha;
     if(!s.ms)return;
     let frames=[{transform:pose(s.dx,s.dy)},{transform:t}], easing='cubic-bezier(.22,.8,.4,1)';
@@ -42,7 +43,8 @@ function domStage() {
   }
   function draw(parent,sprites) {
     const used=new Map();
-    for(const [i,s] of sprites.entries()){
+    for(const [i,piece] of sprites.entries()){
+      const s=piece.frameW?{...piece,w:piece.frameW,h:piece.frameH}:piece;
       const count=used.get(s.key)||0;
       used.set(s.key,count+1);
       const el=surface(s,parent===root,count);
@@ -60,12 +62,13 @@ function domStage() {
       draw(hover,list);
       if(stamp)painted(stamp);
     },
-    lift(id,dy){
+    lift(id,dy,front,light){
       const i=items.findIndex(s=>s.id===id);
       if(i<0)return;
       const el=root.children[i];
       el.style.translate=dy?'0 '+(-dy)+'px':'';
-      el.style.zIndex=dy?'1':'';
+      el.style.zIndex=front?'1':'';
+      el.style.filter='brightness('+light+')';
     },
     hit(x,y){
       for(let i=items.length-1;i>=0;i--){
@@ -91,7 +94,7 @@ async function wasmStage(){
     drop:k=>goTable.drop(k),
     commit:list=>goTable.commit(JSON.stringify(list)),
     overlay:(list,stamp)=>goTable.overlay(JSON.stringify(list),stamp||0),
-    lift:(id,dy)=>goTable.lift(id,dy),
+    lift:(id,dy,front,light)=>goTable.lift(id,dy,front,light),
     hit:(x,y)=>goTable.hit(x,y),
     heap:()=>wasm.instance.exports.mem.buffer.byteLength
   };
