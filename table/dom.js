@@ -3,19 +3,26 @@ function domStage() {
   const images=new Map(),root=document.querySelector('#pieces'),hover=document.querySelector('#overlay');
   let items=[];
   const pixelScale=2;
-  function node(s,onBoard){
-    const source=images.get(s.key);
-    const canvas=document.createElement('canvas');
-    // Filter small type at double resolution. Moving overlays keep their
-    // original resolution, so dragging never causes a resample or allocation.
-    const ratio=pixelScale;
-    canvas.width=onBoard?Math.max(1,Math.round(s.w*ratio)):source.width;
-    canvas.height=onBoard?Math.max(1,Math.round(s.h*ratio)):source.height;
-    const c=canvas.getContext('2d');
-    c.imageSmoothingQuality='high';
-    c.drawImage(source,0,0,canvas.width,canvas.height);
-    canvas.dataset.sprite=s.key;
-    return canvas;
+  // Keep a surface for each visible copy. Moving a piece to the front, or
+  // crossing targets, must not recreate the rest of the board by index.
+  function surface(s,onBoard,copy){
+    const record=images.get(s.key), source=record.canvas;
+    const slots=onBoard?record.board:record.overlays;
+    const width=onBoard?Math.max(1,Math.round(s.w*pixelScale)):source.width;
+    const height=onBoard?Math.max(1,Math.round(s.h*pixelScale)):source.height;
+    const current=slots[copy];
+    if(current?.width===width&&current.height===height)return current;
+    // The first overlay can use the full-resolution artwork directly.
+    const el=!onBoard&&!copy?source:document.createElement('canvas');
+    if(el!==source){
+      el.width=width;el.height=height;
+      const c=el.getContext('2d',{willReadFrequently:true});
+      c.imageSmoothingQuality='high';
+      c.drawImage(source,0,0,width,height);
+    }
+    el.dataset.sprite=s.key;
+    slots[copy]=el;
+    return el;
   }
   function place(box,s){
     const pose=(dx=0,dy=0,k=1)=>'translate3d('+(s.x-s.w/2+dx)+'px,'+(s.y-s.h/2+dy)+'px,0) rotate('+s.angle+'rad) scale('+k+')';
@@ -34,20 +41,20 @@ function domStage() {
     box.animate(frames,{duration:s.ms,easing,fill:'forwards'});
   }
   function draw(parent,sprites) {
-    for(let i=0;i<sprites.length;i++){
-      const s=sprites[i];let el=parent.children[i];
-      const resize=parent===root&&el&&el.width!==Math.round(s.w*pixelScale);
-      if(!el||el.dataset.sprite!==s.key||resize){
-        const next=node(s,parent===root);
-        if(el)el.replaceWith(next);else parent.appendChild(next);
-        el=next;
-      }else if(parent===root)el.getAnimations().forEach(a=>a.cancel());
+    const used=new Map();
+    for(const [i,s] of sprites.entries()){
+      const count=used.get(s.key)||0;
+      used.set(s.key,count+1);
+      const el=surface(s,parent===root,count);
+      const slot=parent.children[i];
+      if(slot!==el)parent.insertBefore(el,slot||null);
+      if(parent===root)el.getAnimations().forEach(a=>a.cancel());
       place(el,s);
     }
     while(parent.children.length>sprites.length)parent.lastChild.remove();
   }
   return {
-    upload:(k,img)=>images.set(k,img),drop:k=>images.delete(k),
+    upload:(k,canvas)=>images.set(k,{canvas,board:[],overlays:[]}),drop:k=>images.delete(k),
     commit(list){items=list;draw(root,list)},
     overlay(list,stamp){
       draw(hover,list);
