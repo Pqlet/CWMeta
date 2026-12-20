@@ -81,7 +81,11 @@ function periodRules(api){
     }
     if(p.core)stats(u,5);
     else if(u.key==='jadeGolem'){p.jade=Math.min(30,(p.jade||0)+1);stats(u,p.jade);}
-    if(seasonId==='tgt'&&attack(p,u)<=3&&p.board.some(v=>v!==u&&active(v,'warsongCommander')))u.ready=true;
+    // A grant at summon time, retained if Attack rises or the commander leaves.
+    if(seasonId==='tgt'&&attack(p,u)<=3&&p.board.some(v=>v!==u&&active(v,'warsongCommander'))){
+      u.swift=true;
+      u.ready=true;
+    }
   }
   function jade(g,p,key,guard=false){
     const u=spawn(g,p,'jadeGolem',key);

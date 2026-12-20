@@ -3,6 +3,9 @@
 const CWRules=(()=>{
   const {classes,cards,decks,pools}=CWData;
   const LIMIT=7;
+  // Patch 9.0 separated the two Choose One hits. Older clients added them
+  // together before applying Spell Damage or checking Divine Shield.
+  const splitFandral=CWData.season?.patch>=20457;
   const basic=['stone','fire','heal','air'];
   const has=(p,key)=>p.board.some(u=>u.key===key && u.hp>0 && !u.silenced);
   const visible=p=>p.board.filter(u=>u.hp>0&&!u.hidden);
@@ -95,7 +98,9 @@ const CWRules=(()=>{
   }
   function damage(g,row,t,amount,wave){
     if(!t)return;
-    const alive=t.hp>0;
+    // A wave snapshots living targets before the first hit. A repeated target
+    // still receives damage triggers if its first hit was lethal.
+    const alive=t.hp>0 || !!wave;
     if(t.protected)return result(g,row,t,'immune');
     if(t.gear?.key==='cursedBlade')amount*=2;
     if(t.key&&g.players[g.active].shout&&g.players[g.active].board.includes(t))amount=Math.min(amount,Math.max(0,t.hp-1));
@@ -149,8 +154,9 @@ const CWRules=(()=>{
   function damageAll(g,row,targets,amount,caster){
     const wave=g.players.map(p=>({smiths:E.count(p,'armorsmith'),healers:E.count(p,'hallazealTheAscended')}));
     const power=caster&&spellPower(caster);
-    for(const t of [...targets]){
-      const n=typeof amount==='function'?amount(t):amount;
+    const living=targets.filter(t=>t.hp>0);
+    for(const [i,t] of living.entries()){
+      const n=typeof amount==='function'?amount(t,i):amount;
       if(caster)spellDamage(g,row,caster,t,power.damage(n),wave);
       else damage(g,row,t,n,wave);
     }
@@ -556,9 +562,17 @@ const CWRules=(()=>{
         if(use('saplings'))spawn('sapling',2);
         break;
       case 'wrath':
-        // In 2016 the combined spell was a single hit. Apply Spell Damage once.
-        hit(t,both?4:mode==='damage'?3:1);
+        if(both&&splitFandral)damageAll(g,row,[t,t],(_,i)=>i?1:3,p);
+        else hit(t,both?4:mode==='damage'?3:1);
         if(use('cycle'))draw(g,p);
+        break;
+      case 'starfall':
+        if(both&&t){
+          // Before 9.0 even a friendly main target took the combined seven.
+          const others=splitFandral?q.board:q.board.filter(v=>v!==t);
+          damageAll(g,row,[t,...others],(_,i)=>i?2:splitFandral?5:7,p);
+        }else if(mode==='damage')hit(t,5);
+        else damageAll(g,row,q.board,2,p);
         break;
       case 'swipe':damageAll(g,row,[q,...q.board],v=>t===v?4:1,p);break;
       case 'growth':if(p.maxMana===10)addToHand(g,p,{key:'excess',id:g.nextId++,createdBy:key});else grow(p,1);break;
@@ -859,5 +873,5 @@ const CWRules=(()=>{
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger,breakWeapon};
   const E=poolRules(api);
   const H=typeof periodRules==='function'?periodRules({...api,E,reveal,spellPower,cost}):null;
-  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
+  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,splitFandral,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
 })();

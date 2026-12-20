@@ -25,6 +25,20 @@ test('feedback accepts known details only, no seat, hand, room link or opposing 
     assert.equal(validReport({...report,...change},data.decks),null);
 });
 
+test('only solo reports can include a bounded, public bot action log',()=>{
+  const action={turn:2,action:'Shapeshift'};
+  const check=(botActions,mode='solo',phase='play')=>
+    validReport({...report,context:{...context,mode,phase,botActions}},data.decks);
+  assert.deepEqual(check([{...action,hand:['hidden'],deck:'private'}]).context.botActions,[action]);
+  assert.equal(check([action],'friend').context.botActions,undefined);
+  assert.equal(check([action],'solo','swap').context.botActions,undefined);
+  for(const rows of [[],[null],Array(9).fill(action),[{...action,turn:9}],[{...action,action:'x'.repeat(161)}]])
+    assert.equal(check(rows),null);
+  const inbox=memoryInbox();
+  inbox.add(check([action]));
+  assert.deepEqual(inbox.list(999,false)[0].context.botActions,[action]);
+});
+
 test('one receipt per draft, independent of status, with paginated private history',()=>{
   const inbox=memoryInbox();
   const id=inbox.add(report);

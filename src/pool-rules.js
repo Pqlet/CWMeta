@@ -50,7 +50,7 @@ function poolRules(api){
   function copyBody(copy,t,small=false){
     const id=copy.id;
     for(const prop of Object.keys(copy))delete copy[prop];
-    Object.assign(copy,t,{id,fresh:true,hits:0,ready:!!cards[t.key].swift&&!t.silenced});
+    Object.assign(copy,t,{id,fresh:true,hits:0,ready:!!(cards[t.key].swift||t.swift)&&!t.silenced});
     delete copy.createdBy;
     if(small)Object.assign(copy,{hp:1,atk:1,maxHp:1,temp:0,auraHp:0});
   }
@@ -240,7 +240,7 @@ function poolRules(api){
       if(cards[u.key].stationary&&!u.awake)return false;
       if(u.key==='eerieStatue'&&p.board.length+(p.otherSize||0)>1)return false;
       if(u.key==='silithidSwarmer'&&!p.heroHits)return false;
-      if(u.key==='southseaDeckhand'&&u.fresh)return !!p.gear;
+      if(u.key==='southseaDeckhand'&&u.fresh)return !!(p.gear||u.swift);
     }
     return u.ready || ((u.hits||0)===1 && swings(u)>1) ||
       (u.fresh && !u.hits && tribe(u)==='BEAST' && has(p,'tundraRhino'));
@@ -450,7 +450,7 @@ function poolRules(api){
         if(active(u,'gruul'))plus(u,1,1);
         if(u.temp){u.atk-=u.temp;u.temp=0;}
         u.awake=false;u.tempWind=false;
-        if(hero===p&&u.frozen&&!u.hits&&(!u.fresh||cards[u.key].swift))u.frozen=false;
+        if(hero===p&&u.frozen&&!u.hits&&(!u.fresh||u.swift||cards[u.key].swift&&!u.silenced))u.frozen=false;
       }
     }
     if(!p.heroHits)p.frozen=false;
@@ -635,7 +635,7 @@ function poolRules(api){
     const magicHit=(target,n)=>api.spellDamage(g,row,p,target,modifiers.damage(n));
     const restore=n=>heal(g,row,p,t,n*modifiers.multiplier);
     switch(key){
-      // Druid spells. Fandral combines both branches of a single damage spell.
+      // Druid spells.
       case 'claw':case 'bite':{
         const n=key==='claw'?2:4;p.tempAttack+=n;armor(g,row,p,n);break;
       }
@@ -663,10 +663,6 @@ function poolRules(api){
         if(CWData.seasonId==='tgt')for(const v of p.board)if(!before.includes(v)){v.ready=true;v.doomed=true;}
         break;
       }
-      case 'starfall':
-        if(one('damage')&&t)magicHit(t,both&&q.board.includes(t)?7:5);
-        if(one('area'))for(const v of live(q))if(v!==t)magicHit(v,2);
-        break;
       case 'starfire':magicHit(t,5);draw(g,p);break;
       case 'wispsOfTheOldGods':
         if(one('wisps'))call('wisp',7);

@@ -54,7 +54,7 @@ test('mirrored perturbations and opening hands are independent of game randomnes
   assert.deepEqual(base,start);
 });
 
-test('initial weights match the frozen planner except for the proven Hex win',()=>{
+test('initial weights only diverge from the frozen planner for the Hex win and early Druid ramp',()=>{
   const control=makeBot(initial());
   const alternatives=[];
   let changed=0;
@@ -63,13 +63,24 @@ test('initial weights match the frozen planner except for the proven Hex win',()
     R.exchange(g,g.players.map(planner.opening));
     for(let i=0;i<60&&g.phase==='play';i++){
       const move=planner.choose(g),current=control.choose(g);
-      // The original planner won with Azure Drake. The new search also
-      // finds Hex followed by a 1/1 attack. Verify both on the same board.
       if(JSON.stringify(current)!==JSON.stringify(move)){
         const p=g.players[g.active],q=g.players[1-g.active];
-        const key=a=>p.hand.find(c=>c.id===a.id)?.key;
+        const key=a=>p.hand.find(c=>c.id===a.id)?.key||a.type;
         alternatives.push([k,g.turn,key(move),key(current),q.board.find(u=>u.id===current.target)?.key]);
-        for(const policy of [planner,control]){
+        if(k==='druid'){
+          // Both openings buy a permanent crystal. With two mana already
+          // available the new search also keeps The Coin for a later turn.
+          const copy=structuredClone(g),druid=copy.players[g.active],plays=[];
+          for(let n=0;n<10&&copy.active===g.active&&copy.phase==='play';n++){
+            const a=control.choose(copy);
+            plays.push(key(a));
+            assert.ok(R.act(copy,a));
+          }
+          assert.deepEqual(plays,g.turn===2?['coin','growth','end']:['growth','end']);
+          assert.equal(druid.maxMana,p.maxMana+1);
+        }else for(const policy of [planner,control]){
+          // The original planner won with Azure Drake. The new search also
+          // finds Hex followed by a 1/1 attack. Verify both on the same board.
           const copy=structuredClone(g);
           for(let n=0;n<10&&copy.active===g.active&&copy.phase==='play';n++)
             assert.ok(R.act(copy,policy.choose(copy)));
@@ -81,7 +92,11 @@ test('initial weights match the frozen planner except for the proven Hex win',()
       assert.ok(R.act(g,move));
     }
   }
-  assert.deepEqual(alternatives,[['shaman',17,'azure','hex','below']]);
+  assert.deepEqual(alternatives,[
+    ['shaman',17,'azure','hex','below'],
+    ['druid',2,'idol','coin',undefined],
+    ['druid',4,'power','growth',undefined]
+  ]);
   assert.ok(changed>0);
 });
 

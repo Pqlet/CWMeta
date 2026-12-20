@@ -10,6 +10,13 @@ export function validReport(data,decks){
        !Number.isSafeInteger(turn)||turn<0||typeof deck!=='string'||!Object.hasOwn(decks,deck)||
        typeof opponent!=='string'||!Object.values(decks).some(d=>d.heroClass===opponent))return null;
     report.context={mode,phase,turn,deck,opponent};
+    const actions=data.context.botActions;
+    if(mode==='solo'&&phase!=='swap'&&actions!=null){
+      if(!Array.isArray(actions)||!actions.length||actions.length>8||!actions.every(a=>
+        Number.isSafeInteger(a?.turn)&&a.turn>=1&&a.turn<=turn&&
+        typeof a.action==='string'&&a.action.trim()&&a.action.length<=160&&!a.action.includes('\0')))return null;
+      report.context.botActions=actions.map(({turn,action})=>({turn,action}));
+    }
   }
   return report;
 }

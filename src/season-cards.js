@@ -121,7 +121,7 @@ function periodText(first,late){
     velensChosen:'Give a minion +2/+4 and Spell Damage +1.',viciousFledgling:'Adapt after attacking the enemy hero.',
     vilespineSlayer:'<b>Combo:</b> Destroy a minion.',voidTerror:'Consume adjacent allies and absorb their Attack and Health.',
     voidcaller:'Summon a random Demon from your hand.',volcanicPotion:'Hit all minions for $2.',volcano:'Split $15 damage randomly among all minions.',
-    voljin:'Swap Health with another minion.',warsongCommander:first?'Your summoned minions with at most 3 Attack gain Charge.':'Your Charge minions have 1 extra Attack.',
+    voljin:'Swap Health with another minion.',warsongCommander:first?'When you summon another minion with 3 or less Attack, it gains <b>Charge</b>.':'Your Charge minions have 1 extra Attack.',
     webspinner:'Get a random Beast.',whiteEyes:'Shuffle a 10/10 Taunt into your deck.',whirlwind:'Hit all minions for $1.',
     wickerflameBurnbristle:'Damage dealt heals your hero.',zombieChow:'Heal the enemy hero for 5.'
   };

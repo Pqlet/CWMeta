@@ -2,6 +2,8 @@
 
 Use [Feedback](https://pqlet.github.io/CWMeta/?feedback) to send a report. A successful response includes the report number. Each submission goes to the private inbox on the same Cloudflare Worker as friend matches. The inbox has its own SQLite storage and survives match cleanup.
 
+**Include match details** is optional. In solo games it adds up to eight recent public bot actions with turn numbers. The checkbox shows how many will be included. Hidden Secrets, hands, draw order and room credentials stay out of the report. Friend matches include no action log.
+
 ## Review reports
 
 From the checkout that holds the maintainer key, run the following commands with Node.js 24.

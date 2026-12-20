@@ -3692,7 +3692,7 @@ function periodText(first,late){
     velensChosen:'Give a minion +2/+4 and Spell Damage +1.',viciousFledgling:'Adapt after attacking the enemy hero.',
     vilespineSlayer:'<b>Combo:</b> Destroy a minion.',voidTerror:'Consume adjacent allies and absorb their Attack and Health.',
     voidcaller:'Summon a random Demon from your hand.',volcanicPotion:'Hit all minions for $2.',volcano:'Split $15 damage randomly among all minions.',
-    voljin:'Swap Health with another minion.',warsongCommander:first?'Your summoned minions with at most 3 Attack gain Charge.':'Your Charge minions have 1 extra Attack.',
+    voljin:'Swap Health with another minion.',warsongCommander:first?'When you summon another minion with 3 or less Attack, it gains <b>Charge</b>.':'Your Charge minions have 1 extra Attack.',
     webspinner:'Get a random Beast.',whiteEyes:'Shuffle a 10/10 Taunt into your deck.',whirlwind:'Hit all minions for $1.',
     wickerflameBurnbristle:'Damage dealt heals your hero.',zombieChow:'Heal the enemy hero for 5.'
   };
@@ -4787,7 +4787,7 @@ function poolRules(api){
   function copyBody(copy,t,small=false){
     const id=copy.id;
     for(const prop of Object.keys(copy))delete copy[prop];
-    Object.assign(copy,t,{id,fresh:true,hits:0,ready:!!cards[t.key].swift&&!t.silenced});
+    Object.assign(copy,t,{id,fresh:true,hits:0,ready:!!(cards[t.key].swift||t.swift)&&!t.silenced});
     delete copy.createdBy;
     if(small)Object.assign(copy,{hp:1,atk:1,maxHp:1,temp:0,auraHp:0});
   }
@@ -4977,7 +4977,7 @@ function poolRules(api){
       if(cards[u.key].stationary&&!u.awake)return false;
       if(u.key==='eerieStatue'&&p.board.length+(p.otherSize||0)>1)return false;
       if(u.key==='silithidSwarmer'&&!p.heroHits)return false;
-      if(u.key==='southseaDeckhand'&&u.fresh)return !!p.gear;
+      if(u.key==='southseaDeckhand'&&u.fresh)return !!(p.gear||u.swift);
     }
     return u.ready || ((u.hits||0)===1 && swings(u)>1) ||
       (u.fresh && !u.hits && tribe(u)==='BEAST' && has(p,'tundraRhino'));
@@ -5187,7 +5187,7 @@ function poolRules(api){
         if(active(u,'gruul'))plus(u,1,1);
         if(u.temp){u.atk-=u.temp;u.temp=0;}
         u.awake=false;u.tempWind=false;
-        if(hero===p&&u.frozen&&!u.hits&&(!u.fresh||cards[u.key].swift))u.frozen=false;
+        if(hero===p&&u.frozen&&!u.hits&&(!u.fresh||u.swift||cards[u.key].swift&&!u.silenced))u.frozen=false;
       }
     }
     if(!p.heroHits)p.frozen=false;
@@ -5372,7 +5372,7 @@ function poolRules(api){
     const magicHit=(target,n)=>api.spellDamage(g,row,p,target,modifiers.damage(n));
     const restore=n=>heal(g,row,p,t,n*modifiers.multiplier);
     switch(key){
-      // Druid spells. Fandral combines both branches of a single damage spell.
+      // Druid spells.
       case 'claw':case 'bite':{
         const n=key==='claw'?2:4;p.tempAttack+=n;armor(g,row,p,n);break;
       }
@@ -5400,10 +5400,6 @@ function poolRules(api){
         if(CWData.seasonId==='tgt')for(const v of p.board)if(!before.includes(v)){v.ready=true;v.doomed=true;}
         break;
       }
-      case 'starfall':
-        if(one('damage')&&t)magicHit(t,both&&q.board.includes(t)?7:5);
-        if(one('area'))for(const v of live(q))if(v!==t)magicHit(v,2);
-        break;
       case 'starfire':magicHit(t,5);draw(g,p);break;
       case 'wispsOfTheOldGods':
         if(one('wisps'))call('wisp',7);
@@ -6409,7 +6405,11 @@ function periodRules(api){
     }
     if(p.core)stats(u,5);
     else if(u.key==='jadeGolem'){p.jade=Math.min(30,(p.jade||0)+1);stats(u,p.jade);}
-    if(seasonId==='tgt'&&attack(p,u)<=3&&p.board.some(v=>v!==u&&active(v,'warsongCommander')))u.ready=true;
+    // A grant at summon time, retained if Attack rises or the commander leaves.
+    if(seasonId==='tgt'&&attack(p,u)<=3&&p.board.some(v=>v!==u&&active(v,'warsongCommander'))){
+      u.swift=true;
+      u.ready=true;
+    }
   }
   function jade(g,p,key,guard=false){
     const u=spawn(g,p,'jadeGolem',key);
@@ -6925,6 +6925,9 @@ function periodRules(api){
 const CWRules=(()=>{
   const {classes,cards,decks,pools}=CWData;
   const LIMIT=7;
+  // Patch 9.0 separated the two Choose One hits. Older clients added them
+  // together before applying Spell Damage or checking Divine Shield.
+  const splitFandral=CWData.season?.patch>=20457;
   const basic=['stone','fire','heal','air'];
   const has=(p,key)=>p.board.some(u=>u.key===key && u.hp>0 && !u.silenced);
   const visible=p=>p.board.filter(u=>u.hp>0&&!u.hidden);
@@ -7017,7 +7020,9 @@ const CWRules=(()=>{
   }
   function damage(g,row,t,amount,wave){
     if(!t)return;
-    const alive=t.hp>0;
+    // A wave snapshots living targets before the first hit. A repeated target
+    // still receives damage triggers if its first hit was lethal.
+    const alive=t.hp>0 || !!wave;
     if(t.protected)return result(g,row,t,'immune');
     if(t.gear?.key==='cursedBlade')amount*=2;
     if(t.key&&g.players[g.active].shout&&g.players[g.active].board.includes(t))amount=Math.min(amount,Math.max(0,t.hp-1));
@@ -7071,8 +7076,9 @@ const CWRules=(()=>{
   function damageAll(g,row,targets,amount,caster){
     const wave=g.players.map(p=>({smiths:E.count(p,'armorsmith'),healers:E.count(p,'hallazealTheAscended')}));
     const power=caster&&spellPower(caster);
-    for(const t of [...targets]){
-      const n=typeof amount==='function'?amount(t):amount;
+    const living=targets.filter(t=>t.hp>0);
+    for(const [i,t] of living.entries()){
+      const n=typeof amount==='function'?amount(t,i):amount;
       if(caster)spellDamage(g,row,caster,t,power.damage(n),wave);
       else damage(g,row,t,n,wave);
     }
@@ -7478,9 +7484,17 @@ const CWRules=(()=>{
         if(use('saplings'))spawn('sapling',2);
         break;
       case 'wrath':
-        // In 2016 the combined spell was a single hit. Apply Spell Damage once.
-        hit(t,both?4:mode==='damage'?3:1);
+        if(both&&splitFandral)damageAll(g,row,[t,t],(_,i)=>i?1:3,p);
+        else hit(t,both?4:mode==='damage'?3:1);
         if(use('cycle'))draw(g,p);
+        break;
+      case 'starfall':
+        if(both&&t){
+          // Before 9.0 even a friendly main target took the combined seven.
+          const others=splitFandral?q.board:q.board.filter(v=>v!==t);
+          damageAll(g,row,[t,...others],(_,i)=>i?2:splitFandral?5:7,p);
+        }else if(mode==='damage')hit(t,5);
+        else damageAll(g,row,q.board,2,p);
         break;
       case 'swipe':damageAll(g,row,[q,...q.board],v=>t===v?4:1,p);break;
       case 'growth':if(p.maxMana===10)addToHand(g,p,{key:'excess',id:g.nextId++,createdBy:key});else grow(p,1);break;
@@ -7781,7 +7795,7 @@ const CWRules=(()=>{
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger,breakWeapon};
   const E=poolRules(api);
   const H=typeof periodRules==='function'?periodRules({...api,E,reveal,spellPower,cost}):null;
-  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
+  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,splitFandral,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
 })();
 
 // Generated by training/compare-seasons.mjs. One offline policy per deck.
@@ -8160,6 +8174,17 @@ function createCWBot(plans){
        life(q)>12&&p.gear?.key!=='reaper'&&!p.hand.some(c=>cards[c.key].type==='Weapon'))return -2;
     if(a.type!=='play')return 0;
     const key=keyOf(p,a);
+    // Keep early acceleration for a permanent crystal, board presence or a
+    // trade. The Coin buys one mana, Innervate buys two. Lethal runs first.
+    if(p.heroClass==='druid'&&p.maxMana<=3){
+      if(key==='coin')return -1.25;
+      if(key==='innervate')return -2;
+      if(key==='growth')return 1.75;
+      if(key==='rage'&&a.mode==='armor'&&life(p)>=25&&!q.board.length)return -3;
+      // Discover stops the search before the opponent draws. Avoid spending
+      // a mana card just to collect that artificial advantage.
+      if(key==='idol')return -1;
+    }
     if(key==='jadeIdol'&&a.mode==='shuffle')return p.deck.length<4||has(p,'auctioneer')?7:-5;
     if(key==='moltenReflection'&&p.quest?.key==='openTheWaygate')
       return p.board.find(u=>u.id===a.target)?.key==='sorcerersApprentice'?7:-4;
@@ -8792,7 +8817,9 @@ const CWFeedback=(()=>{
       if(!detail.hidden){
         const turn=match.phase==='swap'?'Opening hand':'Turn '+match.turn;
         const mode=match.mode==='friend'?'Friend':'Solo';
-        detail.querySelector('small').textContent=mode+' · '+turn+' · '+decks[match.deck].name+' vs. '+classes[match.opponent].hero;
+        const count=match.botActions?.length;
+        const actions=count?' · '+count+' recent bot action'+(count===1?'':'s'):'';
+        detail.querySelector('small').textContent=mode+' · '+turn+' · '+decks[match.deck].name+' vs. '+classes[match.opponent].hero+actions;
       }
     }
     function draft(){
@@ -9254,7 +9281,10 @@ const CWFeedback=(()=>{
       <p>Drag a glowing card onto the field. Drop targeted cards on a highlighted character. You can also click a card, then its target. Drag back to your hand or press Escape to cancel.</p>
       <p>Shield Slam, Hex and Wrath can target your own minions. Shield Slam keeps your armor. You can use it on your own Sylvanas to steal an enemy minion. Execute and Swipe still require enemies.</p>
       <p>When minions die together, the one summoned first triggers its Deathrattle first.</p>
-      <p>With Fandral, Wrath deals 4 damage in a single hit and draws one card. Spell Damage applies once. The golden bubble is <b>Divine Shield</b>. It breaks and blocks the entire hit.</p>
+      <p>The golden bubble is <b>Divine Shield</b>. It blocks one hit and then breaks.</p>
+      <p>${CWData.seasonId==='tgt'?warsongTip:R.splitFandral?
+        'With Fandral, Wrath hits for 3 then 1. Starfall hits a minion for 5, then all enemy minions for 2. Spell Damage applies to each hit.':
+        'With Fandral, Wrath hits once for 4 and draws a card. Starfall hits the target once for 7 and other enemy minions for 2. Spell Damage applies once per minion.'}</p>
       <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
@@ -9396,11 +9426,13 @@ const CWFeedback=(()=>{
       return amount===n?String(n):'$'+amount;
     };
     if(!mode&&c.choices&&combined(owner)){
-      // The combined 2016 hit gets Spell Damage only once.
-      if(c.key==='wrath')return 'Deal '+value(4)+' damage to a minion. Draw a card.';
+      if(c.key==='wrath')return R.splitFandral?
+        'Deal '+value(3)+' damage to a minion, then '+value(1)+' more. Draw a card.':
+        'Deal '+value(4)+' damage to a minion. Draw a card.';
       if(c.key==='roots')return 'Deal '+value(2)+' damage. Summon two 1/1 Saplings.';
-      if(c.key==='starfall')return 'Deal '+value(7)+' damage to an enemy minion or '+value(5)+
-        ' to a friendly one, and '+value(2)+' to all other enemy minions.';
+      if(c.key==='starfall')return R.splitFandral?
+        'Deal '+value(5)+' damage to a minion, then '+value(2)+' to all enemy minions.':
+        'Deal '+value(7)+' damage to a minion in one hit and '+value(2)+' to all other enemy minions.';
     }
     if(!power.bonus&&power.multiplier===1)return CWData.printed(raw);
     if(c.key==='slam'||c.key==='savagery'){
@@ -9447,11 +9479,21 @@ const CWFeedback=(()=>{
     return `<span class="attack-source"><span class="tile-wrap">${tile(c.key)}</span>
       <span>${c.name}<b>+${bonus} Attack</b></span></span>`;
   }
-  function battleNote(c,owner){
+  const warsongTip='Play Warsong Commander before Frothing Berserker. Minions already in play gain no Charge.';
+  function battleNote(c,owner,unit){
     const hero=owner?R.powerKind(owner):decks[gallery?.k]?.heroClass;
     if(c.key==='justicar'&&hero==='warrior')return 'Tank Up! grants 4 Armor. Playing Justicar refreshes your Hero Power.';
-    if(c.key==='wrath'&&combined(owner))
+    if(CWData.seasonId==='tgt'){
+      if(unit?.swift&&!c.swift)return 'Charge granted by Warsong Commander.';
+      if(c.key==='warsongCommander'||c.key==='frothingBerserker'&&hero==='warrior')return warsongTip;
+    }
+    if((c.key==='wrath'||c.key==='starfall')&&combined(owner)){
+      if(R.splitFandral)return c.key==='wrath'?
+        'Two hits. Divine Shield blocks only the first.':
+        'An enemy target takes two hits. Divine Shield blocks only the first.';
+      if(c.key==='starfall')return 'Divine Shield absorbs all '+R.spellPower(owner).damage(7)+' damage to the target.';
       return 'Fandral combines both choices into one hit for '+R.spellPower(owner).damage(4)+' damage. Draw a card.';
+    }
     if(owner&&cardRules(c,owner).includes('$')){
       const {bonus,multiplier}=R.spellPower(owner);
       return [bonus?'Spell Damage +'+bonus:'',multiplier>1?'Damage ×'+multiplier:''].filter(Boolean).join(' · ');
@@ -9539,7 +9581,7 @@ const CWFeedback=(()=>{
       gallery.focus=parent||key;
     }
     const group=inside && !parent?gallery.filtered:[key],index=group.indexOf(key);
-    const note=battleNote(c,owner);
+    const note=battleNote(c,owner,unit);
     const nav=`data-return="${back||''}" data-left="${left||0}"`;
     const links=(c.related||[]).map(k=>{
       const token=cards[k];
@@ -9570,6 +9612,16 @@ const CWFeedback=(()=>{
   function feedback(){
     const match=g?{mode:link?'friend':'solo',phase:g.phase,turn:g.turn,
       deck:picked,opponent:g.players[1].heroClass}:null;
+    // Keep only visible entries from the battle log. No hand, deck order,
+    // hidden Secrets, session keys or private-match actions go in a report.
+    if(match?.mode==='solo'&&match.turn){
+      const recent=g.history.filter(row=>row.side===1&&!row.hidden&&row.turn>0).slice(-8);
+      if(recent.length)match.botActions=recent.map(row=>{
+        const hit=row.results.find(r=>isImpact(r)&&r.id!==row.attackerId);
+        const target=hit&&row.attackerId==null&&!row.msg.includes('→')?' → '+targetName(hit):'';
+        return {turn:row.turn,action:(row.msg+target).slice(0,160)};
+      });
+    }
     CWFeedback.open(modal,openPanel,showNotice,match);
   }
   function closePanel(){
@@ -9692,7 +9744,9 @@ const CWFeedback=(()=>{
       armor:'+'+r.amount+' armor',heal:'+'+r.amount+' health',
       returned:'Returned to hand',discarded:'Hand full',stolen:'Changed sides',buff:'+'+r.amount+'/+'+r.amount,transform:'Transformed'
     }[r.type];
-    const end=r.hp===0?`<strong class="history-kill">${icon('skull')}Killed</strong>`:
+    // Both hits can land before a lethal Choose One spell removes its target.
+    const end=r.hp===0&&row.results.findLast(hit=>hit.id===r.id)!==r?'':
+      r.hp===0?`<strong class="history-kill">${icon('skull')}Killed</strong>`:
       r.key&&!gone?`<span class="history-left">${r.hp} HP left</span>`:'';
     const marker=counter?'reply':row.attackerId!=null||isImpact(r)?'next':'';
     return `<div class="history-result">
@@ -9832,7 +9886,8 @@ const CWFeedback=(()=>{
         const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
         const deathrattle=R.hasDeath(u);
-        const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
+        const granted=(u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'')+
+          (u.swift&&!c.swift&&CWData.seasonId==='tgt'?'Charge from Warsong Commander. ':'');
         const taunt=u.guard&&(!c.guard||u.silenced)?'Taunt. ':'';
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
         const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield','Divine Shield spent'):c.text;
@@ -10199,7 +10254,7 @@ const CWFeedback=(()=>{
       const spell=cards[row.hidden && row.side===0?mine.shift():row.key];
       const secret=row.hidden || (spell?.type==='Trap' && row.msg===spell.name);
       if(!secret && (spell?.type!=='Spell' || !row.msg.startsWith(spell.name)))continue;
-      const hit=row.results.find(r=>r.type==='damage'||r.type==='heal'||r.type==='transform');
+      const hit=row.results.find(r=>isImpact(r)||r.type==='heal'||r.type==='transform');
       const target=spell?.target && hit && (hit.key?hit:old.players[hit.id]);
       steps.push(spellCue(old.players[row.side],spell,target,row.branch,source));
     }
@@ -10419,7 +10474,7 @@ const CWFeedback=(()=>{
     }else if(button.dataset.look) {
       const key=button.dataset.look;
       const {owner,unit,createdBy,instance}=inspection(button);
-      const note=battleNote(cards[key],owner);
+      const note=battleNote(cards[key],owner,unit);
       peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit,createdBy,instance)+auraNote(owner,unit)+
         (note?`<span class="hint">${note}</span>`:'');
     } else if(button.dataset.hint) {

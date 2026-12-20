@@ -66,6 +66,95 @@ test('Time-specific costs, card rotation, and new cards stay in their own pools'
   assert.equal(games.tgt.data.pools.collectible.some(c=>c.key==='ironforge'),false);
 });
 
+test('September Warsong grants Charge on summon only, even if Attack grows later',()=>{
+  const {R,g,p,q,play}=game('tgt');
+  play('frothingBerserker');
+  play('warsongCommander');
+  play('frothingBerserker');
+  const [early,commander,late]=p.board;
+  const canHit=u=>R.legal(g).some(a=>a.type==='hit'&&a.id===u.id&&a.target===q.id);
+  assert.deepEqual(p.board.map(canHit),[false,false,true]);
+  play('whirlwind');
+  assert.equal(R.attack(p,late),5);
+  play('ironbeakOwl',commander);
+  assert.equal(canHit(early),false);
+  assert.ok(R.act(g,{type:'hit',id:late.id,target:q.id}));
+  assert.equal(q.hp,25);
+  assert.equal(canHit(late),false);
+});
+
+test('Warsong needs an active commander and at most 3 Attack at summon time',()=>{
+  const {g,R,p,play}=game('tgt');
+  play('warsongCommander');
+  play('frothingBerserker',null,null,{boost:2});
+  play('ironbeakOwl',p.board[0]);
+  play('frothingBerserker');
+  assert.equal(p.board[0].silenced,true);
+  assert.deepEqual(R.legal(g).filter(a=>a.type==='hit').map(a=>a.id),[p.board[2].id]);
+});
+
+test('Later Warsong buffs Charge minions without giving Berserker Charge',()=>{
+  const {R,p,play}=game('kara');
+  play('warsongCommander');play('frothingBerserker');play('bluegillWarrior');
+  assert.equal(p.board[1].ready,false);
+  assert.equal(R.attack(p,p.board[2]),3);
+});
+
+test('A granted Charge works on a Deckhand even without a weapon',()=>{
+  const {R,p,g,play}=game('tgt');
+  play('warsongCommander');play('southseaDeckhand');
+  const unit=p.board[1];
+  assert.ok(unit.swift);
+  assert.ok(R.legal(g).some(a=>a.type==='hit'&&a.id===unit.id));
+  play('ironbeakOwl',unit);
+  assert.ok(!R.legal(g).some(a=>a.type==='hit'&&a.id===unit.id));
+});
+
+for(const meta of ['kara','gangs','ungoro','kft']){
+  const split=meta==='kft';
+  test(meta+' Fandral, Divine Shield and Spell Damage respect the August 2017 change',()=>{
+    for(const key of ['starfall','wrath'])for(const shield of [true,false]){
+      const {g,p,q,play}=game(meta);
+      play('fandral');play('thalnos');
+      const target={key:'mountainGiant',atk:8,hp:12,maxHp:12,shield,id:g.nextId++};
+      const other={...target,shield:false,id:g.nextId++};
+      q.board.push(target,other);
+      const hand=p.hand.length;
+      play(key,target);
+      const row=g.history.findLast(r=>r.key===key);
+      const hits=row.results.filter(r=>r.id===target.id).map(r=>r.type==='shield'?'shield':r.amount);
+      const expected=key==='starfall'?(split?[6,3]:[8]):(split?[4,2]:[5]);
+      if(shield)expected[0]='shield';
+      assert.deepEqual(hits,expected,key);
+      assert.equal(target.hp,12-expected.reduce((n,x)=>n+(Number(x)||0),0));
+      assert.equal(other.hp,key==='starfall'?9:12);
+      assert.equal(p.hand.length,hand+Number(key==='wrath'));
+    }
+  });
+  test(meta+' Fandral targeting a friendly minion with Starfall',()=>{
+    const {p,q,g,play}=game(meta);
+    play('fandral');play('mountainGiant',null,null,{delta:-2});
+    q.board.push({key:'mountainGiant',atk:8,hp:8,maxHp:8,id:g.nextId++});
+    play('starfall',p.board[1]);
+    assert.deepEqual([p.board[1].hp,q.board[0].hp],[split?3:1,6]);
+  });
+}
+
+test('Frozen Throne Fandral hits twice before resolving deaths',()=>{
+  const {q,g,play}=game('kft');
+  play('fandral');
+  const before=q.hand.length;
+  const acolyte={key:'acolyte',atk:1,hp:3,maxHp:3,id:g.nextId++};
+  q.board.push(acolyte);
+  play('wrath',acolyte);
+  assert.equal(q.hand.length,before+2);
+  assert.equal(q.board.length,0);
+  const tauren={key:'infestedTauren',atk:2,hp:3,maxHp:3,id:g.nextId++};
+  q.board.push(tauren);
+  play('starfall',tauren);
+  assert.deepEqual(q.board.map(u=>u.hp),[2]);
+});
+
 test('Both old Warsong and fresh Patron copies can participate in the combo',()=>{
   const {R,g,p,q,play}=game('tgt');
   play('warsongCommander');play('grimPatron');play('whirlwind');

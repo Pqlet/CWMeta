@@ -102,6 +102,14 @@ async function check(browser,mobile){
     }
     await tap('.hero-card[data-key=hunter]');
     await act('rivals');await tap('[data-action=set-rival][data-key=warrior]');
+    await page.evaluate(()=>{
+      const {create,exchange}=CWRules;
+      CWRules.create=(one,two)=>create(one,two,24,0);
+      CWRules.exchange=(g,choices)=>{
+        exchange(g,choices);
+        window.reportGame=g;
+      };
+    });
     await act('start');
     for(const [width,height] of sizes){await page.setViewportSize({width,height});await fit('opening');}
     await feedback();
@@ -111,7 +119,16 @@ async function check(browser,mobile){
     for(const [width,height] of sizes){await page.setViewportSize({width,height});await fit('game');}
     await shot('game');
     const before=await page.locator('.hand-card').count();
+    await page.evaluate(()=>{
+      const g=window.reportGame;
+      g.turn=3;
+      const action={turn:2,side:1,results:[],heroes:g.players.map(({hp,armor})=>({hp,armor}))};
+      g.history.push({...action,msg:'The Coin'},{...action,msg:'Armor Up!'},
+        {...action,hidden:true,msg:'Hidden Secret'},{...action,side:0,msg:'Player card'});
+    });
     await feedback();
+    assert.match(await page.locator('.feedback-match small').textContent(),/2 recent bot actions/);
+    assert.equal(await page.locator('[name=attach]').isChecked(),false);
     await tap('.feedback-match');
     await message.fill('CWMeta deployment check · in-game feedback');
     await shot('in-game');
@@ -151,7 +168,8 @@ async function check(browser,mobile){
     assert.equal(reports.length,1);
     const [report]=reports;
     assert.deepEqual(Object.keys(report).sort(),['context','id','kind','message']);
-    assert.deepEqual(report.context,{mode:'solo',turn:report.context.turn,phase:'play',deck:'hunter',opponent:'warrior'});
+    assert.deepEqual(report.context,{mode:'solo',turn:3,phase:'play',deck:'hunter',opponent:'warrior',
+      botActions:[{turn:2,action:'The Coin'},{turn:2,action:'Armor Up!'}]});
     const receipt=Number((await dialog.locator('p').textContent()).match(/#(\d+)/)[1]);
     assert.ok(receipt>0);await shot('sent');
     await tap('.feedback-panel .primary');

@@ -339,7 +339,7 @@ async function run(browser,mobile){
     assert.equal(await read(card('wrath')+' .effect'),'Choose One - Deal 3 damage to a minion; or 1 damage and draw a card.');
     await start('spell-values','druid');
     for(const [key,expected] of Object.entries({storm:['14','16'],bash:['16'],slam:['16'],swipe:['18','12'],
-      healingTouch:[],ironforge:[],timepiece:['30'],ghoul:[],savagery:['14'],starfall:['24','20','14']})){
+      healingTouch:[],ironforge:[],timepiece:['30'],ghoul:[],savagery:['14'],starfall:['24','14']})){
       assert.deepEqual(await gains(card(key)),expected,key);
     }
     assert.match(await read(card('storm')+' .effect'),/14-16 damage.*Overload: \(2\)/);

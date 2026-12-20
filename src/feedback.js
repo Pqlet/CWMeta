@@ -89,7 +89,9 @@ const CWFeedback=(()=>{
       if(!detail.hidden){
         const turn=match.phase==='swap'?'Opening hand':'Turn '+match.turn;
         const mode=match.mode==='friend'?'Friend':'Solo';
-        detail.querySelector('small').textContent=mode+' · '+turn+' · '+decks[match.deck].name+' vs. '+classes[match.opponent].hero;
+        const count=match.botActions?.length;
+        const actions=count?' · '+count+' recent bot action'+(count===1?'':'s'):'';
+        detail.querySelector('small').textContent=mode+' · '+turn+' · '+decks[match.deck].name+' vs. '+classes[match.opponent].hero+actions;
       }
     }
     function draft(){

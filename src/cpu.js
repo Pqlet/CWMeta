@@ -270,6 +270,17 @@ function createCWBot(plans){
        life(q)>12&&p.gear?.key!=='reaper'&&!p.hand.some(c=>cards[c.key].type==='Weapon'))return -2;
     if(a.type!=='play')return 0;
     const key=keyOf(p,a);
+    // Keep early acceleration for a permanent crystal, board presence or a
+    // trade. The Coin buys one mana, Innervate buys two. Lethal runs first.
+    if(p.heroClass==='druid'&&p.maxMana<=3){
+      if(key==='coin')return -1.25;
+      if(key==='innervate')return -2;
+      if(key==='growth')return 1.75;
+      if(key==='rage'&&a.mode==='armor'&&life(p)>=25&&!q.board.length)return -3;
+      // Discover stops the search before the opponent draws. Avoid spending
+      // a mana card just to collect that artificial advantage.
+      if(key==='idol')return -1;
+    }
     if(key==='jadeIdol'&&a.mode==='shuffle')return p.deck.length<4||has(p,'auctioneer')?7:-5;
     if(key==='moltenReflection'&&p.quest?.key==='openTheWaygate')
       return p.board.find(u=>u.id===a.target)?.key==='sorcerersApprentice'?7:-4;
