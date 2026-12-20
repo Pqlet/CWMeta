@@ -221,7 +221,8 @@ test('class portraits stay with their heroes and previews stay out of matches',(
   host.room.seats[0].deck='warrior';
   assert.equal(server.enter(host.room,hello(1,'hunter'),now).error,'expired');
   for(const [k,d] of Object.entries(data.decks)){
-    assert.equal(Object.hasOwn(d.portraits,'watermelon'),d.heroClass==='warrior');
+    for(const id of ['watermelon','leather','banya'])
+      assert.equal(Object.hasOwn(d.portraits,id),d.heroClass==='warrior');
     assert.equal(Object.hasOwn(d.portraits,'cowboy'),d.heroClass==='hunter');
     for(const portrait of ['shaved','bandages']){
       const {room}=server.enter(null,{...hello(0,k),portrait},now);

@@ -110,7 +110,7 @@ const CWArt = (() => {
   function portrait(k,id='classic'){
     const {heroClass,portraits}=CWData.classes[k]||CWData.decks[k];
     if(!Object.hasOwn(portraits,id))id='classic';
-    const still=(heroClass==='warrior'&&id!=='lion')||id==='shaved'||id==='cowboy';
+    const still=(heroClass==='warrior'&&id!=='lion')||heroClass==='warlock'||id==='cowboy';
     const extra=(still?' still-portrait':'')+(id==='cowboy'?' cowboy-portrait':'');
     return painting('hero-'+heroClass+'-'+id,'portrait'+extra,id);
   }

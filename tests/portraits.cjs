@@ -64,8 +64,8 @@ async function check(browser,mobile){
       await act('portraits');await shoot('picker');
       const fits=await page.locator('.portrait-option,.portrait-classes button').evaluateAll(nodes=>nodes.every(el=>el.scrollWidth<=el.clientWidth+1));
       assert.ok(fits,'Portrait labels at '+width);
-      assert.equal(await page.locator('.portrait-option').count(),4);
-      assert.equal(await page.locator('[data-skin=watermelon]').count(),1);
+      assert.deepEqual(await page.locator('.portrait-option').evaluateAll(nodes=>nodes.map(el=>el.dataset.skin)),
+        ['classic','swim','watermelon','lion','leather','banya']);
       assert.equal(await page.locator('[data-skin=classic] .portrait-name').textContent(),'Classic');
       assert.equal(await page.locator('dialog.portraits').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
       await act('close');
@@ -97,8 +97,12 @@ async function check(browser,mobile){
     assert.equal(await skin('[data-class=unassigned]'),'bandages');
     await shoot('preview');
     await tap('[data-action=portrait-class][data-key=warlock]');
+    await checkSquare('[data-skin=classic]');
+    await checkSquare('[data-skin=shaved]');
+    await shoot('warlock');
     await pick('shaved');
     assert.equal(await skin('[data-hero=warlock]'),'shaved');
+    await checkSquare('[data-hero=mage]');
     await act('portraits');
     await tap('[data-action=portrait-class][data-key=warrior]');
     await pick('watermelon');
@@ -137,6 +141,21 @@ async function check(browser,mobile){
     assert.equal(await page.locator('.enemy .who strong').textContent(),'Garrosh Hellscream');
     await shoot('game');
     await act('leave');await act('menu');
+    for(const id of ['leather','banya']){
+      await act('portraits');await pick(id);
+      await checkSquare(card);
+      assert.equal(await skin('.portrait-link'),id);
+      await page.reload({timeout:55000});await act('sound');
+      assert.equal(await skin(card),id);
+      await tap('[data-action=pick][data-key=cthun]');
+      await act('rivals');await tap('[data-action=set-rival][data-key=warrior]');
+      await act('start');
+      assert.equal(await skin('.rival-medal'),id);
+      await act('confirm');
+      for(const side of ['.self','.enemy'])assert.equal(await skin(side+' .hero'),id);
+      await shoot(id+'-game');
+      await act('leave');await act('menu');
+    }
     await act('portraits');await pick('lion');
     assert.equal(await skin(card),'lion');
     await act('portraits');await pick('classic');

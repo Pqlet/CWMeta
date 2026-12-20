@@ -16,7 +16,7 @@ The computer waits while the form is open. Friend matches continue. Unsent draft
 
 ## Hero portraits
 
-Open **Portraits** in the main menu. On small screens, tap the face with the pencil. Choose a class and select a picture. Open [Warrior](https://pqlet.github.io/CWMeta/?portraits=warrior) and choose **Swim Cap** or **Watermelon**. Choose **Classic** to restore the original painting.
+Open **Portraits** in the main menu. On small screens, tap the face with the pencil. Choose a class and select a picture. [Warrior](https://pqlet.github.io/CWMeta/?portraits=warrior) has six options. Pick **Tanner** for the arena champion or **Banya** for the warrior on the throne. **Swim Cap**, **Watermelon**, **Lion Guard** and **Classic** are still available.
 
 [Hunter](https://pqlet.github.io/CWMeta/?portraits=hunter) offers **Falconer**, **Snow Tracker** and **Cowboy**. Select **Cowboy** for the wide-brimmed hat and dark glasses.
 

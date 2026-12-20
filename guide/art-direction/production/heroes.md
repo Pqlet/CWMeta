@@ -2,7 +2,9 @@
 
 [Open Portraits](https://pqlet.github.io/CWMeta/?meta=kft&portraits=priest) · [Earlier portraits and prompts](https://github.com/Pqlet/CWMeta/blob/be1f18b8cf23808fb733c17c90f977c18d867781/guide/art-direction/production/heroes.md)
 
-The nine classes have **17 playable portraits**. Bandages remains a preview. Players keep their saved choices. The two galleries below show the actual WebP images through the game’s portrait renderer.
+The nine classes have **19 playable portraits**. Bandages remains a preview. Players keep their saved choices. The two galleries below show the actual WebP images through the game’s portrait renderer.
+
+[Tanner, Banya, Felcaller, Shaved and Frostweaver](hero-parodies.md) have individual paintings. Their gallery includes the final prompts and both WebP sizes.
 
 ## Default portraits
 
@@ -10,13 +12,13 @@ The nine classes have **17 playable portraits**. Bandages remains a preview. Pla
 
 ## Other portraits
 
-![Eight selectable variants and the bandaged preview](hero-variants.jpg)
+![Ten selectable variants and the bandaged preview](hero-variants.jpg)
 
 ## Painting notes
 
 Start with the [oil study](../style.md) and [composition guide](../composition.md). Give the hero something specific to notice. The Falconer checks on her kestrel. The Dawnkeeper leans on a shield to speak to someone shorter. The Healer looks up from tending to a patient. Let these gestures guide the angle of the head and the light. Check both eyes and the gesture in a small circle with the health badge on top.
 
-The built-in ImageGen tool painted seven assets. Each entry below includes the final prompts and references. Multi-portrait sheets read left to right, then top to bottom. The game uses a single painting for each portrait in the menu, opening hand, battlefield and history.
+The built-in ImageGen tool painted the first seven assets below. Multi-portrait sheets read left to right, then top to bottom. The game uses a single painting for each portrait in the menu, opening hand, battlefield and history.
 
 The Priest now has a dedicated file. His old position in [era-36](history.md#era-36) is reserved in the original sheet and cleared during compression to keep the other 24 images in place.
 
@@ -43,6 +45,8 @@ BOTTOM RIGHT — FALCONER. Copper-haired woman in her thirties, square freckled 
 </details>
 
 ### Frostweaver · Nightblade · Dawnkeeper · Felcaller
+
+The compact sheet keeps Nightblade and Dawnkeeper. [Frostweaver and Felcaller](hero-parodies.md) now use separate files.
 
 [Original](../../../assets/oil/heroes-court.webp) · [In game](../../../assets/compact/heroes-court.webp) · [Reference 1](https://github.com/Pqlet/CWMeta/blob/be1f18b8cf23808fb733c17c90f977c18d867781/assets/compact/heroes-court.webp) · [Reference 2](../../../assets/oil/justicar-trueheart.webp)
 
@@ -83,6 +87,8 @@ BOTTOM RIGHT — SNOW TRACKER. Mountain huntress of forty with broad cheekbones,
 </details>
 
 ### Watermelon · Shaved · Bandages
+
+The compact strip keeps Watermelon and Bandages. [Shaved](hero-parodies.md#shaved) now uses a separate file.
 
 [Original](../../../assets/oil/heroes-guests.webp) · [In game](../../../assets/compact/heroes-guests.webp) · [Reference 1](https://github.com/Pqlet/CWMeta/blob/be1f18b8cf23808fb733c17c90f977c18d867781/assets/compact/heroes-guests.webp) · [Reference 2](../../../assets/oil/justicar-trueheart.webp)
 

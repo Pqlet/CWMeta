@@ -48,7 +48,7 @@ test('All artwork files are distinct WebP sheets with supported layouts',async()
   }));
 });
 
-test('All 1,793 illustrations have distinct colour patterns within their frames',async()=>{
+test('All 1,795 illustrations have distinct colour patterns within their frames',async()=>{
   // Read each cell in place. Compare coarse colour patterns as well as sprite coordinates.
   const seen=new Map();
   for(const [sheet,keys] of Object.entries(sheets)){
@@ -76,7 +76,7 @@ test('All 1,793 illustrations have distinct colour patterns within their frames'
       seen.set(signature,key);
     }
   }
-  assert.equal(seen.size,1793);
+  assert.equal(seen.size,1795);
 });
 
 test('The game embeds exactly one compact copy of each sheet and the background',async()=>{

@@ -17,7 +17,7 @@ const CWData = (() => {
   };
   // Shared class options. Private rooms exchange only one of these IDs per player.
   const portraits={
-    warrior:{classic:'Classic',swim:'Swim Cap',watermelon:'Watermelon',lion:'Lion Guard'},
+    warrior:{classic:'Classic',swim:'Swim Cap',watermelon:'Watermelon',lion:'Lion Guard',leather:'Tanner',banya:'Banya'},
     shaman:{classic:'Stormcaller',tempest:'Thunderweaver'},
     druid:{classic:'Moonkeeper',oak:'Oakwarden'},
     mage:{classic:'Frostweaver'},rogue:{classic:'Nightblade'},

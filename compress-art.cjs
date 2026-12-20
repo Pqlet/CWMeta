@@ -28,9 +28,11 @@ async function compress(name, image) {
 
 async function main() {
   await mkdir(output, {recursive: true});
+  const heroesOnly = process.argv.includes('--heroes');
+  const selected = Object.entries(sheets).filter(([name]) => !heroesOnly || name.startsWith('heroes-'));
   const sizes = await Promise.all([
-    compress('valley', sharp(join(assets, 'valley.webp'))),
-    ...Object.entries(sheets).map(([name, keys]) => {
+    ...(heroesOnly ? [] : [compress('valley', sharp(join(assets, 'valley.webp')))]),
+    ...selected.map(([name, keys]) => {
       // Scale the entire sheet proportionally so the existing frame coordinates still apply.
       const width = sheetWidth(name, keys);
       const image = sharp(join(assets, 'oil', name + '.webp')).resize({width});

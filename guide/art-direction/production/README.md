@@ -1,6 +1,6 @@
 # CWMeta illustrations
 
-The game uses **1,793 illustrations** across five dates. The [43 historical sheets](history.md) supply 1,074 cards, tokens, choices and powers. The [Priest](heroes.md#healer) now has a separate painting. Each ID has its own image. The same card keeps its painting across dates and frames.
+The game uses **1,795 illustrations** across five dates. The [43 historical sheets](history.md) supply 1,074 cards, tokens, choices and powers. The [hero gallery](heroes.md) includes [five new paintings](hero-parodies.md) for Warrior, Warlock and Mage. Each ID has its own image. The same card keeps its painting across dates and frames.
 
 The first release used 718 illustrations. These include the [nine paintings from Study 02](study-02.md).
 
@@ -25,7 +25,7 @@ Follow the [style](../style.md) and [composition](../composition.md) guides. The
 
 Both HTML builds embed the [compact copies](../../../assets/compact/). A normal build reads these files directly. After changing the sources, install the development dependencies and run `node compress-art.cjs` followed by `node build.mjs`. Commit the updated sources, compact files and Pages build together.
 
-The script uses Sharp with WebP quality 68 and effort 5. It scales each sheet as a whole so that the positions in the index remain valid.
+For changes confined to hero portraits, run `node compress-art.cjs --heroes` followed by `node build.mjs`. The script uses Sharp with WebP quality 68 and effort 5. It scales each sheet as a whole so that the positions in the index remain valid.
 
 | Artwork | Size in the game |
 | --- | --- |

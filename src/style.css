@@ -280,7 +280,12 @@ dialog.portraits{width:min(94vw,850px)}
 .portrait-classes button{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;padding:11px 0;border-radius:6px;border:1px solid #816c48;background:#08121b9c;font-size:15px;font-weight:600;color:#f1dcb7}
 .portrait-classes button[aria-pressed=true]{color:white;border-color:var(--tone);background:linear-gradient(180deg,var(--ink),#101d27 150%)}
 .portrait-option{position:relative;width:calc((100% - 24px)/3);min-width:0;background:#0b1520;border-radius:11px;color:#eddfc5;border:2px solid #9a8157;box-shadow:0 6px 12px #0007}
-.portraits-warrior .portrait-option{width:calc((100% - 36px)/4)}
+.portraits-warrior{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:clamp(335px,calc(135dvh - 560px),640px);margin-inline:auto}
+.portraits-warrior .portrait-option{width:100%}
+.portraits-warrior .portrait-name{font-size:clamp(13px,2.1dvh,19px);padding-block:8px}
+@media(min-width:761px) and (max-height:730px){
+  .portraits-warrior{max-width:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+}
 .portrait-preview{margin:0;width:min(47%,290px)}
 .portrait-preview[data-class=unassigned]{border-color:#719cb5;background:linear-gradient(0deg,#132d43,#101527 31%)}
 .portrait-preview small{display:block;margin-top:6px;color:#c1d0df;font:500 13px/1.1 'Segoe UI',sans-serif;letter-spacing:.3px}
@@ -306,15 +311,13 @@ dialog.portraits{width:min(94vw,850px)}
   .portrait-classes button{gap:4px;font-size:clamp(11px,3vw,14px);padding:7px 0}
   .portrait-classes .icon{font-size:17px}
   .portrait-option{width:calc((100% - 14px)/3)}
-  .portraits-warrior .portrait-option{width:calc((100% - 21px)/4)}
   .portrait-options .portrait-preview{width:min(47%,250px)}
   .portrait-name{font-size:clamp(12px,3.55vw,18px);padding:10px 0;letter-spacing:-.3px}
   .portrait-tick{width:19px;font-size:12px;top:5px;right:5px}
   .portrait-picker p{font-size:13px;margin-top:18px}
 }
 @media(max-width:560px){
-  .portraits-warrior{flex-wrap:wrap;max-width:380px;margin:auto}
-  .portraits-warrior .portrait-option{width:calc((100% - 8px)/2)}
+  .portraits-warrior .portrait-name{font-size:clamp(11px,3.35vw,16px)}
   .portrait-classes button{font-size:clamp(10px,2.95vw,13px)}
   .portrait-preview small{font-size:12px}
 }
