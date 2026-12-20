@@ -33,10 +33,25 @@ Art direction is the FIRST reference, our approved STUDY 01 paintings. Borrow th
 
 **Warrior** · [Original](../../../assets/oil/heroes-banya.webp) · [In game](../../../assets/compact/heroes-banya.webp)
 
-The warrior leans back with his arms draped over the throne. Keep both armrests in view. The green upholstery separates his face from the iron.
+The warrior leans back with his arms draped over the throne. Both armrests stay in view. Warm overhead light picks out his face and the tips of the shoulder plates against the dark leather.
 
 <details>
-<summary>References and final prompt</summary>
+<summary>Lighting and palette</summary>
+
+The [first painting](https://github.com/Pqlet/CWMeta/blob/bb5adf0ff0ff81f9ce0cd8df657134f125b58b96/assets/oil/heroes-banya.webp) supplies the pose and composition. A supplied reference guides the light and colour. The same full square fits both frames.
+
+```text
+RELIGHT AND RECOLOR IMAGE ONE ONLY. Deliver the same single square oil painting, matching the light and palette of image TWO. Image one is the sole source of all forms, character, identity, pose, anatomy, expression, design and framing. Image two is the sole guide for LIGHT, tonal VALUES and COLORS ONLY.
+Preserve every feature of the human seated in the first image, his distinctive flushed face, sleepy eyes, tilted head, damp strands of hair and same candid slightly tipsy smile showing a little teeth. Keep his natural build, hairy chest, belly, hands and fingers hanging loosely on both armrests, thighs in view, same dark leather-backed wooden throne, two metal shoulder pieces, spikes, necklace, belt buckle, sash and flag. Hold their exact outlines, proportions and placement. Keep the same head-on seated medium shot. No camera movement, reframing or zoom. No new objects or insignia. He stays human. Do not copy the other figure, skull, chains, helmet, facial features, tattoos, costume, scenery or vertical crop from image two.
+REPLACE the outdoor daylight of image one completely. Study specifically how the seated figure in the lower half of image two is lit. Use that same striking low-key chiaroscuro. One concentrated luminous ivory-gold light falls steeply DOWN from above the centre and a little in front. Rake across the crown, upper forehead, bridge of the nose, cheekbones, two tops of the armored shoulders, planes of his chest, upper arms and tops of the fingers. Create dark, defined cast shadows under the brows, jaw, necklace, plate edges and arms. Let warm ochre bounce from below keep the eyes, tipsy smile and human face legible and alive. Preserve the likeness faithfully. His face should be the focus of the light, clearly visible even in a tiny round game icon.
+Match reference two's muted warm iron, pale bone ivory, tarnished brass, charcoal, dark olive-black, deep burnt umber and very dark oxblood red. Restrict hot honey-amber to areas of exposed skin under the light. Small, sharp, almost white broken reflections glancing off the cool steel and tusk points, not uniform yellow metal. The bright blue sky and the mountains should fall away into near-black smoky umber and olive shadow, a subdued dark wine-red standard just discernible at the top. Rich garnet on the sash. Let most of the picture be deep varied shadows, articulated by selective high-contrast warm highlights. NO blue sky, flat fill light, sunset, glowing outline, flares, visible rays, bright background, orange filter, crushed featureless silhouette or oversaturated yellows.
+Retain the first painting's handmade, restrained narrative oils, large interlocking light and dark shapes, thin shadow glazes, varied confident visible bristle strokes, broken edges and a few raised impasto highlights on old metal. Avoid smooth photo finish, glossy 3D, anime or caricature. One full-bleed square, no letters, borders, numbers, UI or watermark.
+```
+
+</details>
+
+<details>
+<summary>Original painting and references</summary>
 
 A supplied photograph, two preliminary studies for the pose and armor, and [Study 01](../study-01/paintings.jpg).
 
