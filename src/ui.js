@@ -395,7 +395,7 @@
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>In recent hits, the arrow points from the source to the target. A skull marks a kill. Select a hit to see its damage and both heroes’ remaining health and armor in History.</p>
       <h3>${season.label} · ${season.title}</h3>
-      <p>Click the date in the main menu to switch eras. Each has 20 lists. View deck shows who played the list, where it came from and how to play it. Card pools shows the cards supported in this era.</p>
+      <p>Click the date in the main menu to switch eras. Each has 20 lists. View deck shows who played the list, where it came from and how to play it. Open Card pools to see every collectible card for that date. Pick an effect and a class to see possible results.</p>
       <p><b>${decks[picked].name}</b> · ${decks[picked].tip}</p>
       <h3>Spells and combos</h3>
       <p>Drag Fireblast to a character. Frost around a portrait means the character is Frozen and cannot attack. Ice Block stops a lethal hit during your opponent’s turn. Play a card to activate Combo. Playable Combo cards glow gold for the rest of your turn.</p>
@@ -429,7 +429,7 @@
   const byPrice=(a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name);
   const {pools}=CWData;
   const poolLists={
-    catalog:{name:season.short+' cards',tab:'All cards',source:decks[season.feature].feature,items:pools.collectible,tag:'Supported cards',theme:decks[season.feature].heroClass},
+    catalog:{name:season.short+' cards',tab:'All cards',source:decks[season.feature].feature,items:pools.collectible,tag:'Collectible cards',theme:decks[season.feature].heroClass},
     maelstrom:{name:'Maelstrom Portal',tab:'Maelstrom',source:'maelstrom',items:pools.portals[1],tag:'1-mana minions',theme:'shaman'},
     silvermoon:{name:'Silvermoon Portal',tab:'Silvermoon',source:'silvermoonPortal',items:pools.portals[2],tag:'2-mana minions',theme:'druid'},
     ironforge:{name:'Ironforge Portal',tab:'Ironforge',source:'ironforge',items:pools.portals[4],tag:'4-mana minions',theme:'warrior'},
@@ -443,29 +443,84 @@
     const source=id==='monkey'?'elise':pool.source;
     if(cards[source]?.retired)delete poolLists[id];
   }
+  const primaryPools=Object.keys(poolLists);
+  let poolHero=decks[picked].heroClass;
+  const classOptions=['druid','hunter','mage','paladin','priest','rogue','shaman','warlock','warrior'];
+  function effectLists(){
+    const available=new Set(pools.collectible.map(c=>c.key));
+    const all=(id,title,items,source=null,weighted=false,tag='Random results',classFilter=weighted)=>{
+      if(source&&!available.has(source))return;
+      poolLists[id]={name:title,tab:title,items,source,weighted,tag,theme:poolHero,classFilter};
+    };
+    const discover=(source,filter)=>all('effect-'+source,cards[source]?.name,pools.choices(poolHero,filter),source,true,'Discover');
+    const tribe=(source,race)=>all('effect-'+source,cards[source]?.name,pools.byTribe(race),source);
+    all('randomMinions','Random minions',pools.minions);
+    all('randomSpells','Random spells',pools.spells);
+    all('randomWeapons','Random weapons',pools.weapons);
+    all('randomLegendary','Legendary minions',pools.legendary);
+    all('classCards','Class cards',pools.classCards(poolHero),null,false,'Class cards',true);
+    all('classSpells','Class spells',pools.classSpells(poolHero),null,false,'Class spells',true);
+    all('allDiscover','Discover a card',pools.choices(poolHero),null,true,'Class and neutral cards');
+    for(const n of [...new Set(pools.minions.map(c=>c.cost))].sort((a,b)=>a-b))
+      all('cost'+n,n+'-mana summons',pools.minions.filter(c=>c.cost===n));
+    for(const source of ['primordialGlyph','etherealConjurer','ivoryKnight','tortollanPrimalist','chitteringTunneler'])
+      all('effect-'+source,cards[source]?.name,pools.classSpells(poolHero),source,false,'Discover a spell',true);
+    for(const source of ['yoggsaronHopesEnd','servantOfYoggSaron'])
+      all('effect-'+source,cards[source]?.name,pools.spells.filter(c=>source==='yoggsaronHopesEnd'||c.cost<=5),source);
+    for(const source of ['stonehillDefender','iKnowAGuy'])discover(source,pools.taunt);
+    discover('darkPeddler',c=>c.cost===1);
+    discover('jeweledScarab',c=>c.cost===3);
+    discover('aLightInTheDarkness',c=>c.type==='Unit');
+    discover('journeyBelow',c=>c.deathrattle);
+    discover('museumCurator',c=>c.type==='Unit'&&c.deathrattle);
+    discover('freeFromAmber',c=>c.type==='Unit'&&c.cost>=8);
+    all('effect-findersKeepers','Finders Keepers',pools.overload,'findersKeepers',false,'Discover an Overload card');
+    all('effect-hydrologist','Hydrologist',pools.secretsFor(poolHero),'hydrologist',false,'Discover a Secret',true);
+    all('effect-kabalChemist','Kabal Chemist',pools.potionSpells,'kabalChemist');
+    all('effect-eliseTheTrailblazer','Un’Goro Pack',pools.fromPack,'eliseTheTrailblazer');
+    all('effect-unstablePortal','Unstable Portal',pools.minions,'unstablePortal');
+    all('effect-malkorok','Malkorok',pools.weapons,'malkorok');
+    all('effect-shallowGravedigger','Shallow Gravedigger',pools.minions.filter(c=>c.deathrattle),'shallowGravedigger');
+    all('effect-tortollanForager','Tortollan Forager',pools.minions.filter(c=>c.atk>=5),'tortollanForager');
+    for(const [k,race] of Object.entries({primalfinLookout:'MURLOC',servantOfKalimos:'ELEMENTAL',tombSpider:'BEAST',netherspiteHistorian:'DRAGON',gorillabotA3:'MECHANICAL'}))
+      discover(k,c=>c.type==='Unit'&&c.race===race);
+    for(const [k,race] of Object.entries({jeweledMacaw:'BEAST',webspinner:'BEAST',boneDrake:'DRAGON',baneOfDoom:'DEMON',neptulon:'MURLOC',kabalTrafficker:'DEMON'}))tribe(k,race);
+    for(const k of ['cabalistsTome','babblingBook','shimmeringTempest','lyraTheSunshard'])
+      all('effect-'+k,cards[k]?.name,pools.classSpells(k==='lyraTheSunshard'?'priest':'mage'),k);
+    all('beastOne','Build-A-Beast · First',pools.buildBeast(true),'deathstalkerRexxar');
+    all('beastTwo','Build-A-Beast · Second',pools.buildBeast(false),'deathstalkerRexxar');
+  }
+  effectLists();
   function showPool(k,restore=false){
-    const pool=poolLists[k],weighted=k==='minions';
+    const pool=poolLists[k],weighted=k==='minions'||pool.weighted;
     const items=pool.items.map(c=>c.key).sort(byPrice);
     if(!restore)gallery={k,y:0,filter:''};
-    const hint=k==='catalog'?'Cards implemented for this date. Generated tokens and quest rewards are separate.':weighted?'Three distinct choices. Each Druid minion has four times the weight of a neutral one.':
+    const hint=k==='catalog'?'All collectible cards for this date. Quests appear here, but ordinary random rolls cannot produce them.':
+      weighted?'Three distinct choices when available. Class cards have four times the weight of neutral cards.':
+      k==='effect-hydrologist'?'Discover a Secret from your class. Classes without Secrets get Paladin options.':
+      k==='effect-eliseTheTrailblazer'?'Five cards from this set. At least one is Epic or Legendary.':
+      !primaryPools.includes(k)?'Each eligible card has the same chance per draw.':
       k==='spells'?'Three distinct Druid spells. Raven Idol can offer another copy of itself.':
       k==='monkey'?'One independent roll per card in hand and deck. Duplicates are possible.':
       'Each minion has an equal chance. Summons go on the right and skip Battlecry.';
-    const tabs=Object.entries(poolLists).map(([id,group])=>`<button data-action="pool" data-key="${id}" aria-pressed="${id===k}">
+    const tabs=Object.entries(poolLists).filter(([id])=>primaryPools.includes(id)).map(([id,group])=>`<button data-action="pool" data-key="${id}" aria-pressed="${id===k}">
         <span class="tile-wrap">${tile(group.source)}</span>
         <span>${group.tab}</span><b>${group.items.length}</b></button>`).join('');
     openPanel('archive',pool.name,`
       <div class="archive pool-catalog" style="${setTheme(pool.theme)}">
         <div class="gallery-info"><b>${items.length} cards</b><span>${pool.tag}</span><span>${season.label}</span></div>
         <div class="pool-tabs" role="group" aria-label="Random effects">${tabs}</div>
-        <div class="pool-note">${hint}</div>
+        <div class="pool-selectors">
+          <label>Effect<select id="pool-effect">${Object.entries(poolLists).map(([id,v])=>`<option value="${id}" ${k===id?'selected':''}>${v.name}</option>`).join('')}</select></label>
+          <label>Class<select id="pool-hero" ${pool.classFilter?'':'disabled'}>${classOptions.map(id=>`<option value="${id}" ${id===poolHero?'selected':''}>${id[0].toUpperCase()+id.slice(1)}</option>`).join('')}</select></label>
+        </div><div class="pool-note">${hint}</div>
         <div class="gallery-tools">
           <input type="search" id="find-card" maxlength="64" autocomplete="off" placeholder="Name, class, tribe or ID" aria-label="Find a card">
           <span class="pool-count" aria-live="polite"></span>
           <button class="select-list" data-action="archive" data-key="${picked}">${icon('cards')} Decks</button>
         </div>
         <div class="list-grid gallery-grid">${items.map(key=>{
-          const c=cards[key],weight=c.deck==='druid'?4:1;
+          const c=cards[key],weight=pools.weight(c);
           return `<button class="gallery-card" data-action="detail" data-key="${key}" data-return="${k}"
             aria-label="${c.name}. ${c.cost} mana. ${c.cls}. ${escapeText(c.text)}">
             ${cardFace(key,c.cost,true)}
@@ -473,6 +528,8 @@
         }).join('')}</div>
         <p id="no-results" hidden>No matching cards.</p>
       </div>`,'gallery');
+    $('#pool-effect').onchange=e=>showPool(e.target.value);
+    $('#pool-hero').onchange=e=>{poolHero=e.target.value;effectLists();showPool(k);};
     setupFilter(true,restore);
   }
   const termPattern=new RegExp('\\b('+Object.keys(glossary).join('|')+')\\b','g');
@@ -557,7 +614,7 @@
     const rules=cardRules(c,baseStats?null:owner)+(second?' '+second.rules:''),value=CWData.plain(rules);
     const power=key==='cthun' && !baseStats?owner?.cthunPower:null;
     const core=instance&&!unit&&owner?.core&&c.type==='Unit';
-    const atk=unit?R.attack(owner,unit):core?5:power??(c.atk+(second?.atk||0)+(instance?.boost||0));
+    const atk=unit?R.attack(owner,unit):core?5:power??(c.atk+(second?.atk||0)+(instance?.boost||0)+(instance?.extraAttack||0));
     const hp=unit?unit.hp:core?5:power??(c.hp+(second?.hp||0)+(instance?.boost||0));
     return `<span class="card-face ${c.rarity==='Legendary'?'legendary':''}" style="${setTheme(c.deck)}">
       <span class="card-image">${tile(c.key)}</span>
@@ -612,7 +669,7 @@
       gallery.filtered=[];
       for(const b of modal.querySelectorAll('.gallery-card')){
         const c=cards[b.dataset.key];
-        b.hidden=!normalize(pool?[c.name,c.cls,c.race,c.id].join(' '):c.name).includes(term);
+        b.hidden=!normalize(pool?[c.name,c.cls,c.race,c.id,c.set,c.type,cardType(c)].join(' '):c.name).includes(term);
         if(!b.hidden)gallery.filtered.push(b.dataset.key);
       }
       $('#no-results').hidden=!!gallery.filtered.length;
@@ -887,7 +944,7 @@
     const powerMove=them?null:moves.find(a=>a.type==='power');
     const status=them?powerStatus(p):null;
     const kind=R.powerKind(p);
-    const emblem=p.dk?tile(p.dk):kind==='mage'?tile(p.upgraded?'medal-fireblast-upgraded':'medal-fireblast'):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
+    const emblem=p.dk?tile('medal-'+p.dk):kind==='mage'?tile(p.upgraded?'medal-fireblast-upgraded':'medal-fireblast'):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
     const hint=them?status.detail+' · '+power.text:power.text;
     return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.heroClass)}">
       <div class="fighter-left">
@@ -924,7 +981,7 @@
         const c=cards[u.key],atk=R.attack(p,u),bonus=R.flametongueBonus(p,u);
         const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
-        const deathrattle=u.trees||u.steeds||u.echo||u.plants||(!u.silenced&&c.deathrattle);
+        const deathrattle=R.hasDeath(u);
         const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
         const taunt=u.guard&&(!c.guard||u.silenced)?'Taunt. ':'';
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
@@ -1262,7 +1319,7 @@
   function showOffer(){
     const offer=g.offers[0],tracking=offer.key==='tracking';
     const totem=offer.key==='hpShaman';
-    const prompt={kazakus:'Build a potion. Choose the cost, then two ingredients.',eternalServitude:'Choose a minion to summon.',malfurionThePestilent:'Choose a power.',kalimosPrimalLord:'Choose an Invocation.',curiousGlimmerroot:'Which card started in the opposing deck?',deathstalkerRexxar:'Choose a Beast for your creation.'};
+    const prompt={freeFromAmber:'Choose a minion to summon.',tortollanPrimalist:'Choose a spell to cast at random.',kazakus:'Build a potion. Choose the cost, then two ingredients.',eternalServitude:'Choose a minion to summon.',malfurionThePestilent:'Choose a power.',kalimosPrimalLord:'Choose an Invocation.',curiousGlimmerroot:'Which card started in the opposing deck?',deathstalkerRexxar:'Choose a Beast for your creation.'};
     const hint=offer.cards[0].adapt?'Choose an adaptation.':prompt[offer.key]|| (totem?'Summon one basic Totem.':offer.cards[0].power?'Choose your new hero power.':tracking?'Keep one card. The others are discarded.':'Choose a card to add to your hand.');
     const content=offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}. ${escapeText(CWData.plain(cardRules(cards[c.key],g.players[0])))}">${cardFace(c.key)}</button>`).join('');
     showChoices('offer',offer.cards[0].adapt?'Adapt':prompt[offer.key]?cards[offer.key].name:totem?'Totemic Slam':tracking?'Tracking':'Discover',content,hint);
@@ -1488,6 +1545,7 @@
   function activate(key){
     picked=key;
     const hero=decks[picked].heroClass;
+    if(poolHero!==hero){poolHero=hero;effectLists();}
     lastDeck[hero]=picked;
     updatePortraitButton();
     for(const el of stage.querySelectorAll('.hero-choice,.variant')){

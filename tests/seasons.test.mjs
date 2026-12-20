@@ -184,6 +184,8 @@ test('Play every additional print in each legal era and exercise preview, choice
         const {R,g,p,q}=game(meta);
         const unit=(side,key,n)=>side.board.push({key,id:g.nextId++,atk:n,hp:3,maxHp:5,ready:true,frozen:true});
         unit(q,'bloodfenRaptor',2);unit(q,'chillwindYeti',5);unit(p,'bloodfenRaptor',2);
+        unit(p,'lootHoarder',2);unit(p,'voidwalker',2);
+        if(c.key==='freeFromAmber'||c.key==='resurrect')p.fallen.push('bloodfenRaptor');
         p.played=1;p.lastElemental=true;p.fallen.push('bloodfenRaptor');
         p.gear={key:'axe',atk:3,uses:1};p.deck=[{key:'iceBlock',id:g.nextId++}];
         p.hand=[{key:c.key,id:g.nextId++,delta:-40}];
@@ -207,7 +209,7 @@ test('Play every additional print in each legal era and exercise preview, choice
       }
     }
   }
-  assert.equal(keys.size,295);
+  assert.equal(keys.size,752);
 });
 
 test('Quest Warrior equips the reward and swaps Armor Up for damage',()=>{

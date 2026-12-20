@@ -5,11 +5,10 @@ function periodRules(api){
     has,attack,gearAttack,offer,discover,shuffleIn,grow,finish,LIMIT,breakWeapon,E,reveal,spellPower,cost}=api;
   const {get,spawn,live,active,owner,countRace,dragon,randomUnit,silence,returnCard,clone,drawWhere,discard,take:steal,
     temp,joust,tribe,heal,transform,count}=E;
-  const available=pools.collectible.filter(c=>!c.quest);
   const isSpell=c=>c.type==='Spell'||c.type==='Trap';
-  const spells=available.filter(isSpell);
-  const mageSpells=spells.filter(c=>c.deck==='mage');
-  const tribePool=r=>pools.minions.filter(c=>c.race===r);
+  const spells=pools.spells;
+  const mageSpells=pools.classSpells('mage');
+  const tribePool=pools.byTribe;
   const foes=p=>[p,...live(p)];
   const all=g=>g.players.flatMap(live);
   const turn=(g,p,key)=>note(g,p,cards[key].name,key);
@@ -17,14 +16,22 @@ function periodRules(api){
   const improve=(u,a,h)=>{if(u)buff([u],a,h);};
   const stats=(u,n)=>{if(u)Object.assign(u,{atk:n,hp:n,maxHp:n,auraHp:0,temp:0});};
   const singleton=p=>new Set(p.deck.map(c=>c.key)).size===p.deck.length;
-  const eligible=(p,c)=>c.deck==='neutral'||c.deck===p.heroClass||c.family?.includes(p.heroClass);
+  const eligible=(p,c)=>pools.eligible(c,p.heroClass);
   const options=(g,key,keys,fields)=>offer(g,key,keys.map(k=>({key:k,id:g.nextId++,...fields})));
   const sample=(g,items,n)=>shuffle(g,[...items]).slice(0,n);
   const findCards=keys=>[...new Set(keys)].map(k=>cards[k]).filter(Boolean);
   const copyRandom=(g,p,items,source,delta=0)=>random(g,items,c=>get(g,p,c.key,source,delta));
   const parts=['partclock','partplate','partswitch','partblades','partfreeze','partcloak','parthorn'];
   const dk=['dkCoil','dkDecay','dkObliterate','dkShell','dkDoom','dkArmy','dkGrip','frostmourne'];
+  const X=extraRules(api,{foes,all,turn,random,improve,stats,singleton,eligible,options,sample,findCards,copyRandom,parts,dk,
+    change,adapt,recruit,jade,isSpell,tribePool});
   const dkPowers={
+    chargedHammer:['Lightning Jolt','Hit a character for 2.','character'],
+    shadowform:['Mind Spike','Hit a character for 2.','character'],
+    mindShatter:['Mind Shatter','Hit a character for 3.','character'],
+    dinomancy:['Dinomancy','Give a Beast +2/+2.','beast'],
+    valeeraTheHollow:['Death’s Shadow','A reflection copies the last card you played this turn.'],
+    scourgelordGarrosh:['Bladestorm','Deal 1 damage to all minions.'],
     frostLichJaina:['Icy Touch','Deal 1 damage. A kill summons a Water Elemental.','character'],
     bloodreaverGuldan:['Siphon Life','Drain 3 Health from a character.','character'],
     shadowreaperAnduin:['Voidform','Deal 2 damage. Playing a card refreshes this.','character'],
@@ -44,6 +51,10 @@ function periodRules(api){
   function usePower(g,p,q,t,row){
     const hit=n=>damage(g,row,t,(n+count(p,'fallenHero'))*2**count(p,'prophetVelen'));
     switch(p.dk){
+      case 'chargedHammer':case 'shadowform':hit(2);break;
+      case 'mindShatter':hit(3);break;
+      case 'dinomancy':improve(t,2,2);break;
+      case 'scourgelordGarrosh':damageAll(g,row,all(g),1);break;
       case 'frostLichJaina':if(hit(1)&&t.key&&t.hp<=0)spawn(g,p,'waterElemental',p.dk);break;
       case 'bloodreaverGuldan':heal(g,row,p,p,hit(3)?.amount||0);break;
       case 'shadowreaperAnduin':hit(2);break;
@@ -55,10 +66,10 @@ function periodRules(api){
         break;
       }
       case 'malfurionThePestilent':options(g,p.dk,['scarabChoice','clawChoice']);break;
-      case 'deathstalkerRexxar':offer(g,p.dk,discover(g,beasts(true)));break;
+      case 'deathstalkerRexxar':offer(g,p.dk,discover(g,beasts(true),true));break;
     }
   }
-  const beasts=first=>tribePool('BEAST').filter(c=>c.cost<=5&&!!c.text.replace(/Taunt|Charge|Divine Shield|Stealth|Windfury|Poisonous|Lifesteal|[.\s]/g,'')===first);
+  const beasts=pools.buildBeast;
   function summoned(p,u,beast){
     if(beast){
       const second=cards[beast];
@@ -76,7 +87,8 @@ function periodRules(api){
     const u=spawn(g,p,'jadeGolem',key);
     if(u&&guard)u.guard=true;
   }
-  function equip(g,p,q,key,row){
+  function equip(g,p,q,key,row,t){
+    X.equipped(g,p,q,key,t,row);
     switch(key){
       case 'sulfuras':E.newPower(p,'fire');break;
       case 'jadeClaws':jade(g,p,key);break;
@@ -86,12 +98,13 @@ function periodRules(api){
     }
   }
   function broken(g,p,gear){
-    const k=gear.key;
+    const k=gear.key;X.broken(g,p,k);
     if(k==='deathsBite')damageAll(g,turn(g,p,k),all(g),1);
     if(k==='powermace')random(g,live(p).filter(u=>tribe(u)==='MECHANICAL'),u=>improve(u,2,2));
     if(k==='frostmourne')for(const v of gear.kills||[])spawn(g,p,v,k);
   }
   function damaged(g,row,t,n){
+    X.damaged(g,row,t);
     if(!t.key){
       if(t.id!==g.active&&t.traps.includes('eyeForAnEye'))damage(g,reveal(g,t,'eyeForAnEye'),g.players[1-t.id],n);
       return;
@@ -99,6 +112,7 @@ function periodRules(api){
     if(t.key==='bittertideHydra'&&!t.silenced)damage(g,row,owner(g,t),3);
   }
   function beforeAttack(g,p,q,a,t){
+    t=X.beforeAttack(g,p,q,a,t);
     if(a.wisdom!=null)draw(g,g.players[a.wisdom]);
     for(const k of [...q.traps]){
       if(k==='nobleSacrifice'&&q.board.length<LIMIT){reveal(g,q,k);t=spawn(g,q,'defender',k);}
@@ -107,6 +121,7 @@ function periodRules(api){
     return t;
   }
   function combat(g,p,q,row,a,t,dealt,returned){
+    X.combat(g,p,q,row,a,t,dealt);
     for(const [side,u,hit] of [[p,a,dealt],[q,t,returned]]){
       if(!hit||u.silenced)continue;
       if(u.key==='alleyArmorsmith')armor(g,row,side,hit.amount);
@@ -115,7 +130,7 @@ function periodRules(api){
     }
     if(a===p&&p.gear?.key==='frostmourne'&&t.key&&t.hp<=0)p.gear.kills=[...(p.gear.kills||[]),t.key];
     if(a.silenced||!a.key||a.hp<=0)return;
-    if(a.key==='shakuTheCollector')copyRandom(g,p,available.filter(c=>c.deck===q.heroClass),a.key);
+    if(a.key==='shakuTheCollector')copyRandom(g,p,pools.classCards(q.heroClass),a.key);
     if(a.key==='viciousFledgling'&&t===q)adapt(g,a.key,[a]);
     if(a.key==='finjaTheFlyingStar'&&t.key&&t.hp<=0)
       for(const c of sample(g,p.deck.filter(c=>tribe(c)==='MURLOC'),2))recruit(g,p,p.deck,c);
@@ -140,18 +155,19 @@ function periodRules(api){
       p.deck.splice(p.deck.indexOf(c),1);setTrap(p,c.key,c.createdBy);
     }
   }
-  const quests={
+  const quests={...extraQuests,
     openTheWaygate:[6,'timeWarp'],firePlumesHeart:[7,'sulfuras'],theCavernsBelow:[seasonId==='kft'?5:4,'crystalCore']
   };
-  function played(g,p,q,d,instance,u,row){
+  function played(g,p,q,d,instance,u,row,t,price,listeners){
+    X.played(g,p,q,d,u,t,row,price,listeners);
     if(p.dk==='shadowreaperAnduin')p.powerUsed=false;
     if(d.type==='Trap')p.secretsPlayed=(p.secretsPlayed||0)+1;
     if(isSpell(d)){
-      for(let i=0;i<count(p,'lyraTheSunshard');i++)copyRandom(g,p,spells.filter(c=>c.deck==='priest'),'lyraTheSunshard');
+      for(let i=0;i<count(p,'lyraTheSunshard');i++)copyRandom(g,p,pools.classSpells('priest'),'lyraTheSunshard');
       for(let i=0;i<count(q,'burglyBully');i++)get(g,q,'coin','burglyBully');
     }
     if(d.type==='Unit'){
-      if(d.race==='ELEMENTAL')p.elemental=true;
+      if(d.race==='ELEMENTAL'){p.elemental=true;p.elementCount=(p.elementCount||0)+1;}
       if(d.race==='PIRATE')recruit(g,p,p.deck,p.deck.find(c=>c.key==='patchesThePirate'));
       for(const k of [...q.traps]){
         if(!u||!p.board.includes(u)||u.hp<=0)break;
@@ -179,6 +195,7 @@ function periodRules(api){
     }
   }
   function fallen(g,p,u){
+    X.fallen(g,p,u);
     if(g.active===p.id)return;
     for(const k of [...p.traps]){
       if(k==='avenge'&&live(p).length){reveal(g,p,k);improve(pick(g,live(p)),3,2);}
@@ -188,6 +205,7 @@ function periodRules(api){
     }
   }
   function death(g,p,q,u,row,leave){
+    X.death(g,p,q,u,row,leave);
     const key=u.key;
     if(u.plants)leave('plant',2*u.plants);
     if(u.steeds)leave('steed',u.steeds);
@@ -223,23 +241,27 @@ function periodRules(api){
     }
   }
   function start(g,p){
+    X.begin(g,p);
     if(p.traps.includes('competitiveSpirit')&&live(p).length){reveal(g,p,'competitiveSpirit');buff(live(p),1,1);}
     for(const v of live(p))if(active(v,'shadeOfNaxxramas'))improve(v,1,1);
     for(const c of p.hand)if(c.key==='rafaamCurse')damage(g,turn(g,p,c.key),p,2);
   }
   function end(g,p,q,u){
+    X.end(g,p,q,u);
     if(u.key==='theLichKing')get(g,p,pick(g,dk),u.key);
     if(u.key==='primalfinTotem')spawn(g,p,'fishRecruit',u.key);
     if(u.key==='despicableDreadlord')damageAll(g,turn(g,p,u.key),live(q),1);
   }
   function expire(g,p,q){
+    X.expire(g,p,q);p.lastCount=p.elementCount||0;p.elementCount=0;
     p.lastElemental=!!p.elemental;p.elemental=p.freeSecret=false;p.spellTax=0;
     for(const u of [...p.board]){
       if(u.doomed)destroy(g,turn(g,p,u.key),u);
       if(u.borrowed){
+        const source=u.borrowed===true?'potionOfMadness':u.borrowed;
         delete u.borrowed;
-        if(q.board.length<LIMIT)steal(g,turn(g,p,'potionOfMadness'),q,p,u);
-        else destroy(g,turn(g,p,'potionOfMadness'),u);
+        if(q.board.length<LIMIT)steal(g,turn(g,p,source),q,p,u);
+        else destroy(g,turn(g,p,source),u);
       }
     }
   }
@@ -284,13 +306,13 @@ function periodRules(api){
       if(key==='invoke3')for(let i=p.board.length;i<LIMIT;i++)spawn(g,p,'ember',source);
     }else if(source==='deathstalkerRexxar'){
       if(!c.first){
-        const choices=discover(g,beasts(false));
+        const choices=discover(g,beasts(false),true);
         if(choices.length)offer(g,source,choices.map(v=>({...v,first:key})));
         else get(g,p,key,source);
       }else addToHand(g,p,{id:g.nextId++,key:c.first,beast:key,delta:cards[key].cost,createdBy:source});
     }else if(source==='curiousGlimmerroot'){
       if(!g.preview&&decks[q.k]?.list.includes(key))get(g,p,key,source);
-    }else return false;
+     }else return X.take(g,p,q,group,c);
     return true;
   }
   function potion(g,p,q,key,t,row){
@@ -423,7 +445,11 @@ function periodRules(api){
       case 'crystalweaver':buff(all(g).filter(v=>tribe(v)==='DEMON'),1,1);break;
       case 'excavatedEvil':area(all(g),3);shuffleIn(g,q,key,key);break;
       case 'kazakus':if(singleton(p))options(g,key,['kcost0','kcost1','kcost2']);break;
-      case 'kabalCourier':show(available.filter(c=>['mage','priest','warlock'].includes(c.deck)||c.family?.includes('mage')));break;
+      case 'kabalCourier':case 'grimestreetInformant':case 'lotusAgents':{
+        const choices=[];
+        for(const h of d.family)random(g,pools.classCards(h).filter(c=>!choices.includes(c.key)),c=>choices.push(c.key));
+        options(g,key,shuffle(g,choices));break;
+      }
       case 'grimscaleChum':handBuff('MURLOC');break;
       case 'razaTheChained':if(singleton(p))p.raza=true;break;
       case 'counterfeitCoin':p.mana=Math.min(10,p.mana+1);break;
@@ -445,7 +471,7 @@ function periodRules(api){
       case 'greaterArcaneMissiles':for(let i=0;i<3;i++)hit(pick(g,foes(q)),3);break;
       case 'troggBeastrager':handBuff('BEAST');break;
       case 'jinyuWaterspeaker':case 'hotSpringGuardian':restore(t,key==='jinyuWaterspeaker'?6:3);break;
-      case 'potionOfMadness':steal(g,row,p,q,t);t.borrowed=true;t.ready=true;t.hits=0;break;
+      case 'potionOfMadness':steal(g,row,p,q,t);t.borrowed=key;t.ready=true;t.hits=0;break;
       case 'krulTheUnshackled':if(singleton(p))for(const c of [...p.hand])if(tribe(c)==='DEMON')recruit(g,p,p.hand,c);break;
       case 'pintSizePotion':for(const v of live(q))temp(v,-Math.min(v.atk,3));break;
       case 'bloodsailCultist':if(p.gear&&other.some(v=>tribe(v)==='PIRATE')){p.gear.atk++;p.gear.uses++;}break;
@@ -470,15 +496,15 @@ function periodRules(api){
       case 'lakkariFelhound':discard(g,p,2);break;
       case 'nestingRoc':if(other.length>=2)u.guard=true;break;
       case 'spiritEcho':for(const v of live(p))v.echo=true;break;
-      case 'primordialGlyph':show(mageSpells,-2);break;
+      case 'primordialGlyph':show(pools.classSpells(p.heroClass),-2);break;
       case 'fireFly':gain('flameElemental');break;
       case 'curiousGlimmerroot':{
         // Hidden decks are unavailable in a bot preview. Only reveal the actual choices in a match.
         if(g.preview)break;
         const starting=decks[q.k]?.list;
         if(!starting)break;
-        const pool=available.filter(c=>c.deck===q.heroClass&&!starting.includes(c.key));
-        const correct=pick(g,starting.filter(k=>cards[k].deck===q.heroClass));
+        const pool=pools.classCards(q.heroClass).filter(c=>!starting.includes(c.key));
+        const correct=pick(g,starting.filter(k=>pools.belongs(cards[k],q.heroClass)));
         if(correct)options(g,key,shuffle(g,[correct,...sample(g,pool,2).map(c=>c.key)]));
         break;
       }
@@ -486,10 +512,10 @@ function periodRules(api){
       case 'rockpoolHunter':improve(t,1,1);break;
       case 'spikeridgedSteed':improve(t,2,6);t.guard=true;t.steeds=(t.steeds||0)+1;break;
       case 'servantOfKalimos':if(p.lastElemental)show(tribePool('ELEMENTAL').filter(c=>eligible(p,c)));break;
-      case 'hydrologist':show(spells.filter(c=>c.deck==='paladin'&&c.type==='Trap'));break;
-      case 'hallucination':show(available.filter(c=>c.deck===q.heroClass||c.family?.includes(q.heroClass)));break;
+      case 'hydrologist':show(pools.secretsFor(p.heroClass));break;
+      case 'hallucination':show(pools.classCards(q.heroClass));break;
       case 'meteor':for(const v of neighbours(t))hit(v,3);hit(t,15);break;
-      case 'stonehillDefender':show(pools.minions.filter(c=>c.guard&&eligible(p,c)));break;
+      case 'stonehillDefender':show(pools.choices(p.heroClass,pools.taunt));break;
       case 'vilespineSlayer':if(t&&p.played)destroy(g,row,t);break;
       case 'flameGeyser':hit(t,2);gain('flameElemental');break;
       case 'golakkaCrawler':if(t){destroy(g,row,t);improve(u,1,1);}break;
@@ -539,7 +565,13 @@ function periodRules(api){
       case 'timeWarp':p.extraTurn=(p.extraTurn||0)+1;break;
       case 'crystalCore':p.core=true;for(const v of live(p))stats(v,5);break;
       case 'razorpetal':hit(t,1);break;
-      case 'unGoroPack':for(let i=0;i<5;i++)grant(available.filter(c=>c.set==='Un’Goro'));break;
+      case 'unGoroPack':{
+        // Five non-Quest cards. At least one Epic or Legendary, in a random slot.
+        const premium=pools.fromPack.filter(c=>['Epic','Legendary'].includes(c.rarity));
+        const slot=roll(g,5);
+        for(let i=0;i<5;i++)grant(i===slot?premium:pools.fromPack);
+        break;
+      }
       case 'dkCoil':if(owner(g,t)===p)restore(t,5);else hit(t,5);break;
       case 'dkDecay':area(foes(q),3);break;
       case 'dkObliterate':damage(g,row,p,t.hp);destroy(g,row,t);break;
@@ -554,7 +586,8 @@ function periodRules(api){
       case 'partfreeze':t.frozen=true;break;
       case 'partcloak':hide(p,t);break;
       case 'parthorn':t.guard=true;break;
+      default:X.cast(g,p,q,key,t,u,mode,row,{hit,area,restore,call,gain,grant,show,newGear,other,choose,neighbours});
     }
   }
-  return {power,usePower,summoned,equip,broken,damaged,beforeAttack,combat,beforeSpell,played,fallen,death,start,end,expire,take,cast};
+  return {X,power,usePower,summoned,equip,broken,damaged,beforeAttack,combat,beforeSpell,played,fallen,death,start,end,expire,take,cast};
 }

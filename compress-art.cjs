@@ -11,6 +11,7 @@ const output = join(assets, 'compact');
 function sheetWidth(name, keys) {
   const portrait = name.startsWith('heroes-');
   switch (keys.length) {
+    case 25: return 1100;                    // 5 × 5 historical cards
     case 16: return 1024;                    // 4 × 4 cards
     case 4: return portrait ? 1024 : 768;    // 2 × 2 portraits or choices
     case 3: return 1536;                     // Three portraits in a row

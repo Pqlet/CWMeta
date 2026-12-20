@@ -14,11 +14,25 @@ const lines=['# Historical decks','',
   'Select the date above **Choose Your Hero**. Pick a hero, select a deck and press **Battle**. Use **View deck** for the list and its source. A friend link carries the date too.','',
   'Each date has 20 distinct 30-card lineups. The selection favors tournament lists, pro players, recorded streams and documented Legend finishes. A player’s result applies only to the cited list. The tables make no claim about a universal win-rate ranking.','',
   'Dates label a rules period. The source column identifies the event, player or ladder result. The deck links open the corresponding list in the game.',''];
-for(const id of Object.keys(loadSeason().seasons)){
-  const {data,history}=loadSeason(id);
+const games=Object.entries(loadSeason().seasons).map(([id])=>[id,loadSeason(id)]);
+lines.push('## Random cards','',
+  'Open **Card pools**. Select an effect, then a class for effects that use it. Search by card name, set, type, class, tribe or ID. Select a card for its full text and painting.','',
+  'Every date uses the collectible cards from its own patch and format. The total includes playable hero cards and Quests. Starting portraits and generated tokens are outside the collectible pool. A card that names a particular token can still make it.','',
+  '| Date | Collectible | Minions | Spells and Secrets eligible for random casts | Weapons | Hero cards | Quests |',
+  '|---|---:|---:|---:|---:|---:|---:|');
+for(const [id,{data:{season,pools:p}}] of games){
+  const count=fn=>p.collectible.filter(fn).length;
+  lines.push('| ['+season.label+']('+game+'?meta='+id+'&pool=catalog) | '+[p.collectible.length,p.minions.length,p.spells.length,p.weapons.length,count(c=>c.type==='Hero'),count(c=>c.quest)].join(' | ')+' |');
+}
+lines.push('',
+  '- A Portal can summon a minion of the printed cost from any class. Summons skip Battlecries. The 2015 Unstable Portal puts a discounted minion into your hand instead.',
+  '- [Discover](https://hearthstone.wiki.gg/wiki/Discover) normally offers three different cards. A class card has four times the weight of a neutral card in the historical rules. A [tri-class card](https://hearthstone.wiki.gg/wiki/Lotus_Agents) belongs to its three classes.',
+  '- Ordinary random rolls exclude [Quests](https://hearthstone.wiki.gg/wiki/Quest_%28ability%29). Effects that copy actual cards use the specified hand, deck or history. [Elise’s pack](https://hearthstone.wiki.gg/wiki/Elise_the_Trailblazer) gives five non-Quest cards, including at least one Epic or Legendary. Its exact rarity distribution is an approximation.',
+  '- Each card has its own illustration. See the [new paintings and prompts](art-direction/production/history.md).','');
+for(const [id,{data,history}] of games){
   const s=data.season;
   lines.push('## ['+s.label+' · '+s.title+']('+game+'?meta='+id+')','',context[id],'',
-    '[Browse the '+data.pools.collectible.length+' supported cards]('+game+'?meta='+id+'&pool=catalog) · [Dated card data, build '+s.patch+'](https://api.hearthstonejson.com/v1/'+s.patch+'/enUS/cards.collectible.json)','','| Deck | Source | Why this list |','|---|---|---|');
+    '[Browse the '+data.pools.collectible.length+' collectible cards]('+game+'?meta='+id+'&pool=catalog) · [Dated card data, build '+s.patch+'](https://api.hearthstonejson.com/v1/'+s.patch+'/enUS/cards.collectible.json)','','| Deck | Source | Why this list |','|---|---|---|');
   for(const [key,d] of Object.entries(data.decks)){
     const h=history[key];
     const by=h.by+(h.date?' · '+h.date:'');
@@ -27,6 +41,7 @@ for(const id of Object.keys(loadSeason().seasons)){
   lines.push('');
 }
 lines.push('## Scope','',
-  'CWMeta uses the cards it supports from each period. Random effects draw from the supported subset. A complete historical client has more outcomes. Several cards share paintings. The bot uses existing strategy profiles and extra rules for the new mechanics. It has not been trained separately on every list.','',
+  'The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. The bot shares strategy profiles across decks.','',
+  'To refresh the card data, save the five linked HearthstoneJSON snapshots under the filenames in `tools/import-pools.mjs`. Run `node tools/import-pools.mjs work/eras` and `node --test tests/random-pools.test.mjs`.','',
   'The browser and room server use the same rules. To rebuild both, run `node build.mjs` and `node server/build.mjs`. Run `node --test tests/seasons.test.mjs` for the lineups and rules, then `node tests/seasons.cjs` for the browser checks. Run `node tools/season-guide.mjs` to refresh these tables.','');
 await writeFile(new URL('../guide/seasons.md',import.meta.url),lines.join('\n'));

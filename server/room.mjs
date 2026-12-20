@@ -17,7 +17,10 @@ export function view(game,seat){
     const hand=id?Array(p.hand.length).fill(null):p.hand;
     const traps=id?Array(p.traps.length).fill(null):p.traps;
     const player={...p,id,deck,hand,traps};
-    if(id){delete player.k;delete player.trapOrigins;}
+    if(id){
+      delete player.k;delete player.trapOrigins;
+      if(p.board.some(u=>u.fate))player.board=p.board.map(({fate,...visible})=>visible);
+    }
     return player;
   });
   const events=game.events.filter(e=>e.type!=='draw').map(e=>{

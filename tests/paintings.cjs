@@ -23,7 +23,7 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
       for(const [sheet,keys] of Object.entries(CWPaintings.sheets)){
         const uri=key=>{
           if(key==='hero-preview-bandages')return CWArt.paintedPortrait('bandages');
-          if(key.startsWith('hero-'))return CWArt.portrait(...key.split('-').slice(1));
+          if(key.startsWith('hero-')&&CWData.classes[key.split('-')[1]])return CWArt.portrait(...key.split('-').slice(1));
           return CWArt.tile(key);
         };
         frame.innerHTML=keys.map(uri).join('');
@@ -34,7 +34,7 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
         const cols=keys.length===3?3:Math.sqrt(keys.length),rows=keys.length/cols;
         if(Math.abs(img.naturalWidth/cols-img.naturalHeight/rows)>1)failures.push(sheet+' shape');
         const cellSize=sheet.startsWith('heroes-')?(keys.length===1?1024:512):
-          ({1:512,4:384,16:256})[keys.length];
+          ({1:512,4:384,16:256,25:220})[keys.length];
         if(img.naturalWidth!==cols*cellSize||img.naturalHeight!==rows*cellSize)failures.push(sheet+' resolution');
         for(const [i,el] of [...frame.children].entries()){
           const style=getComputedStyle(el),key=keys[i];

@@ -51,6 +51,26 @@ async function run(browser,mobile){
       assert.equal(await page.locator('.gallery-card').count(),result.pool);
       await page.fill('#find-card','Open the Waygate');
       assert.equal(await page.locator('.gallery-card:visible').count(),['ungoro','kft'].includes(id)?1:0);
+      const effects=page.locator('#pool-effect');
+      if(id==='tgt'){
+        await effects.selectOption('effect-unstablePortal');
+        assert.equal(await page.locator('.gallery-card').count(),462);
+      }else if(id==='kft'){
+        await effects.selectOption('effect-stonehillDefender');
+        await page.locator('#pool-hero').selectOption('paladin');
+        assert.equal(await page.locator('.gallery-card').count(),45);
+        assert.equal(await page.locator('.gallery-card[data-key=righteousProtector] .pool-class').textContent(),'Paladin · 4×');
+        await effects.selectOption('effect-primordialGlyph');
+        await page.locator('#pool-hero').selectOption('mage');
+        assert.equal(await page.locator('.gallery-card[data-key=openTheWaygate]').count(),0);
+        await effects.selectOption('ironforge');
+        assert.equal(await page.locator('.gallery-card').count(),111);
+        await page.fill('#find-card','Arfus');
+        await click('.gallery-card[data-key=arfus]');
+        await page.locator('dialog .detail [data-art=arfus]').waitFor();
+        await click('[data-action=list][data-restore=yes]');
+        assert.equal(await page.locator('#find-card').inputValue(),'Arfus');
+      }
       await click('dialog .close');
       await page.evaluate(()=>{
         const create=CWRules.create;

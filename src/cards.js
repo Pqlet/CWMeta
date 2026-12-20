@@ -216,7 +216,7 @@ const CWData = (() => {
   // One entry per collectible ID, independent of how often the decks run it.
   const collectible=Object.values(cards).filter(c=>!c.token&&!c.retired);
   const minions=collectible.filter(c=>c.type==='Unit');
-  const pools={
+  const pools=historic?historicalPools(collectible):{
     portals:Object.fromEntries([1,2,4,5,6].map(n=>[n,minions.filter(c=>c.cost===n)])),
     minions,collectible,
     legendary:minions.filter(c=>c.rarity==='Legendary'),

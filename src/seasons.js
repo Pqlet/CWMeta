@@ -20,23 +20,25 @@ function pickSeason(){
 }
 const seasonId=pickSeason();
 const season=seasons[seasonId];
-const cardFamilies={KABAL:['mage','priest','warlock'],JADE_LOTUS:['druid','rogue','shaman']};
+const cardFamilies={GRIMY_GOONS:['hunter','paladin','warrior'],KABAL:['mage','priest','warlock'],JADE_LOTUS:['druid','rogue','shaman']};
 function installSeason(cards,classes,decks,glossary){
   const first=seasonId==='tgt',late=seasonId==='kft';
   const legal=new Set(seasonKeys[seasonId].split(' '));
-  const sets={CORE:'Basic',EXPERT1:'Classic',NAXX:'Naxxramas',GVG:'Goblins vs Gnomes',BRM:'Blackrock Mountain',TGT:'The Grand Tournament',LOE:'League of Explorers',OG:'Whispers of the Old Gods',KARA:'Karazhan',GANGS:'Gadgetzan',UNGORO:'Un’Goro',ICECROWN:'Frozen Throne'};
+  const sets={PROMO:'Promotion',REWARD:'Reward',CORE:'Basic',EXPERT1:'Classic',NAXX:'Naxxramas',GVG:'Goblins vs Gnomes',BRM:'Blackrock Mountain',TGT:'The Grand Tournament',LOE:'League of Explorers',OG:'Whispers of the Old Gods',KARA:'Karazhan',GANGS:'Gadgetzan',UNGORO:'Un’Goro',ICECROWN:'Frozen Throne'};
   const title=s=>s[0]+s.slice(1).toLowerCase();
   const flags={TAUNT:'guard',DIVINE_SHIELD:'shield',WINDFURY:'windfury',STEALTH:'hidden',CHARGE:'swift',POISONOUS:'poison',LIFESTEAL:'lifesteal',DEATHRATTLE:'deathrattle',BATTLECRY:'battlecry',QUEST:'quest'};
   const labels={TAUNT:'Taunt',DIVINE_SHIELD:'Divine Shield',WINDFURY:'Windfury',STEALTH:'Stealth',CHARGE:'Charge',POISONOUS:'Poisonous',LIFESTEAL:'Lifesteal'};
-  const texts=periodText(first,late);
+  const texts={...periodText(first,late),...additionalText(first)};
   for(const [key,name,id,cls,type,cost,atk,hp,race,set,rarity,tags,overload,magic,family] of seasonPrints){
     if(!legal.has(key))continue;
     const c=cards[key]={key,name,id,type,cost,atk,hp,race,set:sets[set],rarity:title(rarity),cls:title(cls),
       deck:cls.toLowerCase(),family:cardFamilies[family],generatedOnly:true,period:true,art:0};
     for(const t of tags)if(flags[t])c[flags[t]]=true;
     if(magic)c.magic=magic;
+    if(c.family)c.cls=c.family.map(title).join(' / ');
     if(overload)c.overload=overload;
     const keywords=tags.filter(t=>labels[t]).map(t=>'<b>'+labels[t]+'</b>');
+    if(magic)keywords.push('<b>Spell Damage +'+magic+'</b>');
     const prefix=type==='Trap'?'Secret':c.quest?'Quest':c.battlecry?'Battlecry':c.deathrattle?'Deathrattle':'';
     const extra=texts[key]||'';
     const desc=prefix&&extra?'<b>'+prefix+':</b> '+extra:extra;
@@ -81,6 +83,7 @@ function installSeason(cards,classes,decks,glossary){
     Lifesteal:'Damage dealt restores health to your hero.',Adapt:'Choose one of three enhancements.',
     'Jade Golem':'Your first is 1/1. Each later one is larger by +1/+1.'});
   registerPeriodPieces(cards,apply);
+  registerExtras(cards,apply);
   apply('deadlyShot volcano breathOfSindragosa flamecannon',{needsMinions:true});
   apply('moltenReflection lostInTheJungle mirrorImage callOfTheWild livingMana spreadingPlague shadowEssence',{requiresSpace:true});
   apply('doomhammer',{windfury:true});

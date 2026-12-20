@@ -87,7 +87,7 @@ const CWRules=(()=>{
       const initial=[...p.deck,...p.hand];
       if(!initial.some(c=>c.key==='princeMalchezaar'))continue;
       const used=new Set(initial.map(c=>c.key));
-      const pool=pools.legendary.filter(c=>!used.has(c.key)&&(c.deck==='neutral'||c.deck===p.heroClass));
+      const pool=pools.legendary.filter(c=>!used.has(c.key)&&(pools.eligible?pools.eligible(c,p.heroClass):c.deck==='neutral'||c.deck===p.heroClass));
       for(const c of shuffle(g,pool).slice(0,5))p.deck.push({key:c.key,id:g.nextId++,createdBy:'princeMalchezaar'});
       shuffle(g,p.deck);
     }
@@ -96,6 +96,9 @@ const CWRules=(()=>{
   function damage(g,row,t,amount,wave){
     if(!t)return;
     const alive=t.hp>0;
+    if(t.protected)return result(g,row,t,'immune');
+    if(t.gear?.key==='cursedBlade')amount*=2;
+    if(t.key&&g.players[g.active].shout&&g.players[g.active].board.includes(t))amount=Math.min(amount,Math.max(0,t.hp-1));
     if(amount<=0)return result(g,row,t,'damage');
     if(t.id===g.active && has(t,'violet'))return result(g,row,t,'immune');
     if(t.id<2){
@@ -111,7 +114,7 @@ const CWRules=(()=>{
       }
     }
     if(t.shield){
-      t.shield=false;event(g,'shield',t.id,0);
+      t.shield=false;H?.X.shield(g,t);event(g,'shield',t.id,0);
       return result(g,row,t,'shield');
     }
     const block=Math.min(t.armor||0,amount);
@@ -156,6 +159,7 @@ const CWRules=(()=>{
     if(t && t.hp>0){t.hp=0;result(g,row,t,'destroy');}
   }
   function armor(g,row,p,n){
+    if(n>0)for(const v of p.board)if(v.key==='siegeEngine'&&!v.silenced&&v.hp>0)v.atk++;
     p.armor+=n;event(g,'armor',p.id,n);
     result(g,row,p,'armor',n);
   }
@@ -182,26 +186,31 @@ const CWRules=(()=>{
     E.start(g,p,g.players[1-p.id]);H?.start(g,p);finish(g);
     if(g.phase==='play'){draw(g,p);finish(g);}
   }
-  function summon(g,p,key,position=p.board.length,{small=false,boost=0,copy,played=false,createdBy,beast}={}){
+  function summon(g,p,key,position=p.board.length,{small=false,boost=0,copy,played=false,createdBy,beast,extraAttack=0}={}){
     if(p.board.length>=LIMIT)return null;
     const c=cards[key],bonus=key==='cthun'?p.cthunPower-c.atk:0;
-    const hp=(small?1:c.hp+bonus)+boost;
-    const u={key,id:g.nextId++,atk:(small?1:c.atk+bonus)+boost,hp,maxHp:hp,guard:!!c.guard||key==='cthun'&&!!p.cthunTaunt,
+    const hp=(small?1:c.hp+bonus+(key==='cthun'?p.cthunHealth||0:0))+boost;
+    const u={key,id:g.nextId++,atk:(small?1:c.atk+bonus+extraAttack)+boost,hp,maxHp:hp,guard:!!c.guard||key==='cthun'&&!!p.cthunTaunt,
       shield:!!c.shield,hidden:key==='panther'||!!c.hidden,ready:!!c.swift,fresh:true};
     if(copy)E.copyBody(u,copy,small);
     if(createdBy)u.createdBy=createdBy;
     p.board.splice(position,0,u);
     if(totem(u))p.totems++;
     event(g,'enter',u.id,1);
-    H?.summoned(p,u,beast);
+    H?.summoned(p,u,beast);H?.X.summoned(g,p,u);
     E.onSummon(g,p,u);
     if(!played)E.afterSummon(g,p,u);
     return u;
   }
-  function trigger(g,p,u,layout=p.board.slice()){
-    if(u.silenced&&!u.trees&&!u.steeds&&!u.plants&&!u.echo)return;
+  function hasDeath(u){
+    return u.trees||u.steeds||u.echo||u.plants||u.inherited||u.stand||u.infest||u.reborn||u.hats||
+      (!u.silenced&&(cards[u.key].deathrattle||u.fate));
+  }
+  function trigger(g,p,u,layout=p.board.slice(),doubled=false){
+    if(!doubled&&has(p,'baronRivendare')&&hasDeath(u))trigger(g,p,u,layout,true);
+    if(u.silenced&&!hasDeath(u))return;
     const q=g.players[1-p.id];
-    const death=(!u.silenced&&cards[u.key].deathrattle||u.trees||u.steeds||u.echo||u.plants)&&note(g,p,cards[u.key].name+' · Deathrattle',u.key);
+    const death=hasDeath(u)&&note(g,p,cards[u.key].name+' · Deathrattle',u.key);
     // Keep replacements in the original row so a later Deathrattle to
     // their left can still find them, even when both parents died together.
     let slot=layout.indexOf(u)+1;
@@ -277,21 +286,31 @@ const CWRules=(()=>{
   }
   function targets(d,p,q,mode){
     const tag=E.allowed(d,p,q,mode);
-    const valid=u=>u.hp>0&&(u.id<2||!['Spell','Power'].includes(d.type)||u.silenced||!(cards[u.key].spellproof||u.spellproof));
+    const valid=u=>{
+      if(u.hp<=0)return false;
+      if(u.id<2||!['Spell','Power'].includes(d.type))return true;
+      if(!u.silenced&&(cards[u.key].spellproof||u.spellproof))return false;
+      const line=p.board.includes(u)?p.board:q.board,i=line.indexOf(u);
+      return ![line[i-1],line[i+1]].some(v=>v?.key==='weeSpellstopper'&&!v.silenced);
+    };
     const enemy=visible(q).filter(valid);
     if(tag==='minion')return [...enemy,...p.board.filter(valid)];
     if(tag==='character'||tag==='enemy'){
-      const foes=q.iceImmune?enemy:[q,...enemy];
+      const foes=q.iceImmune||q.veiled?enemy:[q,...enemy];
       return tag==='enemy'?foes:[...foes,...p.board.filter(valid),p];
     }
     if(tag==='hurt')return enemy.filter(u=>u.hp<u.maxHp);
-    if(tag==='beast')return p.board.filter(animal);
-    return E.specializedTargets(tag,p,q,enemy).filter(u=>u===q?!q.iceImmune:valid(u));
+    if(tag==='beast')return p.board.filter(u=>animal(u)&&valid(u));
+    return E.specializedTargets(tag,p,q,enemy).filter(u=>u===q?!q.iceImmune&&!q.veiled:valid(u));
   }
   function blocked(p,q,card){
     const key=typeof card==='string'?card:card.key;
     const d=cards[key];
-    if(p.bloodSpell && (d.type==='Spell'||d.type==='Trap')){
+    if(!d||d.retired)return 'This card is unavailable in this era.';
+    if(key==='shadowReflection')return 'Play another card first.';
+    if(d.enemyCount&&q.board.length<d.enemyCount)return 'You need two enemy minions.';
+    if(d.requiresWeapon&&!p.gear)return 'Equip a weapon first.';
+    if(p.bloodSpell&&(d.type==='Spell'||d.type==='Trap')||p.bloodFish&&d.race==='MURLOC'){
       if(cost(p,card)>=p.hp+p.armor)return 'You need more health.';
     }else if(cost(p,card)>p.mana)return 'You need more mana.';
     if((d.type==='Unit'||d.requiresSpace) && p.board.length>=LIMIT)return 'Your row is full. You can have seven minions.';
@@ -303,7 +322,7 @@ const CWRules=(()=>{
     if(d.type==='Trap' && p.traps.length>=5)return 'You already have five Secrets.';
     if(key==='unleash'&&!q.board.length)return 'Your opponent has no minions.';
     if(key==='brawl' && p.board.length+q.board.length<2)return 'Brawl needs at least two minions.';
-    if(d.target && key!=='starfall' && !d.optional && !targets(d,p,q).length){
+    if(d.target && key!=='starfall' && key!=='darkWispers' && !d.optional && !targets(d,p,q).length){
       if(d.target==='hurt')return 'Damage a targetable enemy minion first.';
       return d.target==='minion'?'You need a targetable minion.':'You need a targetable enemy minion.';
     }
@@ -321,7 +340,7 @@ const CWRules=(()=>{
   }
   function attackTargets(q){
     const enemies=visible(q),guards=enemies.filter(u=>u.guard);
-    return guards.length?guards:q.iceImmune?enemies:[q,...enemies];
+    return guards.length?guards:q.iceImmune||q.veiled?enemies:[q,...enemies];
   }
   const turnLimit=g=>g.phase==='play' && g.players.some(p=>has(p,'nozdormu'))?15:0;
   function legal(g){
@@ -335,7 +354,7 @@ const CWRules=(()=>{
     for(const c of p.hand){
       if(blocked(p,q,c))continue;
       const d=cards[c.key],play={type:'play',id:c.id};
-      if(d.choices && !has(p,'fandral')){
+      if(d.choices && (d.key==='fatespinner'||!has(p,'fandral'))){
         for(const mode of Object.keys(d.choices)){
           if(['saplings','panther','wisps'].includes(mode)&&p.board.length>=LIMIT)continue;
           const choices=mode==='saplings'?[]:targets(d,p,q,mode);
@@ -345,14 +364,17 @@ const CWRules=(()=>{
       }else aim(play,targets(d,p,q));
     }
     const available=p.dk||E.powerKind(p)!=='shaman'||p.upgraded||basic.some(k=>!p.board.some(u=>u.key===k));
-    if(E.powerReady(p)&&available&&!(p.dk==='thrallDeathseer'&&!p.board.length))aim({type:'power'},targets({...power(p),type:'Power'},p,q));
+    if(E.powerReady(p)&&available){
+      const ability=power(p),options=targets({...ability,type:'Power'},p,q);
+      if(!ability.target||options.length)aim({type:'power'},options);
+    }
     const defenders=attackTargets(q);
     if(!heroBlocked(p,q)){
       for(const t of defenders)if(t!==q || p.gear?.key!=='bane')
         moves.push({type:'hit',id:p.id,target:t.id});
     }
     for(const u of p.board)if(E.canSwing(p,u)&&attack(p,u)>0){
-      const options=u.key==='icehowl'&&!u.silenced?defenders.filter(v=>v!==q):defenders;
+      const options=u.noFace||u.key==='icehowl'&&!u.silenced?defenders.filter(v=>v!==q):defenders;
       if(options.length)aim({type:'hit',id:u.id},options);
     }
     moves.push({type:'end'});return moves;
@@ -381,6 +403,7 @@ const CWRules=(()=>{
   }
   function lock(p,n){
     p.nextLock+=n;
+    if(CWData.season)p.overloaded=(p.overloaded||0)+n;
     for(const u of p.board)if(u.key==='trogg'&&!u.silenced)u.atk+=n;
   }
   function grow(p,n,ready=false){
@@ -395,10 +418,11 @@ const CWRules=(()=>{
     }
     if(cards.length)g.offers.push({key,cards});
   }
-  function discover(g,options){
+  function discover(g,options,uniform=false){
     // Historical Discover weights each class card four times as heavily as a neutral.
     // Remove every copy of a pick so all three choices are distinct.
-    let tickets=options.flatMap(c=>Array(c.deck==='neutral'?1:4).fill(c.key));
+    const distinct=[...new Map(options.map(c=>[c.key,c])).values()];
+    let tickets=distinct.flatMap(c=>Array(uniform?1:pools.weight?pools.weight(c):c.deck==='neutral'?1:4).fill(c.key));
     const choices=[];
     while(tickets.length && choices.length<3){
       const key=pick(g,tickets);
@@ -577,12 +601,14 @@ const CWRules=(()=>{
   }
   function gearAttack(p){
     const smiths=p.board.filter(v=>v.key==='spitefulSmith'&&!v.silenced&&v.hp<v.maxHp).length;
-    return p.gear?p.gear.atk+(p.gear.key==='claws'&&magic(p)>0?2:0)+smiths*2:0;
+    const wrench=p.gear?.key==='cogmastersWrench'&&E.countRace(p,'MECHANICAL')?2:0;
+    return p.gear?p.gear.atk+wrench+(p.gear.key==='claws'&&magic(p)>0?2:0)+smiths*2:0;
   }
   function endTurn(g,p,q){
     // Ending the turn never forces an attack or spends durability.
     p.tempAttack=0;
-    for(const u of [...p.board]){
+    const endTriggers=has(p,'drakkariEnchanter')?2:1;
+    for(const u of [...p.board])for(let i=0;i<endTriggers;i++){
       if(g.phase!=='play')return;
       if(!p.board.includes(u)||u.silenced)continue;
       switch(u.key){
@@ -619,13 +645,14 @@ const CWRules=(()=>{
     const attacker=hero?p:p.board.find(v=>v.id===a.id);
     const key=hero?p.gear?.key:attacker.key;
     const source=hero?'Hero'+(key?' ('+cards[key].name+')':''):cards[key].name;
-    if(!hero&&cards[attacker.key].key==='mogorsChampion'&&!attacker.silenced&&roll(g,2)){
+    const ogre=hero?key==='ogreWarmaul':(!attacker.silenced&&['ogreNinja','ogreBrute','dunemaulShaman','mogorsChampion'].includes(key))||g.players.some(v=>has(v,'mogorTheOgre'));
+    if(ogre&&roll(g,2)){
       const others=[q,...visible(q)].filter(v=>v!==t&&!v.iceImmune);
       if(others.length)t=pick(g,others);
     }
     if(H)t=H.beforeAttack(g,p,q,attacker,t);
     if(!t||g.phase!=='play')return;
-    const target=t===q?classes[q.heroClass].hero:cards[t.key].name;
+    const target=t.key?cards[t.key].name:classes[t.heroClass].hero;
     if(!hero){attacker.ready=false;attacker.hidden=false;attacker.hits=(attacker.hits||0)+1;}
     // Resolve the attacking hero's trigger before combat damage.
     if(hero&&key==='truesilver')E.heal(g,note(g,p,cards[key].name,key),p,p,2);
@@ -655,7 +682,7 @@ const CWRules=(()=>{
     }
     const row=note(g,p,source+' attacked '+target,key);
     row.attackerId=attacker.id;row.source=source;
-    const counter=t===q?0:attack(q,t);
+    const counter=!t.key||hero&&key==='gladiatorsLongbow'?0:attack(p.board.includes(t)?p:q,t);
     const n=hero?heroAttack(p):attack(p,attacker);
     const dealt=damage(g,row,t,n);
     const returned=counter||!hero?damage(g,row,attacker,counter):null;
@@ -667,7 +694,7 @@ const CWRules=(()=>{
     }
     if(hero){
       p.heroHits++;
-      if(!p.gear)return;
+      if(!p.gear||has(p,'runeforgeHaunter'))return;
       if(key==='gorehowl' && t!==q)p.gear.atk=Math.max(0,p.gear.atk-1);
       else p.gear.uses--;
       if(p.gear.uses<=0)breakWeapon(g,p);
@@ -678,10 +705,10 @@ const CWRules=(()=>{
     const index=p.hand.findIndex(c=>c.id===a.id),instance=p.hand[index],price=cost(p,instance);
     p.hand.splice(index,1);
     const {key}=instance,d=cards[key];
-    const spell=d.type==='Spell'||d.type==='Trap',blood=p.bloodSpell&&spell;
+    const spell=d.type==='Spell'||d.type==='Trap',blood=p.bloodSpell&&spell||p.bloodFish&&d.race==='MURLOC';
     if(spell)onCast?.(d,t,a.mode);
     if(!blood)p.mana-=price;
-    if(spell)p.prepared=false;
+    if(spell){p.prepared=false;if(p.nextFreeSpell)p.nextFreeSpell=false;}
     const msg=t?' → '+(t===q||t===p?classes[t.heroClass].hero:cards[t.key].name):'';
     // Only minions already present when play began can react to this card.
     const listeners=p.board.slice();
@@ -690,10 +717,10 @@ const CWRules=(()=>{
     const count=p.board.length+q.board.length;
     const effect=key==='ghoul'?(count?': 1 damage to '+count+' other minion'+(count===1?'':'s'):': No other minions'):'';
     const combo=comboActive(p,d);
-    const action=combo?' · Combo':d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
+    const action=key==='fatespinner'?'':combo?' · Combo':d.battlecry?' · Battlecry'+(times===2?' ×2':'')+effect:a.mode?' · '+d.choices[a.mode]:'';
     const row=d.type==='Trap'?note(g,p,'Played a Secret.',null,true):note(g,p,d.name+action+msg,key);
     if(instance.createdBy && !row.hidden)row.createdBy=instance.createdBy;
-    if(blood){p.bloodSpell=false;damage(g,row,p,price);}
+    if(blood){if(spell)p.bloodSpell=false;else p.bloodFish=false;damage(g,row,p,price);}
     if(d.race==='DRAGON')p.dragonDiscount=0;
     if(H&&spell){
       const intercepted=H.beforeSpell(g,p,q,key,t,row);
@@ -705,7 +732,8 @@ const CWRules=(()=>{
     if(d.type==='Weapon'){
       breakWeapon(g,p);
       E.weapon(p,key,instance.createdBy);
-      H?.equip(g,p,q,key,row);
+      p.gear.atk+=(instance.extraAttack||0)+(instance.boost||0);p.gear.uses+=instance.boost||0;
+      H?.equip(g,p,q,key,row,t);
       if(d.overload)lock(p,d.overload);
     }else{
       if(spell){
@@ -736,7 +764,7 @@ const CWRules=(()=>{
       }
     }
     E.played(g,p,q,d,listeners,row);
-    H?.played(g,p,q,d,instance,body,row);
+    H?.played(g,p,q,d,instance,body,row,t,price,listeners);
     if(body&&body.hp>0&&p.board.includes(body))E.afterSummon(g,p,body,listeners);
     if(spell&&g.phase==='play'){
       p.spells++;
@@ -745,7 +773,11 @@ const CWRules=(()=>{
   }
   function apply(g,a,onCast){
     const p=g.players[g.active],q=g.players[1-g.active];
-    const t=[q,...q.board,...p.board,p].find(v=>v.id===a.target);
+    let t=[q,...q.board,...p.board,p].find(v=>v.id===a.target);
+    if(t&&g.players.some(v=>has(v,'mayorNoggenfogger'))){
+      const ids=legal(g).filter(m=>m.type===a.type&&m.id===a.id&&m.mode===a.mode).map(m=>m.target);
+      const id=pick(g,ids);t=[q,...q.board,...p.board,p].find(v=>v.id===id);
+    }
     g.events=[];
     if(a.type==='take'){
       const offer=g.offers.shift();
@@ -779,7 +811,7 @@ const CWRules=(()=>{
           summon(g,p,pick(g,basic.filter(k=>!p.board.some(u=>u.key===k))));
           break;
         case 'druid':p.tempAttack+=p.upgraded?2:1;armor(g,row,p,p.upgraded?2:1);break;
-        case 'hunter':damage(g,row,q,((p.upgraded?3:2)+E.count(p,'fallenHero'))*2**E.count(p,'prophetVelen'));break;
+        case 'hunter':damage(g,row,t||q,((p.upgraded?3:2)+E.count(p,'fallenHero'))*2**E.count(p,'prophetVelen'));break;
         default:E.usePower(g,p,q,t,row);
       }
       if(t&&has(p,'iceWalker'))t.frozen=true;
@@ -807,7 +839,11 @@ const CWRules=(()=>{
   function preview(g,a,seed=42,secrets=[]){
     const players=g.players.map(p=>{
       const hidden=()=>({key:'coin',id:-1});
-      return {...p,...(p.quest?{quest:{...p.quest,counts:{...p.quest.counts}}}:{}),grave:[...p.grave],fallen:[...p.fallen],board:p.board.map(u=>({...u})),gear:p.gear?{...p.gear}:null,
+      return {...p,...(p.quest?{quest:{...p.quest,counts:{...p.quest.counts}}}:{}),grave:[...p.grave],fallen:[...p.fallen],board:p.board.map(u=>{
+          const copy={...u};
+          if(p.id!==g.active&&u.fate)delete copy.fate;
+          return copy;
+        }),gear:p.gear?{...p.gear}:null,
         hand:p.id===g.active?p.hand.map(c=>({...c})):p.hand.map(hidden),
         deck:p.deck.map(hidden),traps:p.id===g.active?[...p.traps]:[...secrets]};
     });
@@ -819,9 +855,9 @@ const CWRules=(()=>{
     const gear=p.gear;p.gear=null;H?.broken(g,p,gear);
   }
   const resolveOffer=(...args)=>H?.take(...args);
-  const api={resolveOffer,roll,pick,shuffle,draw,damage,damageAll,spellDamage,destroy,armor,buff,event,note,result,addToHand,summon,setTrap,
+  const api={resolveOffer,hasDeath,extras:()=>H?.X,roll,pick,shuffle,draw,damage,damageAll,spellDamage,destroy,armor,buff,event,note,result,addToHand,summon,setTrap,
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger,breakWeapon};
   const E=poolRules(api);
   const H=typeof periodRules==='function'?periodRules({...api,E,reveal,spellPower,cost}):null;
-  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions};
+  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
 })();

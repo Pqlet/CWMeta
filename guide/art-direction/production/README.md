@@ -1,11 +1,14 @@
 # CWMeta illustrations
 
-The game uses **665 card illustrations**. The first 41 sheets hold 656 scenes. The [nine paintings from Study 02](study-02.md) are separate images. Cards with two modes have 34 additional scenes. Two more images show Fireblast before and after the upgrade.
+The game uses **1,793 illustrations** across five dates. The [43 new sheets](history.md) contain 1,075 paintings for historical cards, tokens, choices, powers and a portrait. Each ID has its own image. The same card keeps its painting across dates and frames.
+
+The first release used 718 illustrations. These include the [nine paintings from Study 02](study-02.md).
 
 ## Finding an illustration
 
 [The index](../../../assets/oil/index.json) maps each game ID to one image. Read each sheet from left to right, then top to bottom. The `windows` values set the height of the centre of the wide opening as a percentage of the original painting. The default is 36% for minions and 47% for other cards. Move the opening to keep the gesture, object or horizon in view. The board fits the same square painting by height inside a round or shield-shaped frame.
 
+- [Historical cards, tokens and powers · era-01 to era-43](history.md)
 - [Deck cards · 1–10](sheets-1-10.md)
 - [Summons, powers, items and spells · 11–18](sheets-11-18.md)
 - [Card pools · 19–26](sheets-19-26.md)
@@ -26,13 +29,14 @@ The script uses Sharp with WebP quality 68 and effort 5. It scales each sheet as
 
 | Artwork | Size in the game |
 | --- | --- |
+| Historical cards on 5 × 5 sheets | 220 × 220 per cell |
 | Cards on 4 × 4 sheets | 256 × 256 per cell |
 | Choices and power icons on the 2 × 2 card sheet | 384 × 384 per cell |
 | Nine individual paintings and portraits on shared sheets | 512 × 512 each |
 | Individual hero portraits | 1024 × 1024 each |
 | Landscape | 1672 × 941 |
 
-## Shared prompt for sheets 01–43
+## Original prompt for the first 4 × 4 sheets
 
 Use this introduction. Insert the sixteen scenes in the linked tables, labelled ROW 1 through ROW 4 with columns 1 through 4 in each row. Finish with the painting instructions below. The last sheet has its own prompt.
 

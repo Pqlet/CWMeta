@@ -168,7 +168,7 @@ function registerPeriodPieces(cards,apply){
   piece('swarmPoison','Druid of the Swarm',2,1,2,'Poisonous',{poison:true,race:'BEAST'});
   piece('swarmTaunt','Druid of the Swarm',2,1,5,'Taunt',{guard:true,race:'BEAST'});
   spell('razorpetal','Razorpetal',1,'Hit a character for $1.','character');
-  spell('unGoroPack','Un’Goro Pack',2,'Get five random Un’Goro cards.');
+  spell('unGoroPack','Un’Goro Pack',2,'Get five Un’Goro cards, including an Epic or Legendary.');
   spell('rafaamCurse','Cursed!',2,'While held, lose 2 Health at the start of your turn.');
   spell('ambush','Ambush!',3,'When drawn, summon a 4/4 Nerubian for your opponent.');
   spell('dkCoil','Death Coil',2,'Heal an ally for 5 or hit an enemy for $5.','character');
