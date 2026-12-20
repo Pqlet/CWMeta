@@ -12,10 +12,25 @@ The archive below omits the private photographs, intermediate drafts and persona
 
 **Warrior** · [Original](../../../assets/oil/heroes-leather.webp) · [In game](../../../assets/compact/heroes-leather.webp)
 
-An arena champion looks over his shoulder. The low viewpoint and the diagonal standard give his stance weight, even in a small circle.
+An arena champion glances over his shoulder. A brazier below him catches the edge of his jaw and the bronze lion on his harness. The torn red standard fades into the night sky.
 
 <details>
-<summary>References and final prompt</summary>
+<summary>Selected lighting study · 04 · Embers</summary>
+
+This study keeps the pose and framing of the [earlier portrait](https://github.com/Pqlet/CWMeta/blob/bb5adf0ff0ff81f9ce0cd8df657134f125b58b96/assets/oil/heroes-leather.webp). The full-size WebP preserves the selected painting losslessly.
+
+```text
+This is a lighting and palette variation of an existing square painting. RELIGHT the standing warrior in the FIRST reference. Preserve the drawing and exact composition as tightly as if repainting the light over the original drawing. No reposing, zoom, shift, head enlargement or mirroring.
+Scene — One adult arena champion, identical to the first image. Preserve his actual specific face, short black flat-top hair, strong straight brows, focused eyes glancing well off to the viewer's LEFT, slightly parted lips, a quiet challenging expression, no smile. Keep the same natural human proportions, stance and foreshortening. Preserve the spiked leather neckband, studded straps directly across his bare upper torso, little metal lion fitting, lowered arms, bracer, belt. No additional clothing, armor, props, war paint, tattoos, weapons or people.
+View and composition — exact same heroic low viewpoint, same medium shot down to the belt, near shoulder big on left sweeping down toward the foreground, head just right of axis. Same diagonal torn banner behind him, and tiny distant arena at lower right. Let the light and pigments change substantially.
+Light and color — THE ARENA AT NIGHT BY FIRELIGHT. Remove daylight completely. The dominant key is an intense pool of golden COPPER light from a brazier below and to the viewer's LEFT, entirely out of frame. Sculpt with genuine reflected light from BELOW on underside of jaw, lips, eye sockets, nose, underside of upper arm, chest planes, downward pointing spikes and the little metal lion. Warm red-orange scumbles fading into dark auburn and soot near the upper part of his head. Broken shapes of light placed only on the surfaces facing the low source. The bare shoulder is mostly in shadow above with one thin cool slate-grey atmospheric edge from the night sky. Deep near-black, grayed violet smoke behind him and a glimpse of a dying ember-red standard further back, quiet dark arena. Top of hair is nearly lost in the background. Warm readable eyes, no horror or sinister grin. A deeply quiet moment by unseen coals. Keep the intense orange local, shadows almost black. NO visible fire, flying embers, particles, neon, red wash or extra objects.
+Maintain the handmade character of the first reference: restrained, adult sword-and-sorcery narrative oil painting. Broad interlocking shapes of light and dark, palpable weight, worn materials, expressive irregular bristle strokes over skin and cloth too, scumbled half-tones, thin luminous glazes for shadows, selectively loaded impasto. The face, gesture and silhouette must still read at 65 pixels in an imaginary circle. Do not actually paint a circle. No photoreal finish, glossy CGI, smooth airbrush, idealized movie-star glamour, outline, anime or comic caricature. ONE single full bleed square painting only. No lettering, numbers, watermarks, labels, frame or UI.
+```
+
+</details>
+
+<details>
+<summary>Original painting and references</summary>
 
 [Study 01](../study-01/paintings.jpg), a supplied photograph and a preliminary painted pose.
 
