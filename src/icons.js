@@ -89,6 +89,7 @@ const CWArt = (() => {
     const inset=keys.length===1?0:.024;
     const axis=(cell,n)=>n===1 ? .5 : +((cell+inset)/(n-1+2*inset)).toFixed(7);
     keys.forEach((key,i)=>{
+      if(key===null)return; // A painting moved to its own file. Keep its neighbors in place.
       const x=axis(i%cols,cols),y=axis(Math.floor(i/cols),rows);
       // Only the wide card window shifts. Keep upright figures clear of the top edge.
       const shift=CWPaintings.windows[key]??(CWData.cards[key]?.type==='Unit'?36:null);

@@ -655,7 +655,7 @@ ROW 5 left to right — A) middle aged male priest in worn ivory robes at a chap
 | 2 | `choice-druidOfTheSwarm-shell` | `choice-malfurionThePestilent-spiders` | `choice-malfurionThePestilent-scarabs` | `choice-anodizedRoboCub-strike` | `choice-anodizedRoboCub-life` |
 | 3 | `choice-groveTender-mana` | `choice-groveTender-draw` | `choice-darkWispers-wisps` | `choice-darkWispers-guard` | `choice-kunTheForgottenKing-armor` |
 | 4 | `choice-kunTheForgottenKing-mana` | `choice-shellshifter-cat` | `choice-shellshifter-turtle` | `choice-fatespinner-harm` | `choice-fatespinner-grow` |
-| 5 | `hero-priest-classic` | `medal-frostLichJaina` | `medal-bloodreaverGuldan` | `medal-shadowreaperAnduin` | `medal-thrallDeathseer` |
+| 5 | [Retired · Priest moved to his own file](heroes.md#healer) | `medal-frostLichJaina` | `medal-bloodreaverGuldan` | `medal-shadowreaperAnduin` | `medal-thrallDeathseer` |
 
 ## [era-37](../../../assets/oil/era-37.webp)
 

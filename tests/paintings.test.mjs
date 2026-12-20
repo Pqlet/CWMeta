@@ -12,7 +12,9 @@ const {sheets,windows}=JSON.parse(await readFile(new URL('index.json',root),'utf
 const digest=file=>createHash('sha256').update(file).digest('hex');
 
 test('All cards, choices and heroes have their own painting',()=>{
-  const keys=Object.values(sheets).flat();
+  const keys=Object.values(sheets).flat().filter(k=>k!==null);
+  assert.deepEqual(sheets['heroes-priest'],['hero-priest-classic']);
+  assert.equal(sheets['era-36'][20],null);
   const expected=['medal-fireblast','medal-fireblast-upgraded','hero-preview-bandages'];
   for(const data of games){
     for(const [key,c] of Object.entries(data.cards)){
@@ -55,6 +57,15 @@ test('All 1,793 illustrations have distinct colour patterns within their frames'
     assert.equal(info.height,size*keys.length/cols,sheet);
     for(const [i,key] of keys.entries()){
       const x0=i%cols*size,y0=Math.floor(i/cols)*size;
+      if(key===null){
+        // A retired painting should not still ship in the compact sheet.
+        // Leave the outer compression blocks out of the color check.
+        for(let y=y0+16;y<y0+size-16;y++){
+          const row=data.subarray((y*info.width+x0+16)*3,(y*info.width+x0+size-16)*3);
+          assert.ok(row.every(c=>c<8),'Unused cell '+i+' in '+sheet);
+        }
+        continue;
+      }
       const bins=new Uint32Array(8*8*3);
       for(let y=0;y<size;y++)for(let x=0;x<size;x++){
         const src=((y+y0)*info.width+x+x0)*3,dst=3*(Math.floor(y*8/size)*8+Math.floor(x*8/size));

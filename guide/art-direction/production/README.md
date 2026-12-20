@@ -1,12 +1,12 @@
 # CWMeta illustrations
 
-The game uses **1,793 illustrations** across five dates. The [43 new sheets](history.md) contain 1,075 paintings for historical cards, tokens, choices, powers and a portrait. Each ID has its own image. The same card keeps its painting across dates and frames.
+The game uses **1,793 illustrations** across five dates. The [43 historical sheets](history.md) supply 1,074 cards, tokens, choices and powers. The [Priest](heroes.md#healer) now has a separate painting. Each ID has its own image. The same card keeps its painting across dates and frames.
 
 The first release used 718 illustrations. These include the [nine paintings from Study 02](study-02.md).
 
 ## Finding an illustration
 
-[The index](../../../assets/oil/index.json) maps each game ID to one image. Read each sheet from left to right, then top to bottom. The `windows` values set the height of the centre of the wide opening as a percentage of the original painting. The default is 36% for minions and 47% for other cards. Move the opening to keep the gesture, object or horizon in view. The board fits the same square painting by height inside a round or shield-shaped frame.
+[The index](../../../assets/oil/index.json) maps each game ID to one image. Read each sheet from left to right, then top to bottom. A `null` slot reserves a position once its image moves to a separate file. The `windows` values set the height of the centre of the wide opening as a percentage of the original painting. The default is 36% for minions and 47% for other cards. Move the opening to keep the gesture, object or horizon in view. The board fits the same square painting by height inside a round or shield-shaped frame.
 
 - [Historical cards, tokens and powers · era-01 to era-43](history.md)
 - [Deck cards · 1–10](sheets-1-10.md)

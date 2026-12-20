@@ -163,9 +163,29 @@ async function check(browser,mobile){
     direct.searchParams.set('portraits','preview');
     await page.goto(direct.href,{timeout:55000});
     assert.equal(await skin('[data-hero=warlock]'),'shaved');
-    assert.equal(await page.locator('.deck').count(),16);
+    assert.equal(await page.locator('.deck').count(),20);
     await act('close');
     assert.equal(await skin(card),'classic');
+    // Priest first appears outside the default roster. Its former sheet also
+    // contains choice cards and power icons, so check the standalone image.
+    const priest=new URL(url);
+    priest.searchParams.set('meta','kft');
+    priest.searchParams.set('portraits','priest');
+    await page.goto(priest.href,{timeout:55000});
+    const portrait='.oil-heroes-priest[data-art=hero-priest-classic]';
+    assert.equal(await page.locator('.hero-card').count(),9);
+    assert.ok(await page.locator('.portrait-option '+portrait).isVisible());
+    await checkSquare('.portrait-option');
+    await shoot('priest');
+    await pick('classic');
+    await tap('[data-hero=priest] .hero-card');
+    assert.ok(await page.locator('.portrait-link '+portrait).isVisible());
+    await shoot('nine');
+    await act('rivals');await tap('[data-action=set-rival][data-key=warrior]');
+    await act('start');await act('confirm');
+    assert.ok(await page.locator('.self .hero '+portrait).isVisible());
+    assert.equal(await skin('.enemy .hero'),'classic');
+    await shoot('priest-game');
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled');}}));
     await page.goto(url,{timeout:55000});
     await act('portraits');await pick('swim');assert.equal(await skin(card),'swim');

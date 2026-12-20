@@ -32,8 +32,17 @@ async function main() {
     compress('valley', sharp(join(assets, 'valley.webp'))),
     ...Object.entries(sheets).map(([name, keys]) => {
       // Scale the entire sheet proportionally so the existing frame coordinates still apply.
-      const image = sharp(join(assets, 'oil', name + '.webp'));
-      return compress(name, image.resize({width: sheetWidth(name, keys)}));
+      const width = sheetWidth(name, keys);
+      const image = sharp(join(assets, 'oil', name + '.webp')).resize({width});
+      // Discard unused cells at packing time without shifting neighboring sprites.
+      if (keys.includes(null)) {
+        const cols = keys.length === 3 ? 3 : Math.sqrt(keys.length);
+        const size = width / cols;
+        const input = {create: {width: size, height: size, channels: 3, background: '#000'}};
+        image.composite(keys.flatMap((id, i) => id === null
+          ? [{input, left: (i % cols) * size, top: Math.floor(i / cols) * size}] : []));
+      }
+      return compress(name, image);
     })
   ]);
   const total = sizes.reduce((sum, size) => sum + size, 0);

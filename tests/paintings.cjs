@@ -26,7 +26,8 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
           if(key.startsWith('hero-')&&CWData.classes[key.split('-')[1]])return CWArt.portrait(...key.split('-').slice(1));
           return CWArt.tile(key);
         };
-        frame.innerHTML=keys.map(uri).join('');
+        const cells=[...keys.entries()].filter(([,key])=>key!==null);
+        frame.innerHTML=cells.map(([,key])=>uri(key)).join('');
         const img=new Image();
         img.src=getComputedStyle(frame.firstElementChild).backgroundImage.slice(5,-2);
         if(!img.src.startsWith('data:image/webp;base64,'))throw Error('Missing local image '+sheet);
@@ -36,8 +37,8 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
         const cellSize=sheet.startsWith('heroes-')?(keys.length===1?1024:512):
           ({1:512,4:384,16:256,25:220})[keys.length];
         if(img.naturalWidth!==cols*cellSize||img.naturalHeight!==rows*cellSize)failures.push(sheet+' resolution');
-        for(const [i,el] of [...frame.children].entries()){
-          const style=getComputedStyle(el),key=keys[i];
+        for(const [j,el] of [...frame.children].entries()){
+          const style=getComputedStyle(el),[i,key]=cells[j];
           if(el.dataset.art!==key||!el.classList.contains('oil-'+sheet))failures.push(key+' mapping');
           const h=parseFloat(style.backgroundSize.split(' ')[1])/100;
           const x=parseFloat(style.backgroundPositionX)/100;
@@ -50,7 +51,7 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
         }
       }
       frame.remove();
-      return {unique:seen.size,expected:Object.values(CWPaintings.sheets).flat().length,
+      return {unique:seen.size,expected:Object.values(CWPaintings.sheets).flat().filter(k=>k!==null).length,
         cards:Object.keys(CWData.cards).length,sheets:Object.keys(CWPaintings.sheets).length,failures};
     });
     assert.deepEqual(errors,[]);
