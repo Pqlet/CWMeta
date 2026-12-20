@@ -33,10 +33,24 @@ Art direction is the FIRST reference, our approved STUDY 01 paintings. Borrow th
 
 **Warrior** · [Original](../../../assets/oil/heroes-banya.webp) · [In game](../../../assets/compact/heroes-banya.webp)
 
-The warrior leans back with his arms draped over the throne. Both armrests stay in view. Warm overhead light picks out his face and the tips of the shoulder plates against the dark leather.
+The warrior leans back with both hands resting on the arms of the throne. A narrow shaft of ivory light catches his face, the steel plates and the buckle. The sides of the throne fall into olive shadow.
 
 <details>
-<summary>Lighting and palette</summary>
+<summary>Selected lighting study · 01</summary>
+
+The [earlier portrait](https://github.com/Pqlet/CWMeta/blob/640fa96c128d40a99fa9441093862f29c8431336/assets/oil/heroes-banya.webp) and the supplied lighting reference informed the five studies. The full-size WebP preserves the selected image losslessly. The game uses a compact copy with the same framing.
+
+```text
+Relight the FIRST image. It is an existing very specific, human, seated character portrait. Produce a new, striking and deliberately different lighting study while maintaining this exact piece of drawing. Image TWO is the overall tonal world for the studies: its dark fantasy chiaroscuro, heavy shadows, patches of amber, dirty iron and old ivory. Disregard its composition, character and ornaments.
+THE IVORY SHAFT. A nearly vertical, HARD NARROW POOL of pale bone-ivory sunlight from the top center like the peak light on the huge bone in the second reference. It stripes the tousled crown, nose bridge, tops of the cheekbones, throat ornament and a path down the middle of the chest to the belt buckle. Rich readable olive-green ambient shadow everywhere else. A couple of tiny ivory catchlights glint in the eyes. Shoulders are now pale battered steel with bone-white edges and dirty smoke-blue pits, their hard specular planes reflecting that same almost-white source, separated from the dark chair. The sides, arms and thighs recede into soft charcoal and tobacco shadow, keep the draped hands barely kissed with bounced ochre. Deep opaque moss green leather behind the head. Almost black background. Sash muted dried wine. This is the least orange study. Aim for restrained antique silver, ivory and black olive against small areas of naturally warm illuminated flesh. Sculpt with large planar value changes as if a slat of light fell through a very high opening. NO visible ray or window.
+LOCK THE DRAWING OF IMAGE ONE. The same adult human sitting back at ease in the exact same high throne. Do not recast, idealize or age him. Keep the distinctive friendly sleepy smiling human face from the first painting EXACTLY, the sliver of upper teeth, damp short dark hair, tilt of the head, tired eyes. Keep the same natural muscular build, soft belly, hairy chest, necklace of small teeth, same worn spiked pauldrons with red ties, both relaxed arms draped across both armrests, hands with loose fingers, belt and sash, top portion of his thighs. Identical frontal seated medium shot. No camera movement, no mirroring, no zoom, no change of expression or design. Preserve his precise position inside the square. No skull, no chains, no other figure, no tattoo, helmet, weapon or added accessories.
+Retain the first painting's classic naturalistic, restrained narrative oil technique, visibly confident and varied brushwork, scumbled half tones, soft broken edges, weight and thin luminous shadow glazes. Brightest edges selectively picked out with impasto. Concentrate readable light and detail around the eyes and gesture, also at 70 pixels in a tiny circle. No visible light rays, effects, airbrushing, photorealism, glossy 3D, cartoon proportions, UI, typography, borders or marks. Deliver ONE full-bleed square oil painting, no panels.
+```
+
+</details>
+
+<details>
+<summary>Earlier lighting and palette</summary>
 
 The [first painting](https://github.com/Pqlet/CWMeta/blob/bb5adf0ff0ff81f9ce0cd8df657134f125b58b96/assets/oil/heroes-banya.webp) supplies the pose and composition. A supplied reference guides the light and colour. The same full square fits both frames.
 
