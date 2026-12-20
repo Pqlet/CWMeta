@@ -330,3 +330,36 @@ dialog.portraits{width:min(94vw,850px)}
   .lobby nav .text-btn{margin-right:0}
   .lobby header{padding:0 14px}
 }
+
+/* Date switcher. The session starts fresh when moving between card pools. */
+.meta-plaque:not(:disabled):hover{filter:brightness(1.3)}
+.meta-plaque .icon{font-size:.95em;color:var(--gold)}
+.season-menu{width:min(560px,95vw)}
+.season-menu .window{padding:27px clamp(13px,3vw,31px)}
+.season-intro,.deck-note{font:400 14px/1.45 'Segoe UI',sans-serif;color:#c1d1d9;max-width:680px;margin:9px auto}
+.season-list{display:grid;gap:8px;margin-top:20px}
+.season-list button{display:grid;grid-template-columns:66px 1fr auto;align-items:center;text-align:left;gap:14px;padding:8px 18px 8px 8px;border:1px solid #736146;border-radius:8px;background:#08151e;color:#ffe7b6}
+.season-list button[aria-pressed=true]{border-color:#e8bc73;background:linear-gradient(100deg,#233e44,#11222c)}
+.season-list button:hover,.season-list button:focus-visible{border-color:#ffe2a9;filter:brightness(1.2)}
+.season-image{position:relative;overflow:hidden;aspect-ratio:1;border-radius:5px}
+.season-list time{color:#f3be74;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.season-list strong{display:block;font:700 19px/1.22 var(--serif);margin:2px 0}
+.season-list small{font-size:13px;color:#c5d6d7}
+.season-list .icon{color:var(--gold)}
+.decks.nine-heroes{grid-template-columns:repeat(9,minmax(0,1fr))}
+@media(max-width:1020px) and (min-height:586px), (max-width:519px){
+ .decks.nine-heroes{display:flex;flex-wrap:wrap;justify-content:center}
+ .decks.nine-heroes .hero-choice{width:calc((100% - 4*var(--deck-gap))/5)}
+ .nine-heroes .hero-choice .hero-card{aspect-ratio:.63}
+ .nine-heroes .hero-choice .deck-title strong{font-size:12.5cqw}
+ .nine-heroes .hero-choice .inspect{font-size:clamp(9px,12.5cqw,13px)}
+ .season-menu .window{padding:20px 12px 15px}
+ .season-list{gap:7px;margin-top:14px}
+ .season-list button{grid-template-columns:50px 1fr auto;gap:9px;padding:8px}
+ .season-list strong{font-size:clamp(13px,3.8vw,18px)}
+ .season-list small{font-size:clamp(10px,2.9vw,13px)}
+ .season-intro,.deck-note{font-size:12px}
+ .variant-text:has(span:not(:empty)){bottom:29%;height:auto}
+ .variant-text span:not(:empty){display:block;font-size:clamp(9px,8cqw,12px);text-shadow:0 1px 3px #000}
+}
+@media(max-width:390px){.meta-plaque{gap:.65em;font-size:9px;letter-spacing:.07em}}

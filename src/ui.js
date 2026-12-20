@@ -3,6 +3,7 @@
   const {icon,crest,ornament,corners,tile,number}=CWArt;
   const $ = sel=>document.querySelector(sel);
   const stage=$('#stage'), modal=$('#modal'), peek=$('#peek');
+  document.title='CWMeta · '+season.short+' · '+season.label;
   const keys=Object.keys(decks);
   const heroes=Object.keys(classes);
   // Each browser keeps its own choices. Local storage can be disabled on file: URLs.
@@ -14,9 +15,9 @@
   }));
   const portrait=(key,id=preferred[(classes[key]||decks[key]).heroClass])=>CWArt.portrait(key,id);
   const playerPortrait=p=>portrait(p.heroClass,p.portrait);
-  const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power'})[d.type];
+  const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power',Hero:'Hero'})[d.type];
   const lastDeck=Object.fromEntries(heroes.map(h=>[h,byHero[h][0]]));
-  let picked=lastDeck.warrior, rival='random', g=null, selected=null, discards=new Set();
+  let picked=season.feature, rival='random', g=null, selected=null, discards=new Set();
   let modalKind='', busy=false, botTimer=0, noticeTimer=0, sound=true, soloFast=false, audio, moves=[];
   let previewTimer=0, hovering=null;
   let clock=null;
@@ -218,7 +219,7 @@
       <nav aria-label="Game controls">
       ${CWFeedback.button}
       ${g?'':`<button class="text-btn portrait-link" data-action="portraits" aria-label="Hero portraits" title="Hero portraits" aria-haspopup="dialog"><span class="portrait-slot">${portrait(picked)}</span>${icon('pencil')}<span class="portrait-label">Portraits</span></button>
-        <button class="text-btn archive-link" data-action="archive" aria-label="October 2016 deck lists" title="October 2016 deck lists">${icon('cards')}<span>2016 decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
+        <button class="text-btn archive-link" data-action="archive" aria-label="${season.label} deck lists" title="${season.label} deck lists">${icon('cards')}<span>Decks</span></button><button class="text-btn pool-link" data-action="pool" aria-label="Card pools" title="Card pools">${icon('dice')}<span>Card pools</span></button>`}
       ${g?`<button class="text-btn" data-action="log" title="Battle history">${icon('log')}<span>History</span></button>
         ${link?roomStatus():`<button class="text-btn ${fast?'fast':''}" data-action="speed" title="Change opponent and spell speed" aria-label="Opponent and spell speed ${fast?'fast':'normal'}">${icon('speed')}${fast?'2×':'1×'}</button>`}`:''}
       <button class="text-btn" data-action="help" aria-label="How to play">${icon('help')}<span>How to play</span></button>
@@ -234,12 +235,13 @@
     const invited=CWOnline.invite();
     stage.innerHTML=`<section class="lobby-inner">
       <div class="heading">
-        <div class="meta-plaque" title="Standard · One Night in Karazhan">
-          <span>Karazhan</span><i aria-hidden="true"></i><time datetime="2016-10">October 2016</time>
-        </div>
+        <button class="meta-plaque" data-action="seasons" aria-haspopup="dialog"
+            aria-label="Change meta. ${season.label}, ${season.title}" title="${invited?'Set by the room host':'Change meta'}" ${invited?'disabled':''}>
+          <span>${season.short}</span><i aria-hidden="true"></i><time datetime="${season.date}">${season.label}</time>${invited?'':icon('down')}
+        </button>
         <h1>${invited?'Friend Match':'Choose Your Hero'}</h1>
       </div>
-      <div class="decks" role="group" aria-label="Your hero">
+      <div class="decks ${heroes.length===9?'nine-heroes':''}" role="group" aria-label="Your hero">
         ${heroes.map(k=>{
           const multi=byHero[k].length>1,d=classes[k];
           return `<div class="hero-choice" style="${setTheme(k)}" data-hero="${k}">
@@ -264,12 +266,12 @@
           ${byHero[h].map(k=>{
             const d=decks[k];
             return `<div class="deck variant" style="${setTheme(k)}" data-deck="${k}">
-              <button class="variant-pick" data-action="pick" data-key="${k}" aria-label="${deckHistory[k].name}. ${d.tip}">
+              <button class="variant-pick" data-action="pick" data-key="${k}" aria-label="${deckHistory[k].name}. ${d.tagline}. ${escapeText(d.tip)}">
                 ${tile(d.feature)}
                 <span class="variant-text"><strong>${d.tab}</strong><span>${d.tagline}</span></span>
                 <span class="check">${icon('tick')}</span>
               </button>
-              <button class="view-variant" data-action="list" data-key="${k}" aria-label="View ${d.name} cards">${icon('cards')} View deck</button>
+              <button class="view-variant" data-action="list" data-key="${k}" aria-label="View ${d.name} cards by ${d.tagline}">${icon('cards')} View deck</button>
             </div>`;
           }).join('')}
         </div>
@@ -290,6 +292,26 @@
     </section>
     ${location.protocol.startsWith('http')?`<button class="savegame text-btn" data-action="download">${icon('download')}<span>Offline game</span></button>`:''}`;
     activate(picked);
+  }
+  function chooseSeason(){
+    const artwork={tgt:'grimPatron',kara:'brave',gangs:'renoJackson',ungoro:'archmageAntonidas',kft:'waterElemental'};
+    openPanel('seasons','Choose a meta',`
+      <p class="season-intro">20 decks per date. Your opponent uses the same card pool.</p>
+      <div class="season-list">${Object.entries(seasons).map(([id,s])=>`
+        <button data-action="select-season" data-key="${id}" aria-pressed="${seasonId===id}">
+          <span class="season-image">${tile(artwork[id])}</span>
+          <span><time datetime="${s.date}">${s.label}</time>
+            <strong>${s.title}</strong><small>${s.focus}</small></span>
+          ${icon(id===seasonId?'tick':'next')}
+        </button>`).join('')}</div>`,'season-menu');
+  }
+  function selectSeason(id){
+    if(g||CWOnline.invite()||!Object.hasOwn(seasons,id))return;
+    try{localStorage.setItem('cwmeta.season',id);}catch{}
+    if(id===seasonId)return dismiss();
+    // Reload from the same standalone file. This also discards the old planner worker.
+    const dest=new URL(location.href);
+    dest.hash='';dest.search='?meta='+id;location.assign(dest.href);
   }
   function showModal(kind,cl,html){
     peek.hidden=true;peek.replaceChildren();modalKind=kind;
@@ -372,10 +394,9 @@
       <p>Choose any opening cards to replace. The second player gets one extra card and The Coin for temporary mana.</p>
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>In recent hits, the arrow points from the source to the target. A skull marks a kill. Select a hit to see its damage and both heroes’ remaining health and armor in History.</p>
-      <h3>Warrior decks</h3>
-      <p>All four Control Warrior decks run Justicar. Dragon Warrior plays for early attacks instead. N’Zoth brings back fallen Deathrattle minions. With ShtanUdachi, save Brann and Coldlight Oracle for fatigue. In Soggoth, play Elise, find the Map and play the Golden Monkey. Your hand and deck become random Legendary minions.</p>
-      <p>Open Card pools to see the October 2016 options for all five Portals, Golden Monkey and Raven Idol. Summons skip Battlecry. A minion played from your hand triggers it.</p>
-      <p>For C’Thun, cultists give different bonuses. Watch the purple counter on your hero. At 10 attack you unlock 10 armor from Ancient Shieldbearer and a second Taunt from Twin Emperor. Doomcaller brings back a fallen C’Thun.</p>
+      <h3>${season.label} · ${season.title}</h3>
+      <p>Click the date in the main menu to switch eras. Each has 20 lists. View deck shows who played the list, where it came from and how to play it. Card pools shows the cards supported in this era.</p>
+      <p><b>${decks[picked].name}</b> · ${decks[picked].tip}</p>
       <h3>Spells and combos</h3>
       <p>Drag Fireblast to a character. Frost around a portrait means the character is Frozen and cannot attack. Ice Block stops a lethal hit during your opponent’s turn. Play a card to activate Combo. Playable Combo cards glow gold for the rest of your turn.</p>
       <p>With Discard Zoo, put Malchezaar’s Imp in play before discarding. With Anyfin Paladin, let your Murlocs die before bringing them back.</p>
@@ -408,6 +429,7 @@
   const byPrice=(a,b)=>cards[a].cost-cards[b].cost||cards[a].name.localeCompare(cards[b].name);
   const {pools}=CWData;
   const poolLists={
+    catalog:{name:season.short+' cards',tab:'All cards',source:decks[season.feature].feature,items:pools.collectible,tag:'Supported cards',theme:decks[season.feature].heroClass},
     maelstrom:{name:'Maelstrom Portal',tab:'Maelstrom',source:'maelstrom',items:pools.portals[1],tag:'1-mana minions',theme:'shaman'},
     silvermoon:{name:'Silvermoon Portal',tab:'Silvermoon',source:'silvermoonPortal',items:pools.portals[2],tag:'2-mana minions',theme:'druid'},
     ironforge:{name:'Ironforge Portal',tab:'Ironforge',source:'ironforge',items:pools.portals[4],tag:'4-mana minions',theme:'warrior'},
@@ -417,11 +439,15 @@
     spells:{name:'Raven Idol · Spells',tab:'Idol spells',source:'idol',items:pools.idol.spell,tag:'Druid spells',theme:'druid'},
     minions:{name:'Raven Idol · Minions',tab:'Idol minions',source:'idol',items:pools.idol.minion,tag:'Druid and neutral minions',theme:'druid'}
   };
+  for(const [id,pool] of Object.entries(poolLists)){
+    const source=id==='monkey'?'elise':pool.source;
+    if(cards[source]?.retired)delete poolLists[id];
+  }
   function showPool(k,restore=false){
     const pool=poolLists[k],weighted=k==='minions';
     const items=pool.items.map(c=>c.key).sort(byPrice);
     if(!restore)gallery={k,y:0,filter:''};
-    const hint=weighted?'Three distinct choices. Each Druid minion has four times the weight of a neutral one.':
+    const hint=k==='catalog'?'Cards implemented for this date. Generated tokens and quest rewards are separate.':weighted?'Three distinct choices. Each Druid minion has four times the weight of a neutral one.':
       k==='spells'?'Three distinct Druid spells. Raven Idol can offer another copy of itself.':
       k==='monkey'?'One independent roll per card in hand and deck. Duplicates are possible.':
       'Each minion has an equal chance. Summons go on the right and skip Battlecry.';
@@ -430,7 +456,7 @@
         <span>${group.tab}</span><b>${group.items.length}</b></button>`).join('');
     openPanel('archive',pool.name,`
       <div class="archive pool-catalog" style="${setTheme(pool.theme)}">
-        <div class="gallery-info"><b>${items.length} cards</b><span>${pool.tag}</span><span>October 2016</span></div>
+        <div class="gallery-info"><b>${items.length} cards</b><span>${pool.tag}</span><span>${season.label}</span></div>
         <div class="pool-tabs" role="group" aria-label="Random effects">${tabs}</div>
         <div class="pool-note">${hint}</div>
         <div class="gallery-tools">
@@ -495,7 +521,7 @@
     const instance=button.matches('.hand-card')?owner.hand.find(c=>c.id===Number(button.dataset.id)):
       button.matches('.gear')?owner.gear:unit;
     const createdBy=button.closest('.traps')?owner.trapOrigins?.[button.dataset.look]:instance?.createdBy;
-    return {owner,unit,createdBy};
+    return {owner,unit,createdBy,instance};
   }
   function originLabel(key){
     return cards[key]?`<span class="card-origin">Created by <b>${escapeText(cards[key].name)}</b></span>`:'';
@@ -504,8 +530,8 @@
     return cards[key]?'Created by '+escapeText(cards[key].name)+'. ':'';
   }
   function inspectCard(button){
-    const {owner,unit,createdBy}=inspection(button);
-    detail(button.dataset.look,null,null,null,owner,unit,createdBy);
+    const {owner,unit,createdBy,instance}=inspection(button);
+    detail(button.dataset.look,null,null,null,owner,unit,createdBy,instance);
   }
   function auraNote(owner,unit){
     const bonus=unit && R.flametongueBonus(owner,unit);
@@ -525,12 +551,14 @@
     }
     return '';
   }
-  function cardFace(key,price=cards[key].cost,baseStats=false,owner=g?.players[0],unit=null,createdBy=unit?.createdBy){
+  function cardFace(key,price=cards[key].cost,baseStats=false,owner=g?.players[0],unit=null,createdBy=unit?.createdBy,instance=unit){
     const c=cards[key],weapon=c.type==='Weapon';
-    const rules=cardRules(c,baseStats?null:owner),value=CWData.plain(rules);
+    const second=cards[instance?.beast];
+    const rules=cardRules(c,baseStats?null:owner)+(second?' '+second.rules:''),value=CWData.plain(rules);
     const power=key==='cthun' && !baseStats?owner?.cthunPower:null;
-    const atk=unit?R.attack(owner,unit):power??c.atk;
-    const hp=unit?.hp??power??c.hp;
+    const core=instance&&!unit&&owner?.core&&c.type==='Unit';
+    const atk=unit?R.attack(owner,unit):core?5:power??(c.atk+(second?.atk||0)+(instance?.boost||0));
+    const hp=unit?unit.hp:core?5:power??(c.hp+(second?.hp||0)+(instance?.boost||0));
     return `<span class="card-face ${c.rarity==='Legendary'?'legendary':''}" style="${setTheme(c.deck)}">
       <span class="card-image">${tile(c.key)}</span>
       <span class="cost ${price<c.cost?'less':''}" title="Mana">${number(price)}</span>
@@ -545,9 +573,10 @@
     const item=deckHistory[k],list=remaining?g.players[0].deck.map(c=>c.key):decks[k].list;
     const items=[...new Set(list)].sort(byPrice);
     if(!restore)gallery={k,remaining,y:0,filter:''};
+    const duplicate=key=>byHero[decks[key].heroClass].some(other=>other!==key&&decks[key].tab===decks[other].tab);
     const tabs=`<div class="archive-tabs" role="group" aria-label="Deck">
       ${heroes.flatMap(h=>byHero[h]).map(key=>`
-        <button data-action="archive" data-key="${key}" aria-pressed="${key===k}" title="${deckHistory[key].name}" aria-label="${deckHistory[key].name}">${icon(decks[key].icon)}${decks[key].tab}</button>`).join('')}
+        <button data-action="archive" data-key="${key}" aria-pressed="${key===k}" style="${setTheme(key)}" title="${deckHistory[key].name} · ${decks[key].tagline}" aria-label="${deckHistory[key].name} · ${decks[key].tagline}">${icon(decks[key].icon)}<span>${decks[key].tab}${duplicate(key)?' · '+decks[key].tagline:''}</span></button>`).join('')}
     </div>`;
     openPanel('archive',remaining?'Cards left':item.name,`
       <div class="archive" style="${setTheme(k)}">
@@ -559,8 +588,9 @@
           <input type="search" id="find-card" placeholder="Find a card" aria-label="Find a card" maxlength="64" autocomplete="off">
           ${!g?`<button class="select-list" data-action="choose" data-key="${k}">${picked===k?icon('tick'):''}Use deck</button>`:''}
         </div>
-        <div class="gallery-meta">October 2016 · ${remaining?'Draw order hidden':`${item.by} · <a target="_blank" rel="noopener noreferrer" href="${item.source}">HearthPwn</a>`}</div>
-        ${!g?'<button class="text-btn browse-pools" data-action="pool">Browse random card pools →</button>':''}
+        <div class="gallery-meta">${item.date&&!remaining?'':season.label+' · '}${remaining?'Draw order hidden':`${item.by}${item.date?' · '+item.date:''} · <a target="_blank" rel="noopener noreferrer" href="${item.source}">Source ↗</a>`}</div>
+        ${remaining?'':`<p class="deck-note">${decks[k].tip}</p>`}
+        ${!g?'<button class="text-btn browse-pools" data-action="pool">Browse card pools →</button>':''}
         <div class="list-grid gallery-grid">${items.map(key=>{
           const c=cards[key],count=list.filter(n=>n===key).length;
           return `<button class="gallery-card" data-action="detail" data-key="${key}" data-return="${k}" data-left="${remaining?1:0}"
@@ -594,7 +624,7 @@
       if(gallery.focus)modal.querySelector('.gallery-card[data-key="'+gallery.focus+'"]')?.focus({preventScroll:true});
     }
   }
-  function detail(key,back,left,parent=null,owner=g?.players[0],unit=null,createdBy=unit?.createdBy){
+  function detail(key,back,left,parent=null,owner=g?.players[0],unit=null,createdBy=unit?.createdBy,instance=unit){
     const c=cards[key];
     const inside=!!back && gallery?.k===back;
     if(inside){
@@ -611,14 +641,14 @@
         ${token.atk!=null?`<b>${token.atk}/${token.hp}</b>`:''}${icon('next')}</button>`;
     }).join('');
     const extras=[c.cls,c.rarity,c.race,c.set,c.id].filter(Boolean).join(' · ');
-    const sources=Object.entries(poolLists).filter(([,p])=>p.source===key);
+    const sources=Object.entries(poolLists).filter(([id,p])=>id!=='catalog'&&p.source===key);
     openPanel('detail',c.name,`
       <div class="card-inspector">
       ${group.length>1?utility('previous-card','back','Previous card'):''}
-      <div class="detail">${cardFace(key,c.cost,!g,owner,unit,createdBy)}</div>
+      <div class="detail">${cardFace(key,instance&&!unit&&instance.id?R.cost(owner,instance):c.cost,!g,owner,unit,createdBy,instance)}</div>
       ${group.length>1?utility('next-card','next','Next card'):''}</div>
       ${auraNote(owner,unit)}
-      <p class="card-caption">October 2016${extras?' · '+extras:''}</p>
+      <p class="card-caption">${season.label}${extras?' · '+extras:''}</p>
       ${note?`<p class="also"><b>In play</b> ${note}</p>`:''}
       ${links?`<div class="related-cards">${links}</div>`:''}
       ${!g?sources.map(([k,p])=>`<button class="text-btn browse-pools" data-action="pool" data-key="${k}">${p.tag} · ${p.items.length} cards →</button>`).join(''):''}
@@ -837,6 +867,12 @@
   }
   const heroReady=()=>moves.some(a=>a.type==='hit' && a.id===0);
   function ritual(p){
+    if(p.quest){
+      const {key,n,total}=p.quest;
+      return `<button class="ritual quest-progress" data-action="detail" data-key="${key}" data-look="${key}"
+          title="${cards[key].name} · ${n}/${total}" aria-label="${cards[key].name} · ${n} of ${total}">
+          <span class="tile-wrap">${tile(key)}</span>${n}/${total}</button>`;
+    }
     // The initial 6/6 badge identifies a private deck. Only show public buffs to rivals.
     if(p.cthunPower===cards.cthun.atk && (p.id===1 || p.k!=='cthun'))return '';
     const n=p.cthunPower;
@@ -851,7 +887,7 @@
     const powerMove=them?null:moves.find(a=>a.type==='power');
     const status=them?powerStatus(p):null;
     const kind=R.powerKind(p);
-    const emblem=kind==='mage'?tile(p.upgraded?'medal-fireblast-upgraded':'medal-fireblast'):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
+    const emblem=p.dk?tile(p.dk):kind==='mage'?tile(p.upgraded?'medal-fireblast-upgraded':'medal-fireblast'):icon(p.upgraded&&kind==='warrior'?'tankUp':classes[kind]?.icon||(p.powerClass?'bolt':d.icon));
     const hint=them?status.detail+' · '+power.text:power.text;
     return `<div class="fighter ${them?'enemy':'self'} ${p.id===g.active?'active':''} ${p.gear?'equipped':''}" style="${setTheme(p.heroClass)}">
       <div class="fighter-left">
@@ -888,7 +924,7 @@
         const c=cards[u.key],atk=R.attack(p,u),bonus=R.flametongueBonus(p,u);
         const source=bonus?`+${bonus} Attack from ${cards.flameTotem.name}. `:'';
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
-        const deathrattle=u.trees||(!u.silenced&&c.deathrattle);
+        const deathrattle=u.trees||u.steeds||u.echo||u.plants||(!u.silenced&&c.deathrattle);
         const granted=u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'';
         const taunt=u.guard&&(!c.guard||u.silenced)?'Taunt. ':'';
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
@@ -966,7 +1002,7 @@
       const ready=moves.some(a=>a.type==='play' && a.id===c.id);
       const combo=ready&&R.comboActive(p,cards[c.key]);
       const price=R.cost(p,c);
-      return `<button class="hand-card ${ready?'playable':''} ${combo?'combo-ready':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${combo?'Combo active. ':''}${originText(c.createdBy)}${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price,false,p,null,c.createdBy)}</button>`;
+      return `<button class="hand-card ${ready?'playable':''} ${combo?'combo-ready':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${combo?'Combo active. ':''}${originText(c.createdBy)}${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price,false,p,null,c.createdBy,c)}</button>`;
     }).join('')||'<span class="empty-hand">Your hand is empty</span>';
   }
   function attackPrompt(options,over){
@@ -1142,7 +1178,7 @@
     const run='\nself.onmessage=({data})=>self.postMessage({id:data.id,move:CWBot.choose(data.state,{ms:25})});';
     let url;
     try{
-      url=URL.createObjectURL(new Blob([$('#cw-rules').textContent,run],{type:'text/javascript'}));
+      url=URL.createObjectURL(new Blob(['"use strict";const CWSeasonOverride='+JSON.stringify(seasonId)+';\n',$('#cw-rules').textContent,run],{type:'text/javascript'}));
       const worker=new Worker(url);
       planner=worker;
       worker.onerror=()=>{
@@ -1226,9 +1262,10 @@
   function showOffer(){
     const offer=g.offers[0],tracking=offer.key==='tracking';
     const totem=offer.key==='hpShaman';
-    const hint=totem?'Summon one basic Totem.':offer.cards[0].power?'Choose your new hero power.':tracking?'Keep one card. The others are discarded.':'Choose a card to add to your hand.';
+    const prompt={kazakus:'Build a potion. Choose the cost, then two ingredients.',eternalServitude:'Choose a minion to summon.',malfurionThePestilent:'Choose a power.',kalimosPrimalLord:'Choose an Invocation.',curiousGlimmerroot:'Which card started in the opposing deck?',deathstalkerRexxar:'Choose a Beast for your creation.'};
+    const hint=offer.cards[0].adapt?'Choose an adaptation.':prompt[offer.key]|| (totem?'Summon one basic Totem.':offer.cards[0].power?'Choose your new hero power.':tracking?'Keep one card. The others are discarded.':'Choose a card to add to your hand.');
     const content=offer.cards.map(c=>`<button data-action="take" data-id="${c.id}" aria-label="Take ${cards[c.key].name}. ${escapeText(CWData.plain(cardRules(cards[c.key],g.players[0])))}">${cardFace(c.key)}</button>`).join('');
-    showChoices('offer',totem?'Totemic Slam':tracking?'Tracking':'Discover',content,hint);
+    showChoices('offer',offer.cards[0].adapt?'Adapt':prompt[offer.key]?cards[offer.key].name:totem?'Totemic Slam':tracking?'Tracking':'Discover',content,hint);
   }
   // Keep the text and target as they were when the spell was cast. A spell
   // can remove its own Spell Damage source, transform the target or end play.
@@ -1473,9 +1510,9 @@
       peek.innerHTML=historyEntry(g.history[button.dataset.record],3);
     }else if(button.dataset.look) {
       const key=button.dataset.look;
-      const {owner,unit,createdBy}=inspection(button);
+      const {owner,unit,createdBy,instance}=inspection(button);
       const note=battleNote(cards[key],owner);
-      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit,createdBy)+auraNote(owner,unit)+
+      peek.innerHTML=cardFace(key,button.dataset.price??cards[key].cost,false,owner,unit,createdBy,instance)+auraNote(owner,unit)+
         (note?`<span class="hint">${note}</span>`:'');
     } else if(button.dataset.hint) {
       peek.innerHTML='<span class="hint">'+button.dataset.hint+'</span>';
@@ -1517,12 +1554,14 @@
     if(link&&!link.ready && ['play','hero','power','confirm','swap','rematch','take','branch','end'].includes(action))
       return showNotice('Reconnecting…');
     switch(action){
+      case 'seasons':chooseSeason();break;
+      case 'select-season':selectSeason(key);break;
       case 'pick': activate(b.classList.contains('hero-card')?lastDeck[key]:key);break;
       case 'list': showList(b.classList.contains('inspect')?lastDeck[key]:key,left==='1',b.dataset.restore==='yes');break;
       case 'next-card':flipCard(1);break;
       case 'previous-card':flipCard(-1);break;
       case 'archive': showArchive(key||picked);break;
-      case 'pool':showPool(key||'maelstrom');break;
+      case 'pool':showPool(key||'catalog');break;
       case 'choose': dismiss();activate(key);break;
       case 'portraits':choosePortrait();break;
       case 'portrait-class':
@@ -1597,7 +1636,7 @@
           const instance=g.players[0].hand.find(c=>c.id===id);
           const options=moves.filter(m=>m.id===id && m.type==='play');
           if(compact() && !b.dataset.confirm && !options[0]?.mode){
-            openPanel('tap',cards[key].name,`<div class="detail">${cardFace(key,R.cost(g.players[0],instance),false,g.players[0],null,instance.createdBy)}</div>
+            openPanel('tap',cards[key].name,`<div class="detail">${cardFace(key,R.cost(g.players[0],instance),false,g.players[0],null,instance.createdBy,instance)}</div>
             ${options.length?`<button class="primary small" data-action="play" data-confirm="yes" data-id="${id}" data-key="${key}">${options[0].target===undefined?'Play card':'Choose target'}</button>`:`<p>${R.blocked(g.players[0],g.players[1],instance)}</p>`}`,'narrow');
           } else {
             if(modal.open) dismiss();
@@ -1663,7 +1702,7 @@
     }
     if(d.type==='play'){
       const key=d.source.dataset.key;
-      d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,Number(d.source.dataset.price),false,g.players[0],null,inspection(d.source).createdBy)}</div>`;
+      d.overlay.innerHTML=`<div class="flying-card">${cardFace(key,Number(d.source.dataset.price),false,g.players[0],null,inspection(d.source).createdBy,inspection(d.source).instance)}</div>`;
     }
     if(d.source.matches('.hero')){
       const p=g.players[0];

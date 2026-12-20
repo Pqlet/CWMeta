@@ -4,8 +4,8 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const url=process.argv[2]||pathToFileURL(path.resolve('work/rooms.html')).href;
-const pairs=[['freeze','rogue'],['tempo','paladin'],['warlock','nzoth'],['dragon','token'],['face','shtan'],['yogg','druid']];
-async function check(browser,left,right){
+const pairs=[['tgt2778','tgt2788','tgt'],['gangs11030','gangsSilver','gangs'],['ungoro15430','ungoro14985','ungoro'],['kft19690','kft20326','kft'],['freeze','rogue'],['tempo','paladin'],['warlock','nzoth'],['dragon','token'],['face','shtan'],['yogg','druid']];
+async function check(browser,left,right,meta){
   const [a,b]=await Promise.all([browser.newPage(),browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})]);
   const errors=[];
   for(const pg of [a,b]){
@@ -23,9 +23,12 @@ async function check(browser,left,right){
   }
   const act=(pg,action)=>pg.locator('[data-action='+action+']').first().click();
   try{
-    const host=await pick(a,url,left);
+    const addressForHost=new URL(url);
+    if(meta)addressForHost.searchParams.set('meta',meta);
+    const host=await pick(a,addressForHost.href,left);
     await act(a,'friend');
     const address=await a.locator('#friend-link').inputValue();
+    assert.equal(new URL(address).searchParams.get('meta'),meta||null);
     const guest=await pick(b,address,right);
     await act(b,'join');
     for(const [pg,other] of [[a,guest],[b,host]]){
@@ -48,6 +51,6 @@ async function check(browser,left,right){
 }
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
-  try{for(const [a,b] of pairs)await check(browser,a,b);}
+  try{for(const pair of pairs)await check(browser,...pair);}
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

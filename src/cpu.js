@@ -18,7 +18,7 @@ function createCWBot(plans){
     const seen=new Set();
     return p.hand.filter(c=>{
       const twice=seen.has(c.key);seen.add(c.key);
-      if(c.key==='justicar')return false;
+      if(c.key==='justicar'||cards[c.key].quest||c.key==='renoJackson')return false;
       if(keep[p.k])return twice||!keep[p.k].split(' ').includes(c.key);
       return twice||cards[c.key].cost>3||['execute','slam','moonfire','wrath','hex','revenge'].includes(c.key);
     }).map(c=>c.id);
@@ -232,12 +232,17 @@ function createCWBot(plans){
     if(p.k==='paladin')n+=p.fallen.filter(k=>cards[k].race==='MURLOC').length*2;
     if(p.k==='shaman')n+=Math.min(6,p.totems)*Number(held(p,'below'));
     if(p.upgraded)n+=8;
+    if(p.quest)n+=p.quest.n*1.6;
+    if(['timeWarp','crystalCore','sulfuras'].some(k=>held(p,k)))n+=13;
+    if(p.core)n+=18;
+    if(p.dk)n+=7;
+    if(p.raza)n+=6;
     return n-q.hand.length*(style.control+.42)-p.nextLock*.86;
   }
 
   function evaluate(g,i){
     if(g.winner!==null)return g.winner===-1?0:g.winner===i?1000:-1000;
-    const p=g.players[i],q=g.players[1-i],s=plans[p.k],passed=g.active!==i;
+    const p=g.players[i],q=g.players[1-i],s=plans[p.k]||plans[decks[p.k]?.profile]||plans.shtan,passed=g.active!==i;
     const danger=incoming(p,q,passed),hp=life(p),enemy=life(q);
     const protectedByIce=p.traps.includes('iceBlock');
     const risk=!protectedByIce&&hp<=danger+5;
@@ -265,6 +270,10 @@ function createCWBot(plans){
        life(q)>12&&p.gear?.key!=='reaper'&&!p.hand.some(c=>cards[c.key].type==='Weapon'))return -2;
     if(a.type!=='play')return 0;
     const key=keyOf(p,a);
+    if(key==='jadeIdol'&&a.mode==='shuffle')return p.deck.length<4||has(p,'auctioneer')?7:-5;
+    if(key==='moltenReflection'&&p.quest?.key==='openTheWaygate')
+      return p.board.find(u=>u.id===a.target)?.key==='sorcerersApprentice'?7:-4;
+    if(key==='warsongCommander'&&CWData.seasonId==='tgt'&&p.mana<6&&held(p,'grimPatron'))return -6;
     if(key==='doomsayer'){
       const stopped=q.board.every(u=>u.frozen)||incoming(p,q,false)<7;
       return stopped?(board(q,0)-board(p,0))*.9:0;
@@ -425,6 +434,18 @@ function createCWBot(plans){
     if(g.offers.length)return offer(g,moves,stopLethal);
     const win=lethal(g,moves,stopLethal);
     if(win)return win;
+    const me=g.players[i];
+    // Plan from the known starting list. The order and identities of draws stay masked.
+    const list=decks[me.k]?.list;
+    const highlander=list&&new Set(list).size===list.length;
+    const priority=moves.find(a=>{
+      if(a.type!=='play')return false;
+      const key=keyOf(me,a);
+      return cards[key].quest||['sulfuras','crystalCore','frostLichJaina'].includes(key)||
+        key==='timeWarp'&&(!held(me,'sorcerersApprentice')||me.hp<=10)||
+        highlander&&(['razaTheChained','kazakus'].includes(key)||key==='renoJackson'&&me.hp<=15);
+    });
+    if(priority)return priority;
     const ctx={used:0};
     const end={type:'end'};
     let frontier=[{g,offset:0,steps:0}],best={score:-Infinity,a:end};

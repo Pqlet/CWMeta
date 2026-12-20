@@ -15,13 +15,20 @@ const CWOnline=(()=>{
   }
   function address(id){
     const hash=id?'#room='+id:'';
+    if(id&&seasonId!=='kara'&&!location.search.includes('meta=')){
+      const here=new URL(location.href);here.searchParams.set('meta',seasonId);
+      try{history.replaceState(null,'',here.href);}catch{}
+    }
     try{history.replaceState(null,'',location.href.split('#')[0]+hash);}
     catch{location.replace(hash||'#');}
   }
   function invitation(id){
     const site=location.protocol==='file:'&&!endpoint.startsWith('ws:')?
       'https://pqlet.github.io/CWMeta/':location.href.split(/[?#]/)[0];
-    return site+(site.startsWith('http')?'?play=1':'')+'#room='+id;
+    const query=new URLSearchParams();
+    if(site.startsWith('http'))query.set('play','1');
+    if(seasonId!=='kara')query.set('meta',seasonId);
+    return site+(query.size?'?'+query:'')+'#room='+id;
   }
   function connect(id,deck,handlers,portrait='classic'){
     const host=!id;

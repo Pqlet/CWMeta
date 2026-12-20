@@ -1,8 +1,19 @@
 import {DurableObject} from 'cloudflare:workers';
-import {CWData,CWRules} from '../work/room-rules.mjs';
+import {createSeason,CWData,CWRules,seasons} from '../work/room-rules.mjs';
 import {roomRules} from './room.mjs';
 import {Inbox,receiveFeedback,manageBacklog} from './feedback.mjs';
-const logic=roomRules(CWRules,CWData.decks);
+// Pin existing and resumed rooms to the host's card set. The invite URL is only a UI hint.
+const allDecks={...CWData.decks};
+const byDeck=new Map();
+const base=roomRules(CWRules,CWData.decks);
+for(const meta of Object.keys(seasons)){
+  if(meta==='kara')continue;
+  const {CWRules,CWData}=createSeason(meta);
+  const logic=roomRules(CWRules,CWData.decks);
+  Object.assign(allDecks,CWData.decks);
+  for(const key of Object.keys(CWData.decks))byDeck.set(key,logic);
+}
+const rulesFor=(room,fallback)=>byDeck.get(room?.seats[0]?.deck??fallback)||base;
 
 export default {
   fetch(request,env){
@@ -16,7 +27,7 @@ export default {
     if(origin && origin!=='null' && origin!=='https://pqlet.github.io' &&
         !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
       return new Response('Unsupported origin',{status:403});
-    if(url.pathname==='/v1/feedback')return receiveFeedback(request,env,CWData.decks);
+    if(url.pathname==='/v1/feedback')return receiveFeedback(request,env,allDecks);
     const id=/^\/v1\/([a-f0-9]{32})$/.exec(url.pathname)?.[1];
     if(!id)return new Response('No such room endpoint',{status:404});
     if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
@@ -67,7 +78,7 @@ export class MatchRoom extends DurableObject {
   broadcast(room,change=null){
     const peers=this.peers(room);
     for(const {ws,seat} of peers){
-      const packet=logic.snapshot(room,seat);
+      const packet=rulesFor(room).snapshot(room,seat);
       packet.online=peers.some(p=>p.seat!==seat&&p.seat!==room.left);
       packet.change=change;
       packet.now=Date.now();
@@ -88,6 +99,7 @@ export class MatchRoom extends DurableObject {
     try{message=JSON.parse(raw);}catch{return reject(ws,'invalid');}
     if(!message||typeof message!=='object')return reject(ws,'invalid');
     const now=Date.now(),room=this.ctx.storage.kv.get('game');
+    const logic=rulesFor(room,message.deck);
     const member=ws.deserializeAttachment();
     if(!member){
       if(message.type!=='hello')return reject(ws,'invalid');
@@ -133,7 +145,7 @@ export class MatchRoom extends DurableObject {
       for(const {ws} of this.peers(room))reject(ws,'expired');
       await this.clear();return;
     }
-    if(logic.timeout(room,now))this.broadcast(room,'end');
+    if(rulesFor(room).timeout(room,now))this.broadcast(room,'end');
     await this.save(room);
   }
 }

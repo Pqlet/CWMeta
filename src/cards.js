@@ -63,15 +63,6 @@ const CWData = (() => {
     yogg:{...classes.druid,name:'Yogg Maly Druid',tab:'Yogg Maly',feature:'yoggsaronHopesEnd',tagline:'SilverName',
       tip:'Save Moonfire for Malygos. Play Yogg-Saron when you need a way back into the game.'}
   };
-  // Choose the hero first, so adding a list never changes a class's odds.
-  const heroKeys=Object.keys(classes);
-  const byHero=Object.fromEntries(heroKeys.map(hero=>
-    [hero,Object.keys(decks).filter(k=>decks[k].heroClass===hero)]));
-  function opponentDeck(rival='random',random=Math.random){
-    const sample=options=>options[Math.floor(random()*options.length)];
-    const hero=rival==='random'?sample(heroKeys):rival;
-    return sample(byHero[hero]);
-  }
   const sets={CORE:'Basic',EXPERT1:'Classic',TGT:'The Grand Tournament',KARA:'One Night in Karazhan',
     BRM:'Blackrock Mountain',OG:'Whispers of the Old Gods',LOE:'League of Explorers'};
   const cards={};
@@ -198,6 +189,17 @@ const CWData = (() => {
   assign('polymorph',{related:['sheep']});
   assign('impGangBoss',{related:['littleImp']});
 
+  const historic=typeof seasonLists!=='undefined';
+  if(historic)installSeason(cards,classes,decks,glossary);
+  // Choose the hero first, so adding a list never changes a class's odds.
+  const heroKeys=Object.keys(classes);
+  const byHero=Object.fromEntries(heroKeys.map(hero=>
+    [hero,Object.keys(decks).filter(k=>decks[k].heroClass===hero)]));
+  function opponentDeck(rival='random',random=Math.random){
+    const sample=options=>options[Math.floor(random()*options.length)];
+    const hero=rival==='random'?sample(heroKeys):rival;
+    return sample(byHero[hero]);
+  }
   // The archive uses [x] for layout and $ or # for dynamic values. Keep
   // the source unchanged and derive both the face and its accessible text.
   const printed=(rules,damage)=>rules.replace(/^\[x\]/,'').replace(/([$#])(\d+)/g,
@@ -212,7 +214,7 @@ const CWData = (() => {
     }
   }
   // One entry per collectible ID, independent of how often the decks run it.
-  const collectible=Object.values(cards).filter(c=>!c.token);
+  const collectible=Object.values(cards).filter(c=>!c.token&&!c.retired);
   const minions=collectible.filter(c=>c.type==='Unit');
   const pools={
     portals:Object.fromEntries([1,2,4,5,6].map(n=>[n,minions.filter(c=>c.cost===n)])),
@@ -223,5 +225,5 @@ const CWData = (() => {
       spell:collectible.filter(c=>c.type==='Spell' && c.deck==='druid')
     }
   };
-  return {classes,decks,byHero,opponentDeck,cards,glossary,pools,printed,plain};
+  return {seasonId:historic?seasonId:"kara",season:historic?season:null,classes,decks,byHero,opponentDeck,cards,glossary,pools,printed,plain};
 })();
