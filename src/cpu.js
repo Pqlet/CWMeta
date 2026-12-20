@@ -476,7 +476,13 @@ function createCWBot(plans){
         if(node.steps>=10)continue;
         const t=node.g;
         for(const a of options(t,depth?R.legal(t):moves)){
-          if(ctx.used>=nodes||(ctx.used>minimumPreviews&&expired()))break;
+          if(ctx.used>=nodes)break;
+          if(ctx.used>minimumPreviews&&expired()){
+            // A cold browser can run out of time just comparing spell targets.
+            // Still price the one untargeted hero power at the root of the turn.
+            if(depth)break;
+            if(a.type!=='power'||a.target!=null)continue;
+          }
           if(depth&&erasesDamage(g,moves,t,a))continue;
           const next=extend(branch,node,a);
           if(best.score>=900)return best.a;

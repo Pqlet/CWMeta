@@ -172,7 +172,7 @@ HCT Europe Summer and early expansion ladder lists cover the period before the [
 
 ## Scope
 
-The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. The bot shares strategy profiles across decks.
+The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. [The computer opponent](bot.md) trained with all 100 lists. Each deck uses its own saved settings.
 
 To refresh the card data, save the five linked HearthstoneJSON snapshots under the filenames in `tools/import-pools.mjs`. Run `node tools/import-pools.mjs work/eras` and `node --test tests/random-pools.test.mjs`.
 

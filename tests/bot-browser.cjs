@@ -66,7 +66,8 @@ async function bench(page){
 // This replay takes a different line with the learned Shaman weights.
 // Check both deployment paths, since the two-Bash win alone also passes on c768078.
 async function checkStrategy(page,disabled){
-  const {bot,rules:R,strategy}=await import('./load.mjs');
+  const {loadSeason}=await import('./season-loader.mjs');
+  const {bot,rules:R,strategy}=loadSeason('kara');
   const {planner,scenario}=await import('./baseline.mjs');
   const g=scenario('shaman','shtan',524);
   R.exchange(g,g.players.map(planner.opening));
@@ -74,6 +75,8 @@ async function checkStrategy(page,disabled){
   const previous=planner.choose(g);
   assert.equal(g.players[0].hand.find(c=>c.id===previous.id)?.key,'bolt');
   assert.equal(previous.target,1);
+  // A slow first search used to stop after Spirit Claws, before testing the power.
+  assert.equal(bot.choose(g,{ms:0,nodes:80}).type,'power');
   assert.equal(await page.evaluate(()=>JSON.stringify(CWStrategy)),JSON.stringify(strategy));
   const choose=position=>page.evaluate(async ({disabled,state})=>{
     if(disabled)return CWBot.choose(state,{ms:8,nodes:80});
@@ -86,7 +89,7 @@ async function checkStrategy(page,disabled){
   const next=await choose(g);
   assert.equal(next.type,'power');
   assert.ok(R.act(g,next));
-  console.log(disabled?'Fallback':'Worker','keeps both Lightning Bolts and uses Totemic Call');
+  console.log(disabled?'Fallback':'Worker','saves Lightning Bolt and uses Totemic Call');
 
   const match=R.create('soggoth','shaman',120,1);
   R.exchange(match);
