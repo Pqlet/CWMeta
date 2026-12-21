@@ -241,7 +241,7 @@
         </button>
         <h1>${invited?'Friend Match':'Choose Your Hero'}</h1>
       </div>
-      <div class="decks ${heroes.length===9?'nine-heroes':''}" role="group" aria-label="Your hero">
+      <div class="decks ${heroes.length===9?'nine-heroes':heroes.length===7?'seven-heroes':''}" role="group" aria-label="Your hero">
         ${heroes.map(k=>{
           const multi=byHero[k].length>1,d=classes[k];
           return `<div class="hero-choice" style="${setTheme(k)}" data-hero="${k}">
@@ -265,7 +265,8 @@
         <div class="deck-options">
           ${byHero[h].map(k=>{
             const d=decks[k];
-            return `<div class="deck variant" style="${setTheme(k)}" data-deck="${k}">
+            const duplicate=byHero[h].some(id=>id!==k&&decks[id].tab===d.tab);
+            return `<div class="deck variant${duplicate?' same-type':''}" style="${setTheme(k)}" data-deck="${k}">
               <button class="variant-pick" data-action="pick" data-key="${k}" aria-label="${deckHistory[k].name}. ${d.tagline}. ${escapeText(d.tip)}">
                 ${tile(d.feature)}
                 <span class="variant-text"><strong>${d.tab}</strong><span>${d.tagline}</span></span>
@@ -294,16 +295,20 @@
     activate(picked);
   }
   function chooseSeason(){
-    const artwork={tgt:'grimPatron',kara:'brave',gangs:'renoJackson',ungoro:'archmageAntonidas',kft:'waterElemental'};
+    const artwork={classic:'auctioneer',naxx:'undertaker',gvg:'goblinBlastmage',brm:'warsongCommander',
+      tgt:'grimPatron',loe:'mysteriousChallenger',og:'cthun',kara:'brave',gangs:'renoJackson',
+      ungoro:'archmageAntonidas',kft:'deadMansHand'};
+    const total=Object.values(seasons).reduce((n,s)=>n+s.deckCount,0);
     openPanel('seasons','Choose a meta',`
-      <p class="season-intro">20 decks per date. Your opponent uses the same card pool.</p>
+      <p class="season-intro">${total} decks across ${Object.keys(seasons).length} eras. Both players use the same era.</p>
       <div class="season-list">${Object.entries(seasons).map(([id,s])=>`
         <button data-action="select-season" data-key="${id}" aria-pressed="${seasonId===id}">
           <span class="season-image">${tile(artwork[id])}</span>
-          <span><time datetime="${s.date}">${s.label}</time>
+          <span><time datetime="${s.date}">${s.label}</time><span class="era-count">${s.deckCount} decks</span>
             <strong>${s.title}</strong><small>${s.focus}</small></span>
           ${icon(id===seasonId?'tick':'next')}
         </button>`).join('')}</div>`,'season-menu');
+    modal.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'});
   }
   function selectSeason(id){
     if(g||CWOnline.invite()||!Object.hasOwn(seasons,id))return;
@@ -383,7 +388,7 @@
     if(mini)mini.innerHTML=portrait(picked);
   }
   function chooseRival(){
-    openPanel('rivals','Choose Opponent',`<p>Random gives each hero a 12.5% chance. Each of that hero’s decks is equally likely.</p>
+    openPanel('rivals','Choose Opponent',`<p>Random gives each hero a ${+(100/heroes.length).toFixed(1)}% chance. Each of that hero’s decks is equally likely.</p>
       <div class="rival-list">${['random',...heroes].map(k=>`<button data-action="set-rival" data-key="${k}" aria-pressed="${rival===k}" class="${rival===k?'current':''}">
         <span class="mini">${k==='random'?icon('dice'):portrait(k)}</span>${k==='random'?'Random opponent':classes[k].hero}${rival===k?icon('tick'):''}</button>`).join('')}</div>`,'narrow');
   }
@@ -395,7 +400,7 @@
       <p>At the top, Hand counts the opponent’s hidden cards. Deck counts their remaining draws. Used or Unused shows their hero power this turn, or their last turn while you play.</p>
       <p>In recent hits, the arrow points from the source to the target. A skull marks a kill. Select a hit to see its damage and both heroes’ remaining health and armor in History.</p>
       <h3>${season.label} · ${season.title}</h3>
-      <p>Click the date in the main menu to switch eras. Each has 20 lists. View deck shows who played the list, where it came from and how to play it. Open Card pools to see every collectible card for that date. Pick an effect and a class to see possible results.</p>
+      <p>Click the date to switch eras. This one has ${keys.length} decks. View deck shows the player, source and tips. Tournament counts refer to published lists for that event. Open Card pools to see the cards available at the time.</p>
       <p><b>${decks[picked].name}</b> · ${decks[picked].tip}</p>
       <h3>Spells and combos</h3>
       <p>Drag Fireblast to a character. Frost around a portrait means the character is Frozen and cannot attack. Ice Block stops a lethal hit during your opponent’s turn. Play a card to activate Combo. Playable Combo cards glow gold for the rest of your turn.</p>
@@ -405,7 +410,8 @@
       <p>Shield Slam, Hex and Wrath can target your own minions. Shield Slam keeps your armor. You can use it on your own Sylvanas to steal an enemy minion. Execute and Swipe still require enemies.</p>
       <p>When minions die together, the one summoned first triggers its Deathrattle first.</p>
       <p>The golden bubble is <b>Divine Shield</b>. It blocks one hit and then breaks.</p>
-      <p>${CWData.seasonId==='tgt'?warsongTip:R.splitFandral?
+      <p>${season.warsongCharge?warsongTip:season.preStandard?
+        'Force of Nature summons three Treants that can attack immediately. They die at the end of the turn.':R.splitFandral?
         'With Fandral, Wrath hits for 3 then 1. Starfall hits a minion for 5, then all enemy minions for 2. Spell Damage applies to each hit.':
         'With Fandral, Wrath hits once for 4 and draws a card. Starfall hits the target once for 7 and other enemy minions for 2. Spell Damage applies once per minion.'}</p>
       <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
@@ -606,7 +612,7 @@
   function battleNote(c,owner,unit){
     const hero=owner?R.powerKind(owner):decks[gallery?.k]?.heroClass;
     if(c.key==='justicar'&&hero==='warrior')return 'Tank Up! grants 4 Armor. Playing Justicar refreshes your Hero Power.';
-    if(CWData.seasonId==='tgt'){
+    if(season.warsongCharge){
       if(unit?.swift&&!c.swift)return 'Charge granted by Warsong Commander.';
       if(c.key==='warsongCommander'||c.key==='frothingBerserker'&&hero==='warrior')return warsongTip;
     }
@@ -640,6 +646,32 @@
       ${c.atk!=null?`<b class="stat atk ${unit && atk>c.atk?'buffed':''}" title="Attack">${number(atk)}</b><b class="stat life ${weapon?'uses':''}" title="${weapon?'Durability':'Health'}">${number(hp)}</b>`:''}
     </span>${originLabel(createdBy)}`;
   }
+  // Compare copies, not just distinct names. Taking a second copy uses a slot.
+  function variants(k){
+    const chosen=decks[k];
+    const others=byHero[chosen.heroClass].filter(key=>key!==k&&decks[key].tab===chosen.tab);
+    if(!others.length)return '';
+    const changes=others.map(key=>{
+      const extra=decks[key].list.slice(),missing=[];
+      for(const card of chosen.list){
+        const i=extra.indexOf(card);
+        if(i<0)missing.push(card);
+        else extra.splice(i,1);
+      }
+      return {key,extra,missing};
+    }).sort((a,b)=>a.extra.length-b.extra.length);
+    const names=list=>[...new Set(list)].sort(byPrice).map(key=>
+      (list.indexOf(key)===list.lastIndexOf(key)?'':'2× ')+cards[key].name).join(', ');
+    return `<details class="variant-diff">
+      <summary>Compare versions · ${changes.length+1} players</summary>
+      ${changes.map(({key,extra,missing})=>`<section>
+        <button data-action="archive" data-key="${key}">${decks[key].tagline} ${icon('next')}</button>
+        <span>${30-extra.length} cards in common</span>
+        <p><b>${chosen.tagline}</b> · ${names(missing)}</p>
+        <p><b>${decks[key].tagline}</b> · ${names(extra)}</p>
+      </section>`).join('')}
+    </details>`;
+  }
   function showList(k,remaining=false,restore=false){
     if(Object.hasOwn(poolLists,k))return showPool(k,restore);
     const item=deckHistory[k],list=remaining?g.players[0].deck.map(c=>c.key):decks[k].list;
@@ -661,7 +693,8 @@
           ${!g?`<button class="select-list" data-action="choose" data-key="${k}">${picked===k?icon('tick'):''}Use deck</button>`:''}
         </div>
         <div class="gallery-meta">${item.date&&!remaining?'':season.label+' · '}${remaining?'Draw order hidden':`${item.by}${item.date?' · '+item.date:''} · <a target="_blank" rel="noopener noreferrer" href="${item.source}">Source ↗</a>`}</div>
-        ${remaining?'':`<p class="deck-note">${decks[k].tip}</p>`}
+        ${!remaining&&decks[k].entriesInField?`<div class="field-count">${decks[k].familyName} · ${decks[k].entriesInField}/${season.sample} published lists at ${season.event}</div>`:''}
+        ${remaining?'':`<p class="deck-note">${decks[k].tip}</p>${variants(k)}`}
         ${!g?'<button class="text-btn browse-pools" data-action="pool">Browse card pools →</button>':''}
         <div class="list-grid gallery-grid">${items.map(key=>{
           const c=cards[key],count=list.filter(n=>n===key).length;
@@ -932,6 +965,7 @@
     </button>`;
   }
   function powerStatus(p){
+    if(p.dk==='valeeraTheHollow')return {label:'Passive',when:'',used:false,detail:'Passive'};
     const used=p.powerUses>0;
     const label=used?(p.powerUses>1?'Used ×'+p.powerUses:'Used'):'Unused';
     const when=p.id===g.active?'this turn':p.maxMana?'last turn':'';
@@ -992,7 +1026,7 @@
       </div>
       <div class="fighter-right">
         <button class="power ${p.upgraded?'upgraded':''} ${powerMove?'ready':''} ${powerMove?.target!==undefined?'aimed':''} ${!them && selected?.type==='power'?'armed':''} ${p.powerUsed&&!powerMove?'used':''}" data-action="power" data-id="${p.id}" data-hint="${hint}" aria-label="${power.name}. ${hint}">
-          <span class="power-medal">${emblem}<b class="cost">${number(R.powerCost(p))}</b></span>
+          <span class="power-medal">${emblem}${p.dk==='valeeraTheHollow'?'':`<b class="cost">${number(R.powerCost(p))}</b>`}</span>
           <span class="p-text"><strong>${power.name}</strong><small>${power.text}</small>
             ${them?`<span class="power-status ${status.used?'spent':''}">${status.used?icon('tick'):''}${status.label}<span class="power-time"> ${status.when}</span></span>`:''}
           </span>
@@ -1010,7 +1044,7 @@
         const ready=!them && moves.some(m=>m.type==='hit' && m.id===u.id);
         const deathrattle=R.hasDeath(u);
         const granted=(u.trees?'Deathrattle from '+cards.soulOfTheForest.name+'. ':'')+
-          (u.swift&&!c.swift&&CWData.seasonId==='tgt'?'Charge from Warsong Commander. ':'');
+          (u.swift&&!c.swift&&season.warsongCharge?'Charge from Warsong Commander. ':'');
         const taunt=u.guard&&(!c.guard||u.silenced)?'Taunt. ':'';
         const shield=u.shield&&!c.shield?'Divine Shield. ':'';
         const text=u.silenced?'Silenced.':c.shield&&!u.shield?c.text.replace('Divine Shield','Divine Shield spent'):c.text;
@@ -1708,9 +1742,9 @@
       case 'download':download();break;
       default:{
         if(g?.phase!=='play') return;
-        if(action==='power' && id===1){
-          const rival=g.players[1],ability=R.power(rival);
-          return showNotice(ability.name+' · '+powerStatus(rival).detail+' · '+ability.text);
+        if(action==='power' && (id===1||g.players[0].dk==='valeeraTheHollow')){
+          const owner=g.players[id],ability=R.power(owner);
+          return showNotice(ability.name+' · '+powerStatus(owner).detail+' · '+ability.text);
         }
         if(g.active!==0){
           if(compact() && (action==='unit'||action==='play'))return inspectCard(b);

@@ -4,7 +4,12 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const url=process.argv[2]||pathToFileURL(path.resolve('work/rooms.html')).href;
-const pairs=[['tgt2778','tgt2788','tgt'],['gangs11030','gangsSilver','gangs'],['ungoro15430','ungoro14985','ungoro'],['kft19690','kft20326','kft'],['freeze','rogue'],['tempo','paladin'],['warlock','nzoth'],['dragon','token'],['face','shtan'],['yogg','druid']];
+const pairs=[
+  ['kft19796','kft19030','kft'],['classic236','classic243','classic'],['naxx1160','naxx1161','naxx'],
+  ['gvg1753','gvg1740','gvg'],['brm2083','brm2488','brm'],['loe2903','loe3993','loe'],
+  ['og6814','og6788','og'],['kara8905','soggoth'],['gangs11023','gangs10976','gangs'],
+  ['ungoro14995','ungoro14985','ungoro'],['kft19960','kft20065','kft'],
+  ['tgt2778','tgt2788','tgt'],['gangs11030','gangsSilver','gangs'],['ungoro15430','ungoro14985','ungoro'],['kft19690','kft20326','kft'],['freeze','rogue'],['tempo','paladin'],['warlock','nzoth'],['dragon','token'],['face','shtan'],['yogg','druid']];
 async function check(browser,left,right,meta){
   const [a,b]=await Promise.all([browser.newPage(),browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})]);
   const errors=[];
@@ -51,6 +56,8 @@ async function check(browser,left,right,meta){
 }
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
-  try{for(const pair of pairs)await check(browser,...pair);}
+  try{
+    for(const pair of pairs)if(process.argv.length<4||process.argv.slice(3).includes(pair[0]))await check(browser,...pair);
+  }
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

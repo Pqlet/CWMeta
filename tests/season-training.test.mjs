@@ -15,7 +15,7 @@ const [results,source,previous]=await Promise.all([
 const report=JSON.parse(results);
 const {strategy}=loadSeason('kara');
 
-test('The learned file covers exactly the live roster and the reference weights remain frozen',()=>{
+test('The learned file covers exactly the trained roster and the reference weights remain frozen',()=>{
   const hash=createHash('sha1').update('blob '+Buffer.byteLength(previous)+'\0'+previous).digest('hex');
   assert.equal(hash,'a383fd75f2f20d66f1b185df95ffbecbfca514e9');
   assert.deepEqual(report.rosters,rosters);
@@ -23,7 +23,7 @@ test('The learned file covers exactly the live roster and the reference weights 
   assert.equal(keys.length,100);
   for(const id of eras){
     const game=loadSeason(id);
-    assert.deepEqual(Object.keys(game.data.decks),rosters[id]);
+    assert.deepEqual(Object.keys(game.data.decks).filter(k=>Object.hasOwn(strategy,k)),rosters[id]);
     for(const k of rosters[id]){
       assert.deepEqual(game.strategy[k],strategy[k]);
       assert.deepEqual(Object.keys(strategy[k]),fields);
@@ -88,9 +88,9 @@ test('Replay one full-strength held-out pair per era and reverse the policy seat
   }
 });
 
-test('All 100 deck policies choose legal actions using masked hands and draws',()=>{
-  for(const id of eras){
-    const {bot,rules:R}=loadSeason(id),ids=rosters[id];
+test('All live deck policies choose legal actions using masked hands and draws',()=>{
+  for(const id of Object.keys(loadSeason().seasons)){
+    const {bot,rules:R,data}=loadSeason(id),ids=Object.keys(data.decks);
     for(const [i,k] of ids.entries()){
       const g=R.create(k,ids[(i+7)%ids.length],15281+i,0);
       R.exchange(g,g.players.map(bot.opening));

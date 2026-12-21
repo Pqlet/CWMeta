@@ -20,6 +20,15 @@
 .select-list{padding:0 14px;color:#ffe2a1}
 .gallery-meta{font-size:13px;color:#b6c8cf;margin:8px 0 0}
 .gallery-meta a{color:var(--gold);text-underline-offset:2px}
+.field-count{font-size:13px;margin:6px auto;color:#edd095}
+.variant-diff{max-width:680px;margin:0 auto 10px;font:14px/1.4 'Segoe UI',sans-serif;color:#d4dfe2}
+.variant-diff summary{cursor:pointer;color:#f5ce86;padding-block:5px}
+.variant-diff section{padding:10px 14px;text-align:left;border-top:1px solid #45606b;background:#06131c94}
+.variant-diff section>span{font-size:12px;color:#b1c6ce}
+.variant-diff button{display:inline-flex;align-items:center;gap:6px;margin-right:12px;color:var(--gold)}
+.variant-diff button:hover{text-decoration:underline}
+.window .variant-diff p{font-size:13px;margin:5px 0 0}
+.variant-diff b{color:#f7ecd5}
 .gallery-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:33px 28px;padding:24px 12px 12px}
 .gallery-card{display:block;width:100%;container-type:inline-size}
 .gallery-card:hover,.gallery-card:focus-visible{transform:translateY(-3px);filter:brightness(1.09)}

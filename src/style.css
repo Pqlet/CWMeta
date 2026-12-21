@@ -151,7 +151,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .lobby-inner{--row-width:min(94vw,169vh,1790px);--deck-gap:clamp(8px,1vw,22px);padding:4px 18px clamp(10px,1.6vh,22px);gap:clamp(12px,2.1vh,28px)}
 .decks,.deck-picker{width:var(--row-width)}
 /* All lists share one grid cell. The tallest list reserves the space for
-   every hero, even when the five Warrior decks wrap on a phone. */
+   every hero, even when six decks wrap on a phone. */
 .deck-picker{display:grid}
 .class-lists{grid-area:1/1;min-width:0;display:flex;flex-direction:column}
 .class-lists[inert]{visibility:hidden}
@@ -168,6 +168,9 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .class-lists h2:after{transform:rotate(180deg)}
 .deck-options{display:flex;flex:1;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--deck-gap)}
 .deck-options .variant{flex:0 0 calc((100% - 4*var(--deck-gap))/5);min-width:0}
+@media(min-width:561px) and (min-height:586px), (min-width:520px) and (max-height:585px){
+ .deck-options:has(.variant:nth-child(6)) .variant{flex-basis:calc((100% - 5*var(--deck-gap))/6)}
+}
 .variant{border:2px solid #937342;border-radius:10px;overflow:hidden;background:#0b1c28;box-shadow:0 6px 16px #000a}
 .variant.chosen{transform:none;border-color:#ffe08b;box-shadow:0 0 16px #ffae3566}
 .variant-pick{display:block;width:100%;height:clamp(78px,11.7vh,135px);background:linear-gradient(110deg,#3b2119,#142735 58%,#07131d)}
@@ -175,7 +178,7 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 .variant-pick .check{width:22px;height:22px;right:auto;left:8px;top:7px;box-shadow:0 0 0 2px #75421f,0 1px 5px #000;font-size:12px}
 .variant-text,.view-variant{width:62%;left:38%;position:absolute}
 .variant-text{top:9%;height:52%;display:grid;place-content:center;gap:2px}
-.variant-text strong{font:700 clamp(14px,7.2cqw,24px)/1.05 var(--serif);color:var(--cream)}
+.variant-text strong{font:700 clamp(11px,7.2cqw,24px)/1.05 var(--serif);color:var(--cream)}
 .variant-text span{font-size:clamp(11px,5.25cqw,15px);color:#e3c697}
 .view-variant{display:flex;align-items:center;justify-content:center;bottom:0;height:35%;font-size:clamp(11px,5.15cqw,15px);color:#d6e0e9;border-top:1px solid #d5bd8738;gap:7px}
 .variant-pick:hover,.view-variant:hover{filter:brightness(1.25)}
@@ -237,6 +240,9 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
 @media(min-width:561px) and (max-width:1020px) and (min-height:586px) and (max-height:750px){
  .lobby-inner{--row-width:min(94vw,61dvh)}
 }
+@media(min-width:561px) and (max-width:1020px) and (min-height:586px){
+ .deck-picker{width:min(94vw,max(540px,var(--row-width)))}
+}
 @media(max-height:610px) and (max-width:519px){
  .lobby h1{position:absolute;clip-path:inset(100%)}
  .lobby-inner{gap:5px}
@@ -258,11 +264,18 @@ dialog::backdrop{background:#010810ba;backdrop-filter:blur(6px)}
  .variant-text,.view-variant{left:30%;width:70%}
  .variant-text{top:0;height:55%}
  .variant-text strong{font-size:clamp(10px,7.65cqw,16px);letter-spacing:-.15px}
+ .same-type .variant-text span{display:block;font-size:clamp(9px,6.6cqw,12px);line-height:1}
  .view-variant{height:45%;font-size:11px}
  .variant-pick .check{width:16px;height:16px;left:4px;top:4px;font-size:9px}
  .setup{flex-direction:row;gap:16px}
  .lobby .setup .cta button{min-width:0;width:clamp(132px,25vw,210px);height:42px;font-size:clamp(15px,2.4vw,20px);gap:5px}
  .lobby .orn,.opponent span{display:none}
+}
+@media(min-width:520px) and (max-width:680px) and (max-height:585px){
+ .variant-text,.view-variant{width:100%;left:0;text-shadow:0 1px 3px #000}
+ .variant-pick .tile{opacity:.42}
+ .variant-pick .check{display:none}
+ .variant.chosen .variant-pick{background:#5b381d}
 }
 @media(min-width:520px) and (max-height:374px){
  .class-lists h2{position:absolute;clip-path:inset(100%)}
@@ -337,20 +350,30 @@ dialog.portraits{width:min(94vw,850px)}
 /* Date switcher. The session starts fresh when moving between card pools. */
 .meta-plaque:not(:disabled):hover{filter:brightness(1.3)}
 .meta-plaque .icon{font-size:.95em;color:var(--gold)}
-.season-menu{width:min(560px,95vw)}
+.season-menu{width:min(940px,95vw)}
 .season-menu .window{padding:27px clamp(13px,3vw,31px)}
 .season-intro,.deck-note{font:400 14px/1.45 'Segoe UI',sans-serif;color:#c1d1d9;max-width:680px;margin:9px auto}
-.season-list{display:grid;gap:8px;margin-top:20px}
-.season-list button{display:grid;grid-template-columns:66px 1fr auto;align-items:center;text-align:left;gap:14px;padding:8px 18px 8px 8px;border:1px solid #736146;border-radius:8px;background:#08151e;color:#ffe7b6}
+.season-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px;max-height:max(150px,calc(92dvh - 166px));overflow:auto;scrollbar-color:#9c7945 #101d24}
+.season-list button{display:grid;grid-template-columns:56px 1fr auto;align-items:center;text-align:left;gap:14px;padding:8px 16px 8px 8px;border:1px solid #736146;border-radius:8px;background:#08151e;color:#ffe7b6;font-size:14px;line-height:1.15}
+.season-list button:last-child:nth-child(odd){grid-column:1/-1}
+.era-count{display:inline-block;white-space:nowrap;margin-left:10px;font:12px 'Segoe UI',sans-serif;color:#abbfc6}
 .season-list button[aria-pressed=true]{border-color:#e8bc73;background:linear-gradient(100deg,#233e44,#11222c)}
 .season-list button:hover,.season-list button:focus-visible{border-color:#ffe2a9;filter:brightness(1.2)}
 .season-image{position:relative;overflow:hidden;aspect-ratio:1;border-radius:5px}
 .season-list time{color:#f3be74;font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
 .season-list strong{display:block;font:700 19px/1.22 var(--serif);margin:2px 0}
-.season-list small{font-size:13px;color:#c5d6d7}
+.season-list small{display:block;font-size:13px;line-height:1.25;color:#c5d6d7}
 .season-list .icon{color:var(--gold)}
 .decks.nine-heroes{grid-template-columns:repeat(9,minmax(0,1fr))}
+.decks.seven-heroes{display:flex;flex-wrap:wrap;justify-content:center}
+.decks.seven-heroes .hero-choice{width:calc((100% - 7*var(--deck-gap))/8)}
+@media(max-width:780px){
+ .season-menu{width:min(490px,95vw)}
+ .season-list{grid-template-columns:minmax(0,1fr)}
+ .era-count{font-size:11px}
+}
 @media(max-width:1020px) and (min-height:586px), (max-width:519px){
+ .decks.seven-heroes .hero-choice{width:calc((100% - 3*var(--deck-gap))/4)}
  .decks.nine-heroes{display:flex;flex-wrap:wrap;justify-content:center}
  .decks.nine-heroes .hero-choice{width:calc((100% - 4*var(--deck-gap))/5)}
  .nine-heroes .hero-choice .hero-card{aspect-ratio:.63}
@@ -366,3 +389,8 @@ dialog.portraits{width:min(94vw,850px)}
  .variant-text span:not(:empty){display:block;font-size:clamp(9px,8cqw,12px);text-shadow:0 1px 3px #000}
 }
 @media(max-width:390px){.meta-plaque{gap:.65em;font-size:9px;letter-spacing:.07em}}
+@media(max-width:365px){
+ .season-menu .window h2{font-size:22px}
+ .season-list time{font-size:10px;letter-spacing:.4px}
+ .era-count{font-size:10px;margin-left:5px}
+}

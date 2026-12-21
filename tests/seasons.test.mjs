@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {loadSeason} from './season-loader.mjs';
 import {roomRules} from '../server/room.mjs';
 
-const games=Object.fromEntries(['tgt','kara','gangs','ungoro','kft'].map(id=>[id,loadSeason(id)]));
+const sizes={classic:20,naxx:20,gvg:20,brm:21,tgt:20,loe:21,og:20,kara:21,gangs:21,ungoro:21,kft:25};
+const games=Object.fromEntries(Object.keys(sizes).map(id=>[id,loadSeason(id)]));
 const keys=d=>Object.keys(d.decks);
 const shape=deck=>deck.list.slice().sort().join(' ');
 function game(meta,id){
@@ -24,12 +25,14 @@ function game(meta,id){
   return {R,g,p,q,play,take,data};
 }
 
-test('100 distinct lineups. Each one has a citation, rationale and 30 legal cards',()=>{
+test('230 distinct lineups. Each one has a citation, rationale and 30 legal cards',()=>{
   const all=new Set();
   for(const [meta,{data:d,history}] of Object.entries(games)){
     assert.equal(d.seasonId,meta);
-    assert.equal(keys(d).length,20);
-    assert.equal(Object.keys(history).length,20);
+    assert.deepEqual(Object.keys(games[meta].seasons),Object.keys(sizes));
+    assert.equal(keys(d).length,sizes[meta]);
+    assert.equal(d.season.deckCount,sizes[meta]);
+    assert.equal(Object.keys(history).length,sizes[meta]);
     assert.ok(d.decks[d.season.feature]);
     const pool=new Set(d.pools.collectible.map(c=>c.key));
     for(const k of keys(d)){
@@ -50,11 +53,11 @@ test('100 distinct lineups. Each one has a citation, rationale and 30 legal card
       assert.ok(list.every(c=>pool.has(c.key)));
     for(let i=0;i<100;i++)assert.ok(d.decks[d.opponentDeck('random',()=>i/100)]);
   }
-  assert.equal(all.size,100);
+  assert.equal(all.size,230);
 });
 
 test('Time-specific costs, card rotation, and new cards stay in their own pools',()=>{
-  const col=k=>Object.values(games).map(({data:d})=>d.pools.collectible.find(c=>c.key===k)?.cost??null);
+  const col=k=>['tgt','kara','gangs','ungoro','kft'].map(id=>games[id]).map(({data:d})=>d.pools.collectible.find(c=>c.key===k)?.cost??null);
   assert.deepEqual(col('execute'),[1,2,2,2,2]);
   assert.deepEqual(col('renoJackson'),[null,6,6,null,null]);
   assert.deepEqual(col('deathsBite'),[4,null,null,null,null]);
@@ -110,7 +113,7 @@ test('A granted Charge works on a Deckhand even without a weapon',()=>{
   assert.ok(!R.legal(g).some(a=>a.type==='hit'&&a.id===unit.id));
 });
 
-for(const meta of ['kara','gangs','ungoro','kft']){
+for(const meta of ['og','kara','gangs','ungoro','kft']){
   const split=meta==='kft';
   test(meta+' Fandral, Divine Shield and Spell Damage respect the August 2017 change',()=>{
     for(const key of ['starfall','wrath'])for(const shield of [true,false]){
@@ -248,7 +251,7 @@ test('One complete seeded bot match per historical deck',()=>{
   for(const {data,rules:R,bot} of Object.values(games)){
     const roster=keys(data);
     for(const [i,key] of roster.entries()){
-      const g=R.create(key,roster[(i+7)%20],82429+i,0);
+      const g=R.create(key,roster[(i+7)%roster.length],82429+i,0);
       R.exchange(g,g.players.map(p=>bot.opening(p)));
       let steps=0;
       while(g.phase==='play'&&steps++<700){

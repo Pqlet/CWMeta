@@ -18,6 +18,10 @@ function createCWBot(plans){
     const seen=new Set();
     return p.hand.filter(c=>{
       const twice=seen.has(c.key);seen.add(c.key);
+      if(decks[p.k]?.tab==='Mill'){
+        if(c.key==='oracle')return twice;
+        if(c.key==='deadMansHand'||c.key==='gangUp')return true;
+      }
       if(c.key==='justicar'||cards[c.key].quest||c.key==='renoJackson')return false;
       if(keep[p.k])return twice||!keep[p.k].split(' ').includes(c.key);
       return twice||cards[c.key].cost>3||['execute','slam','moonfire','wrath','hex','revenge'].includes(c.key);
@@ -284,7 +288,29 @@ function createCWBot(plans){
     if(key==='jadeIdol'&&a.mode==='shuffle')return p.deck.length<4||has(p,'auctioneer')?7:-5;
     if(key==='moltenReflection'&&p.quest?.key==='openTheWaygate')
       return p.board.find(u=>u.id===a.target)?.key==='sorcerersApprentice'?7:-4;
-    if(key==='warsongCommander'&&CWData.seasonId==='tgt'&&p.mana<6&&held(p,'grimPatron'))return -6;
+    if(key==='warsongCommander'&&CWData.season?.warsongCharge&&p.mana<6&&held(p,'grimPatron'))return -6;
+    if(decks[p.k]?.tab==='Mill'){
+      // Only count visible hands and deck sizes. Never read a masked draw.
+      if(key==='deadMansHand'){
+        if(!me.hand.length)return -30;
+        if(p.deck.length<=2)return 14;
+        if(!held(me,key)||p.deck.length>7)return -18;
+        return held(me,'oracle')||held(me,'brawl')?9:-3;
+      }
+      if(key==='oracle'){
+        const draws=has(p,'brann')?4:2;
+        const burn=Math.max(0,Math.min(draws,q.deck.length)+q.hand.length-10);
+        const lost=Math.max(0,Math.min(draws,p.deck.length)+p.hand.length-11);
+        const reuse=held(p,'gangUp')||held(p,'shadowstep')||p.dk==='valeeraTheHollow';
+        return 5*(burn-lost)+(q.deck.length<draws?8:burn?3:reuse&&p.mana>=5?1:-8);
+      }
+      if(key==='gangUp'){
+        const oracle=[...p.board,...q.board].some(u=>u.id===a.target&&u.key==='oracle');
+        return oracle?10:p.deck.length>2?-12:2;
+      }
+      if(['shadowstep','gadgetzanFerryman','youthfulBrewmaster'].includes(key)&&
+         p.board.some(u=>u.id===a.target&&u.key==='oracle'))return 6;
+    }
     if(key==='doomsayer'){
       const stopped=q.board.every(u=>u.frozen)||incoming(p,q,false)<7;
       return stopped?(board(q,0)-board(p,0))*.9:0;

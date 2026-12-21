@@ -1,11 +1,12 @@
-// Train independent weights for every current list. Start from exactly the
+// Reproduce the original 100-list run. Start from exactly the
 // fallback the previous release used for that list (including missing profiles).
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';
 import {fields,perturb} from './parameters.mjs';
 import {gameFor,pool} from './season-arena.mjs';
 export const dir=new URL('../work/season-play/',import.meta.url);
-export const eras=Object.keys(gameFor('kara').seasons);
-export const rosters=Object.fromEntries(eras.map(id=>[id,Object.keys(gameFor(id).data.decks)]));
+// A later addition to the live menu must not reassign the saved match seeds.
+export const {rosters}=JSON.parse(await readFile(new URL('season-results.json',import.meta.url),'utf8'));
+export const eras=Object.keys(rosters);
 export const keys=Object.values(rosters).flat();
 if(new Set(keys).size!==keys.length)throw Error('Each deck needs a distinct ID');
 export const table=fn=>Object.fromEntries(keys.map(k=>[k,fn(k)]));

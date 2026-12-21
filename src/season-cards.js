@@ -1,4 +1,4 @@
-function periodText(first,late){
+function periodText(season){
   // Short play instructions for the extra printings. Mark damage for live Spell Damage previews.
   return {
     abyssalEnforcer:'Hit all other characters for 3.',airElemental:'Spells and powers cannot target this.',
@@ -8,7 +8,7 @@ function periodText(first,late){
     ayaBlackpaw:'Summon a Jade Golem. <b>Deathrattle:</b> Summon another.',
     baneOfDoom:'Hit a character for $2. A kill summons a random Demon.',battleRage:'Draw once per injured friendly character.',
     bearshark:'Spells and powers cannot target this.',beneathTheGrounds:'Hide 3 Ambushes in the enemy deck. Each summons a 4/4 for you when drawn.',
-    bittertideHydra:'Each time this takes damage your hero takes 3.',bladeFlurry:first?'Break your weapon. Hit every enemy for its Attack.':'Break your weapon. Hit enemy minions for its Attack.',
+    bittertideHydra:'Each time this takes damage your hero takes 3.',bladeFlurry:season.preStandard?'Break your weapon. Hit every enemy for its Attack.':'Break your weapon. Hit enemy minions for its Attack.',
     blastcrystalPotion:'Destroy a minion and lose a Mana Crystal.',blessingOfWisdom:'Draw whenever the chosen minion attacks.',
     bloodfuryPotion:'Give +3 Attack. Demons also gain 3 Health.',bloodlust:'Your minions gain 3 Attack for this turn.',
     bloodreaverGuldan:'Gain 5 Armor and bring back fallen friendly Demons. Your power drains 3.',
@@ -109,11 +109,11 @@ function periodText(first,late){
     spellbender:'Redirect an enemy spell targeting a minion to a new 1/3.',spikeridgedSteed:'Give +2/+6 and Taunt. On death, summon a 2/6 Taunt.',
     spiritEcho:'Your minions return to hand on death.',spiritLash:'Hit every minion for $1.',spreadingPlague:'Call 1/5 Taunts until you match the enemy row.',
     sprint:'Draw 4 cards.',stonehillDefender:'Discover a minion with Taunt.',sunkeeperTarim:'Set every other minion to 3/3.',
-    tarCreeper:'Has 2 extra Attack on the opponent’s turn.',theCavernsBelow:'Play '+(late?5:4)+' copies of one minion to earn Crystal Core.',
+    tarCreeper:'Has 2 extra Attack on the opponent’s turn.',theCavernsBelow:'Play '+(season.patch>=20457?5:4)+' copies of one minion to earn Crystal Core.',
     theLichKing:'At turn end get a random Death Knight card.',thoughtsteal:'Copy 2 cards from the opponent’s deck into hand.',
     thrallDeathseer:'Gain 5 Armor. Transform your minions into random ones costing 2 more.',tinkersSharpswordOil:'Add 3 weapon Attack. <b>Combo:</b> A random ally gains 3 Attack.',
     tinkertownTechnician:'With a Mech, gain +1/+1 and get a Spare Part.',totemicMight:'Give your Totems 2 Health.',
-    troggBeastrager:'Give a random Beast in hand +1/+1.',tuskarrTotemic:first?'Summon a random Totem.':'Summon a random basic Totem.',
+    troggBeastrager:'Give a random Beast in hand +1/+1.',tuskarrTotemic:season.preOctoberNerfs?'Summon a random Totem.':'Summon a random basic Totem.',
     twistingNether:'Destroy all minions.',ultimateInfestation:'Hit for $5, draw 5, gain 5 Armor and call a 5/5.',
     unstableGhoul:'Hit every minion for 1.',unstablePortal:'Get a random minion with a 3 mana discount.',upgrade:'Improve a weapon by +1/+1 or equip a 1/3.',
     utherOfTheEbonBlade:'Gain 5 Armor and equip a 5/3 Lifesteal weapon. Unlock The Four Horsemen.',
@@ -121,7 +121,7 @@ function periodText(first,late){
     velensChosen:'Give a minion +2/+4 and Spell Damage +1.',viciousFledgling:'Adapt after attacking the enemy hero.',
     vilespineSlayer:'<b>Combo:</b> Destroy a minion.',voidTerror:'Consume adjacent allies and absorb their Attack and Health.',
     voidcaller:'Summon a random Demon from your hand.',volcanicPotion:'Hit all minions for $2.',volcano:'Split $15 damage randomly among all minions.',
-    voljin:'Swap Health with another minion.',warsongCommander:first?'When you summon another minion with 3 or less Attack, it gains <b>Charge</b>.':'Your Charge minions have 1 extra Attack.',
+    voljin:'Swap Health with another minion.',warsongCommander:season.warsongCharge?'When you summon another minion with 3 or less Attack, it gains <b>Charge</b>.':'Your Charge minions have 1 extra Attack.',
     webspinner:'Get a random Beast.',whiteEyes:'Shuffle a 10/10 Taunt into your deck.',whirlwind:'Hit all minions for $1.',
     wickerflameBurnbristle:'Damage dealt heals your hero.',zombieChow:'Heal the enemy hero for 5.'
   };

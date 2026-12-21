@@ -395,6 +395,7 @@ const CWRules=(()=>{
     if(i===-1)return false;
     p.traps.splice(i,1);
     if(p.gear?.key==='bow')p.gear.uses++;
+    if(CWData.seasonId==='classic'&&g.players[1-p.id].gear?.key==='bow')g.players[1-p.id].gear.uses++;
     event(g,'trap',p.id,key);
     const row=note(g,p,'Revealed '+cards[key].name+'.',key);
     if(p.trapOrigins?.[key]){

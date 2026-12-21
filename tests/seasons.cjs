@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const assert=require('node:assert/strict');
 const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
-const eras=['tgt','gangs','ungoro','kft','kara'];
+const eras=['classic','naxx','gvg','brm','tgt','loe','og','gangs','ungoro','kft','kara'];
 async function run(browser,mobile){
   const viewport=mobile?{width:390,height:844}:{width:1366,height:768};
   const page=await browser.newPage({viewport,offline:url.startsWith('file:'),hasTouch:mobile,isMobile:mobile});
@@ -16,7 +16,7 @@ async function run(browser,mobile){
     await page.goto(url,{timeout:60000});
     for(const id of eras){
       await act('seasons');
-      assert.equal(await page.locator('.season-list button').count(),5);
+      assert.equal(await page.locator('.season-list button').count(),eras.length);
       await click('[data-action=select-season][data-key='+id+']');
       await page.waitForURL(u=>u.searchParams.get('meta')===id,{timeout:55000});
       await page.waitForFunction(meta=>typeof CWData!=='undefined'&&CWData.seasonId===meta,id);
@@ -37,6 +37,8 @@ async function run(browser,mobile){
           check(cards.every(b=>getComputedStyle(b.querySelector('.tile')).backgroundImage.startsWith('url')),'art '+key);
           check(document.querySelector('.gallery-meta a').href===deckHistory[key].source,'citation '+key);
           check(document.querySelector('.deck-note').textContent===d.tip,'tip '+key);
+          const field=document.querySelector('.field-count');
+          check(d.entriesInField?field?.textContent.includes(d.familyName+' · '+d.entriesInField+'/'+season.sample):!field,'tournament figures '+key);
           tap('[data-action=choose]');
         }
         tap('[data-hero="'+CWData.decks[chosen].heroClass+'"] .hero-card');
@@ -46,7 +48,7 @@ async function run(browser,mobile){
         return {count:Object.keys(CWData.decks).length,pool:CWData.pools.collectible.length,errors};
       });
       assert.deepEqual(result.errors,[]);
-      assert.equal(result.count,20);
+      assert.equal(result.count,({brm:21,loe:21,kara:21,gangs:21,ungoro:21,kft:25})[id]||20);
       await act('pool');
       assert.equal(await page.locator('.gallery-card').count(),result.pool);
       await page.fill('#find-card','Open the Waygate');

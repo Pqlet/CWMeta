@@ -1,4 +1,4 @@
-// Offline importer. Save the five enUS cards.collectible.json snapshots in the given directory,
+// Offline importer. Save the dated enUS cards.collectible.json snapshots in the given directory,
 // using the filenames below. Only mechanical fields and factual identifiers enter the game.
 import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -9,7 +9,14 @@ const years={
   kara:['hs16',15181,'BRM TGT LOE OG KARA'],
   gangs:['hsJan',16214,'BRM TGT LOE OG KARA GANGS'],
   ungoro:['hsMay',18336,'OG KARA GANGS UNGORO'],
-  kft:['hs17',20457,'OG KARA GANGS UNGORO ICECROWN']
+  kft:['hs17',20457,'OG KARA GANGS UNGORO ICECROWN'],
+  // Append earlier snapshots so the existing canonical print and art keys stay stable.
+  classic:['hs5506',5506,'PROMO REWARD'],
+  naxx:['hs6898',6898,'NAXX PROMO REWARD'],
+  gvg:['hs7785',7785,'NAXX GVG PROMO REWARD'],
+  brm:['hs8834',8834,'NAXX GVG BRM PROMO REWARD'],
+  loe:['hs12051',12051,'NAXX GVG BRM TGT LOE PROMO REWARD'],
+  og:['hs13030',13030,'BRM TGT LOE OG']
 };
 const dest=new URL('../src/season-data.js',import.meta.url);
 const [source,...input]=await Promise.all([readFile(dest,'utf8'),...Object.values(years).map(async([name])=>
@@ -25,6 +32,9 @@ for(const [i,[meta,[,build,sets]]] of Object.entries(years).entries()){
   const ids=new Set(),rows=changes[meta]={};
   for(const c of input[i]){
     if(!allowed.has(c.set)||!c.collectible||/^HERO_/.test(c.id))continue;
+    // The 2014 snapshots still flag the alpha-only Adrenaline Rush as collectible.
+    // Shiv had already replaced it before launch.
+    if(c.id==='NEW1_006')continue;
     const type={MINION:'Unit',SPELL:c.mechanics?.includes('SECRET')?'Trap':'Spell',WEAPON:'Weapon',HERO:'Hero'}[c.type];
     if(!type)continue;
     const key=byId.get(c.id)||toKey(c.name);

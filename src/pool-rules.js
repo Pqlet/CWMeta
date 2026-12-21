@@ -153,7 +153,7 @@ function poolRules(api){
       if(u.key==='recruit')n+=count(p,'warhorseTrainer');
       if(u.key==='smallTimeBuccaneer'&&p.gear)n+=2;
       if(u.key==='cogmaster'&&countRace(p,'MECHANICAL'))n+=2;
-      if((cards[u.key].swift||u.swift)&&CWData.seasonId!=='tgt')n+=count(p,'warsongCommander');
+      if((cards[u.key].swift||u.swift)&&!CWData.season?.warsongCharge)n+=count(p,'warsongCommander');
     }
     for(const v of p.board){
       if(race==='DEMON'&&v!==u&&active(v,'malGanis'))n+=2;
@@ -660,7 +660,7 @@ function poolRules(api){
       case 'soulOfTheForest':for(const v of live(p))v.trees=(v.trees||0)+1;break;
       case 'forceOfNature':{
         const before=p.board.slice();call('treant',3);
-        if(CWData.seasonId==='tgt')for(const v of p.board)if(!before.includes(v)){v.ready=true;v.doomed=true;}
+        if(CWData.season?.preStandard)for(const v of p.board)if(!before.includes(v)){v.ready=true;v.doomed=true;}
         break;
       }
       case 'starfire':magicHit(t,5);draw(g,p);break;
@@ -882,7 +882,7 @@ function poolRules(api){
       case 'theMistcaller':
         for(const c of [...p.hand,...p.deck])if(cards[c.key].type==='Unit')c.boost=(c.boost||0)+1;
         break;
-      case 'ancientOfLore':if(one('draw'))draw(g,p,CWData.seasonId==='tgt'?2:1);if(one('heal'))heal(g,row,p,t,5);break;
+      case 'ancientOfLore':if(one('draw'))draw(g,p,CWData.season?.preStandard?2:1);if(one('heal'))heal(g,row,p,t,5);break;
       case 'chogall':p.bloodSpell=true;break;
       case 'eadricThePure':for(const v of live(q)){v.temp=0;v.atk=1;}break;
       case 'malkorok':api.breakWeapon(g,p);weapon(p,pick(g,weapons).key,key);break;
@@ -915,7 +915,8 @@ function poolRules(api){
         // The October patch stops a sequence if its source dies, changes or leaves.
         const single=key==='servantOfYoggSaron',n=single?1:p.spells;
         const optionsForCast=single?spells.filter(c=>c.cost<=5):spells;
-        for(let i=0;i<n&&active(u,key)&&p.board.includes(u)&&g.phase==='play';i++){
+        const uninterrupted=!single&&CWData.season?.preOctoberNerfs;
+        for(let i=0;i<n&&g.phase==='play'&&(uninterrupted||active(u,key)&&p.board.includes(u));i++){
           const spell=pick(g,optionsForCast),mode=spell.choices?pick(g,Object.keys(spell.choices)):undefined;
           const options=api.targets(spell,p,q,mode),target=options.length?pick(g,options):null;
           if(spell.target && !target && allowed(spell,p,q,mode)!=='none')continue;

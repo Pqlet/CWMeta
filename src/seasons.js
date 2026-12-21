@@ -1,10 +1,16 @@
 // A room, bot worker and local game each own one immutable choice of rules.
 const seasons = {
+  classic:{label:'June 2014',date:'2014-06',title:'Classic',short:'Classic',feature:'classic236',focus:'Miracle Rogue · Ramp Druid',patch:5506,format:'Constructed'},
+  naxx:   {label:'November 2014',date:'2014-11',title:'Curse of Naxxramas',short:'Naxxramas',feature:'naxx1160',focus:'Deathrattle Hunter · Handlock',patch:6898,format:'Constructed'},
+  gvg:    {label:'February 2015',date:'2015-02',title:'Goblins vs Gnomes',short:'Goblins vs Gnomes',feature:'gvg1753',focus:'Mech Mage · Oil Rogue',patch:7785,format:'Constructed'},
+  brm:    {label:'June 2015',date:'2015-06',title:'Blackrock Mountain',short:'Blackrock',feature:'brm2488',focus:'Patron Warrior · Mill Rogue',patch:8834,format:'Constructed'},
   tgt:    {label:'September 2015',date:'2015-09',title:'The Grand Tournament',short:'Grand Tournament',feature:'tgt2778',focus:'Patron Warrior · Ramp Druid',patch:10357,format:'Constructed'},
+  loe:    {label:'March 2016',date:'2016-03',title:'The League of Explorers',short:'Explorers',feature:'loe3993',focus:'Secret Paladin · Mill Rogue',patch:12051,format:'Constructed'},
+  og:     {label:'June 2016',date:'2016-06',title:'Whispers of the Old Gods',short:'Old Gods',feature:'og6814',focus:'C’Thun Druid · Aggro Shaman',patch:13030},
   kara:   {label:'October 2016',date:'2016-10',title:'One Night in Karazhan',short:'Karazhan',feature:'shtan',focus:'Control Warrior · Midrange Shaman',patch:15181},
   gangs:  {label:'February 2017',date:'2017-02',title:'Mean Streets of Gadgetzan',short:'Gadgetzan',feature:'gangs11030',focus:'Reno Warlock · Jade Druid',patch:16214},
   ungoro: {label:'May 2017',date:'2017-05',title:'Journey to Un’Goro',short:'Un’Goro',feature:'ungoro15430',focus:'Quest Mage · Taunt Warrior',patch:18336},
-  kft:    {label:'September 2017',date:'2017-09',title:'Knights of the Frozen Throne',short:'Frozen Throne',feature:'kft19690',focus:'Control Mage · Big Ramp Druid',patch:20457}
+  kft:    {label:'September 2017',date:'2017-09',title:'Knights of the Frozen Throne',short:'Frozen Throne',feature:'kft19796',focus:'Mill Warrior · Mill Rogue',patch:20457}
 };
 function pickSeason(){
   if(typeof CWSeasonOverride!=='undefined'&&Object.hasOwn(seasons,CWSeasonOverride))return CWSeasonOverride;
@@ -20,15 +26,24 @@ function pickSeason(){
 }
 const seasonId=pickSeason();
 const season=seasons[seasonId];
+// These changes landed in different patches. In particular, Explorers
+// still has the old Druid combo but no longer grants Charge from Warsong.
+season.warsongCharge=season.patch<10604;
+season.preStandard=season.format==='Constructed';
+season.preOctoberNerfs=season.patch<15181;
 const cardFamilies={GRIMY_GOONS:['hunter','paladin','warrior'],KABAL:['mage','priest','warlock'],JADE_LOTUS:['druid','rogue','shaman']};
 function installSeason(cards,classes,decks,glossary){
-  const first=seasonId==='tgt',late=seasonId==='kft';
+  for(const [id,s] of Object.entries(seasons)){
+    const keys=new Set(seasonLists[id].map(([key])=>key));
+    if(id==='kara')for(const key of Object.keys(decks))keys.add(key);
+    s.deckCount=keys.size;
+  }
   const legal=new Set(seasonKeys[seasonId].split(' '));
   const sets={PROMO:'Promotion',REWARD:'Reward',CORE:'Basic',EXPERT1:'Classic',NAXX:'Naxxramas',GVG:'Goblins vs Gnomes',BRM:'Blackrock Mountain',TGT:'The Grand Tournament',LOE:'League of Explorers',OG:'Whispers of the Old Gods',KARA:'Karazhan',GANGS:'Gadgetzan',UNGORO:'Un’Goro',ICECROWN:'Frozen Throne'};
   const title=s=>s[0]+s.slice(1).toLowerCase();
   const flags={TAUNT:'guard',DIVINE_SHIELD:'shield',WINDFURY:'windfury',STEALTH:'hidden',CHARGE:'swift',POISONOUS:'poison',LIFESTEAL:'lifesteal',DEATHRATTLE:'deathrattle',BATTLECRY:'battlecry',QUEST:'quest'};
   const labels={TAUNT:'Taunt',DIVINE_SHIELD:'Divine Shield',WINDFURY:'Windfury',STEALTH:'Stealth',CHARGE:'Charge',POISONOUS:'Poisonous',LIFESTEAL:'Lifesteal'};
-  const texts={...periodText(first,late),...additionalText(first)};
+  const texts={...periodText(season),...additionalText(season.preOctoberNerfs)};
   for(const [key,name,id,cls,type,cost,atk,hp,race,set,rarity,tags,overload,magic,family] of seasonPrints){
     if(!legal.has(key))continue;
     const c=cards[key]={key,name,id,type,cost,atk,hp,race,set:sets[set],rarity:title(rarity),cls:title(cls),
@@ -50,7 +65,9 @@ function installSeason(cards,classes,decks,glossary){
     if(!legal.has(c.key)&&!c.token)c.retired=true;
   }
   function apply(keys,fields){for(const k of keys.split(' '))if(cards[k])Object.assign(cards[k],fields);}
-  if(first){
+  if(seasonId==='classic')apply('bow',{text:'Gain 1 Durability whenever either player reveals a Secret.'});
+  if(seasonId==='naxx')apply('undertaker',{text:'Gain +1/+1 when you summon a minion with Deathrattle.'});
+  if(season.preStandard){
     apply('arcaneGolem',{swift:true,text:'<b>Charge</b>. <b>Battlecry:</b> Your opponent gains one Mana Crystal.'});
     apply('forceOfNature',{text:'Summon three 2/2 Treants with Charge. They die this turn.'});
     apply('ancientOfLore',{text:'<b>Choose One</b> – Draw 2 cards or heal for 5.',choices:{draw:'Draw 2 cards.',heal:'Restore 5 Health.'}});
@@ -103,9 +120,16 @@ function installSeason(cards,classes,decks,glossary){
     });
     const deck={...hero,name,tab:style,tagline:player,feature,tip,list,player,event,date};
     deck.profile=/^(Pirate|Face|Hybrid|Mech|Aggro|Secret Face)/.test(style)?'face':/Control|Reno|N’Zoth|Highlander|Big|Ramp|Quest$/.test(style)?(h==='mage'?'freeze':'shtan'):({priest:'cthun',mage:'tempo'})[h]||h;
+    if(style==='Mill'||style==='Handlock')deck.profile='shtan';
     decks[id]=deck;
     deckHistory[id]={name,hero:hero.hero,power:hero.power,by:player+' · '+event,source:url,tip,date,
       cards:entries.map(([key,n])=>[cards[key].name,n])};
+  }
+  const [event,...families]=tournamentFields[seasonId];
+  season.event=event;
+  season.sample=families.reduce((sum,[,count])=>sum+count,0);
+  for(const [familyName,entriesInField,ids] of families){
+    if(ids)for(const id of ids.split(' '))Object.assign(decks[id],{familyName,entriesInField});
   }
   if(seasonId==='kara'){
     decks.shaman.tip='Build a line of Totems and use Flametongue to trade up before Thunder Bluff Valiant.';

@@ -53,7 +53,7 @@ async function check(browser,mobile){
       });
       assert.ok(fit,'Header at '+width);
       const menuFits=await page.locator('.meta-plaque,.hero-card,.variant-pick:visible,.setup button').evaluateAll(nodes=>
-        nodes.length===17&&nodes.every(el=>{
+        nodes.length===18&&nodes.every(el=>{
           const box=el.getBoundingClientRect();
           return box.width>0&&box.height>0&&box.top>=0&&box.bottom<=innerHeight+1;
         }));
@@ -79,7 +79,7 @@ async function check(browser,mobile){
     }
     await shoot('hunter-only');
     await tap(card+' .hero-card');
-    assert.equal(await page.locator('.variant:visible').count(),5);
+    assert.equal(await page.locator('.variant:visible').count(),6);
     assert.equal(await page.locator('.variant.chosen').getAttribute('data-deck'),'soggoth');
     assert.equal(await page.locator(card+' .tagline').textContent(),'Soggoth');
     await tap(card+' .inspect');
@@ -182,7 +182,7 @@ async function check(browser,mobile){
     direct.searchParams.set('portraits','preview');
     await page.goto(direct.href,{timeout:55000});
     assert.equal(await skin('[data-hero=warlock]'),'shaved');
-    assert.equal(await page.locator('.deck').count(),20);
+    assert.equal(await page.locator('.deck').count(),21);
     await act('close');
     assert.equal(await skin(card),'classic');
     // Priest first appears outside the default roster. Its former sheet also

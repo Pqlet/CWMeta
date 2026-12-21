@@ -7,7 +7,14 @@ import {view} from '../server/room.mjs';
 // Independent checksums of sorted, newline-separated collectible IDs from the
 // dated enUS snapshots. Apply the set rotation and drop starting portraits.
 // Do not derive these from the generated JS, the selected decks or their names.
+// Exclude NEW1_006 from 2014. It was retired in alpha.
 const manifests={
+  classic:[5506,382,219,36,151,12,'05c2c185099e160aedeb947d4793d5c39f1fd82f3e429d0fa889199f10b919c7'],
+  naxx:[6898,412,244,42,155,13,'6195ba0055cb3f6d2e23e084294dbbd581769bb29924b9b86b7218b919cd52d4'],
+  gvg:[7785,535,339,62,178,18,'324528564ce6f4aa6436eb5109ff59ca2922a95c0dd78dcd72aa0d60bf187b4e'],
+  brm:[8834,566,362,67,186,18,'1dc620430089619a0a34d5599dd8b41298087fc16e323c0d7aec80cdffd8ce67'],
+  loe:[12051,743,496,92,224,23,'a573da15083cf41f85fed7ec30a7ab7b0567243ebdf9ffd2ef9be7c80c4162e6'],
+  og:[13030,720,474,84,226,20,'9d1e1ebe0e8bdab0d0a3493f25089aff45d53d0cda09c20970f2be81480879b5'],
   tgt:[10357,698,462,87,214,22,'d164b6603b783bc28b5890ea31abdfe2d354991e634065b0270469f98b3ed437'],
   kara:[15181,765,508,89,235,22,'1ce5d785e8abf54c5996db3286712ea095697f59e6f94ed9641a13f510362117'],
   gangs:[16214,897,607,109,265,25,'f7f2e07d3e31b6273491f923b2344f37807620051008e9df705fa3cc62a18650'],

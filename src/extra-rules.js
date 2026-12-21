@@ -137,7 +137,7 @@ function extraRules(api,lib){
     }
     for(const v of live(p)){
       if(v===u||v.silenced||v.hp<=0)continue;
-      if(v.key==='undertaker'&&c.deathrattle)v.atk++;
+      if(v.key==='undertaker'&&c.deathrattle)improve(v,1,seasonId==='naxx'?1:0);
       if(v.key==='oneeyedCheat'&&tribe(u)==='PIRATE')v.hidden=true;
       if(v.key==='shipsCannon'&&tribe(u)==='PIRATE')hurt(g,p,v.key,pick(g,foes(q)),2);
       if(v.key==='cobaltGuardian'&&tribe(u)==='MECHANICAL')v.shield=true;
@@ -414,7 +414,7 @@ function extraRules(api,lib){
       case 'shadowform':newPower(p,['mindShatter','shadowform'].includes(p.dk)?'mindShatter':'shadowform');break;
       case 'mindVision':grant(q.hand);break;
       case 'cobraShot':hit(t,3);hit(q,3);break;
-      case 'charge':t.ready=true;if(seasonId==='tgt')t.atk+=2;else t.noFace=true;break;
+      case 'charge':t.ready=true;if(CWData.season.preOctoberNerfs)t.atk+=2;else t.noFace=true;break;
       case 'thistleTea':{const c=getDraw();if(c){gain(c.key);gain(c.key);}break;}
       case 'explorersHat':enhance(t,1);t.hats=(t.hats||0)+1;break;
       case 'journeyBelow':show(own(c=>c.deathrattle));break;

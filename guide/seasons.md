@@ -2,9 +2,15 @@
 
 Select the date above **Choose Your Hero**. Pick a hero, select a deck and press **Battle**. Use **View deck** for the list and its source. A friend link carries the date too.
 
-Each date has 20 distinct 30-card lineups. The selection favors tournament lists, pro players, recorded streams and documented Legend finishes. A player’s result applies only to the cited list. The tables make no claim about a universal win-rate ranking.
+Each expansion or adventure has one representative rules period, starting with the base game. Each date offers at least 20 distinct 30-card lineups. See [tournament representation and the published lists](fields.md) for the selection method and gaps. Pro, stream and ladder lists add strategies outside the tournament samples.
+
+For **Mill Warrior**, play [Dog](https://pqlet.github.io/CWMeta/?list=kft19796) or [Cerwindhunt](https://pqlet.github.io/CWMeta/?list=kft20552). Hold both copies of Dead Man’s Hand. Play one while holding the other to shuffle a fresh copy along with Coldlight Oracle. The cards in your hand stay there. Force draws when the opposing hand is full or the deck is empty.
+
+For **Mill Rogue**, try [Senfglas with Valeera](https://pqlet.github.io/CWMeta/?list=kft19030), [Kripp with Gang Up](https://pqlet.github.io/CWMeta/?list=brm2083) or [Ryzen](https://pqlet.github.io/CWMeta/?list=loe2903). Replay Coldlight Oracle and save Vanish for a crowded hand.
 
 Dates label a rules period. The source column identifies the event, player or ladder result. The deck links open the corresponding list in the game.
+
+**11 periods · 230 playable lineups**
 
 ## Random cards
 
@@ -14,7 +20,13 @@ Every date uses the collectible cards from its own patch and format. The total i
 
 | Date | Collectible | Minions | Spells and Secrets eligible for random casts | Weapons | Hero cards | Quests |
 |---|---:|---:|---:|---:|---:|---:|
+| [June 2014](https://pqlet.github.io/CWMeta/?meta=classic&pool=catalog) | 382 | 219 | 151 | 12 | 0 | 0 |
+| [November 2014](https://pqlet.github.io/CWMeta/?meta=naxx&pool=catalog) | 412 | 244 | 155 | 13 | 0 | 0 |
+| [February 2015](https://pqlet.github.io/CWMeta/?meta=gvg&pool=catalog) | 535 | 339 | 178 | 18 | 0 | 0 |
+| [June 2015](https://pqlet.github.io/CWMeta/?meta=brm&pool=catalog) | 566 | 362 | 186 | 18 | 0 | 0 |
 | [September 2015](https://pqlet.github.io/CWMeta/?meta=tgt&pool=catalog) | 698 | 462 | 214 | 22 | 0 | 0 |
+| [March 2016](https://pqlet.github.io/CWMeta/?meta=loe&pool=catalog) | 743 | 496 | 224 | 23 | 0 | 0 |
+| [June 2016](https://pqlet.github.io/CWMeta/?meta=og&pool=catalog) | 720 | 474 | 226 | 20 | 0 | 0 |
 | [October 2016](https://pqlet.github.io/CWMeta/?meta=kara&pool=catalog) | 765 | 508 | 235 | 22 | 0 | 0 |
 | [February 2017](https://pqlet.github.io/CWMeta/?meta=gangs&pool=catalog) | 897 | 607 | 265 | 25 | 0 | 0 |
 | [May 2017](https://pqlet.github.io/CWMeta/?meta=ungoro&pool=catalog) | 818 | 539 | 247 | 23 | 0 | 9 |
@@ -25,7 +37,124 @@ Every date uses the collectible cards from its own patch and format. The total i
 - Ordinary random rolls exclude [Quests](https://hearthstone.wiki.gg/wiki/Quest_%28ability%29). Effects that copy actual cards use the specified hand, deck or history. [Elise’s pack](https://hearthstone.wiki.gg/wiki/Elise_the_Trailblazer) gives five non-Quest cards, including at least one Epic or Legendary. Its exact rarity distribution is an approximation.
 - Each card has its own illustration. See the [new paintings and prompts](art-direction/production/history.md).
 
-## [September 2015 · The Grand Tournament](https://pqlet.github.io/CWMeta/?meta=tgt)
+## [June 2014 · Classic](https://pqlet.github.io/CWMeta/?meta=classic) · 20 decks
+
+DreamHack Summer shows how Miracle Rogue, Control Shaman and Ramp Druid worked before the first adventure. Trump and Kolento supply additional Warlock and Paladin lineups.
+
+[Browse the 382 collectible cards](https://pqlet.github.io/CWMeta/?meta=classic&pool=catalog) · [Dated card data, build 5506](https://api.hearthstonejson.com/v1/5506/enUS/cards.collectible.json)
+
+| Deck | Source | Why this list |
+|---|---|---|
+| [Miracle Rogue](https://pqlet.github.io/CWMeta/?meta=classic&list=classic236) | [Rdu · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/rdus-dreamhack-summer-miracle-rogue/) | Save Preparation for a five-mana Auctioneer. Shadowstep brings Leeroy back for another attack. |
+| [Miracle Rogue](https://pqlet.github.io/CWMeta/?meta=classic&list=classic249) | [Savjz · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/savjz-dreamhack-summer-miracle-rogue/) | Coldlight Oracle refills your hand if Auctioneer is late. Check how much room your opponent has first. |
+| [Miracle Rogue](https://pqlet.github.io/CWMeta/?meta=classic&list=classic245) | [Reynad · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/reynads-dreamhack-summer-miracle-rogue/) | Novice Engineer finds combo pieces while Sen’jin buys time to replay Leeroy. |
+| [Freeze Mage](https://pqlet.github.io/CWMeta/?meta=classic&list=classic237) | [Rdu · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/rdus-dreamhack-summer-freeze-mage/) | Freeze the board while you draw. Set the opposing hero to 15 before spending your burn. |
+| [Control Shaman](https://pqlet.github.io/CWMeta/?meta=classic&list=classic238) | [Rdu · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/rdus-dreamhack-summer-control-shaman/) | Keep Lava Burst for the finish. Swing with Doomhammer twice while Rockbiter is active. |
+| [Control Shaman](https://pqlet.github.io/CWMeta/?meta=classic&list=classic251) | [Savjz · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/savjzs-dreamhack-summer-control-shaman/) | Play Unbound Elemental first so your Overload cards also build a threat. |
+| [Control Shaman](https://pqlet.github.io/CWMeta/?meta=classic&list=classic264) | [Thijs · DreamHack Summer · June 19, 2014](https://www.hearthstonetopdecks.com/decks/thijsnls-dreamhack-summer-control-shaman/) | A cheap spell with Wild Pyromancer can clear small minions before you develop your board. |
+| [Midrange Priest](https://pqlet.github.io/CWMeta/?meta=classic&list=classic239) | [Amaz · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/amazs-dreamhack-summer-midrange-priest/) | Circle heals Injured Blademaster or clears the board beside Auchenai Soulpriest. |
+| [Tempo Rogue](https://pqlet.github.io/CWMeta/?meta=classic&list=classic240) | [Ek0p · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/ek0ps-dreamhack-summer-tempo-rogue/) | Use the Coin to start a Defias combo and save Sap for a Taunt. |
+| [Handlock](https://pqlet.github.io/CWMeta/?meta=classic&list=classic241) | [Ek0p · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/ek0ps-dreamhack-summer-handlock/) | Draw early for Mountain Giant. Use Sunfury to turn a Giant into a wall. |
+| [Handlock](https://pqlet.github.io/CWMeta/?meta=classic&list=classic262) | [Thijs · DreamHack Summer · June 19, 2014](https://www.hearthstonetopdecks.com/decks/thijsnls-dreamhack-summer-handlock/) | Save Power Overwhelming and Faceless for a second attacking copy of Leeroy. |
+| [Token Druid](https://pqlet.github.io/CWMeta/?meta=classic&list=classic242) | [Ek0p · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/ek0ps-dreamhack-summer-token-druid/) | Play cheap spells beside Violet Teacher. Cast Savage Roar once the recruits can attack. |
+| [Ramp Druid](https://pqlet.github.io/CWMeta/?meta=classic&list=classic243) | [Reynad · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/reynads-dreamhack-summer-ramp-druid/) | Grow your mana early, then choose between extra Taunts and a stronger board with Cenarius. |
+| [Ramp Druid](https://pqlet.github.io/CWMeta/?meta=classic&list=classic250) | [Savjz · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/savjzs-dreamhack-summer-ramp-druid/) | At nine mana, Force of Nature and Savage Roar can deal 14 from an empty board. |
+| [Ramp Druid](https://pqlet.github.io/CWMeta/?meta=classic&list=classic260) | [Thijs · DreamHack Summer · June 19, 2014](https://www.hearthstonetopdecks.com/decks/thijsnl-dreamhack-summer-ramp-druid/) | Break a weapon with Harrison to refill your hand before the Treant finish. |
+| [Midrange Hunter](https://pqlet.github.io/CWMeta/?meta=classic&list=classic244) | [Reynad · DreamHack Summer · June 18, 2014](https://www.hearthstonetopdecks.com/decks/reynads-dreamhack-summer-midrange-hunter/) | Spend two mana on Buzzard before Unleash the Hounds. Each Hound draws a card. |
+| [Face Hunter](https://pqlet.github.io/CWMeta/?meta=classic&list=classic268) | [Amaz · DreamHack Summer · June 19, 2014](https://www.hearthstonetopdecks.com/decks/amazs-dreamhack-summer-face-hunter/) | Secrets extend your bow. Count how much damage you can deal before committing Leeroy. |
+| [Control Warrior](https://pqlet.github.io/CWMeta/?meta=classic&list=classic284) | [Kitkatz · DreamHack Summer · June 20, 2014](https://www.hearthstonetopdecks.com/decks/kitkatz-dreamhack-summer-control-warrior/) | Save a cheap way to hurt Grommash. Use armor to survive until he can finish the game. |
+| [Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=classic&list=classic229) | [Trump · Deck Wars · June 11, 2014](https://www.hearthstonetopdecks.com/decks/trumps-deck-wars-warlock-zoo/) | Trade small minions up with Dire Wolf Alpha. Save the free Soulfire until your hand is nearly empty. |
+| [Taunt Paladin](https://pqlet.github.io/CWMeta/?meta=classic&list=classic320) | [Kolento · #1 EU ladder · July 6, 2014](https://www.hearthstonetopdecks.com/decks/kolentos-season-4-tauntadin-control-paladin-1eu-version/) | Reduce a threat’s Attack with Humility or Aldor so Stampeding Kodo can remove it. |
+
+## [November 2014 · Curse of Naxxramas](https://pqlet.github.io/CWMeta/?meta=naxx) · 20 decks
+
+The 2014 World Championship featured Handlock, Midrange Shaman and Deathrattle Hunter. Undertaker still gains both Attack and Health.
+
+[Browse the 412 collectible cards](https://pqlet.github.io/CWMeta/?meta=naxx&pool=catalog) · [Dated card data, build 6898](https://api.hearthstonejson.com/v1/6898/enUS/cards.collectible.json)
+
+| Deck | Source | Why this list |
+|---|---|---|
+| [Deckhand Miracle Rogue](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1159) | [Firebat · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/firebats-blizzcon-2014-southsea-deckhand-miracle-rogue/) | Equip a dagger, buff Southsea Deckhand with Cold Blood and copy it while the weapon lasts. |
+| [Deathrattle Hunter](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1160) | [Firebat · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/firebats-blizzcon-2014-deathrattle-hunter/) | Open with Undertaker. Each Deathrattle minion grants it both Attack and Health in this period. |
+| [Ramp Druid](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1161) | [Firebat · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/firebats-blizzcon-2014-ramp-druid/) | Let Shade grow in Stealth. Reveal it on your Savage Roar turn. |
+| [Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1162) | [Firebat · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/firebats-blizzcon-2014-warlock-zoo/) | Buff the Egg for a trade or feed it to Void Terror to hatch a 4/4. |
+| [Handlock](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1163) | [DTwo · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/dtwos-blizzcon-2014-handlock/) | Protect your Giants with Taunt and save Jaraxxus for a long game. |
+| [Control Priest](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1164) | [DTwo · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/dtwos-blizzcon-2014-control-priest/) | Steal a small Deathrattle minion and trade it away on your side of the board. |
+| [Control Warrior](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1166) | [DTwo · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/dtwos-blizzcon-2014-control-warrior/) | Set Death’s Bite to one durability. Its final hit can activate Grommash. |
+| [Handlock](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1167) | [Tiddler Celestial · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/tiddler-celestials-blizzcon-2014-handlock/) | Pair Sylvanas with Shadowflame to clear small minions and steal a survivor. |
+| [Combo Druid](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1168) | [Tiddler Celestial · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/tiddler-celestials-blizzcon-2014-combo-druid/) | Use Loatheb to protect your board for a Force of Nature and Savage Roar turn. |
+| [Deathrattle Hunter](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1169) | [Tiddler Celestial · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/tiddler-celestials-blizzcon-2014-deathrattle-hunter/) | Play Mad Scientist after Undertaker to grow it and bring a Secret straight from your deck. |
+| [Midrange Shaman](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1171) | [FrozenIce · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/frozenices-blizzcon-2014-midrange-shaman/) | Keep Rockbiter for Al’Akir. Windfury turns a single buff into two stronger attacks. |
+| [Miracle Rogue](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1173) | [FrozenIce · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/frozenices-blizzcon-2014-miracle-rogue/) | Spend cheap spells with Violet Teacher for bodies or with Auctioneer for cards. |
+| [Midrange Shaman](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1184) | [Kolento · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/kolentos-blizzcon-2014-midrange-shaman/) | Reincarnate your Nerubian Egg for an early 4/4 or trigger Sylvanas later. |
+| [Handlock](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1185) | [Kolento · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/kolentos-blizzcon-2014-handlock/) | Life Tap makes Twilight Drake larger. Protect it and your Giants with Defender of Argus. |
+| [Control Priest](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1186) | [Kolento · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/kolentos-blizzcon-2014-control-priest/) | Keep a small enemy alive for Cabal Shadow Priest. Circle can clear larger boards with Auchenai. |
+| [Deathrattle Hunter](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1187) | [Kranich · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/kranichs-blizzcon-2014-deathrattle-hunter/) | Refill your hand by trading small Beasts while Cult Master is in play. |
+| [Malygos Miracle Rogue](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1191) | [Nicolas · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/nicolass-blizzcon-2014-malygos-miracle-rogue/) | Save Sinister Strike for Malygos. Together they cost ten mana and deal eight damage. |
+| [Control Paladin](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1193) | [Nicolas · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/nicolass-blizzcon-2014-control-paladin/) | Clear with Equality and Consecration before committing Tirion or another large threat. |
+| [Midrange Shaman](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1210) | [StrifeCro · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/strifecros-blizzcon-2014-midrange-shaman/) | Control the board with Totems and finish with Doomhammer and Lava Burst. |
+| [Freeze Mage](https://pqlet.github.io/CWMeta/?meta=naxx&list=naxx1217) | [Tarei · World Championship · November 10, 2014](https://www.hearthstonetopdecks.com/decks/tareis-blizzcon-2014-freeze-mage/) | Keep a cheap spell for Antonidas. Freeze the enemy board while you collect Fireballs. |
+
+## [February 2015 · Goblins vs Gnomes](https://pqlet.github.io/CWMeta/?meta=gvg) · 20 decks
+
+The ESL Grand Final lineups include Oil Rogue, Mech Mage and Hybrid Druid. Blade Flurry still hits the opposing hero.
+
+[Browse the 535 collectible cards](https://pqlet.github.io/CWMeta/?meta=gvg&pool=catalog) · [Dated card data, build 7785](https://api.hearthstonejson.com/v1/7785/enUS/cards.collectible.json)
+
+| Deck | Source | Why this list |
+|---|---|---|
+| [Face Hunter](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1740) | [Chakki · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/chakkis-esl-grand-final-face-hunter/) | Play a minion before Glaivezooka so its Battlecry adds pressure immediately. |
+| [Demon Warlock](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1741) | [Silentstorm · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/silentstorms-esl-grand-final-demonlock/) | Trade Voidcaller while a large Demon is in hand to skip its Battlecry. |
+| [Freeze Mage](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1742) | [Chakki · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/chakkis-esl-grand-final-freeze-mage/) | Use Explosive Sheep to survive the early turns and keep burn for after Alexstrasza. |
+| [Combo Druid](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1743) | [Chakki · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/chakkis-esl-grand-final-combo-druid/) | Let Shade grow while you ramp toward Force of Nature and Savage Roar. |
+| [Midrange Shaman](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1744) | [Silentstorm · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/silentstorms-esl-grand-final-midrange-shaman/) | After trading away your early board, refill with Neptulon. Leave room for four Murlocs. |
+| [Combo Druid](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1745) | [Silentstorm · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/silentstorms-esl-grand-final-combo-druid/) | Use Cenarius to protect a Shade or to boost an existing board for the finish. |
+| [Control Warrior](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1746) | [Darkwonyx · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/darkwonyxs-esl-grand-final-control-warrior/) | Play Shieldmaiden before Shield Slam to remove a large threat and keep the armor. |
+| [Control Priest](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1747) | [Darkwonyx · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/darkwonyxs-esl-grand-final-control-priest/) | Swap Vol’jin’s Health with a big minion and finish it with a cheap damage effect. |
+| [Token Druid](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1748) | [Darkwonyx · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/darkwonyxs-esl-grand-final-token-druid/) | Cast small spells with Violet Teacher in play, then buff the group with Power of the Wild. |
+| [Midrange Hunter](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1749) | [Max · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/maxs-esl-grand-final-midrange-hunter/) | Clear smaller enemies first so Bomb Lobber can hit the target you want. |
+| [Oil Rogue](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1750) | [Max · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/maxs-esl-grand-final-oil-rogue/) | Equip a dagger and activate Oil’s Combo. Attack before Blade Flurry hits all enemies. |
+| [Hybrid Druid](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1752) | [Pinpingho · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/pinpinghos-esl-grand-final-hybrid-druid/) | Steal a Secret with Kezan Mystic before committing a large attacker. |
+| [Mech Mage](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1753) | [Pinpingho · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/pinpinghos-esl-grand-final-mech-mage/) | Keep a Mech alive for Goblin Blastmage. Save spare parts for Antonidas. |
+| [Mech Shaman](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1754) | [Pinpingho · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/pinpinghos-esl-grand-final-mech-shaman/) | Protect Whirling Zap-o-matic with Annoy-o-Tron, then boost its two attacks. |
+| [Hybrid Druid](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1755) | [Savjz · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/savjzs-esl-grand-final-hybrid-druid/) | If the opponent plays a fourth minion, use Mind Control Tech before trading. |
+| [Oil Rogue](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1756) | [Savjz · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/savjzs-esl-grand-final-oil-rogue/) | Choose between an early Edwin and saving spells to pair with Oil and Blade Flurry. |
+| [Midrange Hunter](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1757) | [Savjz · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/savjzs-esl-grand-final-midrange-hunter/) | Keep a Beast on board for Houndmaster and follow with Savannah Highmane. |
+| [Mech Shaman](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1758) | [Weifu · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/weifus-esl-grand-final-mech-shaman/) | Break Powermace while your preferred Mech is the only one in play. |
+| [Mech Mage](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1761) | [Zalae · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/zalaes-esl-grand-final-mech-mage/) | Use Mechwarper to build a board and collect spare parts to fuel Antonidas. |
+| [Oil Rogue](https://pqlet.github.io/CWMeta/?meta=gvg&list=gvg1762) | [Zalae · ESL Grand Final · February 23, 2015](https://www.hearthstonetopdecks.com/decks/zalaes-esl-grand-final-oil-rogue/) | Shredder and Dr. Boom apply pressure while you save Oil for a finishing swing. |
+
+## [June 2015 · Blackrock Mountain](https://pqlet.github.io/CWMeta/?meta=brm) · 21 decks
+
+The ESL Season 2 Finals feature Patron Warrior, Handlock and Midrange Druid. Kripp’s earlier Gang Up list adds a way to play Mill Rogue in the same card pool.
+
+[Browse the 566 collectible cards](https://pqlet.github.io/CWMeta/?meta=brm&pool=catalog) · [Dated card data, build 8834](https://api.hearthstonejson.com/v1/8834/enUS/cards.collectible.json)
+
+| Deck | Source | Why this list |
+|---|---|---|
+| [Patron Warrior](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2488) | [Kolento · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/kolentos-esl-s-2-finals-patron-warrior/) | Play Warsong Commander before Patron. A final Death’s Bite swing makes more attackers. |
+| [Dragon Warrior](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2476) | [Demigod · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/demigods-esl-s-2-finals-dragon-warrior/) | Hold a Dragon so Blackwing Corruptor can remove a threat. Ysera rewards a long game. |
+| [Freeze Mage](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2477) | [Demigod · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/demigods-esl-s-2-finals-freeze-mage/) | Discount several damage spells at once with Thaurissan and save Alexstrasza for the finish. |
+| [Control Paladin](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2478) | [Demigod · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/demigods-esl-s-2-finals-control-paladin/) | Use Equality and a damage effect to clear the board. Rebuild around Tirion. |
+| [Handlock](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2479) | [Domdus · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/domdus-esl-s-2-finals-handlock-warlock/) | Draw into Giants and hold Jaraxxus until you can protect your new health total. |
+| [Control Warrior](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2481) | [Kabi · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/kabis-esl-s-2-finals-control-warrior/) | At 12 Health or less, Revenge hits all minions for three. Armor can keep you in that range. |
+| [Midrange Hunter](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2483) | [Kabi · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/kabis-esl-s-2-finals-midrange-hunter/) | Protect a Beast with Freezing Trap. Save Houndmaster for a strong trade. |
+| [Mech Shaman](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2484) | [Kabi · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/kabis-esl-s-2-finals-mech-shaman/) | Build pressure with cheap Mechs. Play Fel Reaver when the opponent has few cheap cards left. |
+| [Control Priest](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2489) | [Kolento · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/kolentos-esl-s-2-finals-control-priest/) | Lower a minion’s Attack with Shrinkmeister to bring it within reach of Cabal Shadow Priest. |
+| [Demon Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2491) | [Kolento · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/kolentos-esl-s-2-finals-midrange-demon-zoo/) | Let Voidcaller bring in a Demon from hand while your smaller minions trade. |
+| [Hybrid Hunter](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2493) | [Koyuki · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/koyukis-esl-s-2-finals-hybrid-hunter/) | Start with cheap attackers. Keep the Tiger hidden until it can attack alongside Highmane. |
+| [Face Hunter](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2494) | [Leadpaint · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/leadpaints-esl-s-2-finals-face-hunter/) | Spend your last card on Quick Shot to draw a replacement. |
+| [Midrange Druid](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2497) | [Lifecoach · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/lifecoachs-esl-s-2-finals-midrange-druid/) | Grow your mana and discount Force of Nature and Savage Roar with Thaurissan. |
+| [Midrange Paladin](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2498) | [Lifecoach · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/lifecoachs-esl-s-2-finals-midrange-paladin/) | Leave space for Muster for Battle. Quartermaster turns surviving Recruits into threats. |
+| [Handlock](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2499) | [Lifecoach · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/lifecoachs-esl-s-2-finals-handlock-warlock/) | Fill your hand for Mountain Giant and turn a damaged Giant into a board clear with Shadowflame. |
+| [Oil Rogue](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2500) | [Ostkaka · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/ostkakas-esl-s-2-finals-oil-rogue/) | Use Preparation to draw with Sprint or leave enough mana for Oil and Blade Flurry. |
+| [Patron Warrior](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2503) | [Ostkaka · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/ostkakas-esl-s-2-finals-patron-warrior/) | Play Warsong before Frothing Berserker. A board full of Patrons makes Whirlwind dangerous. |
+| [Tempo Mage](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2506) | [Reynad · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/reynads-esl-s-2-finals-tempo-mage/) | Hold cheap spells and spare parts until Flamewaker can turn them into damage. |
+| [Midrange Druid](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2512) | [Silentstorm · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/silentstorms-esl-s-2-finals-midrange-druid/) | Keep Harrison for a weapon and Sylvanas for the turn before a large trade. |
+| [Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2517) | [Th3Rat · ESL Season 2 Finals · June 9, 2015](https://www.hearthstonetopdecks.com/decks/th3rat-esl-s-2-finals-warlock-zoo/) | Position small minions around Dire Wolf Alpha and trade them in sequence. |
+| [Mill Rogue](https://pqlet.github.io/CWMeta/?meta=brm&list=brm2083) | [Kripp · Season 13 · April 4, 2015](https://www.hearthstonetopdecks.com/decks/kripps-season-13-gang-up-mill-rogue/) | Cast Gang Up on Coldlight Oracle. Return the original with Shadowstep to force more draws. |
+
+## [September 2015 · The Grand Tournament](https://pqlet.github.io/CWMeta/?meta=tgt) · 20 decks
 
 Patron Warrior could attack with fresh copies before the [October Warsong change](https://hearthstone.blizzard.com/en-us/news/19921310/hearthstone-patch-32010604-patch-notes-10-20-2015). This selection covers the ATLC finals and BlizzCon qualifiers. Constructed predates the Standard rotation.
 
@@ -54,7 +183,66 @@ Patron Warrior could attack with fresh copies before the [October Warsong change
 | [Mech Shaman](https://pqlet.github.io/CWMeta/?meta=tgt&list=tgt2783) | [Rdu · ATLC Finals · September 18, 2015](https://www.hearthstonetopdecks.com/decks/rdus-atlc-finale-mech-shaman/) | Combine a fast Mech opening with burst damage. |
 | [Oil Rogue](https://pqlet.github.io/CWMeta/?meta=tgt&list=tgt2802) | [Dog · ATLC Finals · September 19, 2015](https://www.hearthstonetopdecks.com/decks/dogs-atlc-finale-oil-rogue/) | Build up the weapon for the original Blade Flurry finish. |
 
-## [October 2016 · One Night in Karazhan](https://pqlet.github.io/CWMeta/?meta=kara)
+## [March 2016 · The League of Explorers](https://pqlet.github.io/CWMeta/?meta=loe) · 21 decks
+
+The North American Winter Championship featured Midrange Druid and Control Warrior alongside Reno Warlock. Warsong Commander has changed, but Force of Nature still works with Savage Roar.
+
+[Browse the 743 collectible cards](https://pqlet.github.io/CWMeta/?meta=loe&pool=catalog) · [Dated card data, build 12051](https://api.hearthstonejson.com/v1/12051/enUS/cards.collectible.json)
+
+| Deck | Source | Why this list |
+|---|---|---|
+| [Midrange Druid](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3970) | [Amnesiac · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/amnesiacs-na-winter-championship-midrange-druid/) | Ramp to nine mana. Force of Nature and Savage Roar can deal 14 before any existing attackers. |
+| [Control Warrior](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3971) | [Amnesiac · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/amnesiacs-na-winter-championship-control-warrior/) | Upgrade your armor power early. Save Elise for a game that goes to fatigue. |
+| [Anyfin Paladin](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3972) | [Amnesiac · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/amnesiacs-na-winter-championship-anyfin-murloc-paladin/) | Trade away your Murlocs first. Old Murk-Eye gains Attack when the group returns. |
+| [Oil Rogue](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3974) | [Amnesiac · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/amnesiacs-na-winter-championship-oil-rogue/) | Keep your weapon ready for Oil. Swing before Blade Flurry deals its damage to all enemies. |
+| [Midrange Druid](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3992) | [Chakki · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/chakkis-na-winter-championship-midrange-druid/) | Let the opponent reach four minions before playing Mind Control Tech. |
+| [Secret Paladin](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3993) | [Chakki · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/chakkis-na-winter-championship-secret-paladin/) | Play Mysterious Challenger while different Secrets remain in the deck. |
+| [Aggro Shaman](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3994) | [Chakki · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/chakkis-na-winter-championship-aggro-shaman/) | Open with Tunnel Trogg, then use Overload to build Attack. Save Rockbiter for Doomhammer. |
+| [Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3995) | [Chakki · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/chakkis-na-winter-championship-aggro-warlock-zoo/) | Fill the board with Imps to reduce the cost of Sea Giant. |
+| [Control Warrior](https://pqlet.github.io/CWMeta/?meta=loe&list=loe3999) | [Nostam · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/nostams-na-winter-championship-control-warrior/) | Use Deathlord to exhaust threats and save the Golden Monkey until your removal is spent. |
+| [Tempo Mage](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4000) | [Talion · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/talions-na-winter-championship-tempo-mage/) | Pair Flamewaker with cheap spells and use Duplicate to get two copies of a valuable minion. |
+| [Demon Handlock](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4001) | [Talion · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/talions-na-winter-championship-demon-handlock/) | Hold a Demon for Voidcaller. Draw into Giants when you have time to spare. |
+| [Reno Warlock](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4003) | [Nostam · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/nostams-na-winter-championship-reno-jackson-warlock/) | Use Reno to recover after Life Tap and save Thaurissan discounts for Leeroy and Faceless. |
+| [Egg Secret Paladin](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4005) | [AlSkyHigh · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/alskyhighs-na-winter-championship-egg-secret-paladin/) | Give your Eggs Attack to make trades before Mysterious Challenger fills the Secret slots. |
+| [Reno Warlock](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4006) | [AlSkyHigh · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/alskyhighs-na-winter-championship-renolock/) | Pair Brann with Antique Healbot for extra healing and keep Reno for a separate turn. |
+| [Midrange Druid](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4008) | [Chessdude123 · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/chessdude123s-na-winter-championship-midrange-druid/) | Spend the crystal from Darnassus Aspirant before it dies. Keep Roar for the Treant finish. |
+| [Freeze Mage](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4009) | [Chessdude123 · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/chessdude123s-na-winter-championship-freeze-mage/) | Delay the opposing board with freezes. Use Alexstrasza before burning down the last 15 Health. |
+| [Patron Warrior](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4011) | [Chessdude123 · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/chessdude123s-na-winter-championship-midrange-patron-warrior/) | Build a board of Patrons and protect it with Loatheb. The new Patrons must wait a turn. |
+| [Secret Paladin](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4014) | [Snail · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/snails-na-winter-championship-secret-paladin/) | Open with Secretkeeper. Save Ironbeak Owl to remove a Taunt or silence a Deathrattle. |
+| [Ramp Druid](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4016) | [WtyBill · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/wtybills-na-winter-championship-ramp-druid/) | Trade your Taunts on the turn you play Kel’Thuzad to bring them back. |
+| [Control Warrior](https://pqlet.github.io/CWMeta/?meta=loe&list=loe4018) | [WtyBill · HCT NA Winter · March 15, 2016](https://www.hearthstonetopdecks.com/decks/wtybills-na-winter-championship-control-warrior/) | Use Gorehowl on minions to save removal and build armor with Justicar. |
+| [Mill Rogue](https://pqlet.github.io/CWMeta/?meta=loe&list=loe2903) | [Ryzen · Brann Mill · November 20, 2015](https://www.hearthstonetopdecks.com/decks/ryzens-brann-bronzebeard-mill-rogue/) | Shuffle extra Oracles with Gang Up. Brann and Coldlight Oracle make each player draw four cards. |
+
+## [June 2016 · Whispers of the Old Gods](https://pqlet.github.io/CWMeta/?meta=og) · 20 decks
+
+The Americas Spring Championship shows the first Standard rotation. Naxxramas and Goblins vs Gnomes have left the format. Aggro Shaman, Zoo and Tempo Warrior feature prominently.
+
+[Browse the 720 collectible cards](https://pqlet.github.io/CWMeta/?meta=og&pool=catalog) · [Dated card data, build 13030](https://api.hearthstonejson.com/v1/13030/enUS/cards.collectible.json)
+
+| Deck | Source | Why this list |
+|---|---|---|
+| [Tempo Warrior](https://pqlet.github.io/CWMeta/?meta=og&list=og6788) | [DeerJason · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/deerjasons-tempo-warrior-americas-spring-championship-2016/) | Trade with weapons while your minions build pressure. Leave space for Varian’s summons. |
+| [Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=og&list=og6789) | [DeerJason · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/deerjasons-warlock-zoo-americas-spring-championship-2016/) | Play Councilman before Forbidden Ritual. Save enough space to summon multiple Tentacles. |
+| [Midrange Hunter](https://pqlet.github.io/CWMeta/?meta=og&list=og6790) | [DeerJason · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/deerjasons-midrange-hunter-americas-spring-championship-2016/) | Hold a Beast for Houndmaster, then leave three spaces for the eight-mana Call of the Wild. |
+| [Yogg Druid](https://pqlet.github.io/CWMeta/?meta=og&list=og6791) | [DeerJason · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/deerjasons-yogg-druid-americas-spring-championship-2016/) | Grow mana and build tokens with Violet Teacher. Use Yogg as a last resort after many spells. |
+| [Aggro Shaman](https://pqlet.github.io/CWMeta/?meta=og&list=og6792) | [Duane · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/duanes-aggro-shaman-americas-spring-championship-2016/) | Follow Tunnel Trogg with Totem Golem. Count the locked mana before planning your next turn. |
+| [Tempo Mage](https://pqlet.github.io/CWMeta/?meta=og&list=og6797) | [Duane · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/duanes-tempo-mage-americas-spring-championship-2016/) | Cast cheap spells after Flamewaker to clear the board and keep Fireball for the finish. |
+| [Miracle Rogue](https://pqlet.github.io/CWMeta/?meta=og&list=og6798) | [Joster · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/josters-miracle-rogue-americas-spring-championship-2016/) | Save Tomb Pillager’s Coin to draw with Auctioneer and activate Combo. |
+| [Reno Warlock](https://pqlet.github.io/CWMeta/?meta=og&list=og6799) | [Joster · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/josters-renolock-americas-spring-championship-2016/) | Spend Health on Life Tap and recover with Reno. Save discounts for the Leeroy finish. |
+| [Tempo Warrior](https://pqlet.github.io/CWMeta/?meta=og&list=og6800) | [Joster · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/josters-tempo-warrior-americas-spring-championship-2016/) | Trade away your old weapon before Malkorok equips a new one. |
+| [Aggro Shaman](https://pqlet.github.io/CWMeta/?meta=og&list=og6801) | [Joster · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/josters-aggro-shaman-americas-spring-championship-2016/) | Summon Totems early to discount Thing from Below. Use its Taunt to protect Tunnel Trogg. |
+| [C’Thun Druid](https://pqlet.github.io/CWMeta/?meta=og&list=og6802) | [Napoleon · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/napoleons-cthun-druid-americas-spring-championship-2016/) | Grow C’Thun to ten Attack before Twin Emperor. Brann can double the final Battlecry. |
+| [Midrange Camel Hunter](https://pqlet.github.io/CWMeta/?meta=og&list=og6803) | [Joster · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/josters-midrange-camel-hunter-americas-spring-championship-2016/) | Pull Injured Kvaldir with Desert Camel so the Kvaldir arrives at full Health. |
+| [Freeze Mage](https://pqlet.github.io/CWMeta/?meta=og&list=og6804) | [Napoleon · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/napoleons-freeze-mage-americas-spring-championship-2016/) | Use Forgotten Torch on a minion. Draw its stronger replacement for a burst turn. |
+| [C’Thun Druid](https://pqlet.github.io/CWMeta/?meta=og&list=og6814) | [Cydonia · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/cydonias-cthun-druid-americas-spring-championship-2016/) | Pair Brann with a C’Thun buff to enable Twin Emperor. Fandral gives both halves of Nourish. |
+| [Aggro Shaman](https://pqlet.github.io/CWMeta/?meta=og&list=og6820) | [Rosty · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/rostys-aggro-shaman-americas-spring-championship-2016/) | Clear a wide board with Lightning Storm and protect your surviving attackers with Thing from Below. |
+| [Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=og&list=og6816) | [Cydonia · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/cydonias-warlock-zoo-americas-spring-championship-2016/) | Keep four other minions alive to activate Gormok. Forbidden Ritual helps rebuild. |
+| [Dragon Warrior](https://pqlet.github.io/CWMeta/?meta=og&list=og6817) | [Cydonia · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/cydonias-dragon-warrior-americas-spring-championship-2016/) | Hold a Dragon for Alexstrasza’s Champion and use its Charge to win the first trade. |
+| [Midrange Hunter](https://pqlet.github.io/CWMeta/?meta=og&list=og6818) | [Cydonia · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/cydonias-midrange-hunter-americas-spring-championship-2016/) | Use Freezing Trap to protect a Beast, then buff it with Houndmaster. |
+| [Hybrid Hunter](https://pqlet.github.io/CWMeta/?meta=og&list=og6819) | [Rosty · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/rostys-hybrid-hunter-americas-spring-championship-2016/) | Use cheap attackers to force trades before Call of the Wild brings in three Beasts. |
+| [Dragon Warrior](https://pqlet.github.io/CWMeta/?meta=og&list=og6821) | [Rosty · HCT Americas Spring · June 21, 2016](https://www.hearthstonetopdecks.com/decks/rostys-dragon-warrior-americas-spring-championship-2016/) | Start with the First Mate’s weapon. Hold a Dragon to activate your Champion and Corruptor. |
+
+## [October 2016 · One Night in Karazhan](https://pqlet.github.io/CWMeta/?meta=kara) · 21 decks
 
 Start with the [2016 World Championship group stage](https://www.hearthpwn.com/news/1810-blizzcon-2016-group-stage-decklists-groups). Specialist ladder lists from ShtanUdachi and SilverName add other ways to play Control Warrior. The September and November lists are shown with their original dates. Face Hunter uses Breath’s tournament lineup. The earlier ranked list remains in the source archive.
 
@@ -82,8 +270,9 @@ Start with the [2016 World Championship group stage](https://www.hearthpwn.com/n
 | [Questing Rogue](https://pqlet.github.io/CWMeta/?meta=kara&list=kara8993) | [Thijs · World Championship · October 20, 2016](https://www.hearthstonetopdecks.com/decks/thijs-questing-adventurer-miracle-rogue-hearthstone-world-championship-blizzcon-2016/) | Grow an Adventurer with cheap cards and protect it with Conceal. |
 | [Secret Face Hunter](https://pqlet.github.io/CWMeta/?meta=kara&list=kara8904) | [DrHippi · World Championship · October 19, 2016](https://www.hearthstonetopdecks.com/decks/drhippis-face-secret-hunter-hearthstone-world-championship-blizzcon-2016/) | Use Secrets to keep attacking with the Bow. |
 | [Yogg Tempo Mage](https://pqlet.github.io/CWMeta/?meta=kara&list=kara8906) | [HotMEOWTH · World Championship · October 19, 2016](https://www.hearthstonetopdecks.com/decks/hotmeowths-yogg-tempo-mage-hearthstone-world-championship-blizzcon-2016/) | Cheap spells feed Flamewaker and a late Yogg turn. |
+| [Yogg Control Warrior](https://pqlet.github.io/CWMeta/?meta=kara&list=kara8905) | [DrHippi · World Championship · October 19, 2016](https://www.hearthstonetopdecks.com/decks/drhippis-yogg-control-warrior-hearthstone-world-championship-blizzcon-2016/) | Clear early threats with weapons and Brawl. Save Yogg for a board you cannot answer. |
 
-## [February 2017 · Mean Streets of Gadgetzan](https://pqlet.github.io/CWMeta/?meta=gangs)
+## [February 2017 · Mean Streets of Gadgetzan](https://pqlet.github.io/CWMeta/?meta=gangs) · 21 decks
 
 The HCT Europe Winter lineups feature Reno Warlock, aggressive Shaman and Pirate Warrior. The [contemporary ladder report](https://www.vicioussyndicate.com/vs-data-reaper-report-36/) adds context. SilverName’s January stream and other January lists use the same pre-balance card pool.
 
@@ -111,8 +300,9 @@ The HCT Europe Winter lineups feature Reno Warlock, aggressive Shaman and Pirate
 | [Reno Priest](https://pqlet.github.io/CWMeta/?meta=gangs&list=gangs10724) | [StrifeCro · Legend ladder · January 13, 2017](https://www.hearthstonetopdecks.com/decks/strifecros-legend-reno-priest-january-2017-season-34/) | Combine singleton payoffs with the Dragon package. |
 | [N’Zoth Hunter](https://pqlet.github.io/CWMeta/?meta=gangs&list=gangs10935) | [TwoBiers · HCT Europe Winter · February 7, 2017](https://www.hearthstonetopdecks.com/decks/twobiers-nzoth-hunter-hct-eu-winter-playoffs-2017/) | Trade Beasts before bringing back Deathrattles. |
 | [Freeze Mage](https://pqlet.github.io/CWMeta/?meta=gangs&list=gangsSilver) | [SilverName · Recorded stream · January 30, 2017](https://www.youtube.com/watch?v=PEvG02Nk4yg&t=432s) | Volcanic Potion helps survive until the burn turn. |
+| [Midrange Shaman](https://pqlet.github.io/CWMeta/?meta=gangs&list=gangs11023) | [Lifecoach · HCT Europe Winter · February 10, 2017](https://www.hearthstonetopdecks.com/decks/lifecoachs-midrange-jade-shaman-hct-eu-winter-playoffs-2017/) | Lead with Pirates, then use Brann and Jade Spirit to grow your Golems. |
 
-## [May 2017 · Journey to Un’Goro](https://pqlet.github.io/CWMeta/?meta=ungoro)
+## [May 2017 · Journey to Un’Goro](https://pqlet.github.io/CWMeta/?meta=ungoro) · 21 decks
 
 DreamHack Austin and the HCT Spring playoffs cover the early Quest environment. Rage’s Quest Mage adds a documented Legend combo list. Quest Rogue still needs four plays before the [July change](https://hearthstone.blizzard.com/en-us/news/20904301).
 
@@ -140,8 +330,9 @@ DreamHack Austin and the HCT Spring playoffs cover the early Quest environment. 
 | [Jade Shaman](https://pqlet.github.io/CWMeta/?meta=ungoro&list=ungoro15431) | [Asmodai · #33 Legend · May 12, 2017](https://www.hearthstonetopdecks.com/decks/asmodais-midrange-jade-shaman-33-legend-may-2017-season-38/) | Clear a threat while developing another Golem. |
 | [Evolve Shaman](https://pqlet.github.io/CWMeta/?meta=ungoro&list=ungoro15828) | [Fenom · HCT Americas Spring · May 23, 2017](https://www.hearthstonetopdecks.com/decks/fenoms-evolve-shaman-hct-americas-spring-playoffs-2017/) | Evolve multiple copies of Doppelgangster at once. |
 | [Discard Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=ungoro&list=ungoro15539) | [Tweeg · Legend ladder · May 16, 2017](https://www.hearthstonetopdecks.com/decks/tweegs-legendary-buff-discard-demon-warlock-may-2017-season-38/) | Use discard payoffs to keep the board full. |
+| [Discover Burn Mage](https://pqlet.github.io/CWMeta/?meta=ungoro&list=ungoro14995) | [Reynad · DreamHack Austin · April 30, 2017](https://www.hearthstonetopdecks.com/decks/reynads-discover-burn-mage-dreamhack-austin-2017/) | Find extra reach with Primordial Glyph. After Medivh, a Portal can summon a second threat. |
 
-## [September 2017 · Knights of the Frozen Throne](https://pqlet.github.io/CWMeta/?meta=kft)
+## [September 2017 · Knights of the Frozen Throne](https://pqlet.github.io/CWMeta/?meta=kft) · 25 decks
 
 HCT Europe Summer and early expansion ladder lists cover the period before the [September 18 balance patch](https://hearthstone.blizzard.com/en-us/news/21037556/hearthstone-update-september-18-9-18-2017). Fiery War Axe costs 2, Spreading Plague costs 5 and Innervate grants 2 mana. See the [period ladder report](https://www.vicioussyndicate.com/vs-data-reaper-report-62/).
 
@@ -169,11 +360,16 @@ HCT Europe Summer and early expansion ladder lists cover the period before the [
 | [Quest Rogue](https://pqlet.github.io/CWMeta/?meta=kft&list=kft20324) | [Twink · #4 Legend · September 8, 2017](https://www.hearthstonetopdecks.com/decks/twinks-quest-rogue-4-legend-september-2017-season-42/) | Replay the same minion five times after the Quest change. |
 | [Midrange Hunter](https://pqlet.github.io/CWMeta/?meta=kft&list=kft19905) | [Cerberus07 · HCT Europe Summer · September 3, 2017](https://www.hearthstonetopdecks.com/decks/cerberus07s-midrange-hunter-hct-eu-summer-playoffs-2017/) | Maintain pressure with Beasts and an aggressive hero power. |
 | [Secret Tempo Mage](https://pqlet.github.io/CWMeta/?meta=kft&list=kft20321) | [den · Legend ladder · September 8, 2017](https://www.hearthstonetopdecks.com/decks/dens-legend-tempo-secret-mage-september-2017-season-42/) | Use Secrets to protect a board built by cheap spells. |
+| [Mill Warrior](https://pqlet.github.io/CWMeta/?meta=kft&list=kft19796) | [Dog · Season 42 · August 31, 2017](https://www.hearthstonetopdecks.com/decks/dogs-millfatigue-dead-mans-warrior/) | Hold both Dead Man’s Hands. Cast one to copy the other and Coldlight Oracle into your deck. Keep room for your own draws. |
+| [Mill Warrior](https://pqlet.github.io/CWMeta/?meta=kft&list=kft20552) | [Cerwindhunt · HCT Americas Summer · September 12, 2017](https://www.hearthstonetopdecks.com/decks/cerwindhunts-fatigue-warrior-hct-americas-summer-playoffs-2017/) | Clear the board with Ravaging Ghoul or Brawl. Copy your other Dead Man’s Hand and Oracle before you run out of cards. |
+| [Mill Rogue](https://pqlet.github.io/CWMeta/?meta=kft&list=kft19030) | [Senfglas · Season 41 · August 15, 2017](https://www.hearthstonetopdecks.com/decks/senfglas-kft-valeera-hollow-mill-rogue/) | Fill their hand with Coldlight Oracle, then use Vanish. Shadowstep and Valeera let you replay the Oracle. |
+| [Burn Mage](https://pqlet.github.io/CWMeta/?meta=kft&list=kft19960) | [Hunterace · HCT Europe Summer · September 3, 2017](https://www.hearthstonetopdecks.com/decks/hunteraces-burn-mage-hct-eu-summer-playoffs-2017/) | Freeze their board to buy time for Alexstrasza. Keep cheap spells for Antonidas. |
+| [Handlock](https://pqlet.github.io/CWMeta/?meta=kft&list=kft20065) | [Pavel · HCT Europe Summer · September 3, 2017](https://www.hearthstonetopdecks.com/decks/pavels-handlock-hct-eu-summer-playoffs-2017/) | Draw toward an early Mountain Giant or Twilight Drake. Use Faceless Shambler to give the copy Taunt. |
 
 ## Scope
 
-The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. [The computer opponent](bot.md) trained with all 100 lists. Each deck uses its own saved settings.
+The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. [The computer opponent](bot.md) was trained on the original 100 lists. Additional lineups reuse strategy profiles and decision rules, including dedicated Mill decisions.
 
-To refresh the card data, save the five linked HearthstoneJSON snapshots under the filenames in `tools/import-pools.mjs`. Run `node tools/import-pools.mjs work/eras` and `node --test tests/random-pools.test.mjs`.
+To refresh the card data, save the eleven linked HearthstoneJSON snapshots under the filenames in `tools/import-pools.mjs`. Run `node tools/import-pools.mjs work/eras` and `node --test tests/random-pools.test.mjs`.
 
 The browser and room server use the same rules. To rebuild both, run `node build.mjs` and `node server/build.mjs`. Run `node --test tests/seasons.test.mjs` for the lineups and rules, then `node tests/seasons.cjs` for the browser checks. Run `node tools/season-guide.mjs` to refresh these tables.

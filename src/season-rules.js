@@ -82,7 +82,7 @@ function periodRules(api){
     if(p.core)stats(u,5);
     else if(u.key==='jadeGolem'){p.jade=Math.min(30,(p.jade||0)+1);stats(u,p.jade);}
     // A grant at summon time, retained if Attack rises or the commander leaves.
-    if(seasonId==='tgt'&&attack(p,u)<=3&&p.board.some(v=>v!==u&&active(v,'warsongCommander'))){
+    if(CWData.season.warsongCharge&&attack(p,u)<=3&&p.board.some(v=>v!==u&&active(v,'warsongCommander'))){
       u.swift=true;
       u.ready=true;
     }
@@ -393,7 +393,7 @@ function periodRules(api){
       case 'velensChosen':improve(t,2,4);t.magic=(t.magic||0)+1;break;
       case 'thoughtsteal':for(const c of sample(g,q.deck,2))gain(c.key);break;
       case 'pyroblast':hit(t,10);break;
-      case 'bladeFlurry':{const n=gearAttack(p);breakWeapon(g,p);if(n)area(seasonId==='tgt'?foes(q):live(q),n);break;}
+      case 'bladeFlurry':{const n=gearAttack(p);breakWeapon(g,p);if(n)area(CWData.season.preStandard?foes(q):live(q),n);break;}
       case 'flameLance':hit(t,8);break;
       case 'deadlyShot':random(g,live(q),v=>destroy(g,row,v));break;
       case 'coldBlood':t.atk+=p.played?4:2;break;
@@ -409,7 +409,7 @@ function periodRules(api){
       case 'powerOverwhelming':improve(t,4,4);t.doomed=true;break;
       case 'twistingNether':for(const v of all(g))destroy(g,row,v);break;
       case 'drBoom':spawn(g,p,'boomBot',key,p.board.indexOf(u));call('boomBot');break;
-      case 'tuskarrTotemic':call(pick(g,['fire','stone','air','heal',...(seasonId==='tgt'?tribePool('TOTEM').map(c=>c.key):[])]));break;
+      case 'tuskarrTotemic':call(pick(g,['fire','stone','air','heal',...(CWData.season.preOctoberNerfs?tribePool('TOTEM').map(c=>c.key):[])]));break;
       case 'darkbomb':hit(t,3);break;
       case 'goblinBlastmage':if(countRace(p,'MECHANICAL'))for(let i=0;i<4;i++)damage(g,row,pick(g,foes(q)),1);break;
       case 'rockbiterWeapon':if(t===p)p.tempAttack+=3;else temp(t,3);break;
