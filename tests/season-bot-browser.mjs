@@ -1,17 +1,22 @@
-// Time the real browser Worker on identical positions from all 100 lists.
+// Time the real browser Worker on identical positions from the original 100
+// lists or use --history to compare the next 130 against fc42368a.
 // Optional second argument is a previous standalone file. Network stays off.
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 import {gameFor} from '../training/season-arena.mjs';
-import {eras,rosters} from '../training/train-seasons.mjs';
+import {rosters as original} from '../training/train-seasons.mjs';
+import {byEra,previous,roster} from '../training/train-history.mjs';
 import {loadSeason} from './season-loader.mjs';
 
+const history=process.argv.includes('--history');
+const rosters=history?byEra:original;
+const eras=Object.keys(rosters);
 function examples(id){
-  const {R,make,base}=gameFor(id),bot=make(base);
-  const rows=[],ids=rosters[id];
+  const {R,make,base}=gameFor(id),bot=make(history?previous:base);
+  const rows=[],ids=rosters[id],opponents=history?roster[id]:ids;
   for(const [i,k] of ids.entries()){
-    const g=R.create(k,ids[(i+7)%ids.length],389017+i*71,i%2);
+    const g=R.create(k,opponents[(i+7)%opponents.length],389017+i*71,i%2);
     R.exchange(g,g.players.map(bot.opening));
     const states=[];
     for(let n=0;g.phase==='play';n++){
@@ -61,7 +66,7 @@ async function bench(browser,file,id,rows,current){
     },rows);
   }finally{await page.close();}
 }
-const files=process.argv.slice(2);
+const files=process.argv.slice(2).filter(s=>s!=='--history');
 if(!files.length)files.push('CWMeta.html');
 const samples=files.map(()=>[]);
 const browser=await chromium.launch({channel:'chrome',headless:true});

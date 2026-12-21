@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CWMeta · Bot comparison</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--text:#eee7d9;--muted:#a3b2b6;--gold:#e4bd7d;--line:#293942;--teal:#7ed4b7;--red:#e49a86;--paper:#12222d}
+body{margin:0;background:#0b151d;color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1070px;margin:auto;padding:0 32px}
+nav{display:flex;align-items:center;justify-content:space-between;height:74px;border-bottom:1px solid var(--line);font-size:14px}
+nav strong{font:700 24px Georgia,serif;letter-spacing:-.7px}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1{font:500 clamp(31px,5vw,49px)/1.1 Georgia,serif;letter-spacing:-1px;margin:34px 0 10px}
+p{margin:6px 0;color:var(--muted);max-width:740px}
+details{margin-top:13px;font-size:14px}
+summary{cursor:pointer;color:var(--gold);width:fit-content}
+details p{margin:9px 0}
+.filters{display:grid;grid-template-columns:1.55fr 1.15fr 1fr 1fr;gap:12px;margin:26px 0 21px}
+input,select{display:block;width:100%;min-width:0;padding:10px 11px;background:var(--paper);color:var(--text);font:inherit;border:1px solid #40505a;border-radius:6px;height:44px}
+input::placeholder{color:var(--muted)}
+label{display:grid;min-width:0;gap:5px;font-size:14px}
+label span,.stats span,th,#count{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 12px;border-block:1px solid #3e515c;padding:18px 0;gap:16px}
+.stats div+div{border-left:1px solid var(--line);padding-left:24px}
+.stats b{display:block;font:normal clamp(27px,4vw,36px)/1.25 Georgia,serif;font-variant-numeric:lining-nums;margin:5px 0}
+.up{color:var(--teal)}.down{color:var(--red)}
+small{display:block;font-size:13px;color:var(--muted)}
+table{border-collapse:separate;border-spacing:0;width:100%;margin:7px 0 20px;table-layout:fixed}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{position:sticky;top:0;background:#0b151d;z-index:1;letter-spacing:.7px}
+th:first-child,td:first-child{width:32%;text-align:left;padding-left:0}
+th:last-child,td:last-child{width:22%;padding-right:0}
+th:nth-child(2){width:16%}
+td a{color:var(--text);font-weight:550}
+td small{font-size:12px;margin-top:3px}
+td:last-child{font-weight:600}
+tbody tr:hover{background:#112029}
+.meter{height:6px;border-radius:3px;background:linear-gradient(to right,#20333b 49.5%,#8d9ca0 49.5% 50.5%,#20333b 50.5%);position:relative;margin:7px 0 4px auto;max-width:166px}
+.meter i{background:currentColor;position:absolute;top:0;bottom:0;border-radius:2px}
+#caption{font-size:13px;max-width:none;margin-bottom:24px}
+#count{display:block;padding-top:6px}
+footer{padding:24px 0 48px;display:flex;flex-wrap:wrap;gap:20px;font-size:14px}
+@media(max-width:740px){
+ main,nav{padding:0 16px}nav{height:56px}h1{margin-top:23px}
+ body{font-size:14px}.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ input,select{padding:7px;font-size:16px}label span,.stats span,#count{font-size:10px;letter-spacing:.6px}
+ .stats{gap:6px;padding:12px 0}.stats div+div{padding-left:9px}
+ .stats b{font-size:clamp(20px,5.6vw,27px)}.stats small{font-size:11px}
+ td,th{padding:10px 3px}td{font-size:13px}th{font-size:10px;letter-spacing:0;text-transform:none}
+ th:first-child,td:first-child{width:37%}th:nth-child(2),td:nth-child(2){display:none}
+ th:last-child,td:last-child{width:24%}
+ td small{font-size:11px}td a{overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+<nav><strong>CWMeta</strong><a href="./">Play CWMeta →</a></nav>
+<main>
+<h1>Bot comparison</h1>
+<p>130 decks across ten eras. Each bot played the same deck against the same opponent, with the same opening shuffle and starting player.</p>
+<details>
+<summary>How to read these results</summary>
+<p><b>Trained</b> shows the best training checkpoint chosen for each deck on separate validation games. <b>Previous</b> uses the settings from <a href="https://github.com/Pqlet/CWMeta/tree/fc42368a">fc42368a</a>. Only the side under evaluation changes. Against another new list, the opposite seat also gets a separate trial.</p>
+<p>The score gives one point for a win and half a point for a draw. The change is in percentage points. Each version had 40 to 50 games on a given list. A small gap can come from a few deals. Scores describe games against this bot and can differ against people.</p>
+<p>Each row shows the trained candidate, even if the game kept the previous settings. The in-game score uses the control result for those unchanged lists. The <a href="https://github.com/Pqlet/CWMeta/blob/main/guide/bot.md#mill-follow-up">extra Mill check</a> changed four decisions before these new deals were played.</p>
+</details>
+<div class="filters">
+ <label><span>Find a deck</span><input id="query" type="search" placeholder="Deck or player" autocomplete="off"></label>
+ <label><span>Period</span><select id="era"><option value="">All periods</option></select></label>
+ <label><span>In the game</span><select id="used"><option value="">All settings</option><option value="yes">Updated</option><option value="no">Kept previous</option></select></label>
+ <label><span>Sort by</span><select id="sort"><option value="date">Period</option><option value="high">Largest gain</option><option value="low">Largest drop</option><option value="name">Deck name</option></select></label>
+</div>
+<section class="stats" aria-live="polite">
+ <div><span>Trained</span><b id="new"></b><small id="newCounts"></small></div>
+ <div><span>Previous</span><b id="old"></b><small id="oldCounts"></small></div>
+ <div><span>Change</span><b id="diff"></b><small id="changes"></small></div>
+</section>
+<p id="caption"></p>
+<div id="count"></div>
+<table aria-label="Results on held-out games">
+<thead><tr><th>Deck and player</th><th>Games per bot</th><th>Trained</th><th>Previous</th><th>Change (pp)</th></tr></thead>
+<tbody id="results"></tbody>
+</table>
+<footer><a href="https://github.com/Pqlet/CWMeta/blob/main/guide/bot.md">Training notes</a>
+<a href="https://github.com/Pqlet/CWMeta/blob/main/training/release-results.json">Match data</a>
+<a href="https://github.com/Pqlet/CWMeta/blob/main/guide/seasons.md">Deck sources</a></footer>
+</main>
+<script>
+const data=/*scores*/[
+{"era":"classic","id":"classic236","date":"June 2014","name":"Miracle Rogue","player":"Rdu","updated":true,"candidate":{"wins":16,"losses":24,"draws":0},"previous":{"wins":13,"losses":27,"draws":0},"better":5,"worse":2,"same":33},
+{"era":"classic","id":"classic249","date":"June 2014","name":"Miracle Rogue","player":"Savjz","updated":true,"candidate":{"wins":14,"losses":26,"draws":0},"previous":{"wins":17,"losses":23,"draws":0},"better":5,"worse":8,"same":27},
+{"era":"classic","id":"classic245","date":"June 2014","name":"Miracle Rogue","player":"Reynad","updated":true,"candidate":{"wins":14,"losses":26,"draws":0},"previous":{"wins":13,"losses":27,"draws":0},"better":6,"worse":5,"same":29},
+{"era":"classic","id":"classic237","date":"June 2014","name":"Freeze Mage","player":"Rdu","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":21,"losses":19,"draws":0},"better":5,"worse":3,"same":32},
+{"era":"classic","id":"classic238","date":"June 2014","name":"Control Shaman","player":"Rdu","updated":true,"candidate":{"wins":21,"losses":19,"draws":0},"previous":{"wins":21,"losses":19,"draws":0},"better":4,"worse":4,"same":32},
+{"era":"classic","id":"classic251","date":"June 2014","name":"Control Shaman","player":"Savjz","updated":false,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":24,"losses":16,"draws":0},"better":0,"worse":1,"same":39},
+{"era":"classic","id":"classic264","date":"June 2014","name":"Control Shaman","player":"Thijs","updated":false,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":21,"losses":19,"draws":0},"better":6,"worse":4,"same":30},
+{"era":"classic","id":"classic239","date":"June 2014","name":"Midrange Priest","player":"Amaz","updated":true,"candidate":{"wins":25,"losses":15,"draws":0},"previous":{"wins":22,"losses":18,"draws":0},"better":4,"worse":1,"same":35},
+{"era":"classic","id":"classic240","date":"June 2014","name":"Tempo Rogue","player":"Ek0p","updated":true,"candidate":{"wins":12,"losses":28,"draws":0},"previous":{"wins":12,"losses":28,"draws":0},"better":3,"worse":3,"same":34},
+{"era":"classic","id":"classic241","date":"June 2014","name":"Handlock","player":"Ek0p","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":23,"losses":17,"draws":0},"better":1,"worse":1,"same":38},
+{"era":"classic","id":"classic262","date":"June 2014","name":"Handlock","player":"Thijs","updated":true,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":17,"losses":23,"draws":0},"better":6,"worse":4,"same":30},
+{"era":"classic","id":"classic242","date":"June 2014","name":"Token Druid","player":"Ek0p","updated":true,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":16,"losses":24,"draws":0},"better":6,"worse":3,"same":31},
+{"era":"classic","id":"classic243","date":"June 2014","name":"Ramp Druid","player":"Reynad","updated":true,"candidate":{"wins":26,"losses":14,"draws":0},"previous":{"wins":25,"losses":15,"draws":0},"better":4,"worse":3,"same":33},
+{"era":"classic","id":"classic250","date":"June 2014","name":"Ramp Druid","player":"Savjz","updated":true,"candidate":{"wins":26,"losses":14,"draws":0},"previous":{"wins":22,"losses":18,"draws":0},"better":7,"worse":3,"same":30},
+{"era":"classic","id":"classic260","date":"June 2014","name":"Ramp Druid","player":"Thijs","updated":true,"candidate":{"wins":18,"losses":22,"draws":0},"previous":{"wins":15,"losses":25,"draws":0},"better":6,"worse":3,"same":31},
+{"era":"classic","id":"classic244","date":"June 2014","name":"Midrange Hunter","player":"Reynad","updated":true,"candidate":{"wins":18,"losses":22,"draws":0},"previous":{"wins":19,"losses":21,"draws":0},"better":3,"worse":4,"same":33},
+{"era":"classic","id":"classic268","date":"June 2014","name":"Face Hunter","player":"Amaz","updated":false,"candidate":{"wins":12,"losses":28,"draws":0},"previous":{"wins":15,"losses":25,"draws":0},"better":2,"worse":5,"same":33},
+{"era":"classic","id":"classic284","date":"June 2014","name":"Control Warrior","player":"Kitkatz","updated":true,"candidate":{"wins":24,"losses":16,"draws":0},"previous":{"wins":29,"losses":11,"draws":0},"better":2,"worse":7,"same":31},
+{"era":"classic","id":"classic229","date":"June 2014","name":"Zoo Warlock","player":"Trump","updated":false,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":26,"losses":14,"draws":0},"better":3,"worse":6,"same":31},
+{"era":"classic","id":"classic320","date":"June 2014","name":"Taunt Paladin","player":"Kolento","updated":true,"candidate":{"wins":27,"losses":13,"draws":0},"previous":{"wins":29,"losses":11,"draws":0},"better":2,"worse":4,"same":34},
+{"era":"naxx","id":"naxx1159","date":"November 2014","name":"Deckhand Miracle Rogue","player":"Firebat","updated":true,"candidate":{"wins":7,"losses":33,"draws":0},"previous":{"wins":13,"losses":27,"draws":0},"better":4,"worse":10,"same":26},
+{"era":"naxx","id":"naxx1160","date":"November 2014","name":"Deathrattle Hunter","player":"Firebat","updated":false,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":23,"losses":17,"draws":0},"better":1,"worse":5,"same":34},
+{"era":"naxx","id":"naxx1161","date":"November 2014","name":"Ramp Druid","player":"Firebat","updated":true,"candidate":{"wins":20,"losses":20,"draws":0},"previous":{"wins":17,"losses":23,"draws":0},"better":9,"worse":6,"same":25},
+{"era":"naxx","id":"naxx1162","date":"November 2014","name":"Zoo Warlock","player":"Firebat","updated":false,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":22,"losses":18,"draws":0},"better":2,"worse":2,"same":36},
+{"era":"naxx","id":"naxx1163","date":"November 2014","name":"Handlock","player":"DTwo","updated":false,"candidate":{"wins":26,"losses":14,"draws":0},"previous":{"wins":24,"losses":16,"draws":0},"better":3,"worse":1,"same":36},
+{"era":"naxx","id":"naxx1164","date":"November 2014","name":"Control Priest","player":"DTwo","updated":true,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":24,"losses":16,"draws":0},"better":3,"worse":5,"same":32},
+{"era":"naxx","id":"naxx1166","date":"November 2014","name":"Control Warrior","player":"DTwo","updated":true,"candidate":{"wins":28,"losses":12,"draws":0},"previous":{"wins":24,"losses":16,"draws":0},"better":6,"worse":2,"same":32},
+{"era":"naxx","id":"naxx1167","date":"November 2014","name":"Handlock","player":"Tiddler Celestial","updated":true,"candidate":{"wins":26,"losses":14,"draws":0},"previous":{"wins":24,"losses":16,"draws":0},"better":4,"worse":2,"same":34},
+{"era":"naxx","id":"naxx1168","date":"November 2014","name":"Combo Druid","player":"Tiddler Celestial","updated":true,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":17,"losses":23,"draws":0},"better":9,"worse":7,"same":24},
+{"era":"naxx","id":"naxx1169","date":"November 2014","name":"Deathrattle Hunter","player":"Tiddler Celestial","updated":false,"candidate":{"wins":18,"losses":22,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":2,"worse":2,"same":36},
+{"era":"naxx","id":"naxx1171","date":"November 2014","name":"Midrange Shaman","player":"FrozenIce","updated":false,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":23,"losses":17,"draws":0},"better":1,"worse":1,"same":38},
+{"era":"naxx","id":"naxx1173","date":"November 2014","name":"Miracle Rogue","player":"FrozenIce","updated":true,"candidate":{"wins":15,"losses":25,"draws":0},"previous":{"wins":14,"losses":26,"draws":0},"better":8,"worse":7,"same":25},
+{"era":"naxx","id":"naxx1184","date":"November 2014","name":"Midrange Shaman","player":"Kolento","updated":true,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":14,"losses":26,"draws":0},"better":6,"worse":1,"same":33},
+{"era":"naxx","id":"naxx1185","date":"November 2014","name":"Handlock","player":"Kolento","updated":true,"candidate":{"wins":24,"losses":16,"draws":0},"previous":{"wins":25,"losses":15,"draws":0},"better":5,"worse":6,"same":29},
+{"era":"naxx","id":"naxx1186","date":"November 2014","name":"Control Priest","player":"Kolento","updated":true,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":5,"worse":1,"same":34},
+{"era":"naxx","id":"naxx1187","date":"November 2014","name":"Deathrattle Hunter","player":"Kranich","updated":true,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":25,"losses":15,"draws":0},"better":1,"worse":4,"same":35},
+{"era":"naxx","id":"naxx1191","date":"November 2014","name":"Malygos Miracle Rogue","player":"Nicolas","updated":true,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":17,"losses":23,"draws":0},"better":5,"worse":3,"same":32},
+{"era":"naxx","id":"naxx1193","date":"November 2014","name":"Control Paladin","player":"Nicolas","updated":false,"candidate":{"wins":28,"losses":12,"draws":0},"previous":{"wins":28,"losses":12,"draws":0},"better":2,"worse":2,"same":36},
+{"era":"naxx","id":"naxx1210","date":"November 2014","name":"Midrange Shaman","player":"StrifeCro","updated":true,"candidate":{"wins":15,"losses":25,"draws":0},"previous":{"wins":12,"losses":28,"draws":0},"better":7,"worse":4,"same":29},
+{"era":"naxx","id":"naxx1217","date":"November 2014","name":"Freeze Mage","player":"Tarei","updated":true,"candidate":{"wins":18,"losses":22,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":3,"worse":3,"same":34},
+{"era":"gvg","id":"gvg1740","date":"February 2015","name":"Face Hunter","player":"Chakki","updated":true,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":22,"losses":18,"draws":0},"better":2,"worse":5,"same":33},
+{"era":"gvg","id":"gvg1741","date":"February 2015","name":"Demon Warlock","player":"Silentstorm","updated":false,"candidate":{"wins":16,"losses":24,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":2,"worse":4,"same":34},
+{"era":"gvg","id":"gvg1742","date":"February 2015","name":"Freeze Mage","player":"Chakki","updated":true,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":8,"worse":4,"same":28},
+{"era":"gvg","id":"gvg1743","date":"February 2015","name":"Combo Druid","player":"Chakki","updated":true,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":6,"worse":4,"same":30},
+{"era":"gvg","id":"gvg1744","date":"February 2015","name":"Midrange Shaman","player":"Silentstorm","updated":false,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":17,"losses":23,"draws":0},"better":3,"worse":1,"same":36},
+{"era":"gvg","id":"gvg1745","date":"February 2015","name":"Combo Druid","player":"Silentstorm","updated":true,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":23,"losses":17,"draws":0},"better":5,"worse":6,"same":29},
+{"era":"gvg","id":"gvg1746","date":"February 2015","name":"Control Warrior","player":"Darkwonyx","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":8,"worse":3,"same":29},
+{"era":"gvg","id":"gvg1747","date":"February 2015","name":"Control Priest","player":"Darkwonyx","updated":true,"candidate":{"wins":27,"losses":13,"draws":0},"previous":{"wins":31,"losses":9,"draws":0},"better":1,"worse":5,"same":34},
+{"era":"gvg","id":"gvg1748","date":"February 2015","name":"Token Druid","player":"Darkwonyx","updated":true,"candidate":{"wins":21,"losses":19,"draws":0},"previous":{"wins":22,"losses":18,"draws":0},"better":4,"worse":5,"same":31},
+{"era":"gvg","id":"gvg1749","date":"February 2015","name":"Midrange Hunter","player":"Max","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":22,"losses":18,"draws":0},"better":4,"worse":3,"same":33},
+{"era":"gvg","id":"gvg1750","date":"February 2015","name":"Oil Rogue","player":"Max","updated":true,"candidate":{"wins":15,"losses":25,"draws":0},"previous":{"wins":12,"losses":28,"draws":0},"better":4,"worse":1,"same":35},
+{"era":"gvg","id":"gvg1752","date":"February 2015","name":"Hybrid Druid","player":"Pinpingho","updated":false,"candidate":{"wins":25,"losses":15,"draws":0},"previous":{"wins":19,"losses":21,"draws":0},"better":8,"worse":2,"same":30},
+{"era":"gvg","id":"gvg1753","date":"February 2015","name":"Mech Mage","player":"Pinpingho","updated":true,"candidate":{"wins":24,"losses":16,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":8,"worse":4,"same":28},
+{"era":"gvg","id":"gvg1754","date":"February 2015","name":"Mech Shaman","player":"Pinpingho","updated":true,"candidate":{"wins":19,"losses":21,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":6,"worse":5,"same":29},
+{"era":"gvg","id":"gvg1755","date":"February 2015","name":"Hybrid Druid","player":"Savjz","updated":true,"candidate":{"wins":10,"losses":30,"draws":0},"previous":{"wins":11,"losses":29,"draws":0},"better":5,"worse":6,"same":29},
+{"era":"gvg","id":"gvg1756","date":"February 2015","name":"Oil Rogue","player":"Savjz","updated":false,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":21,"losses":19,"draws":0},"better":4,"worse":3,"same":33},
+{"era":"gvg","id":"gvg1757","date":"February 2015","name":"Midrange Hunter","player":"Savjz","updated":false,"candidate":{"wins":20,"losses":20,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":1,"worse":1,"same":38},
+{"era":"gvg","id":"gvg1758","date":"February 2015","name":"Mech Shaman","player":"Weifu","updated":true,"candidate":{"wins":21,"losses":19,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":6,"worse":5,"same":29},
+{"era":"gvg","id":"gvg1761","date":"February 2015","name":"Mech Mage","player":"Zalae","updated":true,"candidate":{"wins":28,"losses":12,"draws":0},"previous":{"wins":28,"losses":12,"draws":0},"better":6,"worse":6,"same":28},
+{"era":"gvg","id":"gvg1762","date":"February 2015","name":"Oil Rogue","player":"Zalae","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":5,"worse":2,"same":33},
+{"era":"brm","id":"brm2488","date":"June 2015","name":"Patron Warrior","player":"Kolento","updated":true,"candidate":{"wins":14,"losses":28,"draws":0},"previous":{"wins":16,"losses":26,"draws":0},"better":2,"worse":4,"same":36},
+{"era":"brm","id":"brm2476","date":"June 2015","name":"Dragon Warrior","player":"Demigod","updated":false,"candidate":{"wins":24,"losses":18,"draws":0},"previous":{"wins":22,"losses":20,"draws":0},"better":8,"worse":6,"same":28},
+{"era":"brm","id":"brm2477","date":"June 2015","name":"Freeze Mage","player":"Demigod","updated":true,"candidate":{"wins":18,"losses":24,"draws":0},"previous":{"wins":19,"losses":23,"draws":0},"better":4,"worse":5,"same":33},
+{"era":"brm","id":"brm2478","date":"June 2015","name":"Control Paladin","player":"Demigod","updated":false,"candidate":{"wins":27,"losses":15,"draws":0},"previous":{"wins":22,"losses":20,"draws":0},"better":8,"worse":3,"same":31},
+{"era":"brm","id":"brm2479","date":"June 2015","name":"Handlock","player":"Domdus","updated":false,"candidate":{"wins":18,"losses":24,"draws":0},"previous":{"wins":19,"losses":23,"draws":0},"better":9,"worse":10,"same":23},
+{"era":"brm","id":"brm2481","date":"June 2015","name":"Control Warrior","player":"Kabi","updated":true,"candidate":{"wins":29,"losses":13,"draws":0},"previous":{"wins":26,"losses":16,"draws":0},"better":9,"worse":6,"same":27},
+{"era":"brm","id":"brm2483","date":"June 2015","name":"Midrange Hunter","player":"Kabi","updated":false,"candidate":{"wins":27,"losses":15,"draws":0},"previous":{"wins":24,"losses":18,"draws":0},"better":4,"worse":1,"same":37},
+{"era":"brm","id":"brm2484","date":"June 2015","name":"Mech Shaman","player":"Kabi","updated":true,"candidate":{"wins":27,"losses":15,"draws":0},"previous":{"wins":26,"losses":16,"draws":0},"better":4,"worse":3,"same":35},
+{"era":"brm","id":"brm2489","date":"June 2015","name":"Control Priest","player":"Kolento","updated":true,"candidate":{"wins":23,"losses":19,"draws":0},"previous":{"wins":19,"losses":23,"draws":0},"better":6,"worse":2,"same":34},
+{"era":"brm","id":"brm2491","date":"June 2015","name":"Demon Zoo Warlock","player":"Kolento","updated":true,"candidate":{"wins":15,"losses":27,"draws":0},"previous":{"wins":13,"losses":29,"draws":0},"better":7,"worse":5,"same":30},
+{"era":"brm","id":"brm2493","date":"June 2015","name":"Hybrid Hunter","player":"Koyuki","updated":true,"candidate":{"wins":26,"losses":15,"draws":1},"previous":{"wins":29,"losses":13,"draws":0},"better":1,"worse":4,"same":37},
+{"era":"brm","id":"brm2494","date":"June 2015","name":"Face Hunter","player":"Leadpaint","updated":false,"candidate":{"wins":19,"losses":23,"draws":0},"previous":{"wins":20,"losses":22,"draws":0},"better":4,"worse":5,"same":33},
+{"era":"brm","id":"brm2497","date":"June 2015","name":"Midrange Druid","player":"Lifecoach","updated":true,"candidate":{"wins":26,"losses":16,"draws":0},"previous":{"wins":21,"losses":21,"draws":0},"better":7,"worse":2,"same":33},
+{"era":"brm","id":"brm2498","date":"June 2015","name":"Midrange Paladin","player":"Lifecoach","updated":false,"candidate":{"wins":25,"losses":17,"draws":0},"previous":{"wins":27,"losses":15,"draws":0},"better":4,"worse":6,"same":32},
+{"era":"brm","id":"brm2499","date":"June 2015","name":"Handlock","player":"Lifecoach","updated":true,"candidate":{"wins":19,"losses":23,"draws":0},"previous":{"wins":22,"losses":20,"draws":0},"better":2,"worse":5,"same":35},
+{"era":"brm","id":"brm2500","date":"June 2015","name":"Oil Rogue","player":"Ostkaka","updated":true,"candidate":{"wins":21,"losses":21,"draws":0},"previous":{"wins":20,"losses":22,"draws":0},"better":7,"worse":6,"same":29},
+{"era":"brm","id":"brm2503","date":"June 2015","name":"Patron Warrior","player":"Ostkaka","updated":true,"candidate":{"wins":14,"losses":28,"draws":0},"previous":{"wins":17,"losses":25,"draws":0},"better":4,"worse":7,"same":31},
+{"era":"brm","id":"brm2506","date":"June 2015","name":"Tempo Mage","player":"Reynad","updated":false,"candidate":{"wins":27,"losses":15,"draws":0},"previous":{"wins":25,"losses":17,"draws":0},"better":4,"worse":2,"same":36},
+{"era":"brm","id":"brm2512","date":"June 2015","name":"Midrange Druid","player":"Silentstorm","updated":false,"candidate":{"wins":27,"losses":15,"draws":0},"previous":{"wins":22,"losses":20,"draws":0},"better":7,"worse":2,"same":33},
+{"era":"brm","id":"brm2517","date":"June 2015","name":"Zoo Warlock","player":"Th3Rat","updated":true,"candidate":{"wins":20,"losses":22,"draws":0},"previous":{"wins":17,"losses":25,"draws":0},"better":7,"worse":4,"same":31},
+{"era":"brm","id":"brm2083","date":"June 2015","name":"Mill Rogue","player":"Kripp","updated":false,"candidate":{"wins":14,"losses":28,"draws":0},"previous":{"wins":15,"losses":27,"draws":0},"better":2,"worse":3,"same":37},
+{"era":"loe","id":"loe3970","date":"March 2016","name":"Midrange Druid","player":"Amnesiac","updated":true,"candidate":{"wins":19,"losses":23,"draws":0},"previous":{"wins":19,"losses":23,"draws":0},"better":2,"worse":2,"same":38},
+{"era":"loe","id":"loe3971","date":"March 2016","name":"Control Warrior","player":"Amnesiac","updated":false,"candidate":{"wins":24,"losses":18,"draws":0},"previous":{"wins":24,"losses":17,"draws":1},"better":3,"worse":3,"same":36},
+{"era":"loe","id":"loe3972","date":"March 2016","name":"Anyfin Paladin","player":"Amnesiac","updated":true,"candidate":{"wins":23,"losses":19,"draws":0},"previous":{"wins":22,"losses":20,"draws":0},"better":5,"worse":4,"same":33},
+{"era":"loe","id":"loe3974","date":"March 2016","name":"Oil Rogue","player":"Amnesiac","updated":true,"candidate":{"wins":19,"losses":23,"draws":0},"previous":{"wins":16,"losses":26,"draws":0},"better":6,"worse":3,"same":33},
+{"era":"loe","id":"loe3992","date":"March 2016","name":"Midrange Druid","player":"Chakki","updated":false,"candidate":{"wins":24,"losses":18,"draws":0},"previous":{"wins":23,"losses":19,"draws":0},"better":5,"worse":4,"same":33},
+{"era":"loe","id":"loe3993","date":"March 2016","name":"Secret Paladin","player":"Chakki","updated":true,"candidate":{"wins":33,"losses":9,"draws":0},"previous":{"wins":33,"losses":9,"draws":0},"better":4,"worse":4,"same":34},
+{"era":"loe","id":"loe3994","date":"March 2016","name":"Aggro Shaman","player":"Chakki","updated":true,"candidate":{"wins":14,"losses":28,"draws":0},"previous":{"wins":10,"losses":32,"draws":0},"better":5,"worse":1,"same":36},
+{"era":"loe","id":"loe3995","date":"March 2016","name":"Zoo Warlock","player":"Chakki","updated":true,"candidate":{"wins":19,"losses":23,"draws":0},"previous":{"wins":14,"losses":28,"draws":0},"better":8,"worse":3,"same":31},
+{"era":"loe","id":"loe3999","date":"March 2016","name":"Control Warrior","player":"Nostam","updated":true,"candidate":{"wins":20,"losses":22,"draws":0},"previous":{"wins":26,"losses":16,"draws":0},"better":3,"worse":9,"same":30},
+{"era":"loe","id":"loe4000","date":"March 2016","name":"Tempo Mage","player":"Talion","updated":true,"candidate":{"wins":26,"losses":16,"draws":0},"previous":{"wins":22,"losses":20,"draws":0},"better":4,"worse":0,"same":38},
+{"era":"loe","id":"loe4001","date":"March 2016","name":"Demon Handlock","player":"Talion","updated":true,"candidate":{"wins":21,"losses":21,"draws":0},"previous":{"wins":20,"losses":22,"draws":0},"better":5,"worse":4,"same":33},
+{"era":"loe","id":"loe4003","date":"March 2016","name":"Reno Warlock","player":"Nostam","updated":true,"candidate":{"wins":19,"losses":23,"draws":0},"previous":{"wins":25,"losses":17,"draws":0},"better":2,"worse":8,"same":32},
+{"era":"loe","id":"loe4005","date":"March 2016","name":"Egg Secret Paladin","player":"AlSkyHigh","updated":true,"candidate":{"wins":22,"losses":20,"draws":0},"previous":{"wins":20,"losses":22,"draws":0},"better":5,"worse":3,"same":34},
+{"era":"loe","id":"loe4006","date":"March 2016","name":"Reno Warlock","player":"AlSkyHigh","updated":true,"candidate":{"wins":24,"losses":18,"draws":0},"previous":{"wins":23,"losses":19,"draws":0},"better":6,"worse":5,"same":31},
+{"era":"loe","id":"loe4008","date":"March 2016","name":"Midrange Druid","player":"Chessdude123","updated":true,"candidate":{"wins":22,"losses":20,"draws":0},"previous":{"wins":18,"losses":24,"draws":0},"better":8,"worse":4,"same":30},
+{"era":"loe","id":"loe4009","date":"March 2016","name":"Freeze Mage","player":"Chessdude123","updated":false,"candidate":{"wins":23,"losses":19,"draws":0},"previous":{"wins":19,"losses":23,"draws":0},"better":8,"worse":4,"same":30},
+{"era":"loe","id":"loe4011","date":"March 2016","name":"Patron Warrior","player":"Chessdude123","updated":true,"candidate":{"wins":21,"losses":21,"draws":0},"previous":{"wins":23,"losses":19,"draws":0},"better":1,"worse":3,"same":38},
+{"era":"loe","id":"loe4014","date":"March 2016","name":"Secret Paladin","player":"Snail","updated":true,"candidate":{"wins":31,"losses":11,"draws":0},"previous":{"wins":30,"losses":12,"draws":0},"better":5,"worse":4,"same":33},
+{"era":"loe","id":"loe4016","date":"March 2016","name":"Ramp Druid","player":"WtyBill","updated":true,"candidate":{"wins":16,"losses":26,"draws":0},"previous":{"wins":16,"losses":26,"draws":0},"better":5,"worse":5,"same":32},
+{"era":"loe","id":"loe4018","date":"March 2016","name":"Control Warrior","player":"WtyBill","updated":false,"candidate":{"wins":21,"losses":21,"draws":0},"previous":{"wins":19,"losses":22,"draws":1},"better":6,"worse":4,"same":32},
+{"era":"loe","id":"loe2903","date":"March 2016","name":"Mill Rogue","player":"Ryzen","updated":false,"candidate":{"wins":16,"losses":26,"draws":0},"previous":{"wins":16,"losses":22,"draws":4},"better":3,"worse":6,"same":33},
+{"era":"og","id":"og6788","date":"June 2016","name":"Tempo Warrior","player":"DeerJason","updated":true,"candidate":{"wins":21,"losses":19,"draws":0},"previous":{"wins":21,"losses":19,"draws":0},"better":3,"worse":3,"same":34},
+{"era":"og","id":"og6789","date":"June 2016","name":"Zoo Warlock","player":"DeerJason","updated":true,"candidate":{"wins":18,"losses":22,"draws":0},"previous":{"wins":14,"losses":26,"draws":0},"better":6,"worse":2,"same":32},
+{"era":"og","id":"og6790","date":"June 2016","name":"Midrange Hunter","player":"DeerJason","updated":false,"candidate":{"wins":24,"losses":16,"draws":0},"previous":{"wins":23,"losses":17,"draws":0},"better":5,"worse":4,"same":31},
+{"era":"og","id":"og6791","date":"June 2016","name":"Yogg Druid","player":"DeerJason","updated":true,"candidate":{"wins":21,"losses":19,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":3,"worse":2,"same":35},
+{"era":"og","id":"og6792","date":"June 2016","name":"Aggro Shaman","player":"Duane","updated":true,"candidate":{"wins":21,"losses":19,"draws":0},"previous":{"wins":19,"losses":21,"draws":0},"better":7,"worse":5,"same":28},
+{"era":"og","id":"og6797","date":"June 2016","name":"Tempo Mage","player":"Duane","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":8,"worse":5,"same":27},
+{"era":"og","id":"og6798","date":"June 2016","name":"Miracle Rogue","player":"Joster","updated":true,"candidate":{"wins":11,"losses":29,"draws":0},"previous":{"wins":15,"losses":25,"draws":0},"better":2,"worse":6,"same":32},
+{"era":"og","id":"og6799","date":"June 2016","name":"Reno Warlock","player":"Joster","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":24,"losses":16,"draws":0},"better":1,"worse":2,"same":37},
+{"era":"og","id":"og6800","date":"June 2016","name":"Tempo Warrior","player":"Joster","updated":true,"candidate":{"wins":20,"losses":20,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":3,"worse":1,"same":36},
+{"era":"og","id":"og6801","date":"June 2016","name":"Aggro Shaman","player":"Joster","updated":true,"candidate":{"wins":24,"losses":16,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":7,"worse":3,"same":30},
+{"era":"og","id":"og6802","date":"June 2016","name":"C’Thun Druid","player":"Napoleon","updated":false,"candidate":{"wins":21,"losses":19,"draws":0},"previous":{"wins":26,"losses":14,"draws":0},"better":0,"worse":5,"same":35},
+{"era":"og","id":"og6803","date":"June 2016","name":"Midrange Camel Hunter","player":"Joster","updated":true,"candidate":{"wins":27,"losses":13,"draws":0},"previous":{"wins":25,"losses":15,"draws":0},"better":4,"worse":2,"same":34},
+{"era":"og","id":"og6804","date":"June 2016","name":"Freeze Mage","player":"Napoleon","updated":false,"candidate":{"wins":22,"losses":18,"draws":0},"previous":{"wins":23,"losses":17,"draws":0},"better":4,"worse":5,"same":31},
+{"era":"og","id":"og6814","date":"June 2016","name":"C’Thun Druid","player":"Cydonia","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":21,"losses":19,"draws":0},"better":5,"worse":3,"same":32},
+{"era":"og","id":"og6820","date":"June 2016","name":"Aggro Shaman","player":"Rosty","updated":true,"candidate":{"wins":24,"losses":16,"draws":0},"previous":{"wins":18,"losses":22,"draws":0},"better":8,"worse":2,"same":30},
+{"era":"og","id":"og6816","date":"June 2016","name":"Zoo Warlock","player":"Cydonia","updated":true,"candidate":{"wins":17,"losses":23,"draws":0},"previous":{"wins":14,"losses":26,"draws":0},"better":7,"worse":4,"same":29},
+{"era":"og","id":"og6817","date":"June 2016","name":"Dragon Warrior","player":"Cydonia","updated":true,"candidate":{"wins":23,"losses":17,"draws":0},"previous":{"wins":19,"losses":21,"draws":0},"better":8,"worse":4,"same":28},
+{"era":"og","id":"og6818","date":"June 2016","name":"Midrange Hunter","player":"Cydonia","updated":true,"candidate":{"wins":21,"losses":19,"draws":0},"previous":{"wins":20,"losses":20,"draws":0},"better":3,"worse":2,"same":35},
+{"era":"og","id":"og6819","date":"June 2016","name":"Hybrid Hunter","player":"Rosty","updated":true,"candidate":{"wins":16,"losses":24,"draws":0},"previous":{"wins":15,"losses":25,"draws":0},"better":4,"worse":3,"same":33},
+{"era":"og","id":"og6821","date":"June 2016","name":"Dragon Warrior","player":"Rosty","updated":true,"candidate":{"wins":24,"losses":16,"draws":0},"previous":{"wins":25,"losses":15,"draws":0},"better":2,"worse":3,"same":35},
+{"era":"kara","id":"kara8905","date":"October 2016","name":"Yogg Control Warrior","player":"DrHippi","updated":true,"candidate":{"wins":23,"losses":19,"draws":0},"previous":{"wins":23,"losses":19,"draws":0},"better":6,"worse":6,"same":30},
+{"era":"gangs","id":"gangs11023","date":"February 2017","name":"Midrange Shaman","player":"Lifecoach","updated":true,"candidate":{"wins":30,"losses":12,"draws":0},"previous":{"wins":29,"losses":13,"draws":0},"better":2,"worse":1,"same":39},
+{"era":"ungoro","id":"ungoro14995","date":"May 2017","name":"Discover Burn Mage","player":"Reynad","updated":false,"candidate":{"wins":24,"losses":18,"draws":0},"previous":{"wins":24,"losses":18,"draws":0},"better":4,"worse":4,"same":34},
+{"era":"kft","id":"kft19796","date":"September 2017","name":"Mill Warrior","player":"Dog","updated":true,"candidate":{"wins":18,"losses":32,"draws":0},"previous":{"wins":19,"losses":31,"draws":0},"better":4,"worse":5,"same":41},
+{"era":"kft","id":"kft20552","date":"September 2017","name":"Mill Warrior","player":"Cerwindhunt","updated":true,"candidate":{"wins":25,"losses":25,"draws":0},"previous":{"wins":23,"losses":27,"draws":0},"better":4,"worse":2,"same":44},
+{"era":"kft","id":"kft19030","date":"September 2017","name":"Mill Rogue","player":"Senfglas","updated":false,"candidate":{"wins":13,"losses":37,"draws":0},"previous":{"wins":12,"losses":38,"draws":0},"better":4,"worse":3,"same":43},
+{"era":"kft","id":"kft19960","date":"September 2017","name":"Burn Mage","player":"Hunterace","updated":true,"candidate":{"wins":30,"losses":20,"draws":0},"previous":{"wins":27,"losses":23,"draws":0},"better":8,"worse":5,"same":37},
+{"era":"kft","id":"kft20065","date":"September 2017","name":"Handlock","player":"Pavel","updated":true,"candidate":{"wins":25,"losses":25,"draws":0},"previous":{"wins":27,"losses":23,"draws":0},"better":4,"worse":6,"same":40}
+]/*end scores*/;
+const el=id=>document.getElementById(id);
+const pct=x=>(x*100).toFixed(2)+'%';
+const points=(x,n=1)=>(x>0?'+':'')+(100*x).toFixed(n);
+const tone=x=>x>0?'up':x<0?'down':'';
+const score=t=>(t.wins+.5*t.draws)/(t.wins+t.losses+t.draws);
+const gameCount=t=>t.wins+t.losses+t.draws;
+const gain=d=>score(d.candidate)-score(d.previous);
+const display=t=>t.wins.toLocaleString('en-US')+' W · '+t.losses.toLocaleString('en-US')+' L · '+t.draws+' D';
+const sum=(list,side)=>Object.fromEntries(['wins','draws','losses'].map(x=>[x,list.reduce((s,d)=>s+d[side][x],0)]));
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const params=new URLSearchParams(location.search);
+for(const [id,date] of new Map(data.map(d=>[d.era,d.date])))el('era').add(new Option(date,id));
+el('query').value=params.get('q')||'';
+function update(){
+ const term=norm(el('query').value),era=el('era').value,used=el('used').value;
+ const list=data.filter(d=>(!term||norm(d.name+' '+d.player).includes(term))&&
+   (!era||era===d.era)&&(!used||used===(d.updated?'yes':'no')));
+ const order=el('sort').value;
+ if(order==='high'||order==='low')list.sort((a,b)=>(order==='high'?-1:1)*(gain(a)-gain(b)));
+ if(order==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+ const a=sum(list,'candidate'),b=sum(list,'previous'),n=gameCount(a);
+ const gap=n?score(a)-score(b):0;
+ for(const [id,t] of [['new',a],['old',b]]){
+   el(id).textContent=n?pct(score(t)):'—';
+   el(id+'Counts').textContent=display(t);
+ }
+ el('diff').textContent=n?points(gap,2)+' pp':'—';
+ el('diff').className=tone(gap);
+ const more=list.filter(d=>gain(d)>0).length,less=list.filter(d=>gain(d)<0).length;
+ el('changes').textContent=more+' up · '+less+' down · '+(list.length-more-less)+' tied';
+ const live=sum(list.map(d=>d.updated?d:{candidate:d.previous}),'candidate');
+ el('caption').textContent=n?'In-game settings score '+pct(score(live))+' ('+points(score(live)-score(b),2)+' pp) across '+n.toLocaleString('en-US')+' games. '+list.filter(d=>d.updated).length+' of '+list.length+' decks use updated settings. Select a deck to play it.':'No decks match these filters.';
+ el('count').textContent=list.length+(list.length===1?' deck':' decks');
+ const body=el('results');body.replaceChildren();
+ function add(parent,tag,value){
+   const item=document.createElement(tag);item.textContent=value;parent.append(item);return item;
+ }
+ for(const d of list){
+   const row=body.insertRow(),title=row.insertCell(),change=gain(d);
+   add(title,'a',d.name).href='./?meta='+d.era+'&list='+d.id;
+   add(title,'small',d.player+' · '+d.date);
+   add(title,'small',d.updated?'Updated':'Kept previous');
+   row.insertCell().textContent=gameCount(d.candidate);
+   for(const t of [d.candidate,d.previous]){
+     const cell=row.insertCell();
+     add(cell,'span',(score(t)*100).toFixed(1)+'%');
+     add(cell,'small',t.wins+' / '+gameCount(t)+' wins');
+     cell.title=display(t);
+   }
+   const cell=row.insertCell();cell.className=tone(change);
+   add(cell,'span',points(change));
+   const meter=add(cell,'div','');meter.className='meter';
+   const bar=add(meter,'i',''),width=Math.min(50,Math.abs(change)*100);
+   bar.style.width=width+'%';bar.style.left=(change<0?50-width:50)+'%';
+   cell.title=d.better+' better · '+d.worse+' worse · '+d.same+' same';
+ }
+}
+for(const id of ['query','sort','era','used'])el(id).addEventListener('input',update);
+update();
+</script>
+</body>
+</html>

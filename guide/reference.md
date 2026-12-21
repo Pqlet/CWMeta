@@ -166,7 +166,7 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - [Private feedback backlog](feedback.md) covers reading reports, closing completed items and testing the form.
 - `src/archive.js` lists the 16 decks. `src/records.js` stores historical metadata. `src/cards.js` expands each list and defines the differences in match play.
 - `src/pool-cards.js` registers secondary cards and choices. `src/pool-rules.js` handles effects for generated cards.
-- `src/engine.js` validates actions and resolves effects. `src/cpu.js` scores moves with the [saved settings for each of the 100 lists](../src/season-strategy.js). See the [matched games](bot-results.md) for individual results. The bot cannot see opposing hands or future draws.
+- `src/engine.js` validates actions and resolves effects. `src/cpu.js` scores moves with saved settings for the [original 100 lists](../src/season-strategy.js) and [130 additions](../src/history-strategy.js). [Training and test results](bot.md) cover both groups. The bot cannot see opposing hands or future draws.
 - `pnpm install` installs the development tools. Use Node.js 24 and a local Chrome installation for browser checks.
 - `pnpm dev:rooms` starts the local Worker on 127.0.0.1:8794. In a second terminal, `pnpm test:friends` builds `work/rooms.html` and runs a complete two-browser match with a reconnect, rematch and concession.
 - `node --test tests/rooms.test.mjs` checks private views, valid actions and the 256 player pairings. `server/build.mjs` assembles the server from the same rules as the offline game.

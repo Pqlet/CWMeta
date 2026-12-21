@@ -13,9 +13,11 @@ const [results,source,previous]=await Promise.all([
   read('training/season-results.json'),read('src/season-strategy.js'),read('src/strategy.js')
 ]);
 const report=JSON.parse(results);
-const {strategy}=loadSeason('kara');
+// Replay this experiment with its original table. Also check each archived
+// entry below against the combined policy in the current client.
+const strategy=new Function(source+'\nreturn CWStrategy;')();
 
-test('The learned file covers exactly the trained roster and the reference weights remain frozen',()=>{
+test('The first policy table covers exactly its 100 lists and the reference weights remain frozen',()=>{
   const hash=createHash('sha1').update('blob '+Buffer.byteLength(previous)+'\0'+previous).digest('hex');
   assert.equal(hash,'a383fd75f2f20d66f1b185df95ffbecbfca514e9');
   assert.deepEqual(report.rosters,rosters);

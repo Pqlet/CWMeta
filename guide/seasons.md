@@ -368,7 +368,7 @@ HCT Europe Summer and early expansion ladder lists cover the period before the [
 
 ## Scope
 
-The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. [The computer opponent](bot.md) was trained on the original 100 lists. Additional lineups reuse strategy profiles and decision rules, including dedicated Mill decisions.
+The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. [The computer opponent](bot.md) has been trained and evaluated on all 230 lists. The [comparison for the 130 additions](https://pqlet.github.io/CWMeta/bots.html) shows which lists kept their previous settings.
 
 To refresh the card data, save the eleven linked HearthstoneJSON snapshots under the filenames in `tools/import-pools.mjs`. Run `node tools/import-pools.mjs work/eras` and `node --test tests/random-pools.test.mjs`.
 

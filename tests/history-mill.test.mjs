@@ -160,9 +160,21 @@ test('Valeera hides the hero and supplies a temporary, playable copy of Oracle',
   play('oracle');assert.equal(q.hand.length,5);assert.ok(!p.hand.some(c=>c.reflection));
 });
 
-test('A Mill bot conserves a lone copy, shuffles a late pair and sees a fatigue finish',()=>{
-  const {p,q,give,choose}=setup('kft','kft19796');
-  give(p,'deadMansHand');assert.notEqual(choose(),'deadMansHand');
-  p.deck.length=1;give(p,'deadMansHand','oracle');assert.equal(choose(),'deadMansHand');
-  q.deck.length=0;q.hp=3;assert.equal(choose(),'oracle');
-});
+for(const id of ['kft19796','kft20552']){
+  test(id+' conserves a lone copy, shuffles a late pair and sees a fatigue finish',()=>{
+    const {p,q,give,choose}=setup('kft',id);
+    give(p,'deadMansHand');assert.notEqual(choose(),'deadMansHand');
+    p.deck.length=1;give(p,'deadMansHand','oracle');assert.equal(choose(),'deadMansHand');
+    q.deck.length=0;q.hp=3;assert.equal(choose(),'oracle');
+  });
+}
+for(const [meta,id] of [['brm','brm2083'],['loe','loe2903'],['kft','kft19030']]){
+  test(id+' sees a lethal Coldlight Oracle without seeing the opposing hand',()=>{
+    const {p,q,give,choose,play,g}=setup(meta,id);
+    give(p,'vanish','oracle','shadowstep');
+    q.deck.length=0;q.hp=3;
+    assert.equal(choose(),'oracle');
+    play('oracle');
+    assert.equal(g.winner,0);
+  });
+}

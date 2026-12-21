@@ -13,23 +13,37 @@ export function gameFor(id){
   return games.get(id);
 }
 
-export function pairedMatch({era,a,b,first,seed,plus,minus,nodes}){
+export function pairedMatch({era,a,b,first,seed,plus,minus,nodes,challengers,both}){
   const {R,make}=gameFor(era);
-  const policies=[make(plus),make(minus)];
-  function play(swap){
+  function play(left,right){
+    const policies=[left,right];
     const g=R.create(a,b,seed,first);
-    R.exchange(g,g.players.map((p,i)=>policies[i^swap].opening(p)));
+    R.exchange(g,g.players.map((p,i)=>policies[i].opening(p)));
     for(let n=0;g.phase==='play';n++){
       if(n>=1000)throw Error('Move limit reached');
-      const action=policies[g.active^swap].choose(g,{nodes});
+      const action=policies[g.active].choose(g,{nodes});
       if(!R.act(g,action))throw Error('Illegal action '+JSON.stringify(action));
     }
     if(![-1,0,1].includes(g.winner))throw Error('No result');
     return g.winner;
   }
-  // 0 and 1 are winning seats, -1 is a draw. Both runs keep the same shuffle
-  // and first player. Only the two policies change places.
-  try{return [play(0),play(1)];}
+  // 0 and 1 are winning seats, -1 is a draw. Every run gets the same deal.
+  try{
+    const incumbent=make(minus);
+    if(challengers){
+      // Share a control game between the two seats. Change only the
+      // evaluated seat, even when both seats use the same deck.
+      const results=[play(incumbent,incumbent)];
+      for(const proposal of challengers){
+        const candidate=make(proposal);
+        results.push(play(candidate,incumbent));
+        if(both)results.push(play(incumbent,candidate));
+      }
+      return results;
+    }
+    const candidate=make(plus);
+    return [play(candidate,incumbent),play(incumbent,candidate)];
+  }
   catch(e){throw Error(JSON.stringify({era,a,b,seed,first})+' '+e.stack);}
 }
 
