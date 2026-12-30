@@ -5253,7 +5253,7 @@ function poolRules(api){
       case 'smallFoe':return dragon(p)?'weak':'none';
       case 'legend':return dragon(p)?'legendary':'none';
       case 'elementalLast':return p.lastElemental?'character':'none';
-      case 'noThree':return p.deck.some(c=>cards[c.key].cost===3)?'none':'minion';
+      case 'noThree':return (p.taldaramBlocked??p.deck.some(c=>cards[c.key].cost===3))?'none':'minion';
       case 'comboAlly':return p.played?'ally':'none';
       case 'combo':return p.played?'minion':'none';
       case 'comboCharacter':return p.played?'character':'none';
@@ -8492,6 +8492,13 @@ function createCWBot(plans){
       hand:p.id===g.active?p.hand:p.hand.map(unknown),
       trapOrigins:p.id===g.active?p.trapOrigins:undefined,
       traps:p.id===g.active?p.traps:Array(p.traps.length).fill(null)}));
+    // Masking all draws as Coins can incorrectly enable a conditional target.
+    // Pass only the targeting restriction visible to the player. Keep it on
+    // the second observation inside the Worker, where decks are already masked.
+    const me=players[g.active];
+    if(me.hand.some(c=>c.key==='princeTaldaram')&&me.taldaramBlocked===undefined){
+      me.taldaramBlocked=R.legal(g).some(a=>a.type==='play'&&a.target==null&&keyOf(me,a)==='princeTaldaram');
+    }
     const seen=g.revealed??g.history.filter(row=>row.side!==g.active&&!row.hidden&&
       secrets.includes(row.key)&&row.msg.startsWith('Revealed ')).map(row=>row.key);
     const last=g.history.findLastIndex(row=>row.side!==g.active&&row.hidden);
@@ -10790,7 +10797,7 @@ const CWFeedback=(()=>{
     botTimer=setTimeout(()=>{
       if(id!==request||link||g!==snapshot||g.turn!==turn||g.phase!=='play'||g.active!==1||busy||modal.open)return;
       // Browsers that disallow blob workers still have a bounded offline bot.
-      doMove(choice??CWBot.choose(g,{ms:8,nodes:80}));
+      doMove(choice??CWBot.choose(g,{ms:8,nodes:80}),true);
     },fastMode()?230:1050);
   }
   function finishScreen(){
@@ -11003,9 +11010,15 @@ const CWFeedback=(()=>{
     const popup=document.createElement('div');popup.className='cpu-card';
     popup.innerHTML=face;$('.battle-state').append(popup);
   }
-  function doMove(a){
+  function doMove(a,fromBot=false){
     if(busy || modal.open || g?.phase!=='play') return;
-    if(!a || !R.legal(g).some(m=>m.id===a.id && m.type===a.type && m.target===a.target && m.mode===a.mode)) return;
+    const legal=R.legal(g);
+    if(!a || !legal.some(m=>m.id===a.id && m.type===a.type && m.target===a.target && m.mode===a.mode) ||
+       (a.position!==undefined&&!R.positions(g,a).includes(a.position))){
+      // Only a local bot can fall back to ending the turn or taking a required offer.
+      if(fromBot!==true||link||g.active!==1||!legal.length)return;
+      a=legal.find(m=>m.type==='end')??legal[0];
+    }
     peek.hidden=true;
     clearCasts();
     const actor=g.active,fast=fastMode();

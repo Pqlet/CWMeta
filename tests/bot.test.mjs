@@ -5,6 +5,29 @@ import {tacticalCases} from './bot-positions.mjs';
 
 tacticalCases(test,loadSeason('kara'));
 
+test('A masked deck preserves legal Prince targets, including in the worker',()=>{
+  const {rules:R,bot}=loadSeason('kft');
+  const g=R.create('kft19304','kft19985',1103314091,0);
+  R.exchange(g);
+  const [p,q]=g.players;
+  const id=g.nextId++;
+  p.hand=[{key:'princeTaldaram',id,createdBy:'frozenChampion'}];
+  p.mana=p.maxMana=3;
+  q.board=[{id:g.nextId++,key:'recruit',atk:1,hp:1,maxHp:1}];
+  for(const key of ['princeTaldaram','coin']){
+    p.deck=[{key,id:g.nextId++}];
+    const legal=R.legal(g);
+    const play=legal.find(a=>a.id===id);
+    assert.ok(play);
+    assert.equal(play.target,key==='coin'?q.board[0].id:undefined);
+    const view=structuredClone(bot.observe(g));
+    assert.deepEqual(view.players[0].deck,[{key:'coin',id:-1}]);
+    assert.equal(view.players[1].taldaramBlocked,undefined);
+    assert.deepEqual(R.legal(bot.observe(view)),legal);
+    for(const state of [view,g])assert.ok(R.act(structuredClone(g),bot.choose(state)));
+  }
+});
+
 const {rules:R,bot,data}=loadSeason('kara');
 function druidOpening(deck,hand,{enemyHp=30,enemy}={}){
   const g=R.create('yogg',deck,710,0);

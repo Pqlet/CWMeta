@@ -101,7 +101,7 @@ function poolRules(api){
       case 'smallFoe':return dragon(p)?'weak':'none';
       case 'legend':return dragon(p)?'legendary':'none';
       case 'elementalLast':return p.lastElemental?'character':'none';
-      case 'noThree':return p.deck.some(c=>cards[c.key].cost===3)?'none':'minion';
+      case 'noThree':return (p.taldaramBlocked??p.deck.some(c=>cards[c.key].cost===3))?'none':'minion';
       case 'comboAlly':return p.played?'ally':'none';
       case 'combo':return p.played?'minion':'none';
       case 'comboCharacter':return p.played?'character':'none';

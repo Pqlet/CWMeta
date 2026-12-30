@@ -1336,7 +1336,7 @@
     botTimer=setTimeout(()=>{
       if(id!==request||link||g!==snapshot||g.turn!==turn||g.phase!=='play'||g.active!==1||busy||modal.open)return;
       // Browsers that disallow blob workers still have a bounded offline bot.
-      doMove(choice??CWBot.choose(g,{ms:8,nodes:80}));
+      doMove(choice??CWBot.choose(g,{ms:8,nodes:80}),true);
     },fastMode()?230:1050);
   }
   function finishScreen(){
@@ -1549,9 +1549,15 @@
     const popup=document.createElement('div');popup.className='cpu-card';
     popup.innerHTML=face;$('.battle-state').append(popup);
   }
-  function doMove(a){
+  function doMove(a,fromBot=false){
     if(busy || modal.open || g?.phase!=='play') return;
-    if(!a || !R.legal(g).some(m=>m.id===a.id && m.type===a.type && m.target===a.target && m.mode===a.mode)) return;
+    const legal=R.legal(g);
+    if(!a || !legal.some(m=>m.id===a.id && m.type===a.type && m.target===a.target && m.mode===a.mode) ||
+       (a.position!==undefined&&!R.positions(g,a).includes(a.position))){
+      // Only a local bot can fall back to ending the turn or taking a required offer.
+      if(fromBot!==true||link||g.active!==1||!legal.length)return;
+      a=legal.find(m=>m.type==='end')??legal[0];
+    }
     peek.hidden=true;
     clearCasts();
     const actor=g.active,fast=fastMode();

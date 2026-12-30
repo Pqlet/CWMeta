@@ -37,6 +37,13 @@ function createCWBot(plans){
       hand:p.id===g.active?p.hand:p.hand.map(unknown),
       trapOrigins:p.id===g.active?p.trapOrigins:undefined,
       traps:p.id===g.active?p.traps:Array(p.traps.length).fill(null)}));
+    // Masking all draws as Coins can incorrectly enable a conditional target.
+    // Pass only the targeting restriction visible to the player. Keep it on
+    // the second observation inside the Worker, where decks are already masked.
+    const me=players[g.active];
+    if(me.hand.some(c=>c.key==='princeTaldaram')&&me.taldaramBlocked===undefined){
+      me.taldaramBlocked=R.legal(g).some(a=>a.type==='play'&&a.target==null&&keyOf(me,a)==='princeTaldaram');
+    }
     const seen=g.revealed??g.history.filter(row=>row.side!==g.active&&!row.hidden&&
       secrets.includes(row.key)&&row.msg.startsWith('Revealed ')).map(row=>row.key);
     const last=g.history.findLastIndex(row=>row.side!==g.active&&row.hidden);
