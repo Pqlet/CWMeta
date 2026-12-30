@@ -41,7 +41,7 @@ const assert=require('node:assert/strict');
       assert.ok(await page.locator('#rankings button').count()>0);
       await click('#rankings tr:first-child button');
       assert.match(await page.textContent('#chosen'),/mill/i);
-      const list=new URL(await page.getAttribute('#open','href')).searchParams.get('list');
+      const list=new URL(await page.getAttribute('#open','href'),page.url()).searchParams.get('list');
       assert.equal(new URL(page.url()).searchParams.get('deck'),list);
       await page.reload();
       assert.match(await page.textContent('#chosen'),/mill/i);

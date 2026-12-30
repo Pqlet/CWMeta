@@ -1,5 +1,7 @@
 # Historical decks
 
+[Play on GitHub Pages](https://pqlet.github.io/CWMeta/) · [Play on the room server](https://cwmeta-rooms.pqlet-cwmeta.workers.dev/play/) · [December matchups](https://cwmeta-rooms.pqlet-cwmeta.workers.dev/play/meta?scope=kc)
+
 Select the date above **Choose Your Hero**. Pick a hero, select a deck and press **Battle**. Use **View deck** for the list and its source. A friend link carries the date too.
 
 Each expansion or adventure has one representative rules period, starting with the base game. Each date offers at least 20 distinct 30-card lineups. See [tournament representation and the published lists](fields.md) for the selection method and gaps. Pro, stream and ladder lists add strategies outside the tournament samples.

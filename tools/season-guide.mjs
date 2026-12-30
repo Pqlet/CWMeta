@@ -18,6 +18,7 @@ const context={
   kft:'HCT Europe Summer and early expansion ladder lists cover the period before the [September 18 balance patch](https://hearthstone.blizzard.com/en-us/news/21037556/hearthstone-update-september-18-9-18-2017). Fiery War Axe costs 2, Spreading Plague costs 5 and Innervate grants 2 mana. See the [period ladder report](https://www.vicioussyndicate.com/vs-data-reaper-report-62/).'
 };
 const lines=['# Historical decks','',
+  '[Play on GitHub Pages]('+game+') · [Play on the room server](https://cwmeta-rooms.pqlet-cwmeta.workers.dev/play/) · [December matchups](https://cwmeta-rooms.pqlet-cwmeta.workers.dev/play/meta?scope=kc)','',
   'Select the date above **Choose Your Hero**. Pick a hero, select a deck and press **Battle**. Use **View deck** for the list and its source. A friend link carries the date too.','',
   'Each expansion or adventure has one representative rules period, starting with the base game. Each date offers at least 20 distinct 30-card lineups. See [tournament representation and the published lists](fields.md) for the selection method and gaps. Pro, stream and ladder lists add strategies outside the tournament samples.','',
   'For **Cubelock**, choose [posesi with Mountain Giants]('+game+'?meta=kc&list=kc25131) or [Sjow with N’Zoth]('+game+'?meta=kc&list=kc25071). Let Skull of the Man’ari summon Doomguard and attack. Play Carnivorous Cube on Doomguard, then use Dark Pact on the Cube to get two fresh attackers.','',

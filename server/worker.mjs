@@ -18,13 +18,14 @@ const rulesFor=(room,fallback)=>byDeck.get(room?.seats[0]?.deck??fallback)||base
 export default {
   fetch(request,env){
     const url=new URL(request.url);
+    if(url.pathname==='/play/CWMeta.html'&&['GET','HEAD'].includes(request.method))return download(request,env);
     if(url.pathname==='/health')return Response.json({game:'CWMeta',version:1});
     if(url.pathname==='/v1/backlog'||url.pathname.startsWith('/v1/backlog/'))
       return manageBacklog(request,env,url);
     const origin=request.headers.get('Origin');
     // The local HTML file has a null origin. Room credentials are independent
     // of the origin and are sent inside TLS, never as URL parameters.
-    if(origin && origin!=='null' && origin!=='https://pqlet.github.io' &&
+    if(origin && origin!=='null' && origin!==url.origin && origin!=='https://pqlet.github.io' &&
         !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
       return new Response('Unsupported origin',{status:403});
     if(url.pathname==='/v1/feedback')return receiveFeedback(request,env,allDecks);
@@ -35,6 +36,19 @@ export default {
     return env.ROOMS.getByName(id).fetch(request);
   }
 };
+
+async function download(request,env){
+  const archive=await env.GAME.fetch(new URL('/play/offline.gz',request.url),{
+    method:request.method,headers:{'Accept-Encoding':'identity'}
+  });
+  if(!archive.ok)return new Response('Download unavailable',{status:503});
+  return new Response(archive.body,{encodeBody:'manual',headers:{
+    'Content-Type':'text/html; charset=utf-8',
+    'Content-Disposition':'attachment; filename="CWMeta.html"',
+    'Content-Encoding':'gzip',
+    'Cache-Control':'no-cache'
+  }});
+}
 
 export class FeedbackInbox extends DurableObject {
   constructor(ctx,env){

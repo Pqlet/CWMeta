@@ -5,7 +5,11 @@
   "workers_dev": true,
   "preview_urls": false,
   "build": {
-    "command": "node server/build.mjs"
+    "command": "node server/build.mjs && node server/site.mjs"
+  },
+  "assets": {
+    "directory": "./work/room-site",
+    "binding": "GAME"
   },
   "durable_objects": {
     "bindings": [
