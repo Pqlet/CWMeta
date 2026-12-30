@@ -1,6 +1,6 @@
 # CWMeta illustrations
 
-The game uses **1,795 illustrations** across five dates. The [43 historical sheets](history.md) supply 1,074 cards, tokens, choices and powers. The [hero gallery](heroes.md) includes [five new paintings](hero-parodies.md) for Warrior, Warlock and Mage. Each ID has its own image. The same card keeps its painting across dates and frames.
+The game uses **1,990 illustrations** across twelve dates. The [historical sheets](history.md) and [Kobolds paintings](kobolds.md) cover cards, tokens, choices and powers. The [Jade series](jade.md) shows all 30 Golem sizes and two coastal fighters. The [hero gallery](heroes.md) includes [five paintings](hero-parodies.md) for Warrior, Warlock and Mage. Each ID has its own image. The same card keeps its painting across dates and frames.
 
 The first release used 718 illustrations. These include the [nine paintings from Study 02](study-02.md).
 

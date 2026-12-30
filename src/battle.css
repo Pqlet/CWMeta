@@ -58,6 +58,12 @@
 .hero,.power-medal,.victor,.rival-medal{aspect-ratio:1;display:block;width:100%;border-radius:50%;background:var(--metal);box-shadow:0 3px 10px #000b,0 0 0 2px #261c16}
 .rival-medal{width:clamp(64px,11dvh,112px)}
 .hero .portrait,.victor .portrait,.rival-medal .portrait{top:4%;left:4%;width:92%;border-radius:50%;box-shadow:inset 0 0 0 2px #44341d,inset 0 -4px 10px #0006}
+/* A high arch and a short flat base distinguish the attack surface from
+   the circular power. Keep the badges outside the portrait clipping area. */
+.hero,.flying-hero:has(.portrait){border-radius:50% 50% 9% 9% / 46% 46% 9% 9%}
+.hero .portrait,.hero .frost-shell,.flying-hero:has(.portrait) .portrait{border-radius:inherit}
+.hero:has(.hero-form){background:linear-gradient(132deg,#554137,#f2d89d 16%,#536b75 35%,#26323f 55%,#c2d6dc 77%,#906939 93%)}
+.hero .hero-form{box-shadow:inset 0 0 0 2px #131c22,inset 0 -4px 10px #0f182780}
 .active .hero{box-shadow:0 0 0 2px #fff0a1,0 0 15px 3px #f6ae22a6,0 5px 16px #000a}
 .health,.armor{position:absolute;bottom:-4%;height:41%;width:44%;isolation:isolate;font:700 calc(.222 * var(--avatar))/1 var(--serif);color:white;filter:drop-shadow(0 1px 2px #0e0504)}
 .health{right:-10%}.armor{left:-12%;border-radius:30% 30% 48% 48%;background:linear-gradient(120deg,#a8dae8,#497396 45%,#294460 79%);border:2px solid #d5ecff}
@@ -186,6 +192,7 @@
 }
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
+.unit-tag.jade-tag{left:80%;top:0}
 /* Frost stays inside the existing portrait. Leave the centre and stats clear. */
 .frost-shell{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:50%;

@@ -57,6 +57,11 @@ const CWRules=(()=>{
   // Keep the public result at the time of each action. Never retain a live
   // player, board or hand here. A trigger can open its own entry mid-action.
   const vitals=p=>({hp:Math.max(0,p.hp),armor:p.armor});
+  // Hero identity survives replacing just the power. Older saved rooms may
+  // only have the power key, which can also refer to a spell or weapon.
+  const heroCard=p=>p.heroCard||(cards[p.dk]?.type==='Hero'?p.dk:null);
+  const heroName=p=>cards[heroCard(p)]?.name||classes[p.heroClass].hero;
+  const temporaryMana=key=>key==='coin'||CWData.seasonId==='kc'?1:2;
   function note(g,p,msg,key=null,hidden=false) {
     const row={turn:g.turn,side:p.id,msg,key,hidden,heroes:g.players.map(vitals),results:[]};
     g.history.push(row);
@@ -75,6 +80,7 @@ const CWRules=(()=>{
     // Preserve the original seat of duplicate minions before the row closes up.
     const slot=!hero && owner.board.some(u=>u!==t && u.key===t.key)?owner.board.indexOf(t)+1:undefined;
     row.results.push({id:t.id,side:owner.id,key:t.key,slot,hp:Math.max(0,t.hp),type,amount,absorbed});
+    if(hero&&heroCard(t))row.results.at(-1).heroCard=heroCard(t);
   }
   const event=(g,type,id,n)=>g.events.push({type,id,n});
   function exchange(g,choices=[[],[]]){
@@ -260,7 +266,7 @@ const CWRules=(()=>{
       draw(g,p,count);
     }
   }
-  function finish(g){
+  function finish(g,broken){
     flushDraws(g);
     // Remove simultaneous losses before filling spaces with their effects.
     const lost=[];
@@ -270,14 +276,20 @@ const CWRules=(()=>{
       for(const u of layout)if(u.hp<=0)lost.push({p,u,layout});
       p.board=layout.filter(u=>u.hp>0);
     }
-    // summon() allocates a fresh, increasing ID across both sides of the board.
-    if(lost.length>1)lost.sort((a,b)=>a.u.id-b.u.id);
+    // Last durability and lethal combat damage are simultaneous. Remove the
+    // casualties first, then resolve weapon and minion triggers in play order.
+    if(broken)lost.push(broken);
+    if(lost.length>1)lost.sort((a,b)=>(a.u||a.gear).id-(b.u||b.gear).id);
     for(const {p,u} of lost){
+      if(!u)continue;
       event(g,'exit',u.id,1);
       if(u.key==='cthun')p.cthunDied=true;
       E.fallen(g,p,u);H?.fallen(g,p,u);H?.K?.fallen(g,p,u);
     }
-    for(const {p,u,layout} of lost)trigger(g,p,u,layout);
+    for(const {p,u,layout,gear} of lost){
+      if(gear)H?.broken(g,p,gear);
+      else trigger(g,p,u,layout);
+    }
     E.sync(g);
     // Area Deathrattles can start another simultaneous wave.
     if(g.players.some(p=>p.pendingDraws||p.board.some(u=>u.hp<=0)))return finish(g);
@@ -490,7 +502,7 @@ const CWRules=(()=>{
     };
     const both=has(p,'fandral'),use=option=>both || mode===option;
     switch(key){
-      case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+(key==='coin'||CWData.seasonId==='kc'?1:2));break;
+      case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+temporaryMana(key));break;
       case 'excess':draw(g,p);break;
       case 'arcaneIntellect':draw(g,p,2);break;
       case 'forgottenTorch':hit(t,3);shuffleIn(g,p,'roaringTorch',key);break;
@@ -679,7 +691,7 @@ const CWRules=(()=>{
     }
     if(H)t=H.beforeAttack(g,p,q,attacker,t);
     if(!t||g.phase!=='play')return;
-    const target=t.key?cards[t.key].name:classes[t.heroClass].hero;
+    const target=t.key?cards[t.key].name:heroName(t);
     if(!hero){attacker.ready=false;attacker.hidden=false;attacker.hits=(attacker.hits||0)+1;}
     // Resolve the attacking hero's trigger before combat damage.
     if(hero&&key==='truesilver')E.heal(g,note(g,p,cards[key].name,key),p,p,2);
@@ -709,6 +721,7 @@ const CWRules=(()=>{
     }
     const row=note(g,p,source+' attacked '+target,key);
     row.attackerId=attacker.id;row.source=source;
+    if(hero&&heroCard(p))row.heroCard=heroCard(p);
     const counter=!t.key||hero&&(key==='gladiatorsLongbow'||key==='candleshot')?0:attack(p.board.includes(t)?p:q,t);
     const n=hero?heroAttack(p):attack(p,attacker);
     const dealt=damage(g,row,t,n);
@@ -724,7 +737,10 @@ const CWRules=(()=>{
       if(!p.gear||has(p,'runeforgeHaunter'))return;
       if(key==='gorehowl' && t!==q)p.gear.atk=Math.max(0,p.gear.atk-1);
       else p.gear.uses--;
-      if(p.gear.uses<=0)breakWeapon(g,p);
+      if(p.gear.uses<=0){
+        const gear=p.gear;p.gear=null;
+        return {p,gear};
+      }
     }
   }
   const comboActive=(p,card)=>p.played>0 && card.rules.includes('Combo:');
@@ -736,7 +752,7 @@ const CWRules=(()=>{
     if(spell)onCast?.(d,t,a.mode);
     if(!blood)p.mana-=price;
     if(spell){p.prepared=false;if(p.nextFreeSpell)p.nextFreeSpell=false;}
-    const msg=t?' → '+(t===q||t===p?classes[t.heroClass].hero:cards[t.key].name):'';
+    const msg=t?' → '+(t===q||t===p?heroName(t):cards[t.key].name):'';
     // Only minions already present when play began can react to this card.
     const listeners=p.board.slice();
     let body=null;
@@ -759,7 +775,7 @@ const CWRules=(()=>{
     E.playing(g,p,d,listeners);
     if(d.type==='Weapon'){
       breakWeapon(g,p);
-      E.weapon(p,key,instance.createdBy);
+      E.weapon(g,p,key,instance.createdBy);
       p.gear.atk+=(instance.extraAttack||0)+(instance.boost||0);p.gear.uses+=instance.boost||0;
       H?.equip(g,p,q,key,row,t);H?.K?.equip(g,p,key,row,instance);
       if(d.overload)lock(p,d.overload);
@@ -779,6 +795,11 @@ const CWRules=(()=>{
       for(let i=0;i<times;i++){
         if(i&&t?.key&&![...p.board,...q.board].includes(t))break;
         if(d.type!=='Trap')resolve(g,p,q,key,t,body,a.mode,row,onCast,instance);
+      }
+      if(key==='netherspiteHistorian'||key==='drakonidOperative'){
+        // The trigger is public. Keep the options and chosen cards private.
+        const n=g.offers.filter(o=>o.key===key).length;
+        row.msg+=n?' · Discover'+(n>1?' ×'+n:''):' · No Discover';
       }
       if(d.overload)lock(p,d.overload);
       if(spell){
@@ -846,7 +867,7 @@ const CWRules=(()=>{
       }
       if(t&&has(p,'iceWalker'))t.frozen=true;
       E.inspire(g,p,q,row);
-    }else if(a.type==='hit')strike(g,p,q,a,t);
+    }else if(a.type==='hit')return finish(g,strike(g,p,q,a,t));
     else play(g,p,q,a,t,onCast);
     finish(g);
   }
@@ -889,5 +910,5 @@ const CWRules=(()=>{
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger,breakWeapon};
   const E=poolRules(api);
   const H=typeof periodRules==='function'?periodRules({...api,E,reveal,spellPower,cost}):null;
-  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,splitFandral,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
+  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,heroCard,heroName,temporaryMana,magic,spellPower,splitFandral,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
 })();

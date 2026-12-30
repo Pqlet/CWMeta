@@ -107,6 +107,9 @@ const CWArt = (() => {
   function paintedPortrait(id){
     return painting('hero-preview-'+id,'portrait still-portrait',id);
   }
+  function heroPortrait(key){
+    return painting(key,'portrait hero-form',key);
+  }
   function portrait(k,id='classic'){
     const {heroClass,portraits}=CWData.classes[k]||CWData.decks[k];
     if(!Object.hasOwn(portraits,id))id='classic';
@@ -165,5 +168,5 @@ const CWArt = (() => {
     <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
     <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
   </svg>`;
-  return {icon,crest,ornament,corners,portrait,paintedPortrait,tile,number,choiceBanner,divineShield,frostShell};
+  return {icon,crest,ornament,corners,portrait,paintedPortrait,heroPortrait,tile,number,choiceBanner,divineShield,frostShell};
 })();

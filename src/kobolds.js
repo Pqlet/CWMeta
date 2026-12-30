@@ -399,7 +399,7 @@ function koboldRules(api,{foes,all,turn,random,improve,stats,options,sample,recr
   }
   function death(g,p,q,u,row,leave){
     for(let i=0;i<u.elixir;i++)get(g,p,u.key,'unidentifiedElixir');
-    if(u.valanyr){breakWeapon(g,p);E.weapon(p,'valanyr',u.key);}
+    if(u.valanyr){breakWeapon(g,p);E.weapon(g,p,'valanyr',u.key);}
     for(let n=u.talismans||0;n>0;n--)leave(pick(g,basic),1);
     if(u.silenced)return;
     switch(u.key){
@@ -540,7 +540,7 @@ function koboldRules(api,{foes,all,turn,random,improve,stats,options,sample,recr
           case 0:armor(g,row,p,10);break;
           case 1:call('kcMithril');break;
           case 2:if(t)hit(t,5);break;
-          case 3:breakWeapon(g,p);E.weapon(p,'axe',k);p.gear.atk=5;p.gear.uses=2;break;
+          case 3:breakWeapon(g,p);E.weapon(g,p,'axe',k);p.gear.atk=5;p.gear.uses=2;break;
         }
         break;
       }

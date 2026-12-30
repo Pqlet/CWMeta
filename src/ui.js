@@ -14,7 +14,7 @@
     return [k,Object.hasOwn(classes[k].portraits,id)?id:'classic'];
   }));
   const portrait=(key,id=preferred[(classes[key]||decks[key]).heroClass])=>CWArt.portrait(key,id);
-  const playerPortrait=p=>portrait(p.heroClass,p.portrait);
+  const playerPortrait=(p,form=R.heroCard(p))=>form?CWArt.heroPortrait(form):portrait(p.heroClass,p.portrait);
   const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power',Hero:'Hero'})[d.type];
   const lastDeck=Object.fromEntries(heroes.map(h=>[h,byHero[h][0]]));
   let picked=season.feature, rival='random', g=null, selected=null, discards=new Set();
@@ -414,7 +414,7 @@
         'Force of Nature summons three Treants that can attack immediately. They die at the end of the turn.':R.splitFandral?
         'With Fandral, Wrath hits for 3 then 1. Starfall hits a minion for 5, then all enemy minions for 2. Spell Damage applies to each hit.':
         'With Fandral, Wrath hits once for 4 and draws a card. Starfall hits the target once for 7 and other enemy minions for 2. Spell Damage applies once per minion.'}</p>
-      <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
+      <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. In these eras you can hold 10 mana at once. Spend some before using The Coin or Innervate. Both still count as spells at 10.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. Tap the round button beside your hero to use your power. It normally costs 2 mana. For Armor Up!, release on the button to use it or slide off to cancel. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
@@ -557,8 +557,17 @@
   // visual and accessible descriptions can share the same numbers.
   const combined=p=>p?.board.some(u=>u.key==='fandral'&&u.hp>0&&!u.silenced);
   function cardRules(c,owner,mode){
-    const raw=mode?c.choiceRules[mode]:c.rules;
+    let raw=mode?c.choiceRules[mode]:c.rules;
+    if(owner&&raw.includes('a Jade Golem')){
+      const size=Math.min(30,(owner.jade||0)+1);
+      raw=raw.replace('a Jade Golem','a '+size+'/'+size+' Jade Golem');
+    }
     if(!owner||(c.type!=='Spell'&&c.type!=='Trap'))return CWData.printed(raw);
+    if(c.key==='coin'||c.key==='innervate'){
+      const gain=R.temporaryMana(c.key),room=10-owner.mana;
+      if(room<=0)return 'At the 10 mana limit. Spend mana first to gain '+gain+' this turn.';
+      if(room<gain)return 'Gain '+room+' mana now. Spend '+(gain-room)+' first to gain '+gain+' this turn.';
+    }
     const power=R.spellPower(owner);
     const value=n=>{
       const amount=power.damage(n,c.key==='arcaneBlast'?2:1);
@@ -843,7 +852,7 @@
   }
   const isImpact=r=>['damage','shield','immune','destroy'].includes(r.type);
   const targetName=r=>(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
-  const targetArt=r=>r.key?tile(r.key):playerPortrait(g.players[r.side]);
+  const targetArt=r=>r.key?tile(r.key):playerPortrait(g.players[r.side],r.heroCard||null);
   // A minion may be dead, transformed or on the other side by the time the
   // player reads this. Only use the target recorded when the hit landed.
   function hitSummary(row){
@@ -874,7 +883,7 @@
   function historyArt(row){
     if(row.hidden)return icon('trap');
     if(row.key)return tile(row.key);
-    return row.attackerId!=null?playerPortrait(g.players[row.side]):icon(classes[g.players[row.side].heroClass].icon);
+    return row.attackerId!=null?playerPortrait(g.players[row.side],row.heroCard||null):icon(classes[g.players[row.side].heroClass].icon);
   }
   function recentAction(row,i,end){
     const hit=hitSummary(row),side=row.side?'foe':'ally';
@@ -1010,7 +1019,7 @@
   }
   function portraitRow(p){
     const d=classes[p.heroClass], power=R.power(p), them=p.id===1;
-    const name=them?d.hero:decks[p.k].name;
+    const name=them||R.heroCard(p)?R.heroName(p):decks[p.k].name;
     const atk=p.id===g.active?R.heroAttack(p):0;
     const ready=!them && heroReady();
     const powerMove=them?null:moves.find(a=>a.type==='power');
@@ -1063,7 +1072,7 @@
         return `<button class="unit ${u.frozen?'frozen':''} ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${u.frozen?'Frozen. ':''}${originText(u.createdBy)}${source}${granted}${taunt}${shield}${escapeText(text)}">
           <span class="unit-frame">${tile(c.key)}</span>
           ${u.shield?CWArt.divineShield:''}
-          <span class="unit-tag">${tag}</span>
+          <span class="unit-tag${c.jadeSize?' jade-tag':''}">${tag}</span>
           ${deathrattle?icon('deathrattle','deathrattle'):''}
           ${bonus?`<span class="flame-bonus" aria-hidden="true">+${bonus}</span>`:''}
           <b class="stat atk ${atk>c.atk?'buffed':''}">${number(atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
@@ -1352,7 +1361,7 @@
     const rematchText=!link?'Play again':remote?.again?'Waiting…':remote?.invitedAgain?'Accept rematch':'Rematch';
     const heading=tied?'Draw':won?'Victory':'Defeat';
     const winner=g.players[tied?0:g.winner];
-    const rivalHero=classes[g.players[1].heroClass].hero;
+    const rivalHero=R.heroName(g.players[1]);
     openPanel('finish',heading,`<div class="victor" style="${setTheme(winner.heroClass)}">${playerPortrait(winner)}</div>
       <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+rivalHero+'.':rivalHero+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
@@ -1420,7 +1429,7 @@
       rules:hidden?'Revealed when triggered.':cardRules(spell,owner,branch),
       target:target?.id,
       aim:!source && target && spellPoint($('[data-entity="'+target.id+'"]')),
-      targetName:target && (target.key?cards[target.key].name:classes[target.heroClass].hero)
+      targetName:target && (target.key?cards[target.key].name:R.heroName(target))
     };
   }
   // Friends receive a public action log, never a replay of private draws.

@@ -48,7 +48,6 @@ function extraRules(api,lib){
       case 'sergeantSally':damageAll(g,row,live(q),u.atk);break;
       case 'shakyZipgunner':hand(g,p,unit,2);break;
       case 'bombSquad':damage(g,row,p,5);break;
-      case 'jadeSwarmer':leave('jadeGolem',1);break;
       case 'primalfinChampion':for(const v of u.enchantments||[])get(g,p,v,k);break;
       case 'volatileElemental':random(g,live(q),v=>damage(g,row,v,3));break;
       case 'satedThreshadon':leave('fishFinisher',3);break;
@@ -508,7 +507,7 @@ function extraRules(api,lib){
       case 'neptulon':repeat(4,()=>grant(tribePool('MURLOC')));break;
       case 'eliteTaurenChieftain':for(const v of [p,q])get(g,v,pick(g,['powerHorde','powerRogues','powerMurloc']),k);break;
       case 'metaltoothLeaper':buff(other.filter(v=>tribe(v)==='MECHANICAL'),2,0);break;
-      case 'blingtron3000':for(const v of [p,q]){breakWeapon(g,v);E.weapon(v,pick(g,pools.weapons).key,k);}break;
+      case 'blingtron3000':for(const v of [p,q]){breakWeapon(g,v);E.weapon(g,v,pick(g,pools.weapons).key,k);}break;
       case 'gelbinMekkatorque':call(pick(g,['buffInvention','drawInvention','repairInvention','poultryInvention']));break;
       case 'gnomishExperimenter':{const c=getDraw();if(c&&unit(c)){c.key='chicken';c.createdBy=k;}break;}
       case 'toshley':gain(pick(g,parts));break;

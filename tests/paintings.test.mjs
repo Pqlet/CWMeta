@@ -48,7 +48,7 @@ test('All artwork files are distinct WebP sheets with supported layouts',async()
   }));
 });
 
-test('All 1,961 illustrations have distinct colour patterns within their frames',async()=>{
+test('All 1,990 illustrations have distinct colour patterns within their frames',async()=>{
   // Read each cell in place. Compare coarse colour patterns as well as sprite coordinates.
   const seen=new Map();
   for(const [sheet,keys] of Object.entries(sheets)){
@@ -76,7 +76,7 @@ test('All 1,961 illustrations have distinct colour patterns within their frames'
       seen.set(signature,key);
     }
   }
-  assert.equal(seen.size,1961);
+  assert.equal(seen.size,1990);
 });
 
 test('The portable download embeds every compact sheet once, Pages loads the same bytes on demand',async()=>{

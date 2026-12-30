@@ -100,7 +100,7 @@ function installSeason(cards,classes,decks,glossary){
   apply('malfurionThePestilent',{choices:{spiders:'Two 1/2 Poisonous Spiders.',scarabs:'Two 1/5 Scarabs with Taunt.'}});
   Object.assign(glossary,{Quest:'Starts in your opening hand. Play it to track progress and earn a reward.',
     Lifesteal:'Damage dealt restores health to your hero.',Adapt:'Choose one of three enhancements.',
-    'Jade Golem':'Your first is 1/1. Each later one is larger by +1/+1.'});
+    'Jade Golem':'Starts at 1/1 and grows by +1/+1 per summon, up to 30/30. Silence preserves its base size.'});
   registerPeriodPieces(cards,apply);
   registerExtras(cards,apply);
   if(seasonId==='kc')registerKobolds(cards,apply,glossary);

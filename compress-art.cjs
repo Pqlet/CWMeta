@@ -29,9 +29,11 @@ async function compress(name, image) {
 async function main() {
   await mkdir(output, {recursive: true});
   const heroesOnly = process.argv.includes('--heroes');
-  const selected = Object.entries(sheets).filter(([name]) => !heroesOnly || name.startsWith('heroes-'));
+  const only = process.argv.find(arg => arg.startsWith('--sheets='))?.slice(9).split(',');
+  if (only?.some(name => !Object.hasOwn(sheets, name))) throw new Error('Unknown artwork sheet');
+  const selected = Object.entries(sheets).filter(([name]) => only ? only.includes(name) : !heroesOnly || name.startsWith('heroes-'));
   const sizes = await Promise.all([
-    ...(heroesOnly ? [] : [compress('valley', sharp(join(assets, 'valley.webp')))]),
+    ...(heroesOnly || only ? [] : [compress('valley', sharp(join(assets, 'valley.webp')))]),
     ...selected.map(([name, keys]) => {
       // Scale the entire sheet proportionally so the existing frame coordinates still apply.
       const width = sheetWidth(name, keys);

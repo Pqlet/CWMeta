@@ -19,8 +19,8 @@ function poolRules(api){
   const enemies=q=>[q,...live(q)];
   const all=g=>g.players.flatMap(live);
   const choice=(g,items,fn)=>{if(items.length)fn(pick(g,items));};
-  const weapon=(p,key,createdBy)=>{
-    const c=cards[key];p.gear={key,atk:c.atk+count(p,'buccaneer'),uses:c.hp};
+  const weapon=(g,p,key,createdBy)=>{
+    const c=cards[key];p.gear={key,id:g.nextId++,atk:c.atk+count(p,'buccaneer'),uses:c.hp};
     if(createdBy)p.gear.createdBy=createdBy;
   };
   const blast=(g,row,q,n)=>damage(g,row,pick(g,enemies(q)),n);
@@ -351,7 +351,7 @@ function poolRules(api){
   function usePower(g,p,q,t,row){
     const factor=2**count(p,'prophetVelen'),extra=count(p,'fallenHero');
     switch(powerKind(p)){
-      case 'rogue':if(p.gear?.key==='poisonedBlade'){p.gear.atk++;break;}api.breakWeapon(g,p);weapon(p,'dagger');if(p.upgraded)p.gear.atk++;break;
+      case 'rogue':if(p.gear?.key==='poisonedBlade'){p.gear.atk++;break;}api.breakWeapon(g,p);weapon(g,p,'dagger');if(p.upgraded)p.gear.atk++;break;
       case 'priest':heal(g,row,p,t,(p.upgraded?4:2)*factor);break;
       case 'mage':damage(g,row,t,((p.upgraded?2:1)+extra)*factor);break;
       case 'warlock':{
@@ -536,9 +536,9 @@ function poolRules(api){
       case 'chillmaw':if(dragon(p))explode(3);break;
       case 'anomalus':explode(8);break;
       case 'rhonin':for(let i=0;i<3;i++)get(g,p,'missiles',u.key);break;
-      case 'tirionFordring':api.breakWeapon(g,p);weapon(p,'ash',u.key);break;
+      case 'tirionFordring':api.breakWeapon(g,p);weapon(g,p,'ash',u.key);break;
       case 'anubarak':get(g,p,u.key,u.createdBy);leave('nerubian',1);break;
-      case 'majordomoExecutus':p.hp=p.maxHp=8;p.armor=0;newPower(p,'fire');result(g,row,p,'transform');break;
+      case 'majordomoExecutus':p.hp=p.maxHp=8;p.armor=0;p.heroCard='firelord';newPower(p,'fire');result(g,row,p,'transform');break;
       case 'deathwingDragonlord':
         for(const c of [...p.hand])if(tribe(c)==='DRAGON'&&p.board.length<LIMIT){
           p.hand.splice(p.hand.indexOf(c),1);leave(c.key,1,c);
@@ -764,7 +764,7 @@ function poolRules(api){
       case 'gadgetzanJouster':if(joust(g,p,q,row))gain(1,1);break;
       case 'hungryCrab':if(t){destroy(g,row,t);gain(2,2);}break;
       case 'injuredKvaldir':damage(g,row,u,3);break;
-      case 'nzothsFirstMate':api.breakWeapon(g,p);weapon(p,'hook',key);break;
+      case 'nzothsFirstMate':api.breakWeapon(g,p);weapon(g,p,'hook',key);break;
       case 'reliquarySeeker':if(p.board.length===7)gain(4,4);break;
       case 'sirFinleyMrrgglton':
         offer(g,key,shuffle(g,basics.filter(k=>k!==powerKind(p))).slice(0,3).map(k=>({...card(g,powerKey(k)),power:k})));break;
@@ -821,7 +821,7 @@ function poolRules(api){
       }
       case 'ancientMage':nextTo(v=>v.magic=(v.magic||0)+1);break;
       case 'ancientShade':shuffleIn(g,p,'curse',key);break;
-      case 'arathiWeaponsmith':api.breakWeapon(g,p);weapon(p,'battleAxe',key);break;
+      case 'arathiWeaponsmith':api.breakWeapon(g,p);weapon(g,p,'battleAxe',key);break;
       case 'arcanosmith':call('shieldWall');break;
       case 'armoredWarhorse':if(joust(g,p,q,row))u.ready=true;break;
       case 'coreRager':if(!p.hand.length)gain(3,3);break;
@@ -891,10 +891,10 @@ function poolRules(api){
       case 'ancientOfLore':if(one('draw'))draw(g,p,CWData.season?.preStandard?2:1);if(one('heal'))heal(g,row,p,t,5);break;
       case 'chogall':p.bloodSpell=true;break;
       case 'eadricThePure':for(const v of live(q)){v.temp=0;v.atk=1;}break;
-      case 'malkorok':api.breakWeapon(g,p);weapon(p,pick(g,weapons).key,key);break;
+      case 'malkorok':api.breakWeapon(g,p);weapon(g,p,pick(g,weapons).key,key);break;
       case 'theCurator':for(const r of ['BEAST','DRAGON','MURLOC'])drawWhere(g,p,c=>c.race===r);break;
       case 'fossilizedDevilsaur':if(other(p,u).some(v=>tribe(v)==='BEAST'))u.guard=true;break;
-      case 'medivhTheGuardian':api.breakWeapon(g,p);weapon(p,'staff',key);break;
+      case 'medivhTheGuardian':api.breakWeapon(g,p);weapon(g,p,'staff',key);break;
       case 'alexstrasza':if(t){t.hp=Math.min(15,t.maxHp||30);result(g,row,t,'transform');}break;
       case 'archthiefRafaam':offer(g,key,cards[key].related.map(k=>card(g,k)));break;
       case 'cenarius':
@@ -903,7 +903,7 @@ function poolRules(api){
         break;
       case 'lordJaraxxus':
         if(p.board.includes(u))p.board.splice(p.board.indexOf(u),1);
-        p.hp=p.maxHp=15;p.armor=0;newPower(p,'demon');api.breakWeapon(g,p);weapon(p,'bloodFury',key);result(g,row,p,'transform');break;
+        p.hp=p.maxHp=15;p.armor=0;p.heroCard=key;newPower(p,'demon');api.breakWeapon(g,p);weapon(g,p,'bloodFury',key);result(g,row,p,'transform');break;
       case 'nefarian':
         for(let i=0;i<2;i++)rollCard(spells.filter(c=>c.deck===q.heroClass));
         break;

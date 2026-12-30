@@ -81,15 +81,18 @@ function periodRules(api){
       if(u.swift)u.ready=true;
     }
     if(p.core)stats(u,5);
-    else if(u.key==='jadeGolem'){p.jade=Math.min(30,(p.jade||0)+1);stats(u,p.jade);}
     // A grant at summon time, retained if Attack rises or the commander leaves.
     if(CWData.season.warsongCharge&&attack(p,u)<=3&&p.board.some(v=>v!==u&&active(v,'warsongCommander'))){
       u.swift=true;
       u.ready=true;
     }
   }
-  function jade(g,p,key,guard=false){
-    const u=spawn(g,p,'jadeGolem',key);
+  function jade(g,p,key,guard=false,leave){
+    if(p.board.length>=LIMIT)return;
+    p.jade=Math.min(30,(p.jade||0)+1);
+    const token=jadeToken(p.jade);
+    if(leave)return leave(token,1);
+    const u=spawn(g,p,token,key);
     if(u&&guard)u.guard=true;
   }
   function equip(g,p,q,key,row,t){
@@ -105,7 +108,7 @@ function periodRules(api){
   function broken(g,p,gear){
     K?.broken(g,p,gear);
     const k=gear.key;X.broken(g,p,k);
-    if(k==='deathsBite')damageAll(g,turn(g,p,k),all(g),1);
+    if(k==='deathsBite')damageAll(g,note(g,p,cards[k].name+' · Deathrattle',k),all(g),1);
     if(k==='powermace')random(g,live(p).filter(u=>tribe(u)==='MECHANICAL'),u=>improve(u,2,2));
     if(k==='frostmourne')for(const v of gear.kills||[])spawn(g,p,v,k);
   }
@@ -237,7 +240,7 @@ function periodRules(api){
       case 'boneDrake':copyRandom(g,p,tribePool('DRAGON'),key);break;
       case 'voidcaller':random(g,p.hand.filter(c=>tribe(c)==='DEMON'),c=>recruit(g,p,p.hand,c));break;
       case 'mistressOfMixtures':heal(g,row,p,p,4);heal(g,row,p,q,4);break;
-      case 'ayaBlackpaw':leave('jadeGolem',1);break;
+      case 'jadeSwarmer':case 'ayaBlackpaw':jade(g,p,key,false,leave);break;
       case 'ratPack':leave('rat',Math.min(LIMIT,Math.max(0,u.atk)));break;
       case 'whiteEyes':shuffleIn(g,p,'stormGuardian',key);break;
       case 'sherazinCorpseFlower':p.dormant=(p.dormant||0)+1;break;
@@ -303,7 +306,7 @@ function periodRules(api){
         const recipe=[c.ingredient,key[4]].sort().join('');
         get(g,p,'potion'+tier+recipe,source);
       }else{
-        const list=Array.from({length:10},(_,i)=>'ing'+tier+i).filter(k=>k!==key);
+        const list=Array.from({length:tier==='0'?9:10},(_,i)=>'ing'+tier+i).filter(k=>k!==key);
         options(g,source,sample(g,list,3),{ingredient:key[4]&&key.startsWith('ing')?key[4]:null});
       }
     }else if(source==='eternalServitude')spawn(g,p,key,source);
@@ -328,14 +331,21 @@ function periodRules(api){
   }
   function potion(g,p,q,key,t,row){
     const i=+key[6],n=i+1;
-    for(const slot of key.slice(7))switch(+slot){
+    for(const slot of cards[key].steps)switch(slot){
       case 0:spellDamage(g,row,p,t,spellPower(p).damage([3,5,8][i]));break;
       case 1:armor(g,row,p,[4,7,10][i]);break;
       case 2:draw(g,p,n);break;
       case 3:stats(spawn(g,p,'demonPotion',key),[2,5,8][i]);break;
       case 4:for(const k of sample(g,p.fallen,n))spawn(g,p,k,key);break;
       case 5:for(const u of sample(g,live(q),n))u.frozen=true;break;
-      case 6:buff(live(p),0,n*2);break;
+      // Deaths are checked after the complete spell, even after lethal damage.
+      case 6:
+        buff(p.board,0,n*2);
+        for(const hit of row.results){
+          const ally=p.board.find(u=>u.id===hit.id);
+          if(ally)hit.hp=Math.max(0,ally.hp);
+        }
+        break;
       case 7:damageAll(g,row,all(g),n*2,p);break;
       case 8:for(let j=0;j<n;j++)copyRandom(g,p,tribePool('DEMON'),key);break;
       case 9:for(const u of i===2?all(g):sample(g,live(q),1))transform(g,u,'sheep',key);break;
@@ -351,7 +361,7 @@ function periodRules(api){
     const gain=k=>get(g,p,k,key);
     const grant=(items,delta=0)=>copyRandom(g,p,items,key,delta);
     const show=(items,delta=0)=>offer(g,key,discover(g,items).map(c=>({...c,delta})));
-    const newGear=k=>{breakWeapon(g,p);E.weapon(p,k,key);};
+    const newGear=k=>{breakWeapon(g,p);E.weapon(g,p,k,key);};
     const other=p.board.filter(v=>v!==u);
     const handBuff=r=>random(g,p.hand.filter(c=>tribe(c)===r),c=>c.boost=(c.boost||0)+1);
     const choose=k=>mode===k||has(p,'fandral');
@@ -359,7 +369,7 @@ function periodRules(api){
     if(d.quest){p.quest={key,n:0,total:quests[key][0],counts:{}};return;}
     if(/^potion\d{3}$/.test(key))return potion(g,p,q,key,t,row);
     if(d.type==='Hero'){
-      armor(g,row,p,5);E.newPower(p,p.heroClass);p.dk=key;
+      armor(g,row,p,5);E.newPower(p,p.heroClass);p.dk=key;p.heroCard=key;
     }
     switch(key){
       case 'sprint':draw(g,p,4);break;

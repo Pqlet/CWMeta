@@ -467,6 +467,12 @@ dialog.portraits{width:min(94vw,850px)}
 .hero,.power-medal,.victor,.rival-medal{aspect-ratio:1;display:block;width:100%;border-radius:50%;background:var(--metal);box-shadow:0 3px 10px #000b,0 0 0 2px #261c16}
 .rival-medal{width:clamp(64px,11dvh,112px)}
 .hero .portrait,.victor .portrait,.rival-medal .portrait{top:4%;left:4%;width:92%;border-radius:50%;box-shadow:inset 0 0 0 2px #44341d,inset 0 -4px 10px #0006}
+/* A high arch and a short flat base distinguish the attack surface from
+   the circular power. Keep the badges outside the portrait clipping area. */
+.hero,.flying-hero:has(.portrait){border-radius:50% 50% 9% 9% / 46% 46% 9% 9%}
+.hero .portrait,.hero .frost-shell,.flying-hero:has(.portrait) .portrait{border-radius:inherit}
+.hero:has(.hero-form){background:linear-gradient(132deg,#554137,#f2d89d 16%,#536b75 35%,#26323f 55%,#c2d6dc 77%,#906939 93%)}
+.hero .hero-form{box-shadow:inset 0 0 0 2px #131c22,inset 0 -4px 10px #0f182780}
 .active .hero{box-shadow:0 0 0 2px #fff0a1,0 0 15px 3px #f6ae22a6,0 5px 16px #000a}
 .health,.armor{position:absolute;bottom:-4%;height:41%;width:44%;isolation:isolate;font:700 calc(.222 * var(--avatar))/1 var(--serif);color:white;filter:drop-shadow(0 1px 2px #0e0504)}
 .health{right:-10%}.armor{left:-12%;border-radius:30% 30% 48% 48%;background:linear-gradient(120deg,#a8dae8,#497396 45%,#294460 79%);border:2px solid #d5ecff}
@@ -595,6 +601,7 @@ dialog.portraits{width:min(94vw,850px)}
 }
 .unit-tag{position:absolute;top:-5%;left:50%;transform:translateX(-50%);color:#ffc86e;font:700 19cqw/1 var(--serif);text-shadow:0 1px 4px black}
 .unit-tag:not(:empty){border-radius:10px;background:#0a1a23e3;padding:1px 5px}
+.unit-tag.jade-tag{left:80%;top:0}
 /* Frost stays inside the existing portrait. Leave the centre and stats clear. */
 .frost-shell{
   position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:50%;
@@ -1162,7 +1169,7 @@ dialog.choices .cast-source,dialog.choices .cast-target{display:none}
 .equipped .fighter-left{margin-right:calc(var(--avatar)*.35)}
 .equipped .traps{top:-10%;right:38%;transform:translateX(25%)}
 .flying-hero{position:fixed;transform:translate(-50%,-50%);width:clamp(47px,7vh,81px);aspect-ratio:1;border:3px solid #ffe2a0;border-radius:50%;box-shadow:0 2px 11px #000;opacity:.86;z-index:2}
-.flying-hero .portrait,.flying-hero .tile{border-radius:50%}
+.flying-hero .tile{border-radius:50%}
 .legal-drop .flying-hero{border-color:#9fffde;transform:translate(-50%,-88%) scale(.78)}
 @media(max-width:760px){
   .equipped .who{display:none}.equipped .fighter-left{gap:16px;margin-right:calc(var(--avatar)*.4)}
@@ -1516,6 +1523,8 @@ dialog.short-feedback:not(.narrow){width:min(94vw,640px)}
 .short-feedback .feedback-form .primary{grid-area:1/2;align-self:center;width:100%;margin:0;font-size:17px}
 .short-feedback .feedback-status{grid-area:2/1/3/3}
 
+.oil-jade-01{background-image:url("./art/jade-01.webp?v=2fb3591b6f13")}
+.oil-jade-02{background-image:url("./art/jade-02.webp?v=c40b15ccc4e8")}
 .oil-kc-01{background-image:url("./art/kc-01.webp?v=43608de10c40")}
 .oil-kc-02{background-image:url("./art/kc-02.webp?v=bf69ca77f295")}
 .oil-kc-03{background-image:url("./art/kc-03.webp?v=31e2261a0061")}
@@ -1531,7 +1540,7 @@ dialog.short-feedback:not(.narrow){width:min(94vw,640px)}
 .oil-era-06{background-image:url("./art/era-06.webp?v=aa7d97858dad")}
 .oil-era-07{background-image:url("./art/era-07.webp?v=ea5e2cbf2933")}
 .oil-era-08{background-image:url("./art/era-08.webp?v=83b67d0c8873")}
-.oil-era-09{background-image:url("./art/era-09.webp?v=9f8bb5f5cbef")}
+.oil-era-09{background-image:url("./art/era-09.webp?v=a11ae8abb7a3")}
 .oil-era-10{background-image:url("./art/era-10.webp?v=8ec08953d69a")}
 .oil-era-11{background-image:url("./art/era-11.webp?v=208bc00c653d")}
 .oil-era-12{background-image:url("./art/era-12.webp?v=3905d503a898")}
@@ -1579,12 +1588,12 @@ dialog.short-feedback:not(.narrow){width:min(94vw,640px)}
 .oil-cards-11{background-image:url("./art/cards-11.webp?v=5d98b745cd2c")}
 .oil-cards-12{background-image:url("./art/cards-12.webp?v=bddd0927cbd2")}
 .oil-cards-13{background-image:url("./art/cards-13.webp?v=a0bba1a9493a")}
-.oil-cards-14{background-image:url("./art/cards-14.webp?v=4e4ee500b54b")}
+.oil-cards-14{background-image:url("./art/cards-14.webp?v=7cee3e882e86")}
 .oil-cards-15{background-image:url("./art/cards-15.webp?v=b84c85ab17bc")}
 .oil-cards-16{background-image:url("./art/cards-16.webp?v=1c0ea423c14e")}
 .oil-cards-17{background-image:url("./art/cards-17.webp?v=e30b4896ed55")}
 .oil-cards-18{background-image:url("./art/cards-18.webp?v=92d4390a856b")}
-.oil-cards-19{background-image:url("./art/cards-19.webp?v=2b5d4f9d28d4")}
+.oil-cards-19{background-image:url("./art/cards-19.webp?v=49b32cde51c6")}
 .oil-cards-20{background-image:url("./art/cards-20.webp?v=eec7da520acd")}
 .oil-cards-21{background-image:url("./art/cards-21.webp?v=22a93694269c")}
 .oil-cards-22{background-image:url("./art/cards-22.webp?v=56a2f20a5c9a")}
@@ -4107,7 +4116,7 @@ function installSeason(cards,classes,decks,glossary){
   apply('malfurionThePestilent',{choices:{spiders:'Two 1/2 Poisonous Spiders.',scarabs:'Two 1/5 Scarabs with Taunt.'}});
   Object.assign(glossary,{Quest:'Starts in your opening hand. Play it to track progress and earn a reward.',
     Lifesteal:'Damage dealt restores health to your hero.',Adapt:'Choose one of three enhancements.',
-    'Jade Golem':'Your first is 1/1. Each later one is larger by +1/+1.'});
+    'Jade Golem':'Starts at 1/1 and grows by +1/+1 per summon, up to 30/30. Silence preserves its base size.'});
   registerPeriodPieces(cards,apply);
   registerExtras(cards,apply);
   if(seasonId==='kc')registerKobolds(cards,apply,glossary);
@@ -4285,6 +4294,9 @@ function periodText(season){
 }
 
 
+// A Jade's size belongs to its printed token. Copies, returns, Silence and
+// resurrection therefore use the same stats and painting without ramping.
+const jadeToken=size=>size===1?'jadeGolem':'jadeGolem'+size;
 function registerPeriodPieces(cards,apply){
   function piece(key,name,cost,atk,hp,text='',fields={}){
     cards[key]={key,name,id:key,cost,atk,hp,text,period:true,token:true,deck:'neutral',cls:'Neutral',art:0,
@@ -4300,7 +4312,7 @@ function registerPeriodPieces(cards,apply){
   gear('graveVengeance','Grave Vengeance',9,5,3,'Lifesteal');
   apply('openTheWaygate',{related:['timeWarp']});apply('theCavernsBelow',{related:['crystalCore']});
   apply('firePlumesHeart',{related:['sulfuras']});
-  piece('jadeGolem','Jade Golem',1,1,1,'Each new Golem is larger.');
+  for(let n=1;n<=30;n++)piece(jadeToken(n),'Jade Golem',Math.min(10,n),n,n,'',{jadeSize:n});
   piece('ember','Elemental',1,1,1,'',{race:'ELEMENTAL'});
   piece('manaTreant','Mana Treant',2,2,2,'Deathrattle: Return one Mana Crystal.',{deathrattle:true});
   piece('iceScarab','Scarab Beetle',2,1,5,'Taunt',{guard:true,race:'BEAST'});
@@ -4346,11 +4358,20 @@ function registerPeriodPieces(cards,apply){
     spell('invoke'+i,'Invocation of '+['Air','Fire','Water','Earth'][i],0,text+'.');
   for(const [i,cost] of [1,5,10].entries()){
     spell('kcost'+i,['Lesser','Greater','Superior'][i]+' Potion',cost,'Choose two ingredients.');
-    for(const [j,label] of ['Deal '+[3,5,8][i]+' damage','Gain '+[4,7,10][i]+' Armor','Draw '+[1,2,3][i],'Summon a '+[2,5,8][i]+'/'+[2,5,8][i]+' Demon','Revive '+[1,2,3][i]+' friendly minion(s)','Freeze '+[1,2,3][i]+' random enemies','Gain '+[2,4,6][i]+' Health on your minions','Hit all minions for '+[2,4,6][i],'Get '+[1,2,3][i]+' random Demon(s)',i===2?'Turn all minions into Sheep':'Turn a random enemy minion into a Sheep'].entries())
-      spell('ing'+i+j,['Heart of Fire','Stonescale Oil','Arcane Powder','Felbloom','Ichor of Undeath','Icecap','Goldthorn','Felbloom Powder','Netherbloom','Mystic Wool'][j],cost,label+'.');
+    const n=i+1,size=[2,5,8][i],plural=i?'s':'';
+    const labels=['Deal $'+[3,5,8][i]+' damage','Gain '+[4,7,10][i]+' Armor','Draw '+n+' card'+plural,
+      'Summon a '+size+'/'+size+' Demon','Revive '+n+' friendly minion'+plural,
+      'Freeze '+n+' random enemy minion'+plural,'Give your minions +'+n*2+' Health',
+      'Hit all minions for $'+n*2,'Get '+n+' random Demon'+plural,
+      i===2?'Turn all minions into Sheep':'Turn a random enemy minion into a Sheep'];
+    const names=['Heart of Fire','Stonescale Oil','Arcane Powder','Netherbloom','Ichor of Undeath','Icecap','Goldthorn','Felbloom','Shadow Oil','Mystic Wool'];
+    for(const [j,label] of labels.entries())spell('ing'+i+j,names[j],cost,label+'.');
+    // The recipe ID is stable across both pick orders. The same ordered
+    // steps drive the text and the cast, including clears before summons.
+    const order=[0,1,2,7,9,3,4,5,6,8];
     for(let a=0;a<10;a++)for(let b=a+1;b<10;b++){
-      const label=j=>cards['ing'+i+j].text;
-      spell('potion'+i+a+b,'Kazakus Potion',cost,label(a)+' '+label(b),a===0?'character':null);
+      const steps=order.filter(j=>j===a||j===b);
+      spell('potion'+i+a+b,'Kazakus Potion',cost,steps.map(j=>cards['ing'+i+j].text).join(' '),a===0?'character':null,{steps});
     }
   }
   spell('scarabChoice','Plague Lord',2,'Gain 3 Armor.');
@@ -5342,8 +5363,8 @@ function poolRules(api){
   const enemies=q=>[q,...live(q)];
   const all=g=>g.players.flatMap(live);
   const choice=(g,items,fn)=>{if(items.length)fn(pick(g,items));};
-  const weapon=(p,key,createdBy)=>{
-    const c=cards[key];p.gear={key,atk:c.atk+count(p,'buccaneer'),uses:c.hp};
+  const weapon=(g,p,key,createdBy)=>{
+    const c=cards[key];p.gear={key,id:g.nextId++,atk:c.atk+count(p,'buccaneer'),uses:c.hp};
     if(createdBy)p.gear.createdBy=createdBy;
   };
   const blast=(g,row,q,n)=>damage(g,row,pick(g,enemies(q)),n);
@@ -5674,7 +5695,7 @@ function poolRules(api){
   function usePower(g,p,q,t,row){
     const factor=2**count(p,'prophetVelen'),extra=count(p,'fallenHero');
     switch(powerKind(p)){
-      case 'rogue':if(p.gear?.key==='poisonedBlade'){p.gear.atk++;break;}api.breakWeapon(g,p);weapon(p,'dagger');if(p.upgraded)p.gear.atk++;break;
+      case 'rogue':if(p.gear?.key==='poisonedBlade'){p.gear.atk++;break;}api.breakWeapon(g,p);weapon(g,p,'dagger');if(p.upgraded)p.gear.atk++;break;
       case 'priest':heal(g,row,p,t,(p.upgraded?4:2)*factor);break;
       case 'mage':damage(g,row,t,((p.upgraded?2:1)+extra)*factor);break;
       case 'warlock':{
@@ -5859,9 +5880,9 @@ function poolRules(api){
       case 'chillmaw':if(dragon(p))explode(3);break;
       case 'anomalus':explode(8);break;
       case 'rhonin':for(let i=0;i<3;i++)get(g,p,'missiles',u.key);break;
-      case 'tirionFordring':api.breakWeapon(g,p);weapon(p,'ash',u.key);break;
+      case 'tirionFordring':api.breakWeapon(g,p);weapon(g,p,'ash',u.key);break;
       case 'anubarak':get(g,p,u.key,u.createdBy);leave('nerubian',1);break;
-      case 'majordomoExecutus':p.hp=p.maxHp=8;p.armor=0;newPower(p,'fire');result(g,row,p,'transform');break;
+      case 'majordomoExecutus':p.hp=p.maxHp=8;p.armor=0;p.heroCard='firelord';newPower(p,'fire');result(g,row,p,'transform');break;
       case 'deathwingDragonlord':
         for(const c of [...p.hand])if(tribe(c)==='DRAGON'&&p.board.length<LIMIT){
           p.hand.splice(p.hand.indexOf(c),1);leave(c.key,1,c);
@@ -6087,7 +6108,7 @@ function poolRules(api){
       case 'gadgetzanJouster':if(joust(g,p,q,row))gain(1,1);break;
       case 'hungryCrab':if(t){destroy(g,row,t);gain(2,2);}break;
       case 'injuredKvaldir':damage(g,row,u,3);break;
-      case 'nzothsFirstMate':api.breakWeapon(g,p);weapon(p,'hook',key);break;
+      case 'nzothsFirstMate':api.breakWeapon(g,p);weapon(g,p,'hook',key);break;
       case 'reliquarySeeker':if(p.board.length===7)gain(4,4);break;
       case 'sirFinleyMrrgglton':
         offer(g,key,shuffle(g,basics.filter(k=>k!==powerKind(p))).slice(0,3).map(k=>({...card(g,powerKey(k)),power:k})));break;
@@ -6144,7 +6165,7 @@ function poolRules(api){
       }
       case 'ancientMage':nextTo(v=>v.magic=(v.magic||0)+1);break;
       case 'ancientShade':shuffleIn(g,p,'curse',key);break;
-      case 'arathiWeaponsmith':api.breakWeapon(g,p);weapon(p,'battleAxe',key);break;
+      case 'arathiWeaponsmith':api.breakWeapon(g,p);weapon(g,p,'battleAxe',key);break;
       case 'arcanosmith':call('shieldWall');break;
       case 'armoredWarhorse':if(joust(g,p,q,row))u.ready=true;break;
       case 'coreRager':if(!p.hand.length)gain(3,3);break;
@@ -6214,10 +6235,10 @@ function poolRules(api){
       case 'ancientOfLore':if(one('draw'))draw(g,p,CWData.season?.preStandard?2:1);if(one('heal'))heal(g,row,p,t,5);break;
       case 'chogall':p.bloodSpell=true;break;
       case 'eadricThePure':for(const v of live(q)){v.temp=0;v.atk=1;}break;
-      case 'malkorok':api.breakWeapon(g,p);weapon(p,pick(g,weapons).key,key);break;
+      case 'malkorok':api.breakWeapon(g,p);weapon(g,p,pick(g,weapons).key,key);break;
       case 'theCurator':for(const r of ['BEAST','DRAGON','MURLOC'])drawWhere(g,p,c=>c.race===r);break;
       case 'fossilizedDevilsaur':if(other(p,u).some(v=>tribe(v)==='BEAST'))u.guard=true;break;
-      case 'medivhTheGuardian':api.breakWeapon(g,p);weapon(p,'staff',key);break;
+      case 'medivhTheGuardian':api.breakWeapon(g,p);weapon(g,p,'staff',key);break;
       case 'alexstrasza':if(t){t.hp=Math.min(15,t.maxHp||30);result(g,row,t,'transform');}break;
       case 'archthiefRafaam':offer(g,key,cards[key].related.map(k=>card(g,k)));break;
       case 'cenarius':
@@ -6226,7 +6247,7 @@ function poolRules(api){
         break;
       case 'lordJaraxxus':
         if(p.board.includes(u))p.board.splice(p.board.indexOf(u),1);
-        p.hp=p.maxHp=15;p.armor=0;newPower(p,'demon');api.breakWeapon(g,p);weapon(p,'bloodFury',key);result(g,row,p,'transform');break;
+        p.hp=p.maxHp=15;p.armor=0;p.heroCard=key;newPower(p,'demon');api.breakWeapon(g,p);weapon(g,p,'bloodFury',key);result(g,row,p,'transform');break;
       case 'nefarian':
         for(let i=0;i<2;i++)rollCard(spells.filter(c=>c.deck===q.heroClass));
         break;
@@ -6330,7 +6351,6 @@ function extraRules(api,lib){
       case 'sergeantSally':damageAll(g,row,live(q),u.atk);break;
       case 'shakyZipgunner':hand(g,p,unit,2);break;
       case 'bombSquad':damage(g,row,p,5);break;
-      case 'jadeSwarmer':leave('jadeGolem',1);break;
       case 'primalfinChampion':for(const v of u.enchantments||[])get(g,p,v,k);break;
       case 'volatileElemental':random(g,live(q),v=>damage(g,row,v,3));break;
       case 'satedThreshadon':leave('fishFinisher',3);break;
@@ -6790,7 +6810,7 @@ function extraRules(api,lib){
       case 'neptulon':repeat(4,()=>grant(tribePool('MURLOC')));break;
       case 'eliteTaurenChieftain':for(const v of [p,q])get(g,v,pick(g,['powerHorde','powerRogues','powerMurloc']),k);break;
       case 'metaltoothLeaper':buff(other.filter(v=>tribe(v)==='MECHANICAL'),2,0);break;
-      case 'blingtron3000':for(const v of [p,q]){breakWeapon(g,v);E.weapon(v,pick(g,pools.weapons).key,k);}break;
+      case 'blingtron3000':for(const v of [p,q]){breakWeapon(g,v);E.weapon(g,v,pick(g,pools.weapons).key,k);}break;
       case 'gelbinMekkatorque':call(pick(g,['buffInvention','drawInvention','repairInvention','poultryInvention']));break;
       case 'gnomishExperimenter':{const c=getDraw();if(c&&unit(c)){c.key='chicken';c.createdBy=k;}break;}
       case 'toshley':gain(pick(g,parts));break;
@@ -6998,15 +7018,18 @@ function periodRules(api){
       if(u.swift)u.ready=true;
     }
     if(p.core)stats(u,5);
-    else if(u.key==='jadeGolem'){p.jade=Math.min(30,(p.jade||0)+1);stats(u,p.jade);}
     // A grant at summon time, retained if Attack rises or the commander leaves.
     if(CWData.season.warsongCharge&&attack(p,u)<=3&&p.board.some(v=>v!==u&&active(v,'warsongCommander'))){
       u.swift=true;
       u.ready=true;
     }
   }
-  function jade(g,p,key,guard=false){
-    const u=spawn(g,p,'jadeGolem',key);
+  function jade(g,p,key,guard=false,leave){
+    if(p.board.length>=LIMIT)return;
+    p.jade=Math.min(30,(p.jade||0)+1);
+    const token=jadeToken(p.jade);
+    if(leave)return leave(token,1);
+    const u=spawn(g,p,token,key);
     if(u&&guard)u.guard=true;
   }
   function equip(g,p,q,key,row,t){
@@ -7022,7 +7045,7 @@ function periodRules(api){
   function broken(g,p,gear){
     K?.broken(g,p,gear);
     const k=gear.key;X.broken(g,p,k);
-    if(k==='deathsBite')damageAll(g,turn(g,p,k),all(g),1);
+    if(k==='deathsBite')damageAll(g,note(g,p,cards[k].name+' · Deathrattle',k),all(g),1);
     if(k==='powermace')random(g,live(p).filter(u=>tribe(u)==='MECHANICAL'),u=>improve(u,2,2));
     if(k==='frostmourne')for(const v of gear.kills||[])spawn(g,p,v,k);
   }
@@ -7154,7 +7177,7 @@ function periodRules(api){
       case 'boneDrake':copyRandom(g,p,tribePool('DRAGON'),key);break;
       case 'voidcaller':random(g,p.hand.filter(c=>tribe(c)==='DEMON'),c=>recruit(g,p,p.hand,c));break;
       case 'mistressOfMixtures':heal(g,row,p,p,4);heal(g,row,p,q,4);break;
-      case 'ayaBlackpaw':leave('jadeGolem',1);break;
+      case 'jadeSwarmer':case 'ayaBlackpaw':jade(g,p,key,false,leave);break;
       case 'ratPack':leave('rat',Math.min(LIMIT,Math.max(0,u.atk)));break;
       case 'whiteEyes':shuffleIn(g,p,'stormGuardian',key);break;
       case 'sherazinCorpseFlower':p.dormant=(p.dormant||0)+1;break;
@@ -7220,7 +7243,7 @@ function periodRules(api){
         const recipe=[c.ingredient,key[4]].sort().join('');
         get(g,p,'potion'+tier+recipe,source);
       }else{
-        const list=Array.from({length:10},(_,i)=>'ing'+tier+i).filter(k=>k!==key);
+        const list=Array.from({length:tier==='0'?9:10},(_,i)=>'ing'+tier+i).filter(k=>k!==key);
         options(g,source,sample(g,list,3),{ingredient:key[4]&&key.startsWith('ing')?key[4]:null});
       }
     }else if(source==='eternalServitude')spawn(g,p,key,source);
@@ -7245,14 +7268,21 @@ function periodRules(api){
   }
   function potion(g,p,q,key,t,row){
     const i=+key[6],n=i+1;
-    for(const slot of key.slice(7))switch(+slot){
+    for(const slot of cards[key].steps)switch(slot){
       case 0:spellDamage(g,row,p,t,spellPower(p).damage([3,5,8][i]));break;
       case 1:armor(g,row,p,[4,7,10][i]);break;
       case 2:draw(g,p,n);break;
       case 3:stats(spawn(g,p,'demonPotion',key),[2,5,8][i]);break;
       case 4:for(const k of sample(g,p.fallen,n))spawn(g,p,k,key);break;
       case 5:for(const u of sample(g,live(q),n))u.frozen=true;break;
-      case 6:buff(live(p),0,n*2);break;
+      // Deaths are checked after the complete spell, even after lethal damage.
+      case 6:
+        buff(p.board,0,n*2);
+        for(const hit of row.results){
+          const ally=p.board.find(u=>u.id===hit.id);
+          if(ally)hit.hp=Math.max(0,ally.hp);
+        }
+        break;
       case 7:damageAll(g,row,all(g),n*2,p);break;
       case 8:for(let j=0;j<n;j++)copyRandom(g,p,tribePool('DEMON'),key);break;
       case 9:for(const u of i===2?all(g):sample(g,live(q),1))transform(g,u,'sheep',key);break;
@@ -7268,7 +7298,7 @@ function periodRules(api){
     const gain=k=>get(g,p,k,key);
     const grant=(items,delta=0)=>copyRandom(g,p,items,key,delta);
     const show=(items,delta=0)=>offer(g,key,discover(g,items).map(c=>({...c,delta})));
-    const newGear=k=>{breakWeapon(g,p);E.weapon(p,k,key);};
+    const newGear=k=>{breakWeapon(g,p);E.weapon(g,p,k,key);};
     const other=p.board.filter(v=>v!==u);
     const handBuff=r=>random(g,p.hand.filter(c=>tribe(c)===r),c=>c.boost=(c.boost||0)+1);
     const choose=k=>mode===k||has(p,'fandral');
@@ -7276,7 +7306,7 @@ function periodRules(api){
     if(d.quest){p.quest={key,n:0,total:quests[key][0],counts:{}};return;}
     if(/^potion\d{3}$/.test(key))return potion(g,p,q,key,t,row);
     if(d.type==='Hero'){
-      armor(g,row,p,5);E.newPower(p,p.heroClass);p.dk=key;
+      armor(g,row,p,5);E.newPower(p,p.heroClass);p.dk=key;p.heroCard=key;
     }
     switch(key){
       case 'sprint':draw(g,p,4);break;
@@ -7579,6 +7609,11 @@ const CWRules=(()=>{
   // Keep the public result at the time of each action. Never retain a live
   // player, board or hand here. A trigger can open its own entry mid-action.
   const vitals=p=>({hp:Math.max(0,p.hp),armor:p.armor});
+  // Hero identity survives replacing just the power. Older saved rooms may
+  // only have the power key, which can also refer to a spell or weapon.
+  const heroCard=p=>p.heroCard||(cards[p.dk]?.type==='Hero'?p.dk:null);
+  const heroName=p=>cards[heroCard(p)]?.name||classes[p.heroClass].hero;
+  const temporaryMana=key=>key==='coin'||CWData.seasonId==='kc'?1:2;
   function note(g,p,msg,key=null,hidden=false) {
     const row={turn:g.turn,side:p.id,msg,key,hidden,heroes:g.players.map(vitals),results:[]};
     g.history.push(row);
@@ -7597,6 +7632,7 @@ const CWRules=(()=>{
     // Preserve the original seat of duplicate minions before the row closes up.
     const slot=!hero && owner.board.some(u=>u!==t && u.key===t.key)?owner.board.indexOf(t)+1:undefined;
     row.results.push({id:t.id,side:owner.id,key:t.key,slot,hp:Math.max(0,t.hp),type,amount,absorbed});
+    if(hero&&heroCard(t))row.results.at(-1).heroCard=heroCard(t);
   }
   const event=(g,type,id,n)=>g.events.push({type,id,n});
   function exchange(g,choices=[[],[]]){
@@ -7782,7 +7818,7 @@ const CWRules=(()=>{
       draw(g,p,count);
     }
   }
-  function finish(g){
+  function finish(g,broken){
     flushDraws(g);
     // Remove simultaneous losses before filling spaces with their effects.
     const lost=[];
@@ -7792,14 +7828,20 @@ const CWRules=(()=>{
       for(const u of layout)if(u.hp<=0)lost.push({p,u,layout});
       p.board=layout.filter(u=>u.hp>0);
     }
-    // summon() allocates a fresh, increasing ID across both sides of the board.
-    if(lost.length>1)lost.sort((a,b)=>a.u.id-b.u.id);
+    // Last durability and lethal combat damage are simultaneous. Remove the
+    // casualties first, then resolve weapon and minion triggers in play order.
+    if(broken)lost.push(broken);
+    if(lost.length>1)lost.sort((a,b)=>(a.u||a.gear).id-(b.u||b.gear).id);
     for(const {p,u} of lost){
+      if(!u)continue;
       event(g,'exit',u.id,1);
       if(u.key==='cthun')p.cthunDied=true;
       E.fallen(g,p,u);H?.fallen(g,p,u);H?.K?.fallen(g,p,u);
     }
-    for(const {p,u,layout} of lost)trigger(g,p,u,layout);
+    for(const {p,u,layout,gear} of lost){
+      if(gear)H?.broken(g,p,gear);
+      else trigger(g,p,u,layout);
+    }
     E.sync(g);
     // Area Deathrattles can start another simultaneous wave.
     if(g.players.some(p=>p.pendingDraws||p.board.some(u=>u.hp<=0)))return finish(g);
@@ -8012,7 +8054,7 @@ const CWRules=(()=>{
     };
     const both=has(p,'fandral'),use=option=>both || mode===option;
     switch(key){
-      case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+(key==='coin'||CWData.seasonId==='kc'?1:2));break;
+      case 'coin':case 'innervate':p.mana=Math.min(10,p.mana+temporaryMana(key));break;
       case 'excess':draw(g,p);break;
       case 'arcaneIntellect':draw(g,p,2);break;
       case 'forgottenTorch':hit(t,3);shuffleIn(g,p,'roaringTorch',key);break;
@@ -8201,7 +8243,7 @@ const CWRules=(()=>{
     }
     if(H)t=H.beforeAttack(g,p,q,attacker,t);
     if(!t||g.phase!=='play')return;
-    const target=t.key?cards[t.key].name:classes[t.heroClass].hero;
+    const target=t.key?cards[t.key].name:heroName(t);
     if(!hero){attacker.ready=false;attacker.hidden=false;attacker.hits=(attacker.hits||0)+1;}
     // Resolve the attacking hero's trigger before combat damage.
     if(hero&&key==='truesilver')E.heal(g,note(g,p,cards[key].name,key),p,p,2);
@@ -8231,6 +8273,7 @@ const CWRules=(()=>{
     }
     const row=note(g,p,source+' attacked '+target,key);
     row.attackerId=attacker.id;row.source=source;
+    if(hero&&heroCard(p))row.heroCard=heroCard(p);
     const counter=!t.key||hero&&(key==='gladiatorsLongbow'||key==='candleshot')?0:attack(p.board.includes(t)?p:q,t);
     const n=hero?heroAttack(p):attack(p,attacker);
     const dealt=damage(g,row,t,n);
@@ -8246,7 +8289,10 @@ const CWRules=(()=>{
       if(!p.gear||has(p,'runeforgeHaunter'))return;
       if(key==='gorehowl' && t!==q)p.gear.atk=Math.max(0,p.gear.atk-1);
       else p.gear.uses--;
-      if(p.gear.uses<=0)breakWeapon(g,p);
+      if(p.gear.uses<=0){
+        const gear=p.gear;p.gear=null;
+        return {p,gear};
+      }
     }
   }
   const comboActive=(p,card)=>p.played>0 && card.rules.includes('Combo:');
@@ -8258,7 +8304,7 @@ const CWRules=(()=>{
     if(spell)onCast?.(d,t,a.mode);
     if(!blood)p.mana-=price;
     if(spell){p.prepared=false;if(p.nextFreeSpell)p.nextFreeSpell=false;}
-    const msg=t?' → '+(t===q||t===p?classes[t.heroClass].hero:cards[t.key].name):'';
+    const msg=t?' → '+(t===q||t===p?heroName(t):cards[t.key].name):'';
     // Only minions already present when play began can react to this card.
     const listeners=p.board.slice();
     let body=null;
@@ -8281,7 +8327,7 @@ const CWRules=(()=>{
     E.playing(g,p,d,listeners);
     if(d.type==='Weapon'){
       breakWeapon(g,p);
-      E.weapon(p,key,instance.createdBy);
+      E.weapon(g,p,key,instance.createdBy);
       p.gear.atk+=(instance.extraAttack||0)+(instance.boost||0);p.gear.uses+=instance.boost||0;
       H?.equip(g,p,q,key,row,t);H?.K?.equip(g,p,key,row,instance);
       if(d.overload)lock(p,d.overload);
@@ -8301,6 +8347,11 @@ const CWRules=(()=>{
       for(let i=0;i<times;i++){
         if(i&&t?.key&&![...p.board,...q.board].includes(t))break;
         if(d.type!=='Trap')resolve(g,p,q,key,t,body,a.mode,row,onCast,instance);
+      }
+      if(key==='netherspiteHistorian'||key==='drakonidOperative'){
+        // The trigger is public. Keep the options and chosen cards private.
+        const n=g.offers.filter(o=>o.key===key).length;
+        row.msg+=n?' · Discover'+(n>1?' ×'+n:''):' · No Discover';
       }
       if(d.overload)lock(p,d.overload);
       if(spell){
@@ -8368,7 +8419,7 @@ const CWRules=(()=>{
       }
       if(t&&has(p,'iceWalker'))t.frozen=true;
       E.inspire(g,p,q,row);
-    }else if(a.type==='hit')strike(g,p,q,a,t);
+    }else if(a.type==='hit')return finish(g,strike(g,p,q,a,t));
     else play(g,p,q,a,t,onCast);
     finish(g);
   }
@@ -8411,7 +8462,7 @@ const CWRules=(()=>{
     has,attack,magic,heroAttack,gearAttack,offer,discover,shuffleIn,empower,lock,grow,resolve,finish,LIMIT,targets,trigger,breakWeapon};
   const E=poolRules(api);
   const H=typeof periodRules==='function'?periodRules({...api,E,reveal,spellPower,cost}):null;
-  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,magic,spellPower,splitFandral,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
+  return {create,exchange,legal,act,turnLimit,cost,comboActive,power,powerCost:E.powerCost,powerKind:E.powerKind,heroCard,heroName,temporaryMana,magic,spellPower,splitFandral,blocked,preview,LIMIT,attack,flametongueBonus,gearAttack,heroAttack,heroBlocked,positions,hasDeath};
 })();
 
 // December 2017. Mechanical data comes from the dated catalogue. Wording and
@@ -8815,7 +8866,7 @@ function koboldRules(api,{foes,all,turn,random,improve,stats,options,sample,recr
   }
   function death(g,p,q,u,row,leave){
     for(let i=0;i<u.elixir;i++)get(g,p,u.key,'unidentifiedElixir');
-    if(u.valanyr){breakWeapon(g,p);E.weapon(p,'valanyr',u.key);}
+    if(u.valanyr){breakWeapon(g,p);E.weapon(g,p,'valanyr',u.key);}
     for(let n=u.talismans||0;n>0;n--)leave(pick(g,basic),1);
     if(u.silenced)return;
     switch(u.key){
@@ -8956,7 +9007,7 @@ function koboldRules(api,{foes,all,turn,random,improve,stats,options,sample,recr
           case 0:armor(g,row,p,10);break;
           case 1:call('kcMithril');break;
           case 2:if(t)hit(t,5);break;
-          case 3:breakWeapon(g,p);E.weapon(p,'axe',k);p.gear.atk=5;p.gear.uses=2;break;
+          case 3:breakWeapon(g,p);E.weapon(g,p,'axe',k);p.gear.atk=5;p.gear.uses=2;break;
         }
         break;
       }
@@ -9399,7 +9450,7 @@ function createCWBot(plans){
         }else if(a.type==='power'){
           const k=R.powerKind(p);
           if(k==='hunter'||(k==='mage'&&a.target===j))damage.push(a);
-          if(k==='druid'&&!p.heroHits)enablers.push(a);
+          if(!p.heroHits&&(k==='druid'||k==='rogue'&&!p.dk&&!p.gear))enablers.push(a);
         }else if(a.type==='play'){
           const key=keyOf(p,a);
           if(a.target===j&&burn.has(key)||key==='sinisterStrike'||key==='consecration')damage.push(a);
@@ -9562,14 +9613,38 @@ function createCWBot(plans){
     return score;
   }
 
+  const dragonPayoffs=new Set(['netherspiteHistorian','wyrmrestAgent','blackwingTechnician',
+    'drakonidOperative','alexstraszasChampion','blackwingCorruptor','nightbaneTemplar']);
+  function lastDragon(p,id){
+    if(p.hand.some(c=>c.id!==id&&c.id>=0&&cards[c.key].race==='DRAGON'))return 0;
+    const next=Math.min(10,p.maxMana+1)-p.nextLock;
+    let reserve=0;
+    for(const c of p.hand)if(c.id>=0&&dragonPayoffs.has(c.key)){
+      const cost=R.cost(p,c);
+      if(cost<=p.mana)reserve=6;
+      else if(cost<=next)reserve=Math.max(reserve,3.5);
+    }
+    return reserve;
+  }
+
   // Incentives for spending a resource at the right moment. Apply once per
   // action rather than paying a bonus again at every depth of the search.
   function adjustment(g,a,v){
     const p=g.players[g.active],q=g.players[1-g.active],me=v.players[p.id];
     if(a.type==='hit'&&a.id===p.id&&a.target===q.id&&p.heroClass==='warrior'&&
        life(q)>12&&p.gear?.key!=='reaper'&&!p.hand.some(c=>cards[c.key].type==='Weapon'))return -2;
+    // Price the accelerated dagger itself. The same Coin may have a much
+    // stronger use, such as a two-drop or activating Combo.
+    if(a.type==='power'&&p.maxMana===1&&p.mana>=2&&R.powerKind(p)==='rogue'&&!p.dk&&
+       !q.board.some(u=>!u.hidden&&!u.shield&&u.hp<=1))return -4;
     if(a.type!=='play')return 0;
     const key=keyOf(p,a);
+    // Keep the last enabler for this turn's Battlecry or the next natural
+    // mana step. This is a soft cost, so a necessary clear can still win.
+    if(cards[key].race==='DRAGON'){
+      const reserve=lastDragon(p,a.id);
+      if(reserve)return -reserve;
+    }
     // Keep early acceleration for a permanent crystal, board presence or a
     // trade. The Coin buys one mana, Innervate buys two. Lethal runs first.
     if(p.heroClass==='druid'&&p.maxMana<=3){
@@ -9849,7 +9924,7 @@ const CWBot=createCWBot(CWStrategy);
 </script>
 <script id="cw-app">
 "use strict";
-const CWPaintings={"sheets":{"kc-01":["aluneth","arcaneArtificer","arcaneTyrant","astralTiger","barkskin","benevolentDjinn","bladedGauntlet","boisterousBard","branchingPaths","callToArms","candleshot","carnivorousCube","cataclysm","caveHydra","cavernShinyfinder","cheatDeath","corridorCreeper","corrosiveSludge","crushingHand","crushingWalls","crystalLion","cursedDisciple","darkPact","deckOfWonders","direMole"],"kc-02":["dragoncallerAlanna","dragonhatcher","dragonsFury","dragonslayer","dragonSoul","drygulchJailor","drywhiskerArmorer","duskbreaker","ebonDragonsmith","elvenMinstrel","evasion","explosiveRunes","faldoreiStrider","feralGibberer","flankingStrike","fungalEnchanter","fungalmancer","furbolgMossbinder","gatherYourParty","gemstuddedGolem","geosculptorYip","gildedGargoyle","grandArchivist","gravelsnoutKnight","greedySprite"],"kc-03":["greenJelly","grizzledGuardian","grumbleWorldshaker","guildRecruiter","healingRain","hoardingDragon","hookedReaver","hungryEttin","ironwoodGolem","ixlidFungalLord","kathrenaWinterwisp","kingsbane","kingTogwaggle","koboldApprentice","koboldBarbarian","koboldHermit","koboldIllusionist","koboldLibrarian","koboldMonk","lesserAmethystSpellstone","lesserDiamondSpellstone","lesserEmeraldSpellstone","lesserJasperSpellstone","lesserMithrilSpellstone","lesserOnyxSpellstone"],"kc-04":["lesserPearlSpellstone","lesserRubySpellstone","lesserSapphireSpellstone","levelUp","leylineManipulator","loneChampion","lynessaSunsorrow","marinTheFox","masterOakheart","murmuringElemental","oakenSummons","platedBeetle","possessedLackey","potionOfHeroism","primalTalismans","psionicProbe","psychicScream","ravenFamiliar","recklessFlurry","rhokdelar","rinTheFirstDisciple","rummagingKobold","scorpomatic","seepingOozeling","sewerCrawler"],"kc-05":["shiftingScroll","shimmeringCourser","shriekingShroom","shroomBrewer","silverVanguard","skullOfTheManari","sleepyDragon","sneakyDevil","sonyaShadowdancer","spitefulSummoner","stoneskinBasilisk","suddenBetrayal","temporus","theDarkness","theRunespear","toMySide","toothyChest","troggGloomeater","twigOfTheWorldTree","twilightAcolyte","twilightsCall","unidentifiedElixir","unidentifiedMaul","unidentifiedShield","unstableEvolution"],"kc-06":["valanyr","violetWurm","voidlord","voidRipper","vulgarHomunculus","wanderingMonster","waxElemental","windshearStormcaller","woecleaver","zolaTheGorgon","kcSpider","kcWonder","kcChest","kcRansom","kcCrown","kcGoblet","kcStaff","kcRat","kcDragon","kcGuard","kcCandle","kcGrub","kcSeal","kcDemon","kcFox"],"kc-07":["kcGolden","kcAmbush","kcOoze","kcRevenant","kcWolf","kcElemental","kcSpirit","kcMithril","kcDjinn","kcHowl","kcImp","kcSeal2","kcSeal3","kcSeal4","kcSeal5","kcSealDemon"],"era-01":["junkbot","sprint","betrayal","sealOfLight","guardianOfKings","holyFire","mindControl","siegeEngine","unboundElemental","coneOfCold","fistOfJaraxxus","tinkertownTechnician","undertaker","shadowstep","ancestorsCall","wailingSoul","mogorTheOgre","recycle","kingOfBeasts","innerFire","animaGolem","commandingShout","dragonsBreath","battleRage","warbot"],"era-02":["enhanceoMechano","ancestralHealing","musterForBattle","madderBomber","voidTerror","sealOfChampions","felguard","screwjankClunker","mechanicalYeti","lightbomb","snowchugger","callPet","treeOfLife","burgle","poisonedBlade","layOnHands","oneeyedCheat","jeeves","deadlyPoison","shadeOfNaxxramas","darkCultist","loatheb","clockworkGiant","frostShock","cogmastersWrench"],"era-03":["feignDeath","timeWarp","glaivezooka","rampage","nobleSacrifice","explosiveShot","heroicStrike","enterTheColiseum","mortalStrike","coghammer","handOfProtection","demonheart","repentance","lightsJustice","farSight","elementalDestruction","bouncingBlade","redemption","shadowbomber","demonwrath","shieldedMinibot","lockAndLoad","ogreBrute","misdirection","kezanMystic"],"era-04":["warsongCommander","neptulon","cobaltGuardian","crush","whirlwind","demonfuse","weeSpellstopper","voljin","arcaneExplosion","crystalCore","mirrorImage","bloodlust","sulfuras","clockworkGnome","flameLeviathan","doomhammer","eliteTaurenChieftain","gnomereganInfantry","mirrorEntity","madScientist","goblinSapper","lightJustice","metaltoothLeaper","unstableGhoul","headcrack"],"era-05":["antiqueHealbot","powerWordShield","hauntedCreeper","gangUp","anubarAmbusher","totemicMight","shadowWordDeath","blingtron3000","blessingOfWisdom","arcaneNullifierX21","floatingWatcher","counterspell","humility","sludgeBelcher","sootSpewer","annoyoTron","shrinkmeister","quartermaster","avengingWrath","feugen","puddlestomper","flamecannon","assassinate","cleave","malGanis"],"era-06":["confuse","gelbinMekkatorque","ogreWarmaul","powershot","senseDemons","mechBearCat","blessingOfMight","healingWave","pilotedSkyGolem","gnomishExperimenter","polymorphBoar","shadowflame","shadowWordPain","stalagg","malorne","spectralKnight","bolster","effigy","steamwheedleSniper","ballOfSpiders","whirlingZapomatic","velensChosen","thoughtsteal","nerubarWeblord","heavyAxe"],"era-07":["saltyDog","toshley","bestialWrath","shadowfiend","graveVengeance","pyroblast","duplicate","bladeFlurry","flameLance","massDispel","deadlyShot","coldBlood","deathlord","shieldmaiden","conceal","blessedChampion","miniMage","drainLife","kingsDefender","forkedLightning","explosiveSheep","pilotedShredder","implosion","anodizedRoboCub","nerubianEgg"],"era-08":["hobgoblin","lavaShock","flare","stormforgedAxe","powermace","ancestralKnowledge","oldMurkEye","maexxna","echoOfMedivh","shadowMadness","tinkersSharpswordOil","recombobulator","targetDummy","upgradedRepairBot","upgrade","felReaver","sabotage","shadowBolt","sacrificialPact","groveTender","argentLance","powerOverwhelming","twistingNether","drBoom","shadyDealer"],"era-09":["druidOfTheFang","resurrect","poisonSeeds","gahzrilla","stonesplinterTrogg","jadeGolem","windfury","tuskarrTotemic","darkbomb","hammerOfWrath","mechwarper","dunemaulShaman","ironSensei","arcaneShot","voidcaller","spellslinger","darkWispers","orgrimmarAspirant","goblinBlastmage","gazlowe","chargedHammer","spiderTank","rockbiterWeapon","holySmite","siltfinSpiritwalker"],"era-10":["swordOfJustice","kelThuzad","gladiatorsLongbow","mindBlast","powerWordGlory","darkBargain","fearsomeDoomguard","hemetNesingwary","echoingOoze","hellfire","sneedsOldShredder","reincarnate","vitalityTotem","stoneskinGargoyle","circleOfHealing","holyNova","mistressOfPain","beneathTheGrounds","flyingMachine","stablemaster","earthShock","microMachine","holyWrath","divineFavor","ironJuggernaut"],"era-11":["foeReaper4000","ogreNinja","goblinAutoBarber","corruption","flashHeal","dancingSwords","innerRage","forceTankMAX","kirinTorMage","mimironsHead","deathsBite","bombLobber","illuminator","webspinner","felCannon","vanish","mindgames","ember","perditionsBlade","assassinsBlade","aldorPeacekeeper","bolvarFordragon","unstablePortal","eyeForAnEye","ancestralSpirit"],"era-12":["lightOfTheNaaru","lilExorcist","manaTreant","avenge","convert","baronRivendare","mekgineerThermaplugg","scarletPurifier","burlyRockjawTrogg","mortalCoil","baneOfDoom","captainsParrot","lostTallstrider","shadowform","multiShot","mindVision","siphonSoul","crackle","tradePrinceGallywix","cobraShot","gilblinStalker","cogmaster","bearTrap","troggzorTheEarthinator","vaporize"],"era-13":["divineSpirit","shipsCannon","shadowboxer","charge","lavaBurst","warhorseTrainer","zombieChow","silence","competitiveSpirit","spellbender","unearthedRaptor","nightbaneTemplar","hammerOfTwilight","cursedBlade","primalFusion","tentaclesForArms","evolve","forbiddenFlame","thistleTea","explorersHat","journeyBelow","divineStrength","dartTrap","onTheHunt","stewardOfDarkshire"],"era-14":["giantSandWorm","forlornStalker","dOOM","renounceDarkness","purify","bloodsailCultist","carrionGrub","spreadingMadness","shatter","protectTheKing","stormcrack","embraceTheShadow","excavatedEvil","forbiddenShaping","sacredTrial","powerWordTentacles","curseOfRafaam","twilightFlamecaller","everyfinIsAwesome","desertCamel","infest","cabalistsTome","entomb","forbiddenRitual","bloodWarriors"],"era-15":["shadowWordHorror","obsidianDestroyer","aLightInTheDarkness","rallyingBlade","karaKazham","deadlyFork","standAgainstDarkness","callOfTheWild","bladeOfCThun","freezingPotion","smallTimeRecruits","dirtyRat","grimestreetSmuggler","hobartGrapplehammer","inkmasterSolia","finjaTheFlyingStar","backstreetLeper","luckydoBuccaneer","blubberBaron","gadgetzanFerryman","streetTrickster","jadeBehemoth","felOrcSoulfiend","donHanCho","spikedHogrider"],"era-16":["shakuTheCollector","blowgillSniper","nagaCorsair","smugglersRun","jadeBlossom","mistressOfMixtures","stolenGoods","alleycat","toxicSewerOoze","shadowSensei","weaselTunneler","bloodfuryPotion","ancientOfBlossoms","crystalweaver","meanstreetMarshal","alleyArmorsmith","jadeClaws","gadgetzanSocialite","fightPromoter","kazakus","kunTheForgottenKing","knuckles","kabalCourier","grimscaleChum","kabalTrafficker"],"era-17":["razaTheChained","counterfeitCoin","grimestreetPawnbroker","redManaWyrm","hozenHealer","abyssalEnforcer","secondRateBruiser","doppelgangster","dragonfirePotion","sergeantSally","lotusIllusionist","hiddenCache","unlicensedApothecary","shakyZipgunner","smallTimeBuccaneer","sleepWithTheFishes","hiredGun","potionOfPolymorph","windupBurglebot","kabalChemist","jadeLightning","grimestreetEnforcer","kabalLackey","kabalTalonpriest","jadeIdol"],"era-18":["shadowRager","callInTheFinishers","markOfTheLotus","devolve","leathercladHogleader","blastcrystalPotion","greaterHealingPotion","iKnowAGuy","worgenGreaser","streetwiseInvestigator","grookFuMaster","drakonidOperative","burglyBully","madamGoya","piranhaLauncher","virmenSensei","grimestreetProtector","volcanicPotion","greaterArcaneMissiles","seadevilStinger","backroomBouncer","friendlyBartender","brassKnuckles","grimestreetOutfitter","troggBeastrager"],"era-19":["jadeChieftain","lotusAgents","getawayKodo","grimyGadgeteer","bigTimeRacketeer","daringReporter","bombSquad","lunarVisions","wrathion","auctionmasterBeardo","patchesThePirate","celestialDreamer","jadeSwarmer","jinyuWaterspeaker","tanarisHogchopper","lotusAssassin","kabalSongstealer","wickerflameBurnbristle","potionOfMadness","kabalCrystalRunner","jadeShuriken","krulTheUnshackled","findersKeepers","mayorNoggenfogger","defiasCleaner"],"era-20":["dispatchKodo","smugglersCrate","grimestreetInformant","ayaBlackpaw","publicDefender","ratPack","pintSizePotion","whiteEyes","cryomancer","manaGeode","jadeSpirit","felfirePotion","genzoTheShark","kookyChemist","manicSoulcaster","pilferedPower","tidalSurge","razorpetalLasher","tarCreeper","gluttonousOoze","razorpetalVolley","cracklingRazormaw","biteweed","stoneSentinel","primalfinLookout"],"era-21":["arcanologist","sunkeeperTarim","elderLongneck","grievousBite","shadowVisions","pyros","lyraTheSunshard","firePlumesHeart","tyrantus","primalfinChampion","chitteringTunneler","lightfusedStegodon","sherazinCorpseFlower","verdantLongneck","humongousRazorleaf","manaBind","uniteTheMurlocs","earthenScales","stegodon","lostInTheJungle","sabretoothStalker","obsidianShard","giantMastodon","theMarshQueen","volcano"],"era-22":["emeraldHiveQueen","bloodbloom","kalimosPrimalLord","orneryDirehorn","corruptingMist","bittertideHydra","volatileElemental","satedThreshadon","eliseTheTrailblazer","tarLord","lakkariFelhound","mirageCaller","nestingRoc","dinomancy","feedingTime","spiritEcho","primordialGlyph","fireFly","shimmeringTempest","stampede","radiantElemental","openTheWaygate","blazecaller","awakenTheMakers","theCavernsBelow"],"era-23":["glacialShard","theLastKaleidosaur","curiousGlimmerroot","theVoraxx","devilsaurEgg","lakkariSacrifice","moltenReflection","ironHide","ravasaurRunt","ozruk","tortollanPrimalist","volcanosaur","moltenBlade","rockpoolHunter","ravenousPterrordax","corneredSentry","chargedDevilsaur","spikeridgedSteed","eggnapper","evolvingSpores","bindingHeal","tortollanForager","emeraldReaver","suddenGenesis","igneousElemental"],"era-24":["frozenCrusher","raptorHatchling","primalfinTotem","servantOfKalimos","hotSpringGuardian","kingMosh","tolvirStoneshaper","tarLurker","freeFromAmber","hydrologist","hallucination","meteor","stubbornGastropod","giantAnaconda","spiritsingerUmbra","stonehillDefender","ultrasaur","shellshifter","firePlumeHarbinger","vilespineSlayer","direhornHatchling","dinosize","giantWasp","airElemental","flameGeyser"],"era-25":["terrorscaleStalker","brightEyedScout","golakkaCrawler","jeweledMacaw","envenomWeapon","gentleMegasaur","swampKingDred","steamSurger","hemetJungleHunter","tolvirWarden","exploreUnGoro","jungleGiants","primordialDrake","clutchmotherZavas","livingMana","tortollanShellraiser","crystallineOracle","stormwatcher","thunderLizard","mimicPod","vinecleaver","cruelDinomancer","firePlumePhoenix","adaptation","pterrordaxHatchling"],"era-26":["viciousFledgling","arfus","doomerang","phantomFreebooter","furnacefireColossus","devourMind","graveShambler","skulkingGeist","princeTaldaram","utherOfTheEbonBlade","boneBaron","acherusVeteran","tuskarrFisherman","cobaltScalebane","lightsSorrow","tombLurker","fatespinner","rotface","venomstrikeTrap","theLichKing","simulacrum","voodooHexxer","spiritLash","rollTheBones","happyGhoul"],"era-27":["taintedZealot","arrogantCrusader","hyldnirFrostrider","hadronox","stitchedTracker","boneDrake","frozenClone","iceBreaker","mindbreaker","abominableBowman","shadowreaperAnduin","drakkariDefender","brrrloc","frostLichJaina","glacialMysteries","bloodRazor","corpsetaker","toxicArrow","sanguineReveler","vryghoul","ghastlyConjurer","forgeOfSouls","deathstalkerRexxar","doomedApprentice","wretchedTiller"],"era-28":["lilianVoss","deadscaleKnight","keeningBanshee","corpseRaiser","runeforgeHaunter","snowfuryGiant","strongshellScavenger","valeeraTheHollow","explodingBloatbat","princeKeleseth","bloodworm","embraceDarkness","professorPutricide","gnomeferatu","shadowAscendant","shadowblade","coldwraith","acolyteOfAgony","obsidianStatue","necroticGeist","avalanche","treachery","saroniteChainGang","drakkariEnchanter","cryostasis"],"era-29":["howlfiend","ultimateInfestation","deathspeaker","corpseWidow","princeValanar","spellweaver","leechingPoison","scourgelordGarrosh","snowflipperPenguin","fallenSunCleric","rattlingRascal","blackguard","tickingAbomination","eternalServitude","bonemare","bloodreaverGuldan","sindragosa","shallowGravedigger","drainSoul","druidOfTheSwarm","iceFishing","spreadingPlague","righteousProtector","cryptLord","bearshark"],"era-30":["moorabi","deathaxePunisher","desperateStand","grimNecromancer","skelemancer","gnash","thrallDeathseer","darkConviction","webweave","iceWalker","breathOfSindragosa","chillbladeChampion","valkyrSoulclaimer","plagueScientist","spectralPillager","nerubianUnraveler","venomancer","bloodQueenLanathel","deadMansHand","unwillingSacrifice","wickedSkeleton","shadowEssence","sunborneValkyr","despicableDreadlord","meatWagon"],"era-31":["playDead","bolvarFireblood","animatedBerserker","mountainfireArmor","defile","howlingCommander","malfurionThePestilent","archbishopBenedictus","nightHowler","deathRevenant","bringItOn","iceScarab","venomSpider","flameElemental","ghoulFive","pyrosSix","pyrosTen","stormGuardian","matriarch","oldSlime","boomBot","defender","bend","imageGuard","steed"],"era-32":["rat","tabby","wildBoar","demonPotion","plant","frozenSoul","swarmPoison","swarmTaunt","razorpetal","unGoroPack","rafaamCurse","ambush","dkCoil","dkDecay","dkObliterate","dkShell","dkDoom","dkArmy","dkGrip","frostmourne","rider0","rider1","rider2","rider3","partclock"],"era-33":["partplate","partswitch","partblades","partfreeze","partcloak","parthorn","adapt0","adapt1","adapt2","adapt3","adapt4","adapt5","adapt6","adapt7","adapt8","adapt9","invoke0","invoke1","invoke2","invoke3","kcost0","kcost1","kcost2","scarabChoice","clawChoice"],"era-34":["bearGuardian","mastiff","pawn","scarabPawn","tentacleSmall","candleToken","broomToken","potToken","fishFinisher","piranha","shadowBeast","worthlessImp","twilightElemental","venomCobra","tinyPtero","frozenChampion","largeSkeleton","giantSkeleton","skeleton","zombieToken","raptorSmall","raptorBig","devilFive","littleElemental","crystalSmall"],"era-35":["ogreSix","thaddius","chicken","fangSnake","v07","repairInvention","poultryInvention","buffInvention","drawInvention","megafin","carnassa","brood","amara","galvadon","barnabus","netherImp","netherPortal","exploreCard","mine","powerHorde","powerRogues","powerMurloc","shadowReflection","shadowmourne","sharpFork"],"era-36":["wildHunt","turtleForm","choice-jadeIdol-jade","choice-jadeIdol-shuffle","choice-druidOfTheSwarm-sting","choice-druidOfTheSwarm-shell","choice-malfurionThePestilent-spiders","choice-malfurionThePestilent-scarabs","choice-anodizedRoboCub-strike","choice-anodizedRoboCub-life","choice-groveTender-mana","choice-groveTender-draw","choice-darkWispers-wisps","choice-darkWispers-guard","choice-kunTheForgottenKing-armor","choice-kunTheForgottenKing-mana","choice-shellshifter-cat","choice-shellshifter-turtle","choice-fatespinner-harm","choice-fatespinner-grow",null,"medal-frostLichJaina","medal-bloodreaverGuldan","medal-shadowreaperAnduin","medal-thrallDeathseer"],"era-37":["medal-utherOfTheEbonBlade","medal-malfurionThePestilent","medal-deathstalkerRexxar","medal-valeeraTheHollow","medal-scourgelordGarrosh","medal-chargedHammer","medal-shadowform","medal-mindShatter","medal-dinomancy","gallywixCoin","ing00","ing01","ing02","ing03","ing04","ing05","ing06","ing07","ing08","ing09","potion001","potion002","potion003","potion004","potion005"],"era-38":["potion006","potion007","potion008","potion009","potion012","potion013","potion014","potion015","potion016","potion017","potion018","potion019","potion023","potion024","potion025","potion026","potion027","potion028","potion029","potion034","potion035","potion036","potion037","potion038","potion039"],"era-39":["potion045","potion046","potion047","potion048","potion049","potion056","potion057","potion058","potion059","potion067","potion068","potion069","potion078","potion079","potion089","ing10","ing11","ing12","ing13","ing14","ing15","ing16","ing17","ing18","ing19"],"era-40":["potion101","potion102","potion103","potion104","potion105","potion106","potion107","potion108","potion109","potion112","potion113","potion114","potion115","potion116","potion117","potion118","potion119","potion123","potion124","potion125","potion126","potion127","potion128","potion129","potion134"],"era-41":["potion135","potion136","potion137","potion138","potion139","potion145","potion146","potion147","potion148","potion149","potion156","potion157","potion158","potion159","potion167","potion168","potion169","potion178","potion179","potion189","ing20","ing21","ing22","ing23","ing24"],"era-42":["ing25","ing26","ing27","ing28","ing29","potion201","potion202","potion203","potion204","potion205","potion206","potion207","potion208","potion209","potion212","potion213","potion214","potion215","potion216","potion217","potion218","potion219","potion223","potion224","potion225"],"era-43":["potion226","potion227","potion228","potion229","potion234","potion235","potion236","potion237","potion238","potion239","potion245","potion246","potion247","potion248","potion249","potion256","potion257","potion258","potion259","potion267","potion268","potion269","potion278","potion279","potion289"],"cards-01":["bash","brawl","execute","axe","gorehowl","ironforge","revenge","slam","wolves","hex","storm","maelstrom","claws","rage","innervate","roots"],"cards-02":["moonfire","nourish","idol","swipe","growth","wrath","companion","cat","bow","freezing","kill","quick","snake","snipe","tracking","block"],"cards-03":["bolt","strikeSpell","ichor","firelandsPortal","powerOfTheWild","mulch","iceLance","arcaneIntellect","forgottenTorch","frostNova","iceBarrier","iceBlock","blizzard","flamestrike","fireball","frostbolt"],"cards-04":["arcaneBlast","backstab","preparation","sinisterStrike","eviscerate","fanOfKnives","sap","shiv","shadowStrike","soulfire","demonfire","forbiddenHealing","equality","consecration","truesilver","solemnVigil"],"cards-05":["anyfin","huntersMark","explosiveTrap","unleash","polymorph","missiles","brann","oracle","emperor","horserider","thalnos","kobold","tide","firelord","below","valiant"],"cards-06":["golem","trogg","arcaneGiant","fandral","auctioneer","malygos","mire","sylvanas","barnes","huntress","houndmaster","infested","grandmother","keeper","grom","elise"],"cards-07":["harrison","geddon","soggoth","beckoner","disciple","chosen","shieldbearer","twins","cthun","doomcaller","abusiveSergeant","argentSquire","babblingBook","fieryBat","flameImp","malchezaarsImp"],"cards-08":["manaWyrm","possessedVillager","sirFinleyMrrgglton","swashburglar","voidwalker","bluegillWarrior","direWolfAlpha","doomsayer","faerieDragon","knifeJuggler","lootHoarder","noviceEngineer","wildPyromancer","edwinVanCleef","murlocWarleader","tinkmasterOverspark"],"cards-09":["defenderOfArgus","infestedTauren","korkronElite","tombPillager","twilightGuardian","violetTeacher","waterElemental","blackwingCorruptor","druidOfTheClaw","leeroyJenkins","stampedingKodo","argentCommander","cairneBloodhoof","drakonidCrusher","theCurator","ragnarosLightlord"],"cards-10":["tirionFordring","alexstrasza","deathwing","nzothTheCorruptor","yoggsaronHopesEnd","ivoryKnight","facelessSummoner","doomguard","darkshireLibrarian","sorcerersApprentice","darkPeddler","cultSorcerer","alexstraszasChampion","flamewaker","si7Agent","darkshireCouncilman"],"cards-11":["impGangBoss","silverwareGolem","fierceMonkey","frothingBerserker","bloodFury","hook","hpRogue","firebloom","hpFire","hpMage","ash","battleAxe","hpPaladin","mirror","hpPriest","hpWarrior"],"cards-12":["lantern","hpDemon","hpShaman","hpDruid","hpWarlock","briarthorn","nightmare","timepiece","curse","kingsblood","bloodthistle","fadeleaf","awakens","dream","hpHunter","excess"],"cards-13":["coin","map","bananas","blessing","holyLight","dagger","staff","roaringTorch","spider","misha","huffer","leokk","snakeToken","wolfToken","slime","panther"],"cards-14":["hyena","wolf","frog","sapling","stone","heal","fire","air","monkey","twin","ichorSlime","fishRecruit","fishScout","flameToken","runt2","newSquire"],"cards-15":["laughingSister","runt3","baine","finkle","runt1","mummy","kodo","gnoll","nerubian","ancientOne","emeraldDrake","infernal","bandit","squirrel","apprentice","treant"],"cards-16":["treeGuard","whelp","blackWhelp","onyxiaWhelp","bileOoze","shadowbeast","wildPanther","brokenGolem","littleImp","steward","cellarSpider","piglet","recruit","devilsaur","shieldWall","dragonling"],"cards-17":["destroyer","sheep","hound","reaper","bane","silvermoonPortal","claw","naturalize","savagery","markOfTheWild","markOfYShaarj","healingTouch","markOfNature","savageRoar","astralCommunion","bite"],"cards-18":["soulOfTheForest","forceOfNature","starfall","moongladePortal","starfire","wispsOfTheOldGods","archer","boar","mukla","murlocTinyfin","wisp","angryChicken","arcaneAnomaly","bladedCultist","bloodImp","bloodsailCorsair"],"cards-19":["braveArcher","buccaneer","dragonEgg","dustDevil","enchantedRaven","forbiddenAncient","gadgetzanJouster","goldshireFootman","grimscaleOracle","hungryCrab","injuredKvaldir","leperGnome","lightwarden","lowlySquire","murlocRaider","murlocTidecaller"],"cards-20":["nzothsFirstMate","northshireCleric","pitSnake","reliquarySeeker","runicEgg","selflessHero","basicShieldbearer","shifterZerus","southseaDeckhand","tentacleOfNZoth","timberWolf","tournamentAttendee","twilightWhelp","vilefinInquisitor","voodooDoctor","worgenInfiltrator"],"cards-21":["youngDragonhawk","youngPriestess","zealousInitiate","acidicSwampOoze","amaniBerserker","ancientWatcher","argentWatchman","bilefinTidehunter","bloodfenRaptor","bloodsailRaider","boneguardLieutenant","crazedAlchemist","darnassusAspirant","druidOfTheSaber","duskboar","flameJuggler"],"cards-22":["frostwolfGrunt","garrisonCommander","hugeToad","jeweledScarab","lanceCarrier","lorewalkerCho","madBomber","manaAddict","manaWraith","masterSwordsmith","millhouseManastorm","murlocTidehunter","natPagle","natTheDarkfisher","netherspiteHistorian","pintsizedSummoner"],"cards-23":["pompousThespian","riverCrocolisk","sunfuryProtector","twilightGeomancer","twistedWorgen","youthfulBrewmaster","addledGrizzly","alarmobot","amgamRager","arcaneGolem","blackwingTechnician","bloodKnight","coldlightSeer","coliseumManager","dalaranMage","demolisher"],"cards-24":["dragonhawkRider","dreadscale","druidOfTheFlame","earthenRingFarseer","emperorCobra","eydisDarkbane","fencingCoach","fjolaLightbane","flesheatingGhoul","harvestGolem","iceRager","impMaster","injuredBlademaster","ironbeakOwl","ironforgeRifleman","ironfurGrizzly"],"cards-25":["junglePanther","lightsChampion","magmaRager","masterOfCeremonies","mindControlTech","moroes","mountedRaptor","pantrySpider","questingAdventurer","ragingWorgen","raidLeader","razorfenHunter","saboteur","scarletCrusader","shatteredSunCleric","silentKnight"],"cards-26":["silithidSwarmer","silverHandRegent","silverbackPatriarch","southseaCaptain","spawnOfNZoth","squirmingTentacle","taurenWarrior","thrallmarFarseer","twilightElder","wolfrider","zoobot","aberrantBerserker","ancientBrewmaster","ancientMage","ancientShade","animatedArmor"],"cards-27":["arathiWeaponsmith","arcanosmith","armoredWarhorse","auchenaiSoulpriest","axeFlinger","blackwaterPirate","chillwindYeti","coreRager","crowdFavorite","cultMaster","cyclopianHorror","dalaranAspirant","darkIronDwarf","dementedFrostcaller","draeneiTotemcarver","dragonkinSorcerer"],"cards-28":["dragonlingMechanic","dreadCorsair","dreadsteed","eaterOfSecrets","eerieStatue","etherealArcanist","evilHeckler","evolvedKobold","facelessShambler","fireguardDestroyer","flamewreathedFaceless","frigidSnobold","gnomishInventor","gorillabotA3","gormokTheImpaler","holyChampion"],"cards-29":["hoodedAcolyte","hungryDragon","jungleMoonkin","keeperOfTheGrove","keeperOfUldaman","klaxxiAmberWeaver","lightspawn","magnataurAlpha","maidenOfTheLake","masterOfDisguise","masterOfEvolution","midnightDrake","mogushanWarden","murlocKnight","oasisSnapjaw","ogreMagi"],"cards-30":["pitLord","pollutedHoarder","priestOfTheFeast","refreshmentVendor","rumblingElemental","savageCombatant","senjinShieldmasta","shiftingShade","silvermoonGuardian","southseaSquidface","spawnOfShadows","spellbreaker","stormwindKnight","summoningPortal","tombSpider","tournamentMedic"],"cards-31":["twilightDrake","twilightSummoner","wickedWitchdoctor","wildwalker","windspeaker","xarilPoisonedMind","abomination","anubisathSentinel","avianWatcher","bigGameHunter","bootyBayBodyguard","captainGreenskin","clockworkKnight","corruptedHealbot","crazedWorshipper","cultApothecary"],"cards-32":["darkscaleHealer","darkspeaker","djinniOfZephyrs","facelessManipulator","fenCreeper","frostwolfWarlord","grimPatron","gurubashiBerserker","hallazealTheAscended","kvaldirRaider","menagerieMagician","muklasChampion","nagaSeaWitch","nexuschampionSaraad","nightblade","pitFighter"],"cards-33":["princeMalchezaar","princessHuhuran","psychotron","recruiter","silverHandKnight","spitefulSmith","stormpikeCommando","stranglethornTiger","summoningStone","validatedDoomsayer","ventureCoMercenary","ancientHarbinger","archmage","bolfRamshield","bookWyrm","boulderfistOgre"],"cards-34":["corruptedSeer","darkArakkoa","frostElemental","grandCrusader","heraldVolazj","hogger","illidanStormrage","kodorider","lordOfTheArena","masterJouster","menagerieWarden","moatLurker","mogorsChampion","muklaTyrantOfTheVale","nerubianProphet","priestessOfElune"],"cards-35":["recklessRocketeer","renoJackson","scaledNightmare","sideshowSpelleater","skeramCultist","sunwalker","theBeast","theBlackKnight","theMistcaller","theSkeletonKnight","volcanicDrake","wilfredFizzlebang","windfuryHarpy","wobblingRunts","acidmaw","ancientOfLore"],"cards-36":["archmageAntonidas","bogCreeper","capturedJormungar","chillmaw","chogall","confessorPaletress","coreHound","eadricThePure","grotesqueDragonhawk","hoggerDoomOfElwynn","knightOfTheWild","malkorok","prophetVelen","ravenholdtAssassin","rendBlackhand","skycapnKragg"],"cards-37":["stormwindChampion","warGolem","alakirTheWindlord","anomalus","chromaggus","eldritchHorror","fossilizedDevilsaur","gruul","ironbarkProtector","medivhTheGuardian","rhonin","theBoogeymonster","anubarak","archthiefRafaam","aviana","bloodOfTheAncientOne"],"cards-38":["cenarius","icehowl","kingKrush","lordJaraxxus","majordomoExecutus","nefarian","northSeaKraken","nozdormu","onyxia","volcanicLumberer","ysera","deathwingDragonlord","facelessBehemoth","frostGiant","seaGiant","varianWrynn"],"cards-39":["yshaarjRageUnbound","mountainGiant","moltenGiant","fireElemental","voidCrusher","cabalShadowPriest","mysteriousChallenger","templeEnforcer","dreadInfernal","coldarraDrake","seaReaver","kidnapper","fallenHero","undercityValiant","ramWrangler","medivhsValet"],"cards-40":["kingsElekk","patientAssassin","cutpurse","sparringPartner","museumCurator","usherOfSouls","wyrmrestAgent","tinyKnightOfEvil","onyxBishop","darkIronSkulker","shadoPanRider","cruelTaskmaster","wrathguard","eternalSentinel","etherealPeddler","etherealConjurer"],"cards-41":["tuskarrJouster","armorsmith","argentProtector","defiasRingleader","twilightDarkmender","starvingBuzzard","scavengingHyena","servantOfYoggSaron","dragonConsort","undercityHuckster","tundraRhino","earthElemental","darkshireAlchemist","shadowcaster","succubus","lightwell"],"cards-42":["choice-ancient-attack","choice-ancient-guard","choice-rage-attack","choice-rage-armor","choice-roots-damage","choice-roots-saplings","choice-mire-grow","choice-mire-slime","choice-nourish-grow","choice-nourish-draw","choice-idol-spell","choice-idol-minion","choice-wrath-damage","choice-wrath-cycle","choice-druidOfTheSaber-charge","choice-druidOfTheSaber-stealth"],"cards-43":["choice-powerOfTheWild-buff","choice-powerOfTheWild-panther","choice-druidOfTheFlame-attack","choice-druidOfTheFlame-guard","choice-markOfNature-attack","choice-markOfNature-guard","choice-keeperOfTheGrove-damage","choice-keeperOfTheGrove-silence","choice-druidOfTheClaw-charge","choice-druidOfTheClaw-guard","choice-starfall-damage","choice-starfall-area","choice-ancientOfLore-draw","choice-ancientOfLore-heal","choice-wispsOfTheOldGods-wisps","choice-wispsOfTheOldGods-buff"],"cards-44":["choice-cenarius-buff","choice-cenarius-trees","medal-fireblast","medal-fireblast-upgraded"],"bloodhoof-brave":["brave"],"azure-drake":["azure"],"violet-illusionist":["violet"],"ravaging-ghoul":["ghoul"],"justicar-trueheart":["justicar"],"ancient-of-war":["ancient"],"acolyte-of-pain":["acolyte"],"savannah-highmane":["lion"],"flametongue-totem":["flameTotem"],"heroes-first":["hero-warrior-lion","hero-shaman-classic","hero-druid-classic","hero-hunter-classic"],"heroes-expedition":["hero-warrior-swim","hero-shaman-tempest","hero-druid-oak","hero-hunter-snow"],"heroes-court":[null,"hero-rogue-classic","hero-paladin-classic",null],"heroes-guests":["hero-warrior-watermelon",null,"hero-preview-bandages"],"heroes-leather":["hero-warrior-leather"],"heroes-banya":["hero-warrior-banya"],"heroes-fel":["hero-warlock-classic"],"heroes-shaved":["hero-warlock-shaved"],"heroes-mage":["hero-mage-classic"],"heroes-warrior":["hero-warrior-classic"],"heroes-cowboy":["hero-hunter-cowboy"],"heroes-priest":["hero-priest-classic"]},"windows":{"acidicSwampOoze":52,"acidmaw":43,"acolyte":45.3,"addledGrizzly":48,"air":40,"alakirTheWindlord":45,"alarmobot":46,"alexstrasza":42,"ancient":44.5,"ancientMage":43,"ancientOfLore":48,"ancientOne":49,"ancientShade":45,"angryChicken":47,"anomalus":43,"anubarak":42,"anubisathSentinel":45,"arcaneAnomaly":43,"arcaneGiant":42,"arcaneGolem":45,"archmage":43,"aviana":42,"azure":36,"babblingBook":45,"below":51,"bigGameHunter":42,"bileOoze":53,"blackWhelp":42,"blackwingTechnician":44,"bloodfenRaptor":46,"bloodOfTheAncientOne":43,"boar":49,"bogCreeper":44,"bolfRamshield":45,"boneguardLieutenant":48,"bookWyrm":48,"brave":35.5,"cabalShadowPriest":46,"capturedJormungar":43,"cellarSpider":45,"chillmaw":44,"chillwindYeti":46,"chromaggus":42,"coin":40,"coldlightSeer":44,"companion":49,"confessorPaletress":42,"coreHound":47,"coreRager":50,"corruptedHealbot":44,"corruptedSeer":46,"crazedAlchemist":46,"crazedWorshipper":48,"crowdFavorite":46,"cthun":48,"cultApothecary":42,"cutpurse":48,"cyclopianHorror":48,"darkshireAlchemist":43,"deathwing":49,"deathwingDragonlord":44,"demolisher":47,"djinniOfZephyrs":44,"draeneiTotemcarver":42,"dragonConsort":45,"dragonEgg":50,"dragonhawkRider":47,"dragonlingMechanic":46,"dreadCorsair":40,"dreadscale":43,"dreadsteed":42,"druidOfTheFlame":48,"duskboar":53,"dustDevil":46,"earthElemental":44,"eaterOfSecrets":44,"eerieStatue":43,"eldritchHorror":46,"emeraldDrake":47,"enchantedRaven":44,"eternalSentinel":46,"eydisDarkbane":42,"facelessBehemoth":44,"faerieDragon":46,"fallenHero":42,"fanOfKnives":40,"fenCreeper":49,"fieryBat":50,"fire":43,"fireguardDestroyer":46,"firelord":40,"fjolaLightbane":45,"flameJuggler":46,"flameTotem":48.7,"flamewreathedFaceless":44,"flesheatingGhoul":44,"forbiddenAncient":47,"fossilizedDevilsaur":42,"frigidSnobold":44,"frog":48,"frostElemental":44,"frostwolfWarlord":43,"gadgetzanJouster":42,"ghoul":46.9,"gnomishInventor":47,"gorillabotA3":43,"grandCrusader":44,"grandmother":40,"grimPatron":44,"grimscaleOracle":45,"grotesqueDragonhawk":44,"gurubashiBerserker":44,"hallazealTheAscended":48,"heal":44,"hogger":47,"hoodedAcolyte":54,"hound":50,"hpHunter":40,"hpMage":40,"hpWarlock":40,"hpWarrior":37,"huffer":49,"hugeToad":48,"hungryCrab":49,"hungryDragon":45,"huntress":41,"hyena":48,"icehowl":45,"iceRager":44,"ichorSlime":51,"idol":43,"illidanStormrage":41,"infested":46,"ironbarkProtector":40,"ironbeakOwl":41,"jeweledScarab":50,"jungleMoonkin":43,"junglePanther":49,"justicar":47,"keeperOfUldaman":48,"kingKrush":45,"kingsElekk":44,"klaxxiAmberWeaver":46,"kvaldirRaider":44,"lightsChampion":45,"lightspawn":42,"lightwell":49,"lion":53.1,"lordJaraxxus":44,"madBomber":42,"magmaRager":45,"malygos":49,"manaWraith":47,"manaWyrm":48,"markOfNature":39,"markOfTheWild":43,"masterOfDisguise":40,"masterOfEvolution":41,"menagerieMagician":41,"midnightDrake":46,"millhouseManastorm":42,"mindControlTech":44,"mire":44,"misha":42,"moatLurker":60,"monkey":46,"muklasChampion":47,"murlocKnight":43,"murlocTidecaller":42,"murlocTinyfin":46,"museumCurator":49,"netherspiteHistorian":45,"nexuschampionSaraad":45,"northSeaKraken":46,"nozdormu":43,"nzothTheCorruptor":49,"oasisSnapjaw":45,"onyxia":44,"onyxiaWhelp":48,"panther":42,"pantrySpider":53,"piglet":52,"pintsizedSummoner":52,"pitLord":44,"pitSnake":50,"pollutedHoarder":44,"pompousThespian":47,"possessedVillager":42,"powerOfTheWild":43,"priestessOfElune":42,"priestOfTheFeast":43,"princessHuhuran":44,"prophetVelen":42,"rage":40,"ramWrangler":44,"recklessRocketeer":45,"reliquarySeeker":44,"renoJackson":42,"revenge":40,"riverCrocolisk":53,"roaringTorch":40,"rumblingElemental":43,"runicEgg":48,"runt1":48,"runt2":42,"sap":41,"sapling":43,"savageRoar":39,"savagery":41,"scaledNightmare":42,"scavengingHyena":54,"senjinShieldmasta":44,"shadowbeast":48,"shadowcaster":42,"sheep":51,"shifterZerus":49,"shiftingShade":43,"sideshowSpelleater":49,"silithidSwarmer":40,"silverHandKnight":40,"sinisterStrike":41,"slime":48,"snakeToken":43,"soggoth":48,"spawnOfNZoth":51,"spider":48,"squirmingTentacle":47,"staff":38,"starvingBuzzard":50,"stone":43,"stormwindChampion":44,"stranglethornTiger":48,"strikeSpell":42,"summoningPortal":51,"summoningStone":47,"sunfuryProtector":38,"tentacleOfNZoth":45,"thalnos":41,"theBeast":48,"theBoogeymonster":45,"theMistcaller":44,"theSkeletonKnight":40,"tide":41,"timberWolf":43,"tinyKnightOfEvil":42,"tournamentAttendee":46,"tracking":47,"treeGuard":43,"truesilver":42,"tundraRhino":43,"tuskarrJouster":45,"twilightDrake":50,"twilightGeomancer":46,"twilightSummoner":50,"twilightWhelp":49,"twins":40,"twistedWorgen":44,"undercityHuckster":45,"undercityValiant":45,"usherOfSouls":45,"validatedDoomsayer":46,"violet":44.5,"voidCrusher":45,"volcanicDrake":50,"volcanicLumberer":47,"waterElemental":45,"whelp":47,"wickedWitchdoctor":43,"wildPanther":48,"wildwalker":45,"wilfredFizzlebang":42,"windfuryHarpy":40,"windspeaker":42,"wisp":49,"wobblingRunts":48,"wolf":50,"wolfToken":53,"wrathguard":42,"xarilPoisonedMind":42,"yoggsaronHopesEnd":47,"youngDragonhawk":47,"ysera":40,"yshaarjRageUnbound":47,"zoobot":46}};
+const CWPaintings={"sheets":{"jade-01":["jadeGolem","jadeGolem2","jadeGolem3","jadeGolem4","jadeGolem5","jadeGolem6","jadeGolem7","jadeGolem8","jadeGolem9","jadeGolem10","jadeGolem11","jadeGolem12","jadeGolem13","jadeGolem14","jadeGolem15","jadeGolem16"],"jade-02":["jadeGolem17","jadeGolem18","jadeGolem19","jadeGolem20","jadeGolem21","jadeGolem22","jadeGolem23","jadeGolem24","jadeGolem25","jadeGolem26","jadeGolem27","jadeGolem28","jadeGolem29","jadeGolem30","fishRecruit","murlocTidecaller"],"kc-01":["aluneth","arcaneArtificer","arcaneTyrant","astralTiger","barkskin","benevolentDjinn","bladedGauntlet","boisterousBard","branchingPaths","callToArms","candleshot","carnivorousCube","cataclysm","caveHydra","cavernShinyfinder","cheatDeath","corridorCreeper","corrosiveSludge","crushingHand","crushingWalls","crystalLion","cursedDisciple","darkPact","deckOfWonders","direMole"],"kc-02":["dragoncallerAlanna","dragonhatcher","dragonsFury","dragonslayer","dragonSoul","drygulchJailor","drywhiskerArmorer","duskbreaker","ebonDragonsmith","elvenMinstrel","evasion","explosiveRunes","faldoreiStrider","feralGibberer","flankingStrike","fungalEnchanter","fungalmancer","furbolgMossbinder","gatherYourParty","gemstuddedGolem","geosculptorYip","gildedGargoyle","grandArchivist","gravelsnoutKnight","greedySprite"],"kc-03":["greenJelly","grizzledGuardian","grumbleWorldshaker","guildRecruiter","healingRain","hoardingDragon","hookedReaver","hungryEttin","ironwoodGolem","ixlidFungalLord","kathrenaWinterwisp","kingsbane","kingTogwaggle","koboldApprentice","koboldBarbarian","koboldHermit","koboldIllusionist","koboldLibrarian","koboldMonk","lesserAmethystSpellstone","lesserDiamondSpellstone","lesserEmeraldSpellstone","lesserJasperSpellstone","lesserMithrilSpellstone","lesserOnyxSpellstone"],"kc-04":["lesserPearlSpellstone","lesserRubySpellstone","lesserSapphireSpellstone","levelUp","leylineManipulator","loneChampion","lynessaSunsorrow","marinTheFox","masterOakheart","murmuringElemental","oakenSummons","platedBeetle","possessedLackey","potionOfHeroism","primalTalismans","psionicProbe","psychicScream","ravenFamiliar","recklessFlurry","rhokdelar","rinTheFirstDisciple","rummagingKobold","scorpomatic","seepingOozeling","sewerCrawler"],"kc-05":["shiftingScroll","shimmeringCourser","shriekingShroom","shroomBrewer","silverVanguard","skullOfTheManari","sleepyDragon","sneakyDevil","sonyaShadowdancer","spitefulSummoner","stoneskinBasilisk","suddenBetrayal","temporus","theDarkness","theRunespear","toMySide","toothyChest","troggGloomeater","twigOfTheWorldTree","twilightAcolyte","twilightsCall","unidentifiedElixir","unidentifiedMaul","unidentifiedShield","unstableEvolution"],"kc-06":["valanyr","violetWurm","voidlord","voidRipper","vulgarHomunculus","wanderingMonster","waxElemental","windshearStormcaller","woecleaver","zolaTheGorgon","kcSpider","kcWonder","kcChest","kcRansom","kcCrown","kcGoblet","kcStaff","kcRat","kcDragon","kcGuard","kcCandle","kcGrub","kcSeal","kcDemon","kcFox"],"kc-07":["kcGolden","kcAmbush","kcOoze","kcRevenant","kcWolf","kcElemental","kcSpirit","kcMithril","kcDjinn","kcHowl","kcImp","kcSeal2","kcSeal3","kcSeal4","kcSeal5","kcSealDemon"],"era-01":["junkbot","sprint","betrayal","sealOfLight","guardianOfKings","holyFire","mindControl","siegeEngine","unboundElemental","coneOfCold","fistOfJaraxxus","tinkertownTechnician","undertaker","shadowstep","ancestorsCall","wailingSoul","mogorTheOgre","recycle","kingOfBeasts","innerFire","animaGolem","commandingShout","dragonsBreath","battleRage","warbot"],"era-02":["enhanceoMechano","ancestralHealing","musterForBattle","madderBomber","voidTerror","sealOfChampions","felguard","screwjankClunker","mechanicalYeti","lightbomb","snowchugger","callPet","treeOfLife","burgle","poisonedBlade","layOnHands","oneeyedCheat","jeeves","deadlyPoison","shadeOfNaxxramas","darkCultist","loatheb","clockworkGiant","frostShock","cogmastersWrench"],"era-03":["feignDeath","timeWarp","glaivezooka","rampage","nobleSacrifice","explosiveShot","heroicStrike","enterTheColiseum","mortalStrike","coghammer","handOfProtection","demonheart","repentance","lightsJustice","farSight","elementalDestruction","bouncingBlade","redemption","shadowbomber","demonwrath","shieldedMinibot","lockAndLoad","ogreBrute","misdirection","kezanMystic"],"era-04":["warsongCommander","neptulon","cobaltGuardian","crush","whirlwind","demonfuse","weeSpellstopper","voljin","arcaneExplosion","crystalCore","mirrorImage","bloodlust","sulfuras","clockworkGnome","flameLeviathan","doomhammer","eliteTaurenChieftain","gnomereganInfantry","mirrorEntity","madScientist","goblinSapper","lightJustice","metaltoothLeaper","unstableGhoul","headcrack"],"era-05":["antiqueHealbot","powerWordShield","hauntedCreeper","gangUp","anubarAmbusher","totemicMight","shadowWordDeath","blingtron3000","blessingOfWisdom","arcaneNullifierX21","floatingWatcher","counterspell","humility","sludgeBelcher","sootSpewer","annoyoTron","shrinkmeister","quartermaster","avengingWrath","feugen","puddlestomper","flamecannon","assassinate","cleave","malGanis"],"era-06":["confuse","gelbinMekkatorque","ogreWarmaul","powershot","senseDemons","mechBearCat","blessingOfMight","healingWave","pilotedSkyGolem","gnomishExperimenter","polymorphBoar","shadowflame","shadowWordPain","stalagg","malorne","spectralKnight","bolster","effigy","steamwheedleSniper","ballOfSpiders","whirlingZapomatic","velensChosen","thoughtsteal","nerubarWeblord","heavyAxe"],"era-07":["saltyDog","toshley","bestialWrath","shadowfiend","graveVengeance","pyroblast","duplicate","bladeFlurry","flameLance","massDispel","deadlyShot","coldBlood","deathlord","shieldmaiden","conceal","blessedChampion","miniMage","drainLife","kingsDefender","forkedLightning","explosiveSheep","pilotedShredder","implosion","anodizedRoboCub","nerubianEgg"],"era-08":["hobgoblin","lavaShock","flare","stormforgedAxe","powermace","ancestralKnowledge","oldMurkEye","maexxna","echoOfMedivh","shadowMadness","tinkersSharpswordOil","recombobulator","targetDummy","upgradedRepairBot","upgrade","felReaver","sabotage","shadowBolt","sacrificialPact","groveTender","argentLance","powerOverwhelming","twistingNether","drBoom","shadyDealer"],"era-09":["druidOfTheFang","resurrect","poisonSeeds","gahzrilla","stonesplinterTrogg",null,"windfury","tuskarrTotemic","darkbomb","hammerOfWrath","mechwarper","dunemaulShaman","ironSensei","arcaneShot","voidcaller","spellslinger","darkWispers","orgrimmarAspirant","goblinBlastmage","gazlowe","chargedHammer","spiderTank","rockbiterWeapon","holySmite","siltfinSpiritwalker"],"era-10":["swordOfJustice","kelThuzad","gladiatorsLongbow","mindBlast","powerWordGlory","darkBargain","fearsomeDoomguard","hemetNesingwary","echoingOoze","hellfire","sneedsOldShredder","reincarnate","vitalityTotem","stoneskinGargoyle","circleOfHealing","holyNova","mistressOfPain","beneathTheGrounds","flyingMachine","stablemaster","earthShock","microMachine","holyWrath","divineFavor","ironJuggernaut"],"era-11":["foeReaper4000","ogreNinja","goblinAutoBarber","corruption","flashHeal","dancingSwords","innerRage","forceTankMAX","kirinTorMage","mimironsHead","deathsBite","bombLobber","illuminator","webspinner","felCannon","vanish","mindgames","ember","perditionsBlade","assassinsBlade","aldorPeacekeeper","bolvarFordragon","unstablePortal","eyeForAnEye","ancestralSpirit"],"era-12":["lightOfTheNaaru","lilExorcist","manaTreant","avenge","convert","baronRivendare","mekgineerThermaplugg","scarletPurifier","burlyRockjawTrogg","mortalCoil","baneOfDoom","captainsParrot","lostTallstrider","shadowform","multiShot","mindVision","siphonSoul","crackle","tradePrinceGallywix","cobraShot","gilblinStalker","cogmaster","bearTrap","troggzorTheEarthinator","vaporize"],"era-13":["divineSpirit","shipsCannon","shadowboxer","charge","lavaBurst","warhorseTrainer","zombieChow","silence","competitiveSpirit","spellbender","unearthedRaptor","nightbaneTemplar","hammerOfTwilight","cursedBlade","primalFusion","tentaclesForArms","evolve","forbiddenFlame","thistleTea","explorersHat","journeyBelow","divineStrength","dartTrap","onTheHunt","stewardOfDarkshire"],"era-14":["giantSandWorm","forlornStalker","dOOM","renounceDarkness","purify","bloodsailCultist","carrionGrub","spreadingMadness","shatter","protectTheKing","stormcrack","embraceTheShadow","excavatedEvil","forbiddenShaping","sacredTrial","powerWordTentacles","curseOfRafaam","twilightFlamecaller","everyfinIsAwesome","desertCamel","infest","cabalistsTome","entomb","forbiddenRitual","bloodWarriors"],"era-15":["shadowWordHorror","obsidianDestroyer","aLightInTheDarkness","rallyingBlade","karaKazham","deadlyFork","standAgainstDarkness","callOfTheWild","bladeOfCThun","freezingPotion","smallTimeRecruits","dirtyRat","grimestreetSmuggler","hobartGrapplehammer","inkmasterSolia","finjaTheFlyingStar","backstreetLeper","luckydoBuccaneer","blubberBaron","gadgetzanFerryman","streetTrickster","jadeBehemoth","felOrcSoulfiend","donHanCho","spikedHogrider"],"era-16":["shakuTheCollector","blowgillSniper","nagaCorsair","smugglersRun","jadeBlossom","mistressOfMixtures","stolenGoods","alleycat","toxicSewerOoze","shadowSensei","weaselTunneler","bloodfuryPotion","ancientOfBlossoms","crystalweaver","meanstreetMarshal","alleyArmorsmith","jadeClaws","gadgetzanSocialite","fightPromoter","kazakus","kunTheForgottenKing","knuckles","kabalCourier","grimscaleChum","kabalTrafficker"],"era-17":["razaTheChained","counterfeitCoin","grimestreetPawnbroker","redManaWyrm","hozenHealer","abyssalEnforcer","secondRateBruiser","doppelgangster","dragonfirePotion","sergeantSally","lotusIllusionist","hiddenCache","unlicensedApothecary","shakyZipgunner","smallTimeBuccaneer","sleepWithTheFishes","hiredGun","potionOfPolymorph","windupBurglebot","kabalChemist","jadeLightning","grimestreetEnforcer","kabalLackey","kabalTalonpriest","jadeIdol"],"era-18":["shadowRager","callInTheFinishers","markOfTheLotus","devolve","leathercladHogleader","blastcrystalPotion","greaterHealingPotion","iKnowAGuy","worgenGreaser","streetwiseInvestigator","grookFuMaster","drakonidOperative","burglyBully","madamGoya","piranhaLauncher","virmenSensei","grimestreetProtector","volcanicPotion","greaterArcaneMissiles","seadevilStinger","backroomBouncer","friendlyBartender","brassKnuckles","grimestreetOutfitter","troggBeastrager"],"era-19":["jadeChieftain","lotusAgents","getawayKodo","grimyGadgeteer","bigTimeRacketeer","daringReporter","bombSquad","lunarVisions","wrathion","auctionmasterBeardo","patchesThePirate","celestialDreamer","jadeSwarmer","jinyuWaterspeaker","tanarisHogchopper","lotusAssassin","kabalSongstealer","wickerflameBurnbristle","potionOfMadness","kabalCrystalRunner","jadeShuriken","krulTheUnshackled","findersKeepers","mayorNoggenfogger","defiasCleaner"],"era-20":["dispatchKodo","smugglersCrate","grimestreetInformant","ayaBlackpaw","publicDefender","ratPack","pintSizePotion","whiteEyes","cryomancer","manaGeode","jadeSpirit","felfirePotion","genzoTheShark","kookyChemist","manicSoulcaster","pilferedPower","tidalSurge","razorpetalLasher","tarCreeper","gluttonousOoze","razorpetalVolley","cracklingRazormaw","biteweed","stoneSentinel","primalfinLookout"],"era-21":["arcanologist","sunkeeperTarim","elderLongneck","grievousBite","shadowVisions","pyros","lyraTheSunshard","firePlumesHeart","tyrantus","primalfinChampion","chitteringTunneler","lightfusedStegodon","sherazinCorpseFlower","verdantLongneck","humongousRazorleaf","manaBind","uniteTheMurlocs","earthenScales","stegodon","lostInTheJungle","sabretoothStalker","obsidianShard","giantMastodon","theMarshQueen","volcano"],"era-22":["emeraldHiveQueen","bloodbloom","kalimosPrimalLord","orneryDirehorn","corruptingMist","bittertideHydra","volatileElemental","satedThreshadon","eliseTheTrailblazer","tarLord","lakkariFelhound","mirageCaller","nestingRoc","dinomancy","feedingTime","spiritEcho","primordialGlyph","fireFly","shimmeringTempest","stampede","radiantElemental","openTheWaygate","blazecaller","awakenTheMakers","theCavernsBelow"],"era-23":["glacialShard","theLastKaleidosaur","curiousGlimmerroot","theVoraxx","devilsaurEgg","lakkariSacrifice","moltenReflection","ironHide","ravasaurRunt","ozruk","tortollanPrimalist","volcanosaur","moltenBlade","rockpoolHunter","ravenousPterrordax","corneredSentry","chargedDevilsaur","spikeridgedSteed","eggnapper","evolvingSpores","bindingHeal","tortollanForager","emeraldReaver","suddenGenesis","igneousElemental"],"era-24":["frozenCrusher","raptorHatchling","primalfinTotem","servantOfKalimos","hotSpringGuardian","kingMosh","tolvirStoneshaper","tarLurker","freeFromAmber","hydrologist","hallucination","meteor","stubbornGastropod","giantAnaconda","spiritsingerUmbra","stonehillDefender","ultrasaur","shellshifter","firePlumeHarbinger","vilespineSlayer","direhornHatchling","dinosize","giantWasp","airElemental","flameGeyser"],"era-25":["terrorscaleStalker","brightEyedScout","golakkaCrawler","jeweledMacaw","envenomWeapon","gentleMegasaur","swampKingDred","steamSurger","hemetJungleHunter","tolvirWarden","exploreUnGoro","jungleGiants","primordialDrake","clutchmotherZavas","livingMana","tortollanShellraiser","crystallineOracle","stormwatcher","thunderLizard","mimicPod","vinecleaver","cruelDinomancer","firePlumePhoenix","adaptation","pterrordaxHatchling"],"era-26":["viciousFledgling","arfus","doomerang","phantomFreebooter","furnacefireColossus","devourMind","graveShambler","skulkingGeist","princeTaldaram","utherOfTheEbonBlade","boneBaron","acherusVeteran","tuskarrFisherman","cobaltScalebane","lightsSorrow","tombLurker","fatespinner","rotface","venomstrikeTrap","theLichKing","simulacrum","voodooHexxer","spiritLash","rollTheBones","happyGhoul"],"era-27":["taintedZealot","arrogantCrusader","hyldnirFrostrider","hadronox","stitchedTracker","boneDrake","frozenClone","iceBreaker","mindbreaker","abominableBowman","shadowreaperAnduin","drakkariDefender","brrrloc","frostLichJaina","glacialMysteries","bloodRazor","corpsetaker","toxicArrow","sanguineReveler","vryghoul","ghastlyConjurer","forgeOfSouls","deathstalkerRexxar","doomedApprentice","wretchedTiller"],"era-28":["lilianVoss","deadscaleKnight","keeningBanshee","corpseRaiser","runeforgeHaunter","snowfuryGiant","strongshellScavenger","valeeraTheHollow","explodingBloatbat","princeKeleseth","bloodworm","embraceDarkness","professorPutricide","gnomeferatu","shadowAscendant","shadowblade","coldwraith","acolyteOfAgony","obsidianStatue","necroticGeist","avalanche","treachery","saroniteChainGang","drakkariEnchanter","cryostasis"],"era-29":["howlfiend","ultimateInfestation","deathspeaker","corpseWidow","princeValanar","spellweaver","leechingPoison","scourgelordGarrosh","snowflipperPenguin","fallenSunCleric","rattlingRascal","blackguard","tickingAbomination","eternalServitude","bonemare","bloodreaverGuldan","sindragosa","shallowGravedigger","drainSoul","druidOfTheSwarm","iceFishing","spreadingPlague","righteousProtector","cryptLord","bearshark"],"era-30":["moorabi","deathaxePunisher","desperateStand","grimNecromancer","skelemancer","gnash","thrallDeathseer","darkConviction","webweave","iceWalker","breathOfSindragosa","chillbladeChampion","valkyrSoulclaimer","plagueScientist","spectralPillager","nerubianUnraveler","venomancer","bloodQueenLanathel","deadMansHand","unwillingSacrifice","wickedSkeleton","shadowEssence","sunborneValkyr","despicableDreadlord","meatWagon"],"era-31":["playDead","bolvarFireblood","animatedBerserker","mountainfireArmor","defile","howlingCommander","malfurionThePestilent","archbishopBenedictus","nightHowler","deathRevenant","bringItOn","iceScarab","venomSpider","flameElemental","ghoulFive","pyrosSix","pyrosTen","stormGuardian","matriarch","oldSlime","boomBot","defender","bend","imageGuard","steed"],"era-32":["rat","tabby","wildBoar","demonPotion","plant","frozenSoul","swarmPoison","swarmTaunt","razorpetal","unGoroPack","rafaamCurse","ambush","dkCoil","dkDecay","dkObliterate","dkShell","dkDoom","dkArmy","dkGrip","frostmourne","rider0","rider1","rider2","rider3","partclock"],"era-33":["partplate","partswitch","partblades","partfreeze","partcloak","parthorn","adapt0","adapt1","adapt2","adapt3","adapt4","adapt5","adapt6","adapt7","adapt8","adapt9","invoke0","invoke1","invoke2","invoke3","kcost0","kcost1","kcost2","scarabChoice","clawChoice"],"era-34":["bearGuardian","mastiff","pawn","scarabPawn","tentacleSmall","candleToken","broomToken","potToken","fishFinisher","piranha","shadowBeast","worthlessImp","twilightElemental","venomCobra","tinyPtero","frozenChampion","largeSkeleton","giantSkeleton","skeleton","zombieToken","raptorSmall","raptorBig","devilFive","littleElemental","crystalSmall"],"era-35":["ogreSix","thaddius","chicken","fangSnake","v07","repairInvention","poultryInvention","buffInvention","drawInvention","megafin","carnassa","brood","amara","galvadon","barnabus","netherImp","netherPortal","exploreCard","mine","powerHorde","powerRogues","powerMurloc","shadowReflection","shadowmourne","sharpFork"],"era-36":["wildHunt","turtleForm","choice-jadeIdol-jade","choice-jadeIdol-shuffle","choice-druidOfTheSwarm-sting","choice-druidOfTheSwarm-shell","choice-malfurionThePestilent-spiders","choice-malfurionThePestilent-scarabs","choice-anodizedRoboCub-strike","choice-anodizedRoboCub-life","choice-groveTender-mana","choice-groveTender-draw","choice-darkWispers-wisps","choice-darkWispers-guard","choice-kunTheForgottenKing-armor","choice-kunTheForgottenKing-mana","choice-shellshifter-cat","choice-shellshifter-turtle","choice-fatespinner-harm","choice-fatespinner-grow",null,"medal-frostLichJaina","medal-bloodreaverGuldan","medal-shadowreaperAnduin","medal-thrallDeathseer"],"era-37":["medal-utherOfTheEbonBlade","medal-malfurionThePestilent","medal-deathstalkerRexxar","medal-valeeraTheHollow","medal-scourgelordGarrosh","medal-chargedHammer","medal-shadowform","medal-mindShatter","medal-dinomancy","gallywixCoin","ing00","ing01","ing02","ing03","ing04","ing05","ing06","ing07","ing08","ing09","potion001","potion002","potion003","potion004","potion005"],"era-38":["potion006","potion007","potion008","potion009","potion012","potion013","potion014","potion015","potion016","potion017","potion018","potion019","potion023","potion024","potion025","potion026","potion027","potion028","potion029","potion034","potion035","potion036","potion037","potion038","potion039"],"era-39":["potion045","potion046","potion047","potion048","potion049","potion056","potion057","potion058","potion059","potion067","potion068","potion069","potion078","potion079","potion089","ing10","ing11","ing12","ing13","ing14","ing15","ing16","ing17","ing18","ing19"],"era-40":["potion101","potion102","potion103","potion104","potion105","potion106","potion107","potion108","potion109","potion112","potion113","potion114","potion115","potion116","potion117","potion118","potion119","potion123","potion124","potion125","potion126","potion127","potion128","potion129","potion134"],"era-41":["potion135","potion136","potion137","potion138","potion139","potion145","potion146","potion147","potion148","potion149","potion156","potion157","potion158","potion159","potion167","potion168","potion169","potion178","potion179","potion189","ing20","ing21","ing22","ing23","ing24"],"era-42":["ing25","ing26","ing27","ing28","ing29","potion201","potion202","potion203","potion204","potion205","potion206","potion207","potion208","potion209","potion212","potion213","potion214","potion215","potion216","potion217","potion218","potion219","potion223","potion224","potion225"],"era-43":["potion226","potion227","potion228","potion229","potion234","potion235","potion236","potion237","potion238","potion239","potion245","potion246","potion247","potion248","potion249","potion256","potion257","potion258","potion259","potion267","potion268","potion269","potion278","potion279","potion289"],"cards-01":["bash","brawl","execute","axe","gorehowl","ironforge","revenge","slam","wolves","hex","storm","maelstrom","claws","rage","innervate","roots"],"cards-02":["moonfire","nourish","idol","swipe","growth","wrath","companion","cat","bow","freezing","kill","quick","snake","snipe","tracking","block"],"cards-03":["bolt","strikeSpell","ichor","firelandsPortal","powerOfTheWild","mulch","iceLance","arcaneIntellect","forgottenTorch","frostNova","iceBarrier","iceBlock","blizzard","flamestrike","fireball","frostbolt"],"cards-04":["arcaneBlast","backstab","preparation","sinisterStrike","eviscerate","fanOfKnives","sap","shiv","shadowStrike","soulfire","demonfire","forbiddenHealing","equality","consecration","truesilver","solemnVigil"],"cards-05":["anyfin","huntersMark","explosiveTrap","unleash","polymorph","missiles","brann","oracle","emperor","horserider","thalnos","kobold","tide","firelord","below","valiant"],"cards-06":["golem","trogg","arcaneGiant","fandral","auctioneer","malygos","mire","sylvanas","barnes","huntress","houndmaster","infested","grandmother","keeper","grom","elise"],"cards-07":["harrison","geddon","soggoth","beckoner","disciple","chosen","shieldbearer","twins","cthun","doomcaller","abusiveSergeant","argentSquire","babblingBook","fieryBat","flameImp","malchezaarsImp"],"cards-08":["manaWyrm","possessedVillager","sirFinleyMrrgglton","swashburglar","voidwalker","bluegillWarrior","direWolfAlpha","doomsayer","faerieDragon","knifeJuggler","lootHoarder","noviceEngineer","wildPyromancer","edwinVanCleef","murlocWarleader","tinkmasterOverspark"],"cards-09":["defenderOfArgus","infestedTauren","korkronElite","tombPillager","twilightGuardian","violetTeacher","waterElemental","blackwingCorruptor","druidOfTheClaw","leeroyJenkins","stampedingKodo","argentCommander","cairneBloodhoof","drakonidCrusher","theCurator","ragnarosLightlord"],"cards-10":["tirionFordring","alexstrasza","deathwing","nzothTheCorruptor","yoggsaronHopesEnd","ivoryKnight","facelessSummoner","doomguard","darkshireLibrarian","sorcerersApprentice","darkPeddler","cultSorcerer","alexstraszasChampion","flamewaker","si7Agent","darkshireCouncilman"],"cards-11":["impGangBoss","silverwareGolem","fierceMonkey","frothingBerserker","bloodFury","hook","hpRogue","firebloom","hpFire","hpMage","ash","battleAxe","hpPaladin","mirror","hpPriest","hpWarrior"],"cards-12":["lantern","hpDemon","hpShaman","hpDruid","hpWarlock","briarthorn","nightmare","timepiece","curse","kingsblood","bloodthistle","fadeleaf","awakens","dream","hpHunter","excess"],"cards-13":["coin","map","bananas","blessing","holyLight","dagger","staff","roaringTorch","spider","misha","huffer","leokk","snakeToken","wolfToken","slime","panther"],"cards-14":["hyena","wolf","frog","sapling","stone","heal","fire","air","monkey","twin","ichorSlime",null,"fishScout","flameToken","runt2","newSquire"],"cards-15":["laughingSister","runt3","baine","finkle","runt1","mummy","kodo","gnoll","nerubian","ancientOne","emeraldDrake","infernal","bandit","squirrel","apprentice","treant"],"cards-16":["treeGuard","whelp","blackWhelp","onyxiaWhelp","bileOoze","shadowbeast","wildPanther","brokenGolem","littleImp","steward","cellarSpider","piglet","recruit","devilsaur","shieldWall","dragonling"],"cards-17":["destroyer","sheep","hound","reaper","bane","silvermoonPortal","claw","naturalize","savagery","markOfTheWild","markOfYShaarj","healingTouch","markOfNature","savageRoar","astralCommunion","bite"],"cards-18":["soulOfTheForest","forceOfNature","starfall","moongladePortal","starfire","wispsOfTheOldGods","archer","boar","mukla","murlocTinyfin","wisp","angryChicken","arcaneAnomaly","bladedCultist","bloodImp","bloodsailCorsair"],"cards-19":["braveArcher","buccaneer","dragonEgg","dustDevil","enchantedRaven","forbiddenAncient","gadgetzanJouster","goldshireFootman","grimscaleOracle","hungryCrab","injuredKvaldir","leperGnome","lightwarden","lowlySquire","murlocRaider",null],"cards-20":["nzothsFirstMate","northshireCleric","pitSnake","reliquarySeeker","runicEgg","selflessHero","basicShieldbearer","shifterZerus","southseaDeckhand","tentacleOfNZoth","timberWolf","tournamentAttendee","twilightWhelp","vilefinInquisitor","voodooDoctor","worgenInfiltrator"],"cards-21":["youngDragonhawk","youngPriestess","zealousInitiate","acidicSwampOoze","amaniBerserker","ancientWatcher","argentWatchman","bilefinTidehunter","bloodfenRaptor","bloodsailRaider","boneguardLieutenant","crazedAlchemist","darnassusAspirant","druidOfTheSaber","duskboar","flameJuggler"],"cards-22":["frostwolfGrunt","garrisonCommander","hugeToad","jeweledScarab","lanceCarrier","lorewalkerCho","madBomber","manaAddict","manaWraith","masterSwordsmith","millhouseManastorm","murlocTidehunter","natPagle","natTheDarkfisher","netherspiteHistorian","pintsizedSummoner"],"cards-23":["pompousThespian","riverCrocolisk","sunfuryProtector","twilightGeomancer","twistedWorgen","youthfulBrewmaster","addledGrizzly","alarmobot","amgamRager","arcaneGolem","blackwingTechnician","bloodKnight","coldlightSeer","coliseumManager","dalaranMage","demolisher"],"cards-24":["dragonhawkRider","dreadscale","druidOfTheFlame","earthenRingFarseer","emperorCobra","eydisDarkbane","fencingCoach","fjolaLightbane","flesheatingGhoul","harvestGolem","iceRager","impMaster","injuredBlademaster","ironbeakOwl","ironforgeRifleman","ironfurGrizzly"],"cards-25":["junglePanther","lightsChampion","magmaRager","masterOfCeremonies","mindControlTech","moroes","mountedRaptor","pantrySpider","questingAdventurer","ragingWorgen","raidLeader","razorfenHunter","saboteur","scarletCrusader","shatteredSunCleric","silentKnight"],"cards-26":["silithidSwarmer","silverHandRegent","silverbackPatriarch","southseaCaptain","spawnOfNZoth","squirmingTentacle","taurenWarrior","thrallmarFarseer","twilightElder","wolfrider","zoobot","aberrantBerserker","ancientBrewmaster","ancientMage","ancientShade","animatedArmor"],"cards-27":["arathiWeaponsmith","arcanosmith","armoredWarhorse","auchenaiSoulpriest","axeFlinger","blackwaterPirate","chillwindYeti","coreRager","crowdFavorite","cultMaster","cyclopianHorror","dalaranAspirant","darkIronDwarf","dementedFrostcaller","draeneiTotemcarver","dragonkinSorcerer"],"cards-28":["dragonlingMechanic","dreadCorsair","dreadsteed","eaterOfSecrets","eerieStatue","etherealArcanist","evilHeckler","evolvedKobold","facelessShambler","fireguardDestroyer","flamewreathedFaceless","frigidSnobold","gnomishInventor","gorillabotA3","gormokTheImpaler","holyChampion"],"cards-29":["hoodedAcolyte","hungryDragon","jungleMoonkin","keeperOfTheGrove","keeperOfUldaman","klaxxiAmberWeaver","lightspawn","magnataurAlpha","maidenOfTheLake","masterOfDisguise","masterOfEvolution","midnightDrake","mogushanWarden","murlocKnight","oasisSnapjaw","ogreMagi"],"cards-30":["pitLord","pollutedHoarder","priestOfTheFeast","refreshmentVendor","rumblingElemental","savageCombatant","senjinShieldmasta","shiftingShade","silvermoonGuardian","southseaSquidface","spawnOfShadows","spellbreaker","stormwindKnight","summoningPortal","tombSpider","tournamentMedic"],"cards-31":["twilightDrake","twilightSummoner","wickedWitchdoctor","wildwalker","windspeaker","xarilPoisonedMind","abomination","anubisathSentinel","avianWatcher","bigGameHunter","bootyBayBodyguard","captainGreenskin","clockworkKnight","corruptedHealbot","crazedWorshipper","cultApothecary"],"cards-32":["darkscaleHealer","darkspeaker","djinniOfZephyrs","facelessManipulator","fenCreeper","frostwolfWarlord","grimPatron","gurubashiBerserker","hallazealTheAscended","kvaldirRaider","menagerieMagician","muklasChampion","nagaSeaWitch","nexuschampionSaraad","nightblade","pitFighter"],"cards-33":["princeMalchezaar","princessHuhuran","psychotron","recruiter","silverHandKnight","spitefulSmith","stormpikeCommando","stranglethornTiger","summoningStone","validatedDoomsayer","ventureCoMercenary","ancientHarbinger","archmage","bolfRamshield","bookWyrm","boulderfistOgre"],"cards-34":["corruptedSeer","darkArakkoa","frostElemental","grandCrusader","heraldVolazj","hogger","illidanStormrage","kodorider","lordOfTheArena","masterJouster","menagerieWarden","moatLurker","mogorsChampion","muklaTyrantOfTheVale","nerubianProphet","priestessOfElune"],"cards-35":["recklessRocketeer","renoJackson","scaledNightmare","sideshowSpelleater","skeramCultist","sunwalker","theBeast","theBlackKnight","theMistcaller","theSkeletonKnight","volcanicDrake","wilfredFizzlebang","windfuryHarpy","wobblingRunts","acidmaw","ancientOfLore"],"cards-36":["archmageAntonidas","bogCreeper","capturedJormungar","chillmaw","chogall","confessorPaletress","coreHound","eadricThePure","grotesqueDragonhawk","hoggerDoomOfElwynn","knightOfTheWild","malkorok","prophetVelen","ravenholdtAssassin","rendBlackhand","skycapnKragg"],"cards-37":["stormwindChampion","warGolem","alakirTheWindlord","anomalus","chromaggus","eldritchHorror","fossilizedDevilsaur","gruul","ironbarkProtector","medivhTheGuardian","rhonin","theBoogeymonster","anubarak","archthiefRafaam","aviana","bloodOfTheAncientOne"],"cards-38":["cenarius","icehowl","kingKrush","lordJaraxxus","majordomoExecutus","nefarian","northSeaKraken","nozdormu","onyxia","volcanicLumberer","ysera","deathwingDragonlord","facelessBehemoth","frostGiant","seaGiant","varianWrynn"],"cards-39":["yshaarjRageUnbound","mountainGiant","moltenGiant","fireElemental","voidCrusher","cabalShadowPriest","mysteriousChallenger","templeEnforcer","dreadInfernal","coldarraDrake","seaReaver","kidnapper","fallenHero","undercityValiant","ramWrangler","medivhsValet"],"cards-40":["kingsElekk","patientAssassin","cutpurse","sparringPartner","museumCurator","usherOfSouls","wyrmrestAgent","tinyKnightOfEvil","onyxBishop","darkIronSkulker","shadoPanRider","cruelTaskmaster","wrathguard","eternalSentinel","etherealPeddler","etherealConjurer"],"cards-41":["tuskarrJouster","armorsmith","argentProtector","defiasRingleader","twilightDarkmender","starvingBuzzard","scavengingHyena","servantOfYoggSaron","dragonConsort","undercityHuckster","tundraRhino","earthElemental","darkshireAlchemist","shadowcaster","succubus","lightwell"],"cards-42":["choice-ancient-attack","choice-ancient-guard","choice-rage-attack","choice-rage-armor","choice-roots-damage","choice-roots-saplings","choice-mire-grow","choice-mire-slime","choice-nourish-grow","choice-nourish-draw","choice-idol-spell","choice-idol-minion","choice-wrath-damage","choice-wrath-cycle","choice-druidOfTheSaber-charge","choice-druidOfTheSaber-stealth"],"cards-43":["choice-powerOfTheWild-buff","choice-powerOfTheWild-panther","choice-druidOfTheFlame-attack","choice-druidOfTheFlame-guard","choice-markOfNature-attack","choice-markOfNature-guard","choice-keeperOfTheGrove-damage","choice-keeperOfTheGrove-silence","choice-druidOfTheClaw-charge","choice-druidOfTheClaw-guard","choice-starfall-damage","choice-starfall-area","choice-ancientOfLore-draw","choice-ancientOfLore-heal","choice-wispsOfTheOldGods-wisps","choice-wispsOfTheOldGods-buff"],"cards-44":["choice-cenarius-buff","choice-cenarius-trees","medal-fireblast","medal-fireblast-upgraded"],"bloodhoof-brave":["brave"],"azure-drake":["azure"],"violet-illusionist":["violet"],"ravaging-ghoul":["ghoul"],"justicar-trueheart":["justicar"],"ancient-of-war":["ancient"],"acolyte-of-pain":["acolyte"],"savannah-highmane":["lion"],"flametongue-totem":["flameTotem"],"heroes-first":["hero-warrior-lion","hero-shaman-classic","hero-druid-classic","hero-hunter-classic"],"heroes-expedition":["hero-warrior-swim","hero-shaman-tempest","hero-druid-oak","hero-hunter-snow"],"heroes-court":[null,"hero-rogue-classic","hero-paladin-classic",null],"heroes-guests":["hero-warrior-watermelon",null,"hero-preview-bandages"],"heroes-leather":["hero-warrior-leather"],"heroes-banya":["hero-warrior-banya"],"heroes-fel":["hero-warlock-classic"],"heroes-shaved":["hero-warlock-shaved"],"heroes-mage":["hero-mage-classic"],"heroes-warrior":["hero-warrior-classic"],"heroes-cowboy":["hero-hunter-cowboy"],"heroes-priest":["hero-priest-classic"]},"windows":{"jadeGolem":46,"jadeGolem2":47,"jadeGolem3":50,"jadeGolem4":48,"jadeGolem5":44,"jadeGolem6":47,"jadeGolem7":39,"jadeGolem8":44,"jadeGolem9":45,"jadeGolem10":46,"jadeGolem11":42,"jadeGolem12":45,"jadeGolem13":43,"jadeGolem14":43,"jadeGolem15":43,"jadeGolem16":42,"jadeGolem17":44,"jadeGolem18":42,"jadeGolem19":46,"jadeGolem20":45,"jadeGolem21":43,"jadeGolem22":41,"jadeGolem23":43,"jadeGolem24":46,"jadeGolem25":40,"jadeGolem26":44,"jadeGolem27":45,"jadeGolem28":46,"jadeGolem29":42,"jadeGolem30":39,"fishRecruit":41,"acidicSwampOoze":52,"acidmaw":43,"acolyte":45.3,"addledGrizzly":48,"air":40,"alakirTheWindlord":45,"alarmobot":46,"alexstrasza":42,"ancient":44.5,"ancientMage":43,"ancientOfLore":48,"ancientOne":49,"ancientShade":45,"angryChicken":47,"anomalus":43,"anubarak":42,"anubisathSentinel":45,"arcaneAnomaly":43,"arcaneGiant":42,"arcaneGolem":45,"archmage":43,"aviana":42,"azure":36,"babblingBook":45,"below":51,"bigGameHunter":42,"bileOoze":53,"blackWhelp":42,"blackwingTechnician":44,"bloodfenRaptor":46,"bloodOfTheAncientOne":43,"boar":49,"bogCreeper":44,"bolfRamshield":45,"boneguardLieutenant":48,"bookWyrm":48,"brave":35.5,"cabalShadowPriest":46,"capturedJormungar":43,"cellarSpider":45,"chillmaw":44,"chillwindYeti":46,"chromaggus":42,"coin":40,"coldlightSeer":44,"companion":49,"confessorPaletress":42,"coreHound":47,"coreRager":50,"corruptedHealbot":44,"corruptedSeer":46,"crazedAlchemist":46,"crazedWorshipper":48,"crowdFavorite":46,"cthun":48,"cultApothecary":42,"cutpurse":48,"cyclopianHorror":48,"darkshireAlchemist":43,"deathwing":49,"deathwingDragonlord":44,"demolisher":47,"djinniOfZephyrs":44,"draeneiTotemcarver":42,"dragonConsort":45,"dragonEgg":50,"dragonhawkRider":47,"dragonlingMechanic":46,"dreadCorsair":40,"dreadscale":43,"dreadsteed":42,"druidOfTheFlame":48,"duskboar":53,"dustDevil":46,"earthElemental":44,"eaterOfSecrets":44,"eerieStatue":43,"eldritchHorror":46,"emeraldDrake":47,"enchantedRaven":44,"eternalSentinel":46,"eydisDarkbane":42,"facelessBehemoth":44,"faerieDragon":46,"fallenHero":42,"fanOfKnives":40,"fenCreeper":49,"fieryBat":50,"fire":43,"fireguardDestroyer":46,"firelord":40,"fjolaLightbane":45,"flameJuggler":46,"flameTotem":48.7,"flamewreathedFaceless":44,"flesheatingGhoul":44,"forbiddenAncient":47,"fossilizedDevilsaur":42,"frigidSnobold":44,"frog":48,"frostElemental":44,"frostwolfWarlord":43,"gadgetzanJouster":42,"ghoul":46.9,"gnomishInventor":47,"gorillabotA3":43,"grandCrusader":44,"grandmother":40,"grimPatron":44,"grimscaleOracle":45,"grotesqueDragonhawk":44,"gurubashiBerserker":44,"hallazealTheAscended":48,"heal":44,"hogger":47,"hoodedAcolyte":54,"hound":50,"hpHunter":40,"hpMage":40,"hpWarlock":40,"hpWarrior":37,"huffer":49,"hugeToad":48,"hungryCrab":49,"hungryDragon":45,"huntress":41,"hyena":48,"icehowl":45,"iceRager":44,"ichorSlime":51,"idol":43,"illidanStormrage":41,"infested":46,"ironbarkProtector":40,"ironbeakOwl":41,"jeweledScarab":50,"jungleMoonkin":43,"junglePanther":49,"justicar":47,"keeperOfUldaman":48,"kingKrush":45,"kingsElekk":44,"klaxxiAmberWeaver":46,"kvaldirRaider":44,"lightsChampion":45,"lightspawn":42,"lightwell":49,"lion":53.1,"lordJaraxxus":44,"madBomber":42,"magmaRager":45,"malygos":49,"manaWraith":47,"manaWyrm":48,"markOfNature":39,"markOfTheWild":43,"masterOfDisguise":40,"masterOfEvolution":41,"menagerieMagician":41,"midnightDrake":46,"millhouseManastorm":42,"mindControlTech":44,"mire":44,"misha":42,"moatLurker":60,"monkey":46,"muklasChampion":47,"murlocKnight":43,"murlocTidecaller":42,"murlocTinyfin":46,"museumCurator":49,"netherspiteHistorian":45,"nexuschampionSaraad":45,"northSeaKraken":46,"nozdormu":43,"nzothTheCorruptor":49,"oasisSnapjaw":45,"onyxia":44,"onyxiaWhelp":48,"panther":42,"pantrySpider":53,"piglet":52,"pintsizedSummoner":52,"pitLord":44,"pitSnake":50,"pollutedHoarder":44,"pompousThespian":47,"possessedVillager":42,"powerOfTheWild":43,"priestessOfElune":42,"priestOfTheFeast":43,"princessHuhuran":44,"prophetVelen":42,"rage":40,"ramWrangler":44,"recklessRocketeer":45,"reliquarySeeker":44,"renoJackson":42,"revenge":40,"riverCrocolisk":53,"roaringTorch":40,"rumblingElemental":43,"runicEgg":48,"runt1":48,"runt2":42,"sap":41,"sapling":43,"savageRoar":39,"savagery":41,"scaledNightmare":42,"scavengingHyena":54,"senjinShieldmasta":44,"shadowbeast":48,"shadowcaster":42,"sheep":51,"shifterZerus":49,"shiftingShade":43,"sideshowSpelleater":49,"silithidSwarmer":40,"silverHandKnight":40,"sinisterStrike":41,"slime":48,"snakeToken":43,"soggoth":48,"spawnOfNZoth":51,"spider":48,"squirmingTentacle":47,"staff":38,"starvingBuzzard":50,"stone":43,"stormwindChampion":44,"stranglethornTiger":48,"strikeSpell":42,"summoningPortal":51,"summoningStone":47,"sunfuryProtector":38,"tentacleOfNZoth":45,"thalnos":41,"theBeast":48,"theBoogeymonster":45,"theMistcaller":44,"theSkeletonKnight":40,"tide":41,"timberWolf":43,"tinyKnightOfEvil":42,"tournamentAttendee":46,"tracking":47,"treeGuard":43,"truesilver":42,"tundraRhino":43,"tuskarrJouster":45,"twilightDrake":50,"twilightGeomancer":46,"twilightSummoner":50,"twilightWhelp":49,"twins":40,"twistedWorgen":44,"undercityHuckster":45,"undercityValiant":45,"usherOfSouls":45,"validatedDoomsayer":46,"violet":44.5,"voidCrusher":45,"volcanicDrake":50,"volcanicLumberer":47,"waterElemental":45,"whelp":47,"wickedWitchdoctor":43,"wildPanther":48,"wildwalker":45,"wilfredFizzlebang":42,"windfuryHarpy":40,"windspeaker":42,"wisp":49,"wobblingRunts":48,"wolf":50,"wolfToken":53,"wrathguard":42,"xarilPoisonedMind":42,"yoggsaronHopesEnd":47,"youngDragonhawk":47,"ysera":40,"yshaarjRageUnbound":47,"zoobot":46}};
 // Shared path set for the interface, including one sigil for each deck.
 const CWArt = (() => {
   const paths = {
@@ -9959,6 +10034,9 @@ const CWArt = (() => {
   function paintedPortrait(id){
     return painting('hero-preview-'+id,'portrait still-portrait',id);
   }
+  function heroPortrait(key){
+    return painting(key,'portrait hero-form',key);
+  }
   function portrait(k,id='classic'){
     const {heroClass,portraits}=CWData.classes[k]||CWData.decks[k];
     if(!Object.hasOwn(portraits,id))id='classic';
@@ -10017,7 +10095,7 @@ const CWArt = (() => {
     <path d="M106 34Q300 -1 494 34M104 91Q300 70 496 91" stroke="#fed181" opacity=".8" fill="none"/>
     <use href="#clasp"/><use href="#clasp" transform="translate(600) scale(-1 1)"/>
   </svg>`;
-  return {icon,crest,ornament,corners,portrait,paintedPortrait,tile,number,choiceBanner,divineShield,frostShell};
+  return {icon,crest,ornament,corners,portrait,paintedPortrait,heroPortrait,tile,number,choiceBanner,divineShield,frostShell};
 })();
 
 // Solo gameplay stays offline. A feedback request is sent only on submit.
@@ -10309,7 +10387,7 @@ const CWFeedback=(()=>{
     return [k,Object.hasOwn(classes[k].portraits,id)?id:'classic'];
   }));
   const portrait=(key,id=preferred[(classes[key]||decks[key]).heroClass])=>CWArt.portrait(key,id);
-  const playerPortrait=p=>portrait(p.heroClass,p.portrait);
+  const playerPortrait=(p,form=R.heroCard(p))=>form?CWArt.heroPortrait(form):portrait(p.heroClass,p.portrait);
   const cardType=d=>({Unit:'Minion',Trap:'Secret',Spell:'Spell',Weapon:'Weapon',Power:'Hero Power',Hero:'Hero'})[d.type];
   const lastDeck=Object.fromEntries(heroes.map(h=>[h,byHero[h][0]]));
   let picked=season.feature, rival='random', g=null, selected=null, discards=new Set();
@@ -10709,7 +10787,7 @@ const CWFeedback=(()=>{
         'Force of Nature summons three Treants that can attack immediately. They die at the end of the turn.':R.splitFandral?
         'With Fandral, Wrath hits for 3 then 1. Starfall hits a minion for 5, then all enemy minions for 2. Spell Damage applies to each hit.':
         'With Fandral, Wrath hits once for 4 and draws a card. Starfall hits the target once for 7 and other enemy minions for 2. Spell Damage applies once per minion.'}</p>
-      <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. At 10 mana, The Coin and Innervate count as spells even if they give no extra mana.</p>
+      <p>Portals still grant armor, boost a minion, deal damage or heal when your row is full. In these eras you can hold 10 mana at once. Spend some before using The Coin or Innervate. Both still count as spells at 10.</p>
       <p>Blue shows mana cost. Gold shows attack. Red shows health. Hover or right-click to inspect a card. On a phone, swipe sideways through your hand. Drag up to play.</p>
       <h3>Spend your mana</h3>
       <p>Your mana refills each turn and grows up to 10. Tap the round button beside your hero to use your power. It normally costs 2 mana. For Armor Up!, release on the button to use it or slide off to cancel. Armor absorbs damage before health. A full hand holds 10 cards. Extra draws are lost.</p>
@@ -10852,8 +10930,17 @@ const CWFeedback=(()=>{
   // visual and accessible descriptions can share the same numbers.
   const combined=p=>p?.board.some(u=>u.key==='fandral'&&u.hp>0&&!u.silenced);
   function cardRules(c,owner,mode){
-    const raw=mode?c.choiceRules[mode]:c.rules;
+    let raw=mode?c.choiceRules[mode]:c.rules;
+    if(owner&&raw.includes('a Jade Golem')){
+      const size=Math.min(30,(owner.jade||0)+1);
+      raw=raw.replace('a Jade Golem','a '+size+'/'+size+' Jade Golem');
+    }
     if(!owner||(c.type!=='Spell'&&c.type!=='Trap'))return CWData.printed(raw);
+    if(c.key==='coin'||c.key==='innervate'){
+      const gain=R.temporaryMana(c.key),room=10-owner.mana;
+      if(room<=0)return 'At the 10 mana limit. Spend mana first to gain '+gain+' this turn.';
+      if(room<gain)return 'Gain '+room+' mana now. Spend '+(gain-room)+' first to gain '+gain+' this turn.';
+    }
     const power=R.spellPower(owner);
     const value=n=>{
       const amount=power.damage(n,c.key==='arcaneBlast'?2:1);
@@ -11138,7 +11225,7 @@ const CWFeedback=(()=>{
   }
   const isImpact=r=>['damage','shield','immune','destroy'].includes(r.type);
   const targetName=r=>(r.side?'Rival’s ':'Your ')+(r.key?cards[r.key].name:'hero');
-  const targetArt=r=>r.key?tile(r.key):playerPortrait(g.players[r.side]);
+  const targetArt=r=>r.key?tile(r.key):playerPortrait(g.players[r.side],r.heroCard||null);
   // A minion may be dead, transformed or on the other side by the time the
   // player reads this. Only use the target recorded when the hit landed.
   function hitSummary(row){
@@ -11169,7 +11256,7 @@ const CWFeedback=(()=>{
   function historyArt(row){
     if(row.hidden)return icon('trap');
     if(row.key)return tile(row.key);
-    return row.attackerId!=null?playerPortrait(g.players[row.side]):icon(classes[g.players[row.side].heroClass].icon);
+    return row.attackerId!=null?playerPortrait(g.players[row.side],row.heroCard||null):icon(classes[g.players[row.side].heroClass].icon);
   }
   function recentAction(row,i,end){
     const hit=hitSummary(row),side=row.side?'foe':'ally';
@@ -11305,7 +11392,7 @@ const CWFeedback=(()=>{
   }
   function portraitRow(p){
     const d=classes[p.heroClass], power=R.power(p), them=p.id===1;
-    const name=them?d.hero:decks[p.k].name;
+    const name=them||R.heroCard(p)?R.heroName(p):decks[p.k].name;
     const atk=p.id===g.active?R.heroAttack(p):0;
     const ready=!them && heroReady();
     const powerMove=them?null:moves.find(a=>a.type==='power');
@@ -11358,7 +11445,7 @@ const CWFeedback=(()=>{
         return `<button class="unit ${u.frozen?'frozen':''} ${ready?'ready':''} ${u.guard?'guard':''} ${u.shield?'shielded':''} ${u.hidden?'veiled':''} ${selected?.id===u.id?'armed':''} ${valid(u.id)}" data-action="unit" data-id="${u.id}" data-entity="${u.id}" data-look="${u.key}" aria-label="${c.name}, ${atk} attack, ${u.hp} health. ${u.frozen?'Frozen. ':''}${originText(u.createdBy)}${source}${granted}${taunt}${shield}${escapeText(text)}">
           <span class="unit-frame">${tile(c.key)}</span>
           ${u.shield?CWArt.divineShield:''}
-          <span class="unit-tag">${tag}</span>
+          <span class="unit-tag${c.jadeSize?' jade-tag':''}">${tag}</span>
           ${deathrattle?icon('deathrattle','deathrattle'):''}
           ${bonus?`<span class="flame-bonus" aria-hidden="true">+${bonus}</span>`:''}
           <b class="stat atk ${atk>c.atk?'buffed':''}">${number(atk)}</b><b class="stat life ${u.hp<u.maxHp?'hurt':''}">${number(u.hp)}</b>
@@ -11647,7 +11734,7 @@ const CWFeedback=(()=>{
     const rematchText=!link?'Play again':remote?.again?'Waiting…':remote?.invitedAgain?'Accept rematch':'Rematch';
     const heading=tied?'Draw':won?'Victory':'Defeat';
     const winner=g.players[tied?0:g.winner];
-    const rivalHero=classes[g.players[1].heroClass].hero;
+    const rivalHero=R.heroName(g.players[1]);
     openPanel('finish',heading,`<div class="victor" style="${setTheme(winner.heroClass)}">${playerPortrait(winner)}</div>
       <p>${remote?.conceded?'Your friend left the match.':remote?.left?'Your friend has left.':tied?'Both heroes fell.':won?'You defeated '+rivalHero+'.':rivalHero+' won this battle.'}</p>
       <div class="tally"><span>Turns <b>${g.turn}</b></span><span>Armor left <b>${g.players[0].armor}</b></span><span>Cards left <b>${g.players[0].deck.length}</b></span></div>
@@ -11715,7 +11802,7 @@ const CWFeedback=(()=>{
       rules:hidden?'Revealed when triggered.':cardRules(spell,owner,branch),
       target:target?.id,
       aim:!source && target && spellPoint($('[data-entity="'+target.id+'"]')),
-      targetName:target && (target.key?cards[target.key].name:classes[target.heroClass].hero)
+      targetName:target && (target.key?cards[target.key].name:R.heroName(target))
     };
   }
   // Friends receive a public action log, never a replay of private draws.

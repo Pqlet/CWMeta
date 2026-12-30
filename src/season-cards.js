@@ -128,6 +128,9 @@ function periodText(season){
 }
 
 
+// A Jade's size belongs to its printed token. Copies, returns, Silence and
+// resurrection therefore use the same stats and painting without ramping.
+const jadeToken=size=>size===1?'jadeGolem':'jadeGolem'+size;
 function registerPeriodPieces(cards,apply){
   function piece(key,name,cost,atk,hp,text='',fields={}){
     cards[key]={key,name,id:key,cost,atk,hp,text,period:true,token:true,deck:'neutral',cls:'Neutral',art:0,
@@ -143,7 +146,7 @@ function registerPeriodPieces(cards,apply){
   gear('graveVengeance','Grave Vengeance',9,5,3,'Lifesteal');
   apply('openTheWaygate',{related:['timeWarp']});apply('theCavernsBelow',{related:['crystalCore']});
   apply('firePlumesHeart',{related:['sulfuras']});
-  piece('jadeGolem','Jade Golem',1,1,1,'Each new Golem is larger.');
+  for(let n=1;n<=30;n++)piece(jadeToken(n),'Jade Golem',Math.min(10,n),n,n,'',{jadeSize:n});
   piece('ember','Elemental',1,1,1,'',{race:'ELEMENTAL'});
   piece('manaTreant','Mana Treant',2,2,2,'Deathrattle: Return one Mana Crystal.',{deathrattle:true});
   piece('iceScarab','Scarab Beetle',2,1,5,'Taunt',{guard:true,race:'BEAST'});
@@ -189,11 +192,20 @@ function registerPeriodPieces(cards,apply){
     spell('invoke'+i,'Invocation of '+['Air','Fire','Water','Earth'][i],0,text+'.');
   for(const [i,cost] of [1,5,10].entries()){
     spell('kcost'+i,['Lesser','Greater','Superior'][i]+' Potion',cost,'Choose two ingredients.');
-    for(const [j,label] of ['Deal '+[3,5,8][i]+' damage','Gain '+[4,7,10][i]+' Armor','Draw '+[1,2,3][i],'Summon a '+[2,5,8][i]+'/'+[2,5,8][i]+' Demon','Revive '+[1,2,3][i]+' friendly minion(s)','Freeze '+[1,2,3][i]+' random enemies','Gain '+[2,4,6][i]+' Health on your minions','Hit all minions for '+[2,4,6][i],'Get '+[1,2,3][i]+' random Demon(s)',i===2?'Turn all minions into Sheep':'Turn a random enemy minion into a Sheep'].entries())
-      spell('ing'+i+j,['Heart of Fire','Stonescale Oil','Arcane Powder','Felbloom','Ichor of Undeath','Icecap','Goldthorn','Felbloom Powder','Netherbloom','Mystic Wool'][j],cost,label+'.');
+    const n=i+1,size=[2,5,8][i],plural=i?'s':'';
+    const labels=['Deal $'+[3,5,8][i]+' damage','Gain '+[4,7,10][i]+' Armor','Draw '+n+' card'+plural,
+      'Summon a '+size+'/'+size+' Demon','Revive '+n+' friendly minion'+plural,
+      'Freeze '+n+' random enemy minion'+plural,'Give your minions +'+n*2+' Health',
+      'Hit all minions for $'+n*2,'Get '+n+' random Demon'+plural,
+      i===2?'Turn all minions into Sheep':'Turn a random enemy minion into a Sheep'];
+    const names=['Heart of Fire','Stonescale Oil','Arcane Powder','Netherbloom','Ichor of Undeath','Icecap','Goldthorn','Felbloom','Shadow Oil','Mystic Wool'];
+    for(const [j,label] of labels.entries())spell('ing'+i+j,names[j],cost,label+'.');
+    // The recipe ID is stable across both pick orders. The same ordered
+    // steps drive the text and the cast, including clears before summons.
+    const order=[0,1,2,7,9,3,4,5,6,8];
     for(let a=0;a<10;a++)for(let b=a+1;b<10;b++){
-      const label=j=>cards['ing'+i+j].text;
-      spell('potion'+i+a+b,'Kazakus Potion',cost,label(a)+' '+label(b),a===0?'character':null);
+      const steps=order.filter(j=>j===a||j===b);
+      spell('potion'+i+a+b,'Kazakus Potion',cost,steps.map(j=>cards['ing'+i+j].text).join(' '),a===0?'character':null,{steps});
     }
   }
   spell('scarabChoice','Plague Lord',2,'Gain 3 Armor.');

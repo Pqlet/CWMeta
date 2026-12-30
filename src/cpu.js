@@ -110,7 +110,7 @@ function createCWBot(plans){
         }else if(a.type==='power'){
           const k=R.powerKind(p);
           if(k==='hunter'||(k==='mage'&&a.target===j))damage.push(a);
-          if(k==='druid'&&!p.heroHits)enablers.push(a);
+          if(!p.heroHits&&(k==='druid'||k==='rogue'&&!p.dk&&!p.gear))enablers.push(a);
         }else if(a.type==='play'){
           const key=keyOf(p,a);
           if(a.target===j&&burn.has(key)||key==='sinisterStrike'||key==='consecration')damage.push(a);
@@ -273,14 +273,38 @@ function createCWBot(plans){
     return score;
   }
 
+  const dragonPayoffs=new Set(['netherspiteHistorian','wyrmrestAgent','blackwingTechnician',
+    'drakonidOperative','alexstraszasChampion','blackwingCorruptor','nightbaneTemplar']);
+  function lastDragon(p,id){
+    if(p.hand.some(c=>c.id!==id&&c.id>=0&&cards[c.key].race==='DRAGON'))return 0;
+    const next=Math.min(10,p.maxMana+1)-p.nextLock;
+    let reserve=0;
+    for(const c of p.hand)if(c.id>=0&&dragonPayoffs.has(c.key)){
+      const cost=R.cost(p,c);
+      if(cost<=p.mana)reserve=6;
+      else if(cost<=next)reserve=Math.max(reserve,3.5);
+    }
+    return reserve;
+  }
+
   // Incentives for spending a resource at the right moment. Apply once per
   // action rather than paying a bonus again at every depth of the search.
   function adjustment(g,a,v){
     const p=g.players[g.active],q=g.players[1-g.active],me=v.players[p.id];
     if(a.type==='hit'&&a.id===p.id&&a.target===q.id&&p.heroClass==='warrior'&&
        life(q)>12&&p.gear?.key!=='reaper'&&!p.hand.some(c=>cards[c.key].type==='Weapon'))return -2;
+    // Price the accelerated dagger itself. The same Coin may have a much
+    // stronger use, such as a two-drop or activating Combo.
+    if(a.type==='power'&&p.maxMana===1&&p.mana>=2&&R.powerKind(p)==='rogue'&&!p.dk&&
+       !q.board.some(u=>!u.hidden&&!u.shield&&u.hp<=1))return -4;
     if(a.type!=='play')return 0;
     const key=keyOf(p,a);
+    // Keep the last enabler for this turn's Battlecry or the next natural
+    // mana step. This is a soft cost, so a necessary clear can still win.
+    if(cards[key].race==='DRAGON'){
+      const reserve=lastDragon(p,a.id);
+      if(reserve)return -reserve;
+    }
     // Keep early acceleration for a permanent crystal, board presence or a
     // trade. The Coin buys one mana, Innervate buys two. Lethal runs first.
     if(p.heroClass==='druid'&&p.maxMana<=3){
