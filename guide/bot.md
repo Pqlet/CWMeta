@@ -1,6 +1,6 @@
 # Computer opponent
 
-[Play](https://pqlet.github.io/CWMeta/) · [Compare 130 decks](https://pqlet.github.io/CWMeta/bots.html) · [Mill decks](https://pqlet.github.io/CWMeta/bots.html?q=mill) · [Final games](../training/release-results.json) · [Decision code](../src/cpu.js)
+[Play](https://pqlet.github.io/CWMeta/) · [Super meta](https://pqlet.github.io/CWMeta/meta.html) · [Matchup method](league.md) · [Compare 130 decks](https://pqlet.github.io/CWMeta/bots.html) · [Mill decks](https://pqlet.github.io/CWMeta/bots.html?q=mill) · [Final games](../training/release-results.json) · [Decision code](../src/cpu.js)
 
 ## The 130 additional decks
 

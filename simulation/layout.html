@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Super meta · CWMeta</title>
+<meta name="theme-color" content="#101b23">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#adc0c5;--faint:#7d999f;--gold:#edc27f;--light:#fff1d2;--line:#2c4149;--green:#73e0be;--red:#f0a991}
+body{margin:0;background:radial-gradient(ellipse at 86% 0,#19303b,transparent 58%),#0a141c;color:#e5efee;font:15px/1.45 'Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1460px,96%);margin:0 auto 3rem}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+.mast,header,.bar,.metrics,.tabs,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mast{border-bottom:1px solid var(--line);padding:16px 0}
+.brand,h1,h2{font-family:Georgia,serif;color:var(--light);margin:0}
+.brand{font-size:23px;font-weight:700;letter-spacing:-.7px}.brand span{color:var(--gold)}
+h1{font-size:clamp(34px,4vw,54px);line-height:1.04;letter-spacing:-1.6px}
+header{margin:28px 0 25px;align-items:flex-end}
+p{margin:0;color:var(--muted)}
+header p{margin-top:9px}
+.metrics{gap:clamp(22px,4vw,60px)}
+.metrics strong{display:block;color:var(--light);font:600 clamp(21px,2.1vw,30px) Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+small,.metrics div{font-size:13px;color:var(--muted)}
+input,select,.tabs{background:#0b171f;border:1px solid #39515c;border-radius:8px;min-width:0;padding:9px 10px}
+input::placeholder{color:var(--muted)}
+input{width:100%;flex:1}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav{justify-content:flex-start;flex-wrap:wrap}
+.tabs{gap:2px;padding:3px}
+button{border:none;background:none;padding:0}
+.tabs button{padding:7px 15px;border-radius:5px;color:#c2d4d7;font-weight:600}
+.tabs button[aria-pressed=true]{background:#29505a;color:#ecfffa}
+.tabs button:hover{color:white}
+.tools{margin-left:auto;display:flex;gap:17px}
+.tools button{color:var(--gold)}
+.tools button:hover{text-decoration:underline}
+#context{min-height:44px;font-size:14px;padding:12px 0 15px}
+.cols{display:grid;grid-template-columns:1fr 1.12fr;gap:18px}
+section,details{border:1px solid var(--line);background:#10212ad9;border-radius:11px;overflow:hidden;min-width:0}
+.head{padding:18px 17px 13px}
+h2{font-size:23px;line-height:1.23}
+.head p{margin:5px 0 14px;font-size:13px;min-height:19px}
+.head a{font-size:14px;white-space:nowrap}
+.bar select{max-width:47%}
+.scroll{position:relative;height:clamp(360px,53vh,730px);overflow:auto;scrollbar-color:#42606a #0b1820;scrollbar-width:thin}
+table{width:100%;border-spacing:0;border-collapse:separate;table-layout:fixed;text-align:right;font-size:14px}
+th,td{padding:9px 7px;border-bottom:1px solid #253943}
+th{position:sticky;top:0;z-index:1;background:#192e38;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+th:first-child,td:first-child{padding-left:12px}
+th:last-child,td:last-child{padding-right:14px}
+th.deck,td.deck{text-align:left}
+.num{width:44px;color:var(--muted);text-align:left}
+.deck b,.deck small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck b{font-size:14px;font-weight:600}
+.deck small{font-size:12px;margin-top:3px}
+.deck button{text-align:left;width:100%;display:block}
+#rankings tr[data-i]{cursor:pointer}
+tr[data-i]:hover td{background:#193542}
+tr[data-i].active td{background:#234651;color:white}
+.active td:first-child{box-shadow:inset 3px 0 var(--gold)}
+.rate{width:76px;font-weight:700;color:var(--light)}
+td.rate:after{content:'';display:block;margin-top:4px;height:3px;background:linear-gradient(to right,currentColor var(--pct),#39505a var(--pct));opacity:.85}
+.positive{color:var(--green)}.negative{color:var(--red)}
+.record{width:100px;white-space:nowrap}.split{width:65px;color:var(--muted);font-size:13px}
+.note{padding:12px 16px;font-size:13px;border-top:1px solid var(--line)}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+details{margin-top:17px;font-size:14px;padding:15px 19px}
+summary{cursor:pointer;color:var(--light);font-weight:600}
+details p{max-width:95ch;margin:.7em 0}
+footer{font-size:13px;color:var(--muted);margin:16px 0 0}
+@media(min-width:1051px) and (max-width:1220px){.split{display:none}}
+@media(max-width:1050px){
+  .cols{grid-template-columns:1fr}.scroll{height:min(56vh,480px)}
+  .tools{font-size:14px}nav{gap:10px}
+}
+@media(max-width:730px){
+  main{width:94%}header{align-items:flex-start;flex-direction:column;margin:18px 0}
+  .metrics{width:100%;gap:8px}nav{display:grid;grid-template-columns:auto 1fr}
+  .tools{grid-column:span 2;margin:3px 0 0;justify-content:space-between}
+  .tabs button{padding:8px}.head{padding:13px 10px}.split{display:none}
+  .head p{min-height:0}h2{font-size:20px}footer{flex-wrap:wrap}
+  #context{font-size:13px}th,td{padding:9px 5px}
+  th:first-child,td:first-child{padding-left:9px}th:last-child,td:last-child{padding-right:8px}
+  .num{width:35px}.record{width:86px;font-size:12px}.rate{width:60px;font-size:13px}
+  .deck b,.deck small{white-space:normal;overflow-wrap:anywhere}
+  .deck b{font-size:13px}.deck small{line-height:1.25}
+  .bar{gap:6px;flex-wrap:wrap}.bar select,input{font-size:14px}
+  .bar a{font-size:13px}.scroll{height:min(53vh,410px)}
+}
+@media(max-width:480px){nav{grid-template-columns:100%}.tabs button{flex:1}.tools{grid-column:auto}.metrics div{font-size:11px}.metrics strong{font-size:20px}.cols{gap:12px}}
+</style>
+</head>
+<body>
+<main>
+<div class="mast"><a class="brand" href="https://pqlet.github.io/CWMeta/">CW<span>Meta</span></a><a href="https://pqlet.github.io/CWMeta/">Open game ↗</a></div>
+<header><div><h1>Super meta</h1><p>Bot vs. bot · June 2014 – September 2017</p></div><div class="metrics" id="metrics"></div></header>
+<nav aria-label="Competition">
+<div class="tabs"><button data-mode="world">All eras</button><button data-mode="leaders">Top 8</button><button data-mode="native">By era</button></div>
+<select id="era" aria-label="Show a single era"></select>
+<div class="tools"><button id="rankingCsv">Rankings ↓ CSV</button><button id="matchCsv">All matchups ↓ CSV</button></div>
+</nav>
+<p id="context" aria-live="polite"></p>
+<div class="cols">
+<section>
+<div class="head"><h2>Standings</h2><p>Select a deck to see its opponents.</p>
+<div class="bar"><input id="find" type="search" aria-label="Filter rankings" placeholder="Deck, player or era"><select id="hero" aria-label="Filter by class"></select></div></div>
+<div class="scroll"><table><thead><tr><th class="num">#</th><th class="deck">Deck · player</th><th class="record">W–L–D</th><th class="split">First</th><th class="split">Second</th><th class="rate">Wins</th></tr></thead><tbody id="rankings"></tbody></table></div>
+<p class="note" id="summary"></p>
+</section>
+<section id="detail">
+<div class="head"><div class="bar"><h2 id="chosen"></h2><a id="open">View deck ↗</a></div><p id="subtitle"></p>
+<div class="bar"><input id="rival" type="search" aria-label="Filter opponents" placeholder="Find an opponent"><select id="by" aria-label="Group opponents"><option value="deck">By deck</option><option value="hero">By class</option><option value="era">By era</option></select><select id="order" aria-label="Sort matchups"><option value="-1">Best first</option><option value="1">Worst first</option></select></div></div>
+<div class="scroll"><table><thead><tr><th class="deck">Opponent</th><th class="record">W–L–D</th><th class="split">First</th><th class="split">Second</th><th class="rate">Wins</th></tr></thead><tbody id="versus"></tbody></table></div>
+<p class="note" id="sample"></p>
+</section>
+</div>
+<details><summary>How to read the results</summary>
+<p>W–L–D counts wins, losses and draws from the selected deck’s point of view. Win rate divides wins by every game, including draws. First and Second show how often this deck won when it opened or received the Coin. Equal win rates share a rank.</p>
+<p>The same CWMeta bot plays both seats with each list’s published settings. Each deck goes first in half the games against each opponent. Every game uses a fresh shuffle. The bot uses a search budget of 240 nodes per decision without a browser timer. Human players may get very different results.</p>
+<p>All eras is an exhibition. Each action and its triggers run under the acting deck’s rules, including its random card pool. Where versions differ, copied cards use the receiving era’s definition if available. By era uses that CWMeta era’s rules for both players. The normal game only pairs decks from the same era.</p>
+<p>Every opposing deck has the same weight. There are no identical mirrors. All eras includes the first balanced games from each within-era series. Top 8 uses new deals. It has no effect on the original ranking. If the eighth place is tied, the original deck order breaks the cutoff tie.</p>
+<p>Small samples can be misleading. A 2–0 score gives little information about the next game. For a larger sample, compare classes or choose Top 8. CSV files cover the entire selected competition, including rows hidden by filters.</p>
+</details>
+<footer><span id="foot"></span><a href="https://github.com/Pqlet/CWMeta/blob/main/guide/league.md">Method ↗</a><a id="version">Bot source ↗</a></footer>
+</main>
+<script type="application/json" id="series"><!-- SERIES --></script>
+<script>
+'use strict';
+/* CALCULATOR */
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('series').textContent);
+const {decks,dates}=data;
+const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pct=n=>(100*n).toFixed(1)+'%';
+const fmt=n=>n.toLocaleString('en-US');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const record=r=>r.wins+'–'+r.losses+'–'+r.draws;
+const params=new URLSearchParams(location.search);
+const known=Object.hasOwn(dates,params.get('scope'));
+let scope=known?params.get('scope'):params.get('scope')==='leaders'?'leaders':'world',table,selected;
+$('era').innerHTML='<option value="" disabled>Choose an era</option>'+Object.entries(dates).map(([id,e])=>'<option value="'+id+'">'+e.short+' · '+e.label+'</option>').join('');
+let lastEra=known?scope:'kara';
+$('version').href='https://github.com/Pqlet/CWMeta/tree/'+data.revision+'/src';
+$('foot').textContent=fmt(data.results.reduce((n,s)=>n+s.length,0)+data.finals.reduce((n,r)=>n+r[2].length,0))+' distinct games · Bot revision '+data.revision.slice(0,7);
+const label=r=>r.player+' · '+dates[r.era].short;
+const outcome=r=>'<td class="record">'+record(r)+'</td><td class="split">'+pct(2*r.firstWins/r.games)+'</td><td class="split">'+pct(2*r.secondWins/r.games)+'</td><td class="rate '+(r.rate>.5?'positive':r.rate<.5?'negative':'')+'" style="--pct:'+100*r.rate+'%">'+pct(r.rate)+'</td>';
+const desc=r=>'<b>'+text(r.name)+'</b><small>'+text(label(r))+'</small>';
+const terms=r=>[r.name,r.player,r.hero,r.id,dates[r.era]?.label,dates[r.era]?.short].join(' ').toLowerCase();
+function matches(s,filter){
+  return filter.value.toLowerCase().trim().split(/\s+/).every(word=>s.includes(word));
+}
+function updateURL(){
+  try{
+    const url=new URL(location.href);
+    url.searchParams.set('scope',scope);
+    url.searchParams.set('deck',selected.id);
+    history.replaceState(null,'',url);
+  }catch{}
+}
+function showRanking(){
+  const visible=table.sorted.filter(r=>matches(terms(r),$('find'))&&(!$('hero').value||$('hero').value===r.hero));
+  $('rankings').innerHTML=visible.map(r=>'<tr data-i="'+r.i+'" class="'+(r===selected?'active':'')+'"><td class="num">'+r.rank+'</td><td class="deck"><button aria-pressed="'+(r===selected)+'">'+desc(r)+'</button></td>'+outcome(r)+'</tr>').join('')||
+    '<tr><td class="empty" colspan="6">No matching decks</td></tr>';
+  $('summary').textContent=visible.length+' of '+table.sorted.length+' decks · '+fmt(selected.games)+' games per deck · W–L–D includes draws';
+}
+function showOpponents(){
+  const by=$('by').value;
+  const rivals=table.group(selected,by).sort((a,b)=>Number($('order').value)*(a.rate-b.rate));
+  const title=r=>by==='era'?dates[r.name].short:cap(r.name);
+  const visible=rivals.filter(r=>matches(by==='deck'?terms(r):title(r).toLowerCase(),$('rival')));
+  $('versus').innerHTML=visible.map(r=>'<tr><td class="deck">'+(by==='deck'?desc(r):'<b>'+text(title(r))+'</b><small>'+r.games+' games</small>')+'</td>'+outcome(r)+'</tr>').join('')||
+    '<tr><td colspan="5" class="empty">No matching opponents</td></tr>';
+  $('versus').parentNode.parentNode.scrollTop=0;
+  $('sample').textContent=by==='deck'?rivals[0].games+' games per matchup. '+(rivals[0].games<20?'Small sample. Switch to class or era for more games per row.':'Each deck started half the games.'):'Each group combines all games against the listed opponents.';
+}
+function select(r,scroll){
+  selected=r;
+  $('chosen').textContent=r.name;
+  $('subtitle').textContent=label(r)+' · #'+r.rank+' · '+pct(r.rate)+' wins in '+r.games+' games';
+  $('open').href='https://pqlet.github.io/CWMeta/?list='+encodeURIComponent(r.id);
+  for(const el of $('rankings').querySelectorAll('tr[data-i]')){
+    const yes=Number(el.dataset.i)===r.i;
+    el.classList.toggle('active',yes);
+    el.querySelector('button').setAttribute('aria-pressed',String(yes));
+  }
+  showOpponents();updateURL();
+  if(scroll&&innerWidth<=1050)$('detail').scrollIntoView({block:'start'});
+}
+function change(mode,id){
+  scope=mode;
+  table=league(data,scope);
+  const {sorted,total}=table;
+  const all=mode==='world',final=mode==='leaders',native=!all&&!final;
+  if(native)lastEra=mode;
+  $('era').value=native?mode:'';
+  for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(el.dataset.mode===(native?'native':mode)));
+  selected=sorted.find(r=>r.id===id)||sorted[0];
+  const n=selected.matchups[0].games;
+  const metric=(v,name)=>'<div><strong>'+v+'</strong>'+name+'</div>';
+  $('metrics').innerHTML=metric(sorted.length,'Decks')+metric(fmt(total.games),'Games')+metric(pct(total.firstWins/total.games),'First player wins')+metric(total.draws,'Draws');
+  $('context').textContent=all?'Each deck faced all 229 others, '+n+' games per pair. Use Top 8 for longer head-to-head series.':
+    final?'The eight highest-ranked lists played '+n+' new games per pair. This table uses only those games.':
+    dates[mode].short+' · '+dates[mode].label+' · '+n+' games per pair using that era’s rules.';
+  $('find').value='';$('rival').value='';$('by').value='deck';
+  $('hero').innerHTML='<option value="">All classes</option>'+[...new Set(sorted.map(r=>r.hero))].sort().map(h=>'<option value="'+h+'">'+cap(h)+'</option>').join('');
+  showRanking();select(selected,false);
+  const active=$('rankings').querySelector('.active');
+  $('rankings').parentNode.parentNode.scrollTop=Math.max(0,active.offsetTop-45);
+}
+$('rankings').onclick=e=>{
+  const tr=e.target.closest('tr[data-i]');
+  if(tr)select(table.sorted.find(r=>r.i===Number(tr.dataset.i)),true);
+};
+$('find').oninput=$('hero').onchange=()=>{showRanking();$('rankings').parentNode.parentNode.scrollTop=0;};
+$('rival').oninput=$('order').onchange=showOpponents;
+$('by').onchange=()=>{$('rival').value='';showOpponents();};
+for(const el of document.querySelectorAll('[data-mode]'))el.onclick=()=>change(el.dataset.mode==='native'?lastEra:el.dataset.mode);
+$('era').onchange=()=>change($('era').value);
+function csv(matchups){
+  const labels=['id','deck','player','class','era','date'];
+  const heading=['rank',...labels,...(matchups?labels.map(k=>'opponent_'+k):[]),'games','wins','losses','draws','win_pct','wins_going_first','wins_going_second'];
+  const rows=[heading];
+  const fields=r=>[r.id,r.name,r.player,r.hero,dates[r.era].short,dates[r.era].label];
+  for(const d of table.sorted){
+    for(const r of matchups?d.matchups:[d]){
+      if(matchups&&d.i>r.i)continue;
+      rows.push([d.rank,...fields(d),...(matchups?fields(r):[]),r.games,r.wins,r.losses,r.draws,(r.rate*100).toFixed(3),r.firstWins,r.secondWins]);
+    }
+  }
+  const lines=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff',lines],{type:'text/csv;charset=utf-8'}));
+  a.download='cwmeta-'+scope+(matchups?'-matchups':'-decks')+'.csv';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('rankingCsv').onclick=()=>csv(false);
+$('matchCsv').onclick=()=>csv(true);
+change(scope,params.get('deck'));
+</script>
+</body>
+</html>
