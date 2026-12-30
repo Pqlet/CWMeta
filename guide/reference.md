@@ -159,7 +159,7 @@ The table covers direct results. Random spells and other effects outside these e
 
 ## Run locally
 
-Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in a browser. From a repository checkout you can also open `docs/index.html` directly. All art and game logic are in the file. The game works offline. Source links, sending feedback and friend matches require an internet connection.
+Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in a browser. This file includes all art and game logic for offline play. The [web version](https://pqlet.github.io/CWMeta/) loads images as needed. If you open `docs/index.html` from a checkout, keep `docs/art/` alongside it. Source links, sending feedback and friend matches require an internet connection.
 
 ## Development
 
@@ -172,7 +172,8 @@ Download [CWMeta.html](https://pqlet.github.io/CWMeta/?download) and open it in 
 - `node --test tests/rooms.test.mjs` checks private views, valid actions and the 256 player pairings. `server/build.mjs` assembles the server from the same rules as the offline game.
 - `pnpm deploy:rooms` publishes the backend with Wrangler. For a fork, set your own Workers URL in `build.mjs` and your Pages address in `src/online.js` and `server/worker.mjs` before building. Keep credentials and the account ID out of the repository.
 - `node compress-art.cjs` regenerates the [compact artwork](art-direction/production/README.md#compact-artwork) with Sharp. Run this only when the original images change.
-- `node build.mjs` packs both standalone files using the committed compact images. GitHub Pages serves the `docs` directory on `main`.
+- `node build.mjs` builds the web page, copies compact WebP sheets into `docs/art/` and writes the portable game to `CWMeta.html` and `docs/CWMeta.html`. GitHub Pages serves the `docs` directory on `main`.
+- `node tests/performance.cjs docs/index.html msedge 1.25` measures startup, idle work, hover, aiming and a bot turn on a crowded board. Use `chrome` for Chrome and append `--software` to test without GPU acceleration. Compare the same browser and scale, with other workloads stopped.
 - [Card behavior report](card-checks.md) explains the original 626-entry comparison. The [current tests](../tests/card-effects.test.mjs) cover 665 entries.
 - `node --test tests/*.test.mjs` checks the decks, rules, armor upgrade, secrets, fatigue and all matchups.
 - `node --test tests/pools.test.mjs` checks IDs, base stats and every random result against archived list fingerprints. `node tests/pools.cjs` checks all eight lists and plays a Raven Idol sequence on desktop and phone.

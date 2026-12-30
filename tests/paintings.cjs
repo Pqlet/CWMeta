@@ -1,4 +1,4 @@
-// Check the actual embedded assets and computed sprite coordinates with networking disabled.
+// Check every sprite in the single-file download or the Pages build.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
@@ -17,7 +17,8 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
       document.body.append(frame);
       const failures=[],seen=new Set();
       const background=new Image();
-      background.src=getComputedStyle(document.querySelector('.sky')).backgroundImage.match(/url\("(data:image\/webp;base64,[^"]+)"\)/)[1];
+      background.src=getComputedStyle(document.querySelector('.sky')).backgroundImage.match(/url\("([^"]+)"\)/)[1];
+      const embedded=background.src.startsWith('data:image/webp;base64,');
       await background.decode();
       if(background.naturalWidth!==1672||background.naturalHeight!==941)failures.push('valley dimensions');
       for(const [sheet,keys] of Object.entries(CWPaintings.sheets)){
@@ -30,7 +31,7 @@ const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
         frame.innerHTML=cells.map(([,key])=>uri(key)).join('');
         const img=new Image();
         img.src=getComputedStyle(frame.firstElementChild).backgroundImage.slice(5,-2);
-        if(!img.src.startsWith('data:image/webp;base64,'))throw Error('Missing local image '+sheet);
+        if(embedded?!img.src.startsWith('data:image/webp;base64,'):!new URL(img.src).pathname.endsWith('/art/'+sheet+'.webp'))throw Error('Wrong image '+sheet);
         await img.decode();
         const cols=keys.length===3?3:Math.sqrt(keys.length),rows=keys.length/cols;
         if(Math.abs(img.naturalWidth/cols-img.naturalHeight/rows)>1)failures.push(sheet+' shape');

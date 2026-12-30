@@ -221,7 +221,7 @@
 .target .divine-shield{outline:3px solid #ff7953}
 .under-pointer .divine-shield{outline:4px solid #a5ffe9}
 @media(prefers-reduced-motion:no-preference){
-  .shield-glints{animation:shield-shine 2.8s ease-in-out infinite alternate}
+  .shield-glints{animation:shield-shine 2.8s ease-in-out 2 alternate}
   .unit:nth-child(even) .shield-glints{animation-delay:-1.6s}
   @keyframes shield-shine{from{opacity:.55}to{opacity:1;transform:rotate(8deg)}}
 }
@@ -292,18 +292,19 @@
 .end-turn:not(:disabled):hover{transform:translate(7%,-3px)}
 .end-turn .icon{width:1em}
 .end-turn:disabled{filter:grayscale(.75);color:#4d3a26}
-.end-turn.urge{animation:lit 1.65s ease-in-out infinite alternate}
+.end-turn.urge{animation:lit 1.65s ease-in-out 2 alternate}
 @keyframes lit{to{filter:brightness(1.26)}}
 .hand{padding:6px 12px calc(6px + var(--by-space,0px));gap:0;position:relative;z-index:5;pointer-events:none}
 .hand-card{flex:0 0 var(--cw);width:var(--cw);margin:0 clamp(-3.2vw,calc((92vw / var(--count) - var(--cw))*.5),.5vw);container-type:inline-size;pointer-events:auto}
-.hand-card .card-face{filter:brightness(.85);transition:.16s}
-.hand-card.playable .card-face{filter:brightness(1.05)}
+.hand-card{transition:transform .2s}
+.hand-card:not(.playable):not(:hover){filter:brightness(.85)}
 .hand-card.playable .card-face,.hand-card .card-face{border-width:2px}
 .hand-card .card-face .effect{font-size:8.55cqw}
 .hand-card.armed{z-index:6;transform:translateY(-8px)}
 @media(hover:hover){
+  /* The lift only moves the composited card. Don't animate a filter over its text. */
+  .hand-card{will-change:transform}
   .hand-card:hover{z-index:7;transform:translateY(-9px)}
-  .hand-card:hover .card-face{filter:brightness(1.12)}
 }
 .empty-hand,.last-action{font-size:14px;color:#c3d6d5;text-shadow:0 1px 3px black}
 .last-action{font-size:clamp(12px,1.5vh,16px)}
@@ -480,10 +481,8 @@
 .flying-card{width:clamp(100px,14vh,165px);container-type:inline-size;position:absolute;transform:translate(-50%,-50%) rotate(-5deg);filter:drop-shadow(0 10px 12px #020607aa);opacity:.91}
 .flying-card .card-face{outline:2px solid #ffdc8d}
 .legal-drop .flying-card .card-face{outline-color:#a1ffdb;box-shadow:0 0 24px #48ffc0b0}
-.aim-guide{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ffdd82;stroke-linecap:round;stroke-width:3px;filter:drop-shadow(0 2px 3px #000b)}
-.aim-guide path{stroke-dasharray:6 9}
-.aim-guide circle{fill:#fff0aa22}
-.legal-drop .aim-guide{stroke:#8cffd7}
+.flying-card,.flying-hero{left:0;top:0;will-change:translate}
+.aim-guide{position:absolute;inset:0;width:100%;height:100%}
 .field.drop-zone:after{border:2px dashed #ffe19c;inset:8px}
 .field.drop-ready:after{border:2px solid #88ffdd;box-shadow:inset 0 0 42px #47fdcd52}
 .unit.under-pointer .unit-frame,.hero.under-pointer{box-shadow:0 0 0 4px #a5ffe9,0 0 18px 7px #36ffaf88}

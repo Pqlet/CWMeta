@@ -80,7 +80,11 @@ async function check(browser,deck,mobile){
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
-    const all=await Promise.allSettled(['shtan','hunter','druid'].flatMap(deck=>[true,false].map(t=>check(browser,deck,t))));
+    // Keep both input methods together without racing six cold tabs for the GPU.
+    const all=[];
+    for(const deck of ['shtan','hunter','druid']){
+      all.push(...await Promise.allSettled([true,false].map(t=>check(browser,deck,t))));
+    }
     const errors=all.filter(t=>t.status==='rejected');
     if(errors.length) throw new AggregateError(errors.map(e=>e.reason),'gesture checks failed');
   } finally {await browser.close();}

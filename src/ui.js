@@ -314,7 +314,7 @@
     if(g||CWOnline.invite()||!Object.hasOwn(seasons,id))return;
     try{localStorage.setItem('cwmeta.season',id);}catch{}
     if(id===seasonId)return dismiss();
-    // Reload from the same standalone file. This also discards the old planner worker.
+    // Reload the rules for the new era and discard the old planner worker.
     const dest=new URL(location.href);
     dest.hash='';dest.search='?meta='+id;location.assign(dest.href);
   }
@@ -453,9 +453,11 @@
     if(cards[source]?.retired)delete poolLists[id];
   }
   const primaryPools=Object.keys(poolLists);
-  let poolHero=decks[picked].heroClass;
+  let poolHero=decks[picked].heroClass,listedHero=null;
   const classOptions=['druid','hunter','mage','paladin','priest','rogue','shaman','warlock','warrior'];
   function effectLists(){
+    if(listedHero===poolHero)return;
+    listedHero=poolHero;
     const available=new Set(pools.collectible.map(c=>c.key));
     const all=(id,title,items,source=null,weighted=false,tag='Random results',classFilter=weighted)=>{
       if(source&&!available.has(source))return;
@@ -499,8 +501,8 @@
     all('beastOne','Build-A-Beast · First',pools.buildBeast(true),'deathstalkerRexxar');
     all('beastTwo','Build-A-Beast · Second',pools.buildBeast(false),'deathstalkerRexxar');
   }
-  effectLists();
   function showPool(k,restore=false){
+    effectLists();
     const pool=poolLists[k],weighted=k==='minions'||pool.weighted;
     const items=pool.items.map(c=>c.key).sort(byPrice);
     if(!restore)gallery={k,y:0,filter:''};
@@ -538,7 +540,7 @@
         <p id="no-results" hidden>No matching cards.</p>
       </div>`,'gallery');
     $('#pool-effect').onchange=e=>showPool(e.target.value);
-    $('#pool-hero').onchange=e=>{poolHero=e.target.value;effectLists();showPool(k);};
+    $('#pool-hero').onchange=e=>{poolHero=e.target.value;showPool(k);};
     setupFilter(true,restore);
   }
   const termPattern=new RegExp('\\b('+Object.keys(glossary).join('|')+')\\b','g');
@@ -746,6 +748,7 @@
         ${token.atk!=null?`<b>${token.atk}/${token.hp}</b>`:''}${icon('next')}</button>`;
     }).join('');
     const extras=[c.cls,c.rarity,c.race,c.set,c.id].filter(Boolean).join(' · ');
+    effectLists();
     const sources=Object.entries(poolLists).filter(([id,p])=>id!=='catalog'&&p.source===key);
     openPanel('detail',c.name,`
       <div class="card-inspector">
@@ -1142,12 +1145,20 @@
     if(g.turn<=4) return moves.some(a=>a.type==='play')?'Drag a glowing card to play':'Use your hero power';
     return 'Your turn';
   }
-  // The board is rebuilt even on selection. Only animate real state changes.
+  // Keep the table, unchanged minion rows and unchanged hero panels mounted.
+  // An animation or a temporary edit to a row must never survive in the cache.
+  const lastPaint=new WeakMap();
+  function paintRow(name,html){
+    const el=$('.battle-state .'+name);
+    if(lastPaint.get(el)===html && !el.querySelector('.hit,.power-flash,.summoned,.float,.shield-burst,.placement,.struck,.cry-source,.thawing,[data-entity][style]'))return;
+    el.outerHTML=html;
+    lastPaint.set($('.battle-state .'+name),html);
+  }
   function renderFrost(previous){
     const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
     for(const slot of stage.querySelectorAll('[data-entity]')){
       const frozen=slot.classList.contains('frozen'),was=previous.has(slot.dataset.entity);
-      if(!frozen && !(was && motion))continue;
+      if(slot.querySelector('.frost-shell') || (!frozen && !(was && motion)))continue;
       const face=slot.querySelector('.unit-frame,.portrait');
       face.insertAdjacentHTML('afterend',CWArt.frostShell);
       const shell=face.nextElementSibling;
@@ -1169,7 +1180,18 @@
     const hint=casting?.blocking?'Casting…':instruction();
     if(!$('#hand')){
       stage.innerHTML=`<section class="battle">
-        <div class="battle-state"></div>
+        <div class="battle-state">
+          <div class="enemy"></div>
+          <div class="field">${corners}
+            <div class="sigil"><i></i><b></b></div>
+            <div class="battle-rows">
+              <div class="upper"></div><div class="divider"></div><div class="lower"></div>
+            </div>
+            <div class="side-log"></div>
+            <div class="end-area"></div>
+          </div>
+          <div class="self"></div>
+        </div>
         <div id="hand" class="hand"></div>
         <div class="last-action"></div>
       </section>`;
@@ -1177,24 +1199,17 @@
       const bar=$('#hand');
       bar.addEventListener('scroll',()=>rememberHand(bar),{passive:true});
     }
-    $('.battle-state').innerHTML=`
-      ${portraitRow(q)}
-      <div class="field">${corners}
-        <div class="sigil"><i></i><b></b></div>
-        <div class="battle-rows">
-          ${fieldRow(q)}
-          <div class="divider"><span>${hint}</span>${selected?`<button class="cancel" data-action="cancel" title="Cancel">${icon('close')}</button>`:''}</div>
-          ${fieldRow(p)}
-        </div>
-        <div class="side-log">
-          <button data-action="log" class="turn-count">Turn ${g.turn}</button>
-          ${last.map((row,i)=>recentAction(row,i,n)).join('')}
-        </div>
-        <div class="end-area">${R.turnLimit(g)?'<span class="turn-limit" role="timer" title="Nozdormu"></span>':''}<button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'&&!frame?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
-          ${canEnd && heroReady()?'<small>Hero ready</small>':canEnd && moves.some(a=>a.type==='hit')?'<small>Minions ready</small>':''}
-        </div>
-      </div>
-      ${portraitRow(p)}`;
+    $('.battle-state .cpu-card')?.remove();
+    $('.field').classList.remove('cry-active','volley');
+    paintRow('enemy',portraitRow(q));
+    paintRow('upper',fieldRow(q));
+    paintRow('lower',fieldRow(p));
+    paintRow('self',portraitRow(p));
+    $('.divider').innerHTML=`<span>${hint}</span>${selected?`<button class="cancel" data-action="cancel" title="Cancel">${icon('close')}</button>`:''}`;
+    $('.side-log').innerHTML=`<button data-action="log" class="turn-count">Turn ${g.turn}</button>
+      ${last.map((row,i)=>recentAction(row,i,n)).join('')}`;
+    $('.end-area').innerHTML=`${R.turnLimit(g)?'<span class="turn-limit" role="timer" title="Nozdormu"></span>':''}<button data-action="end" class="end-turn ${canEnd && moves.length===1?'urge':''}" ${canEnd?'':'disabled'}>${canEnd?'End Turn':g.phase==='over'&&!frame?'Finished':'Waiting'}${canEnd?icon('next'):''}</button>
+      ${canEnd && heroReady()?'<small>Hero ready</small>':canEnd && moves.some(a=>a.type==='hit')?'<small>Minions ready</small>':''}`;
     updateHand(p);
     $('.last-action').innerHTML=latest?`<span>${latest}</span>`:'';
     renderFrost(frozenBefore);
@@ -1218,6 +1233,7 @@
     moves=[]; // The hand is updated immediately. Nothing is playable during the pulse.
     // Keep the original defenders in position until the pulse finishes.
     const actor=g.players[g.active],side=actor.id?'enemy':'self',row=actor.id?'upper':'lower';
+    lastPaint.delete($('.'+side));
     const preview=document.createElement('template');
     preview.innerHTML=fieldRow(actor);
     const source=preview.content.querySelector('[data-entity="'+cry.id+'"]');
@@ -1607,7 +1623,7 @@
   function activate(key){
     picked=key;
     const hero=decks[picked].heroClass;
-    if(poolHero!==hero){poolHero=hero;effectLists();}
+    poolHero=hero;
     lastDeck[hero]=picked;
     updatePortraitButton();
     for(const el of stage.querySelectorAll('.hero-choice,.variant')){
@@ -1647,14 +1663,11 @@
     peek.style.left=Math.max(7,Math.min(innerWidth-width-7,x))+'px';
     peek.style.top=Math.max(7,Math.min(innerHeight-height-7,y))+'px';
   }
-  async function download(){
-    try{
-      const response=await fetch(location.pathname+(location.search||''),{cache:'no-cache'});
-      if(!response.ok) throw Error();
-      const link=document.createElement('a');
-      link.download='CWMeta.html';link.href=URL.createObjectURL(await response.blob());
-      link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-    }catch{showNotice('Check your connection and try again.');}
+  function download(){
+    // Let the browser stream the portable version straight to disk.
+    const link=document.createElement('a');
+    link.download='CWMeta.html';link.href='./CWMeta.html';
+    link.click();
   }
   function leave() {
     if(g.phase==='over'){exitRoom();return;}
@@ -1801,6 +1814,10 @@
     clearCasts();
     d.live=true;
     ignoreClick=true;
+    if(selected){
+      for(const row of stage.querySelectorAll('.row,.fighter'))lastPaint.delete(row);
+      handMarkup='';
+    }
     selected=null;
     clearTimeout(previewTimer);hovering=null;peek.hidden=true;
     $('#notice').classList.remove('on');
@@ -1854,9 +1871,47 @@
       d.prompt.textContent=portal && full?'Row full · No summon':portal?'Summons on the right':d.equip?'Drop to equip your hero':
         d.ghost?'Choose a spot in your row':'Drop on the field';
     }
-    if(d.aimed){
-      d.overlay.insertAdjacentHTML('beforeend','<svg class="aim-guide"><path/><circle r="13"/></svg>');
+    d.face=d.overlay.querySelector('.flying-card');
+    d.hero=d.overlay.querySelector('.flying-hero');
+    if(d.face){
+      d.rx=d.face.offsetWidth/2+12;
+      d.ry=d.face.offsetHeight/2+12;
     }
+    if(d.aimed)startGuide(d);
+  }
+  // Only the arc changes while aiming. Keep it off the board's layout tree
+  // and avoid a viewport-sized SVG blur and clip mask on every mouse move.
+  function startGuide(d){
+    const canvas=document.createElement('canvas');
+    canvas.className='aim-guide';
+    const scale=Math.min(devicePixelRatio,1.5);
+    canvas.width=Math.ceil(innerWidth*scale);
+    canvas.height=Math.ceil(innerHeight*scale);
+    d.overlay.append(canvas);
+    d.pen=canvas.getContext('2d');
+    if(!d.pen)return;
+    d.pen.scale(scale,scale);
+    d.pen.lineCap='round';
+  }
+  function drawGuide(d,x,y,legal){
+    const c=d.pen;
+    if(d.dirty)c.clearRect(...d.dirty);
+    const cy=(d.fromY+y)/2-36;
+    // A quadratic curve stays within the bounds of its control points.
+    const top=Math.min(y,d.fromY,cy);
+    d.dirty=[Math.min(x,d.fromX)-18,top-18,Math.abs(x-d.fromX)+36,Math.max(d.fromY,y)-top+36];
+    const color=legal?'#8cffd7':'#ffdd82';
+    c.beginPath();
+    c.moveTo(d.fromX,d.fromY);
+    c.quadraticCurveTo((d.fromX+x)/2,cy,x,y);
+    c.setLineDash([6,9]);
+    c.lineWidth=5;c.strokeStyle='#0007';c.stroke();
+    c.lineWidth=3;c.strokeStyle=color;c.stroke();
+    c.setLineDash([]);
+    c.beginPath();c.arc(x,y,13,0,Math.PI*2);
+    c.fillStyle='#fff0aa22';c.fill();c.stroke();
+    const r=d.hintRect;
+    c.clearRect(r.left,r.top,r.width,r.height);
   }
   function dropAt(d,x,y){
     if(!d.options.length) return;
@@ -1881,6 +1936,9 @@
   function previewDrop(d,pick){
     if(!d.ghost)return;
     const show=pick?.position!==undefined && pick.target===undefined;
+    const gap=show?pick.position:null;
+    if(d.gap===gap)return;
+    d.gap=gap;
     d.overlay.classList.toggle('placing',show);
     if(!show){d.ghost.remove();return;}
     if(!d.aimed)return showPosition(d.ghost,pick.position);
@@ -1913,6 +1971,15 @@
     }
     if(e.cancelable) e.preventDefault();
     if(!d.options.length) return;
+    // A high-polling mouse can send several events before the next paint.
+    // Release still uses its own exact coordinates synchronously in endDrag.
+    d.clientX=x;d.clientY=y;
+    if(d.frame==null)d.frame=requestAnimationFrame(()=>{
+      d.frame=null;
+      if(drag===d)paintDrag(d,d.clientX,d.clientY,e.pointerType==='touch');
+    });
+  }
+  function paintDrag(d,x,y,touch){
     const pick=dropAt(d,x,y);
     d.overlay.classList.toggle('legal-drop',!!pick);
     d.field.classList.toggle('drop-ready',!!pick && !d.aimed);
@@ -1930,45 +1997,35 @@
         d.prompt.textContent=!over?d.aimHint:name?(ally?'Your ':'Enemy ')+cards[name].name:ally?'Your hero':'Enemy hero';
       }
     }
-    const face=d.overlay.querySelector('.flying-card');
+    if(d.aimed && d.shownPrompt!==d.prompt.textContent){
+      d.shownPrompt=d.prompt.textContent;
+      d.hintRect=d.prompt.getBoundingClientRect();
+    }
+    const {face,rx,ry}=d;
     if(face) {
-      const rx=face.offsetWidth/2+12,ry=face.offsetHeight/2+12;
       const right=x<=innerWidth/2;
       let cx=x+(d.aimed?(right?1:-1)*(rx+42):0);
-      let cy=y-(e.pointerType==='touch'?36:0);
+      let cy=y-(touch?36:0);
       if(over){
         // Keep the spell beside the aimed character without covering its name.
-        const hint=d.prompt.getBoundingClientRect();
+        const hint=d.hintRect;
         if(cy+ry>hint.top && cy-ry<hint.bottom){
           cx=right?Math.max(cx,hint.right+rx):Math.min(cx,hint.left-rx);
           if(cx<rx || cx>innerWidth-rx)cy=y>hint.top?hint.bottom+ry:hint.top-ry;
         }
       }
-      face.style.left=Math.max(rx,Math.min(innerWidth-rx,cx))+'px';
-      face.style.top=Math.max(ry,Math.min(innerHeight-ry,cy))+'px';
+      cx=Math.max(rx,Math.min(innerWidth-rx,cx));
+      cy=Math.max(ry,Math.min(innerHeight-ry,cy));
+      face.style.translate=cx+'px '+cy+'px';
     }
-    const hero=d.overlay.querySelector('.flying-hero');
-    if(hero){
-      hero.style.left=x+'px';hero.style.top=y+'px';
-    }
-    const guide=d.overlay.querySelector('.aim-guide');
-    if(guide){
-      // Keep the aim line clear of the target name in the middle of the board.
-      if(d.aimed && d.shownPrompt!==d.prompt.textContent){
-        d.shownPrompt=d.prompt.textContent;
-        const {left:l,top:t,right:r,bottom:b}=d.prompt.getBoundingClientRect();
-        guide.style.clipPath=`polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,
-          ${l}px ${t}px,${r}px ${t}px,${r}px ${b}px,${l}px ${b}px,${l}px ${t}px)`;
-      }
-      guide.querySelector('path').setAttribute('d',`M${d.fromX} ${d.fromY} Q${(d.fromX+x)/2} ${(d.fromY+y)/2-36}, ${x} ${y}`);
-      guide.querySelector('circle').setAttribute('cx',x);
-      guide.querySelector('circle').setAttribute('cy',y);
-    }
+    if(d.hero)d.hero.style.translate=x+'px '+y+'px';
+    if(d.pen)drawGuide(d,x,y,!!pick);
   }
   function endDrag(e,drop=false){
     const d=drag;
     if(!d || (e?.pointerId!=null && e.pointerId!==d.pointer)) return;
     drag=null;
+    if(d.frame!=null)cancelAnimationFrame(d.frame);
     if(d.source.hasPointerCapture(d.pointer)) d.source.releasePointerCapture(d.pointer);
     const released=drop && d.match===g && !busy && !modal.open && g?.active===0;
     if(!d.live){
@@ -2077,9 +2134,10 @@
   modal.addEventListener('cancel',e=>{e.preventDefault();if(modalKind!=='finish') closePanel();});
   window.addEventListener('blur',()=>peek.hidden=true);
   window.addEventListener('resize',()=>peek.hidden=true);
-  $('#sparks').innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*47)%100}%;top:${(i*31)%96+4}%;animation-delay:-${i%11}s;animation-duration:${6+i%8}s"></i>`).join('');
+  $('#sparks').innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${(i*47)%100}%;top:${(i*31)%96+4}%;opacity:.${2+i%7}"></i>`).join('');
   renderMenu();
   const query=new URLSearchParams(location.search);
+  if(query.has('pool'))effectLists();
   const roomId=CWOnline.invite();
   // Older bookmarks for the retired Fatigue list open the remaining fatigue build.
   const requested=query.get('list');

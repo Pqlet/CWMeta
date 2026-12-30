@@ -87,7 +87,9 @@ async function run(browser,mobile){
       await leave();
     }
 
-    await begin(1692662,3);
+    // These deals use the October pool in the multi-era release. Keep the
+    // actual spells, targets and impacts fixed when testing render timing.
+    await begin(96182719,3);
     await check('Shiv','1 / 3');
     assert.equal(await castMs(),mobile?750:1150);
     assert.equal(await panel.locator('.cast-target').textContent(),'Rexxar');
@@ -114,13 +116,13 @@ async function run(browser,mobile){
     assert.ok(await page.locator('.end-turn').isEnabled());
     await leave();
 
-    await begin(682525,6);
+    await begin(83,6);
     await check('Naturalize','1 / 1');
     await gone();
     assert.equal(await page.locator('.lower .unit').count(),0);
     await leave();
 
-    await begin(27301,0,'servantOfYoggSaron');
+    await begin(150,0,'servantOfYoggSaron');
     await check('Mark of the Wild','1 / 1');
     await page.waitForSelector('.end-turn:enabled');
     assert.equal(await panel.count(),1,'Controls waited for the notice after the last impact');
@@ -136,7 +138,7 @@ async function run(browser,mobile){
     await leave();
 
     await page.emulateMedia({reducedMotion:'reduce'});
-    await begin(245709,2,yogg,1);
+    await begin(23039,2,yogg,1);
     await check('Secret','1 / 2');
     assert.equal(await page.locator('.spell-trace').count(),0);
     assert.ok(!(await panel.innerText()).includes('Freezing Trap'));
@@ -146,7 +148,7 @@ async function run(browser,mobile){
     await page.locator('.end-turn:not(:disabled)').waitFor();
     await leave();
 
-    await begin(27301,7,yogg,0,1);
+    await begin(227208,7,yogg,0,1);
     await check('Healing Touch','1 / 2');
     await check('Forgotten Torch','2 / 2');
     assert.equal(await page.locator('dialog.outcome[open]').count(),0);
@@ -155,9 +157,10 @@ async function run(browser,mobile){
     await act('menu');
     // Feed the UI a real room projection without opening a network connection.
     const {view}=await import('../server/room.mjs');
-    const {rules}=await import('./load.mjs');
+    const {loadSeason}=await import('./season-loader.mjs');
+    const {rules}=loadSeason('kara');
     const g=rules.create('token','hunter',9,0);
-    rules.exchange(g);g.seed=245709;
+    rules.exchange(g);g.seed=23039;
     Object.assign(g.players[0],{mana:10,maxMana:10,spells:2,hand:[{key:yogg,id:g.nextId++}]});
     const seat=mobile?1:0;
     const packet=()=>({game:view(g,seat),deck:g.players[seat].k,online:true});

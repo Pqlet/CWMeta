@@ -79,16 +79,19 @@ test('All 1,795 illustrations have distinct colour patterns within their frames'
   assert.equal(seen.size,1795);
 });
 
-test('The game embeds exactly one compact copy of each sheet and the background',async()=>{
+test('The portable download embeds every compact sheet once, Pages loads the same bytes on demand',async()=>{
   const names=['valley',...Object.keys(sheets)].map(name=>name+'.webp');
-  const [files,html,expected]=await Promise.all([
+  const [files,html,online,expected]=await Promise.all([
     readdir(compact),
+    readFile(new URL('../docs/CWMeta.html',import.meta.url),'utf8'),
     readFile(new URL('../docs/index.html',import.meta.url),'utf8'),
     Promise.all(names.map(async name=>{
-      const [source,small]=await Promise.all([
+      const [source,small,published]=await Promise.all([
         readFile(new URL(name==='valley.webp'?'../valley.webp':name,root)),
-        readFile(new URL(name,compact))
+        readFile(new URL(name,compact)),
+        readFile(new URL('../docs/art/'+name,import.meta.url))
       ]);
+      assert.equal(digest(small),digest(published),name);
       assert.equal(small.toString('ascii',8,12),'WEBP',name);
       assert.ok(small.length<source.length,name+' should be smaller than its original');
       return digest(small);
@@ -99,4 +102,9 @@ test('The game embeds exactly one compact copy of each sheet and the background'
     match=>digest(Buffer.from(match[1],'base64')));
   assert.equal(new Set(embedded).size,names.length);
   assert.deepEqual(embedded,expected);
+  assert.ok(!online.includes('data:image/webp'));
+  const urls=Array.from(online.matchAll(/url\("(\.\/art\/[^"]+)"\)/g),m=>m[1]);
+  assert.deepEqual(urls,names.map((name,i)=>'./art/'+name+'?v='+expected[i].slice(0,12)));
+  const scripts=s=>s.slice(s.indexOf('<script id="cw-rules">'));
+  assert.equal(digest(scripts(online)),digest(scripts(html)),'same client and rules');
 });
