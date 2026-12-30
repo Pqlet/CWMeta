@@ -74,6 +74,7 @@ function poolRules(api){
     const gain=Math.min(n,(t.maxHp||30)-t.hp);
     if(gain<=0)return;
     t.hp+=gain;result(g,row,t,'heal',gain);event(g,'hp',t.id,gain);
+      api.kobolds()?.upgrade(p,'pearl',gain);
     api.extras()?.healed(g,t,gain);
     for(const hero of g.players)for(const u of live(hero)){
       if(u.silenced)continue;
@@ -98,6 +99,7 @@ function poolRules(api){
     switch(d.target){
       case 'fourAllies':return p.board.length>=4?'character':'none';
       case 'dragonInHand':return dragon(p)?'character':'none';
+      case 'kcDragonHeld':return dragon(p)?'minion':'none';
       case 'smallFoe':return dragon(p)?'weak':'none';
       case 'legend':return dragon(p)?'legendary':'none';
       case 'elementalLast':return p.lastElemental?'character':'none';
@@ -115,6 +117,8 @@ function poolRules(api){
   function specializedTargets(tag,p,q,enemy){
     const both=[...enemy,...p.board];
     switch(tag){
+      case 'kcDragon':return both.filter(v=>tribe(v)==='DRAGON');
+      case 'kcSmall':return both.filter(v=>api.attack(p.board.includes(v)?p:q,v)<=1);
       case 'foeMinion':return enemy;
       case 'injured':return both.filter(u=>u.hp<u.maxHp);
       case 'stealthAlly':return p.board.filter(u=>u.hidden);
@@ -144,7 +148,7 @@ function poolRules(api){
   }
   function auraAttack(p,u){
     const race=tribe(u);
-    let n=0;
+    let n=cards.sneakyDevil?other(p,u).filter(v=>active(v,'sneakyDevil')).length:0;
     if(!u.silenced){
       if(p.defending)n+=({tarCreeper:2,tarLord:4,tarLurker:3})[u.key]||0;
       if(u.key==='goblinSapper'&&p.opposingHand>=6)n+=4;
@@ -186,7 +190,7 @@ function poolRules(api){
       for(const u of live(p)){
         const n=other(p,u).filter(v=>active(v,'stormwindChampion')||
           (active(v,'southseaCaptain')&&tribe(u)==='PIRATE')||
-          (active(v,'murlocWarleader')&&tribe(u)==='MURLOC')).length+(tribe(u)==='DEMON'?2*other(p,u).filter(v=>active(v,'malGanis')).length:0);
+          (CWData.seasonId!=='kc'&&active(v,'murlocWarleader')&&tribe(u)==='MURLOC')).length+(tribe(u)==='DEMON'?2*other(p,u).filter(v=>active(v,'malGanis')).length:0);
         if(n!==(u.auraHp||0)){
           const change=n-(u.auraHp||0);u.auraHp=n;u.maxHp+=change;
           u.hp=Math.min(u.maxHp,u.hp+Math.max(0,change));
@@ -237,6 +241,7 @@ function poolRules(api){
   function canSwing(p,u){
     if(u.frozen || u.hp<=0 || (u.hits||0)>=swings(u))return false;
     if(!u.silenced){
+      if(u.asleep||u.key==='ironwoodGolem'&&p.armor<3||u.key==='gemstuddedGolem'&&p.armor<5)return false;
       if(cards[u.key].stationary&&!u.awake)return false;
       if(u.key==='eerieStatue'&&p.board.length+(p.otherSize||0)>1)return false;
       if(u.key==='silithidSwarmer'&&!p.heroHits)return false;
@@ -461,6 +466,7 @@ function poolRules(api){
     });
   }
   function drawn(g,p,c,deploy=false){
+    if(api.kobolds()?.drawn(g,p,c))return;
     if(api.extras()?.drawn(g,p,c))return;
     if(p.hand.length>=10){addToHand(g,p,c);return;}
     if(c.key==='ambush'){
@@ -849,7 +855,7 @@ function poolRules(api){
       case 'avianWatcher':if(p.traps.length){gain(1,1);u.guard=true;}break;
       case 'bigGameHunter':case 'bookWyrm':case 'theBlackKnight':case 'rendBlackhand':if(t)destroy(g,row,t);break;
       case 'blackwingCorruptor':case 'fireElemental':damage(g,row,t,3);break;
-      case 'captainGreenskin':if(p.gear){p.gear.atk++;p.gear.uses++;}break;
+      case 'captainGreenskin':if(p.gear){p.gear.atk++;p.gear.uses++;if(p.gear.key==='kingsbane')p.gear.extraUses++;}break;
       case 'clockworkKnight':plus(t,1,1);break;
       case 'cultApothecary':heal(g,row,p,p,2*live(q).length);break;
       case 'darkscaleHealer':for(const v of [p,...live(p)])heal(g,row,p,v,2);break;

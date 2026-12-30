@@ -144,7 +144,7 @@ function extraRules(api,lib){
       if(v.key==='stewardOfDarkshire'&&u.hp===1)u.shield=true;
       if(v.key==='cryptLord')improve(v,0,1);
       if(v.key==='unlicensedApothecary')hurt(g,p,v.key,p,5);
-      if(v.key==='spiritsingerUmbra')rattle(g,p,u);
+      if(v.key==='spiritsingerUmbra'&&u.key!=='carnivorousCube')rattle(g,p,u);
     }
   }
   function played(g,p,q,d,u,t,row,price,listeners){
@@ -215,7 +215,7 @@ function extraRules(api,lib){
   function combat(g,p,q,row,a,t,hit){
     const k=a===p?p.gear?.key:a.silenced?'':a.key;
     if(t===q&&q.board.length<LIMIT&&reveal(g,q,'bearTrap'))spawn(g,q,'bearGuardian','bearTrap');
-    if(t.key&&['shadowmourne','foeReaper4000'].includes(k)){
+    if(t.key&&['shadowmourne','foeReaper4000','caveHydra'].includes(k)){
       const line=owner(g,t)?.board||[],i=line.indexOf(t),n=a===p?gearAttack(p)+p.tempAttack:attack(p,a);
       for(const v of [line[i-1],line[i+1]])if(v)damage(g,row,v,n);
     }

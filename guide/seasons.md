@@ -4,13 +4,15 @@ Select the date above **Choose Your Hero**. Pick a hero, select a deck and press
 
 Each expansion or adventure has one representative rules period, starting with the base game. Each date offers at least 20 distinct 30-card lineups. See [tournament representation and the published lists](fields.md) for the selection method and gaps. Pro, stream and ladder lists add strategies outside the tournament samples.
 
+For **Cubelock**, choose [posesi with Mountain Giants](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25131) or [Sjow with N’Zoth](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25071). Let Skull of the Man’ari summon Doomguard and attack. Play Carnivorous Cube on Doomguard, then use Dark Pact on the Cube to get two fresh attackers.
+
 For **Mill Warrior**, play [Dog](https://pqlet.github.io/CWMeta/?list=kft19796) or [Cerwindhunt](https://pqlet.github.io/CWMeta/?list=kft20552). Hold both copies of Dead Man’s Hand. Play one while holding the other to shuffle a fresh copy along with Coldlight Oracle. The cards in your hand stay there. Force draws when the opposing hand is full or the deck is empty.
 
 For **Mill Rogue**, try [Senfglas with Valeera](https://pqlet.github.io/CWMeta/?list=kft19030), [Kripp with Gang Up](https://pqlet.github.io/CWMeta/?list=brm2083) or [Ryzen](https://pqlet.github.io/CWMeta/?list=loe2903). Replay Coldlight Oracle and save Vanish for a crowded hand.
 
 Dates label a rules period. The source column identifies the event, player or ladder result. The deck links open the corresponding list in the game.
 
-**11 periods · 230 playable lineups**
+**12 periods · 250 playable lineups**
 
 ## Random cards
 
@@ -31,11 +33,12 @@ Every date uses the collectible cards from its own patch and format. The total i
 | [February 2017](https://pqlet.github.io/CWMeta/?meta=gangs&pool=catalog) | 897 | 607 | 265 | 25 | 0 | 0 |
 | [May 2017](https://pqlet.github.io/CWMeta/?meta=ungoro&pool=catalog) | 818 | 539 | 247 | 23 | 0 | 9 |
 | [September 2017](https://pqlet.github.io/CWMeta/?meta=kft&pool=catalog) | 953 | 630 | 278 | 27 | 9 | 9 |
+| [December 2017](https://pqlet.github.io/CWMeta/?meta=kc&pool=catalog) | 1088 | 714 | 317 | 39 | 9 | 9 |
 
 - A Portal can summon a minion of the printed cost from any class. Summons skip Battlecries. The 2015 Unstable Portal puts a discounted minion into your hand instead.
 - [Discover](https://hearthstone.wiki.gg/wiki/Discover) normally offers three different cards. A class card has four times the weight of a neutral card in the historical rules. A [tri-class card](https://hearthstone.wiki.gg/wiki/Lotus_Agents) belongs to its three classes.
 - Ordinary random rolls exclude [Quests](https://hearthstone.wiki.gg/wiki/Quest_%28ability%29). Effects that copy actual cards use the specified hand, deck or history. [Elise’s pack](https://hearthstone.wiki.gg/wiki/Elise_the_Trailblazer) gives five non-Quest cards, including at least one Epic or Legendary. Its exact rarity distribution is an approximation.
-- Each card has its own illustration. See the [new paintings and prompts](art-direction/production/history.md).
+- Each card has its own illustration. See the [historical artwork](art-direction/production/history.md) and [Kobolds paintings and prompts](art-direction/production/kobolds.md).
 
 ## [June 2014 · Classic](https://pqlet.github.io/CWMeta/?meta=classic) · 20 decks
 
@@ -366,10 +369,39 @@ HCT Europe Summer and early expansion ladder lists cover the period before the [
 | [Burn Mage](https://pqlet.github.io/CWMeta/?meta=kft&list=kft19960) | [Hunterace · HCT Europe Summer · September 3, 2017](https://www.hearthstonetopdecks.com/decks/hunteraces-burn-mage-hct-eu-summer-playoffs-2017/) | Freeze their board to buy time for Alexstrasza. Keep cheap spells for Antonidas. |
 | [Handlock](https://pqlet.github.io/CWMeta/?meta=kft&list=kft20065) | [Pavel · HCT Europe Summer · September 3, 2017](https://www.hearthstonetopdecks.com/decks/pavels-handlock-hct-eu-summer-playoffs-2017/) | Draw toward an early Mountain Giant or Twilight Drake. Use Faceless Shambler to give the copy Taunt. |
 
+## [December 2017 · Kobolds & Catacombs](https://pqlet.github.io/CWMeta/?meta=kc) · 20 decks
+
+The [December 28 ladder report](https://www.vicioussyndicate.com/vs-data-reaper-report-74/) shows the early Kobolds field. The lineups below come from December Legend finishes and SeatStory Cup VIII. They cover all nine classes. The sample does not provide a popularity share for each individual lineup. Fiery War Axe costs 3, Spreading Plague costs 6 and Innervate grants 1 mana.
+
+[Browse the 1088 collectible cards](https://pqlet.github.io/CWMeta/?meta=kc&pool=catalog) · [Dated card data, build 22611](https://api.hearthstonejson.com/v1/22611/enUS/cards.collectible.json)
+
+| Deck | Source | Why this list |
+|---|---|---|
+| [Cubelock](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25131) | [posesi · #1 Legend · December 20, 2017](https://www.hearthstonetopdecks.com/decks/posesis-1-legend-cube-warlock-december-2017/) | Pull Doomguard into play, feed it to the Cube and use Dark Pact to release two attackers. |
+| [N’Zoth Cubelock](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25071) | [Sjow · Legend · December 18, 2017](https://www.hearthstonetopdecks.com/decks/sjows-legend-cube-warlock-december-2017/) | Keep Voidlord for pressure. Bring the Taunt wall back with N’Zoth. |
+| [Demon Zoo Warlock](https://pqlet.github.io/CWMeta/?meta=kc&list=kc24415) | [Amnesiac · #1 Legend · December 9, 2017](https://www.hearthstonetopdecks.com/decks/amnesiacs-1-legend-kobolds-warlock-demon-zoo-ft-corridor-creeper/) | Keep a cheap Demon in play to receive the next buff. |
+| [Highlander Priest](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25257) | [Hunterace · #1 Legend · December 23, 2017](https://www.hearthstonetopdecks.com/decks/hunteraces-1-legend-highlander-razakus-priest-december-2017/) | Use Psychic Scream to buy time for Raza and Voidform. |
+| [Combo Dragon Priest](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25092) | [Windello · #1 Legend · December 19, 2017](https://www.hearthstonetopdecks.com/decks/windellos-1-legend-combo-dragon-priest-december-2017/) | Steal Attack from a threat and build a high-health finisher. |
+| [Spiteful Dragon Priest](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25009) | [Xixo · SeatStory Cup VIII · December 17, 2017](https://www.hearthstonetopdecks.com/decks/xixos-dragon-spell-priest-seatstory-cup-8/) | Keep a costly spell in your deck for Spiteful Summoner. |
+| [Big Priest](https://pqlet.github.io/CWMeta/?meta=kc&list=kc24409) | [Seanser · Legend · December 9, 2017](https://www.hearthstonetopdecks.com/decks/seanser-legend-spellstone-big-priest/) | Charge the Spellstone while clearing the board. Revive several different threats. |
+| [Tempo Rogue](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25040) | [Neirea · SeatStory Cup VIII · December 18, 2017](https://www.hearthstonetopdecks.com/decks/neirea-seatstory-cup-tempo-rogue/) | Use a cheap card before Elven Minstrel to refill your hand. |
+| [Miracle Rogue](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25128) | [Casie · #9 Legend · December 20, 2017](https://www.hearthstonetopdecks.com/decks/casies-9-legend-miracle-rogue-december-2017/) | Shuffle Ambushes into the deck and draw through them with Auctioneer. |
+| [Kingsbane Rogue](https://pqlet.github.io/CWMeta/?meta=kc&list=kc24122) | [Dog · Kobolds launch · December 7, 2017](https://www.hearthstonetopdecks.com/decks/dogs-kobolds-catacombs-weapon-rogue-ft-kingsbane-cavern-shinyfinder-faldorei-strider/) | Improve Kingsbane and use Shinyfinder to recover it after it breaks. |
+| [Secret Mage](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25076) | [Orange · #4 Legend · December 19, 2017](https://www.hearthstonetopdecks.com/decks/oranges-4-legend-secret-tempo-mage-december-2017/) | Keep up the pressure with Secrets. Equip Aluneth as your hand empties. |
+| [Big Spell Mage](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25215) | [StrifeCro · #14 Legend · December 22, 2017](https://www.hearthstonetopdecks.com/decks/strifecros-14-legend-elemental-control-mage-december-2017/) | Hold Arcane Artificer for a turn when you can cast an expensive spell. |
+| [Aggro Paladin](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25187) | [Meati · #2 Legend · December 22, 2017](https://www.hearthstonetopdecks.com/decks/meatis-2-legend-aggro-paladin-december-2017/) | Fill the board with Call to Arms and use your weapon to protect small attackers. |
+| [Murloc Paladin](https://pqlet.github.io/CWMeta/?meta=kc&list=kc24845) | [ARAI · #1 Legend · December 14, 2017](https://www.hearthstonetopdecks.com/decks/arais-1-legend-murloc-paladin-december-2017/) | Recruit small Murlocs and pass Val’anyr to a minion in hand. |
+| [Barnes Spell Hunter](https://pqlet.github.io/CWMeta/?meta=kc&list=kc24347) | [Bragi · #1 Legend · December 8, 2017](https://www.hearthstonetopdecks.com/decks/bragis-kobolds-1-legend-barnes-yshaarj-hunter-ft-rhokdelar-candleshot/) | Play Secrets to build a pack of wolves. Save the bow for an empty deck of minions. |
+| [Midrange Hunter](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25008) | [Xixo · SeatStory Cup VIII · December 17, 2017](https://www.hearthstonetopdecks.com/decks/xixos-midrange-hunter-seatstory-cup-8/) | Pressure with Beasts and leave Call of the Wild in your deck for Grand Archivist. |
+| [Jade Druid](https://pqlet.github.io/CWMeta/?meta=kc&list=kc24998) | [Bunnyhoppor · SeatStory Cup VIII · December 17, 2017](https://www.hearthstonetopdecks.com/decks/bunnyhoppors-jade-druid-seatstory-cup-8/) | Recruit a small defender, build armor and grow your Jade Golems. |
+| [Aggro Token Druid](https://pqlet.github.io/CWMeta/?meta=kc&list=kc24473) | [Sempok · Legend · December 10, 2017](https://www.hearthstonetopdecks.com/decks/sempoks-legend-aggro-token-druid-ft-corridor-creeper/) | Spread early threats across the board before buffing the whole row. |
+| [Aggro Jade Shaman](https://pqlet.github.io/CWMeta/?meta=kc&list=kc25129) | [CitizenNappa · #5 Legend · December 20, 2017](https://www.hearthstonetopdecks.com/decks/citizennapps-5-legend-aggro-jade-shaman-december-2017/) | Make trades while Corridor Creeper is in hand. Spend the mana you save on burn. |
+| [Recruit Warrior](https://pqlet.github.io/CWMeta/?meta=kc&list=kc24310) | [sevenhearth · #1 Legend · December 8, 2017](https://www.hearthstonetopdecks.com/decks/sevenhearths-1-legend-big-warrior-ft-woecleaver-sleepy-dragon/) | Clear the board with armor, then attack with Woecleaver to recruit large minions. |
+
 ## Scope
 
-The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. [The computer opponent](bot.md) has been trained and evaluated on all 230 lists. The [comparison for the 130 additions](https://pqlet.github.io/CWMeta/bots.html) shows which lists kept their previous settings.
+The catalog tests check the full set of card IDs for each date and exercise every eligible Portal summon. These tests do not establish that every interaction or hidden probability matches the original client. [The computer opponent](bot.md) has been trained and evaluated on the first 230 lists. The 20 December lists use existing bot profiles. The [comparison for the 130 additions](https://pqlet.github.io/CWMeta/bots.html) shows which lists kept their previous settings.
 
-To refresh the card data, save the eleven linked HearthstoneJSON snapshots under the filenames in `tools/import-pools.mjs`. Run `node tools/import-pools.mjs work/eras` and `node --test tests/random-pools.test.mjs`.
+To refresh the card data, save the twelve linked HearthstoneJSON snapshots under the filenames in `tools/import-pools.mjs`. Run `node tools/import-pools.mjs work/eras` and `node --test tests/random-pools.test.mjs`.
 
 The browser and room server use the same rules. To rebuild both, run `node build.mjs` and `node server/build.mjs`. Run `node --test tests/seasons.test.mjs` for the lineups and rules, then `node tests/seasons.cjs` for the browser checks. Run `node tools/season-guide.mjs` to refresh these tables.

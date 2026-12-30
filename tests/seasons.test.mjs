@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {loadSeason} from './season-loader.mjs';
 import {roomRules} from '../server/room.mjs';
 
-const sizes={classic:20,naxx:20,gvg:20,brm:21,tgt:20,loe:21,og:20,kara:21,gangs:21,ungoro:21,kft:25};
+const sizes={classic:20,naxx:20,gvg:20,brm:21,tgt:20,loe:21,og:20,kara:21,gangs:21,ungoro:21,kft:25,kc:20};
 const games=Object.fromEntries(Object.keys(sizes).map(id=>[id,loadSeason(id)]));
 const keys=d=>Object.keys(d.decks);
 const shape=deck=>deck.list.slice().sort().join(' ');
@@ -25,7 +25,7 @@ function game(meta,id){
   return {R,g,p,q,play,take,data};
 }
 
-test('230 distinct lineups. Each one has a citation, rationale and 30 legal cards',()=>{
+test('250 distinct lineups. Each one has a citation, rationale and 30 legal cards',()=>{
   const all=new Set();
   for(const [meta,{data:d,history}] of Object.entries(games)){
     assert.equal(d.seasonId,meta);
@@ -53,7 +53,7 @@ test('230 distinct lineups. Each one has a citation, rationale and 30 legal card
       assert.ok(list.every(c=>pool.has(c.key)));
     for(let i=0;i<100;i++)assert.ok(d.decks[d.opponentDeck('random',()=>i/100)]);
   }
-  assert.equal(all.size,230);
+  assert.equal(all.size,250);
 });
 
 test('Time-specific costs, card rotation, and new cards stay in their own pools',()=>{
@@ -65,6 +65,10 @@ test('Time-specific costs, card rotation, and new cards stay in their own pools'
   assert.deepEqual(col('frostLichJaina'),[null,null,null,null,9]);
   assert.deepEqual(col('spreadingPlague'),[null,null,null,null,5]);
   assert.equal(games.kft.data.cards.axe.cost,2);
+  assert.equal(games.kc.data.cards.axe.cost,3);
+  assert.equal(games.kc.data.cards.spreadingPlague.cost,6);
+  assert.equal(games.kc.data.cards.hex.cost,4);
+  assert.equal(games.kft.data.pools.collectible.some(c=>c.key==='carnivorousCube'),false);
   assert.equal(games.kft.data.cards.azure.retired,true);
   assert.equal(games.tgt.data.pools.collectible.some(c=>c.key==='ironforge'),false);
 });
@@ -301,7 +305,7 @@ test('Play every additional print in each legal era and exercise preview, choice
       }
     }
   }
-  assert.equal(keys.size,752);
+  assert.equal(keys.size,887);
 });
 
 test('Quest Warrior equips the reward and swaps Armor Up for damage',()=>{

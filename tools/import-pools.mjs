@@ -16,7 +16,8 @@ const years={
   gvg:['hs7785',7785,'NAXX GVG PROMO REWARD'],
   brm:['hs8834',8834,'NAXX GVG BRM PROMO REWARD'],
   loe:['hs12051',12051,'NAXX GVG BRM TGT LOE PROMO REWARD'],
-  og:['hs13030',13030,'BRM TGT LOE OG']
+  og:['hs13030',13030,'BRM TGT LOE OG'],
+  kc:['hs22611',22611,'OG KARA GANGS UNGORO ICECROWN LOOTAPALOOZA']
 };
 const dest=new URL('../src/season-data.js',import.meta.url);
 const [source,...input]=await Promise.all([readFile(dest,'utf8'),...Object.values(years).map(async([name])=>

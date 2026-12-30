@@ -10,7 +10,8 @@ const seasons = {
   kara:   {label:'October 2016',date:'2016-10',title:'One Night in Karazhan',short:'Karazhan',feature:'shtan',focus:'Control Warrior · Midrange Shaman',patch:15181},
   gangs:  {label:'February 2017',date:'2017-02',title:'Mean Streets of Gadgetzan',short:'Gadgetzan',feature:'gangs11030',focus:'Reno Warlock · Jade Druid',patch:16214},
   ungoro: {label:'May 2017',date:'2017-05',title:'Journey to Un’Goro',short:'Un’Goro',feature:'ungoro15430',focus:'Quest Mage · Taunt Warrior',patch:18336},
-  kft:    {label:'September 2017',date:'2017-09',title:'Knights of the Frozen Throne',short:'Frozen Throne',feature:'kft19796',focus:'Mill Warrior · Mill Rogue',patch:20457}
+  kft:    {label:'September 2017',date:'2017-09',title:'Knights of the Frozen Throne',short:'Frozen Throne',feature:'kft19796',focus:'Mill Warrior · Mill Rogue',patch:20457},
+  kc:     {label:'December 2017',date:'2017-12',title:'Kobolds & Catacombs',short:'Kobolds',feature:'kc25131',focus:'Cubelock · Spiteful Priest',patch:22611}
 };
 function pickSeason(){
   if(typeof CWSeasonOverride!=='undefined'&&Object.hasOwn(seasons,CWSeasonOverride))return CWSeasonOverride;
@@ -43,7 +44,8 @@ function installSeason(cards,classes,decks,glossary){
   const title=s=>s[0]+s.slice(1).toLowerCase();
   const flags={TAUNT:'guard',DIVINE_SHIELD:'shield',WINDFURY:'windfury',STEALTH:'hidden',CHARGE:'swift',POISONOUS:'poison',LIFESTEAL:'lifesteal',DEATHRATTLE:'deathrattle',BATTLECRY:'battlecry',QUEST:'quest'};
   const labels={TAUNT:'Taunt',DIVINE_SHIELD:'Divine Shield',WINDFURY:'Windfury',STEALTH:'Stealth',CHARGE:'Charge',POISONOUS:'Poisonous',LIFESTEAL:'Lifesteal'};
-  const texts={...periodText(season),...additionalText(season.preOctoberNerfs)};
+  sets.LOOTAPALOOZA='Kobolds & Catacombs';
+  const texts={...periodText(season),...additionalText(season.preOctoberNerfs),...(seasonId==='kc'?koboldText():{})};
   for(const [key,name,id,cls,type,cost,atk,hp,race,set,rarity,tags,overload,magic,family] of seasonPrints){
     if(!legal.has(key))continue;
     const c=cards[key]={key,name,id,type,cost,atk,hp,race,set:sets[set],rarity:title(rarity),cls:title(cls),
@@ -101,6 +103,7 @@ function installSeason(cards,classes,decks,glossary){
     'Jade Golem':'Your first is 1/1. Each later one is larger by +1/+1.'});
   registerPeriodPieces(cards,apply);
   registerExtras(cards,apply);
+  if(seasonId==='kc')registerKobolds(cards,apply,glossary);
   apply('deadlyShot volcano breathOfSindragosa flamecannon',{needsMinions:true});
   apply('moltenReflection lostInTheJungle mirrorImage callOfTheWild livingMana spreadingPlague shadowEssence',{requiresSpace:true});
   apply('doomhammer',{windfury:true});
@@ -111,7 +114,7 @@ function installSeason(cards,classes,decks,glossary){
   }
   for(const [id,h,style,player,event,date,url,feature,tip,encoded] of seasonLists[seasonId]){
     const hero=classes[h];
-    const name=style.endsWith('Handlock')?style:style+' '+hero.tab;
+    const name=/Handlock$|Cubelock$/.test(style)?style:style+' '+hero.tab;
     const entries=encoded.split(' ').map(s=>[s.replace('*',''),s.endsWith('*')?2:1]);
     const list=entries.flatMap(([k,n])=>{
       if(!legal.has(k)||!cards[k])throw Error('Illegal print '+k+' in '+id);
@@ -121,6 +124,8 @@ function installSeason(cards,classes,decks,glossary){
     const deck={...hero,name,tab:style,tagline:player,feature,tip,list,player,event,date};
     deck.profile=/^(Pirate|Face|Hybrid|Mech|Aggro|Secret Face)/.test(style)?'face':/Control|Reno|N’Zoth|Highlander|Big|Ramp|Quest$/.test(style)?(h==='mage'?'freeze':'shtan'):({priest:'cthun',mage:'tempo'})[h]||h;
     if(style==='Mill'||style==='Handlock')deck.profile='shtan';
+    if(style.endsWith('Cubelock'))deck.profile='nzoth';
+    if(style==='Recruit'||style==='Kingsbane')deck.profile='shtan';
     decks[id]=deck;
     deckHistory[id]={name,hero:hero.hero,power:hero.power,by:player+' · '+event,source:url,tip,date,
       cards:entries.map(([key,n])=>[cards[key].name,n])};

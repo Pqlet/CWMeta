@@ -8,7 +8,8 @@ import {point} from './train-seasons.mjs';
 export const baseline='fc42368a5125c2ef103c5f03fe2f9e9f91a8d3ed';
 export const dir=new URL('../work/history-play/',import.meta.url);
 const saved=new Function((await readFile(new URL('../src/season-strategy.js',import.meta.url),'utf8'))+'\nreturn CWStrategy;')();
-const seasons=Object.keys(gameFor('kara').seasons);
+// The original study covered all lists up to and including Frozen Throne.
+const seasons=Object.entries(gameFor('kara').seasons).filter(([,s])=>s.patch<=20457).map(([id])=>id);
 export const roster=Object.fromEntries(seasons.map(id=>[id,Object.keys(gameFor(id).data.decks)]));
 export const byEra=Object.fromEntries(seasons.map(id=>[id,roster[id].filter(k=>!Object.hasOwn(saved,k))]).filter(([,v])=>v.length));
 export const keys=Object.values(byEra).flat();

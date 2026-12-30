@@ -25,6 +25,7 @@ function periodRules(api){
   const dk=['dkCoil','dkDecay','dkObliterate','dkShell','dkDoom','dkArmy','dkGrip','frostmourne'];
   const X=extraRules(api,{foes,all,turn,random,improve,stats,singleton,eligible,options,sample,findCards,copyRandom,parts,dk,
     change,adapt,recruit,jade,isSpell,tribePool});
+  const K=seasonId==='kc'?koboldRules(api,{foes,all,turn,random,improve,stats,options,sample,recruit,isSpell}):null;
   const dkPowers={
     chargedHammer:['Lightning Jolt','Hit a character for 2.','character'],
     shadowform:['Mind Spike','Hit a character for 2.','character'],
@@ -102,12 +103,14 @@ function periodRules(api){
     }
   }
   function broken(g,p,gear){
+    K?.broken(g,p,gear);
     const k=gear.key;X.broken(g,p,k);
     if(k==='deathsBite')damageAll(g,turn(g,p,k),all(g),1);
     if(k==='powermace')random(g,live(p).filter(u=>tribe(u)==='MECHANICAL'),u=>improve(u,2,2));
     if(k==='frostmourne')for(const v of gear.kills||[])spawn(g,p,v,k);
   }
   function damaged(g,row,t,n){
+    K?.damaged(g,row,t);
     X.damaged(g,row,t);
     if(!t.key){
       if(t.id!==g.active&&t.traps.includes('eyeForAnEye'))damage(g,reveal(g,t,'eyeForAnEye'),g.players[1-t.id],n);
@@ -117,6 +120,7 @@ function periodRules(api){
   }
   function beforeAttack(g,p,q,a,t){
     t=X.beforeAttack(g,p,q,a,t);
+    if(K)t=K.beforeAttack(g,p,q,a,t);
     if(a.wisdom!=null)draw(g,g.players[a.wisdom]);
     for(const k of [...q.traps]){
       if(k==='nobleSacrifice'&&q.board.length<LIMIT){reveal(g,q,k);t=spawn(g,q,'defender',k);}
@@ -126,6 +130,7 @@ function periodRules(api){
   }
   function combat(g,p,q,row,a,t,dealt,returned){
     X.combat(g,p,q,row,a,t,dealt);
+    K?.combat(g,p,q,row,a,t);
     for(const [side,u,hit] of [[p,a,dealt],[q,t,returned]]){
       if(!hit||u.silenced)continue;
       if(u.key==='alleyArmorsmith')armor(g,row,side,hit.amount);
@@ -160,7 +165,7 @@ function periodRules(api){
     }
   }
   const quests={...extraQuests,
-    openTheWaygate:[6,'timeWarp'],firePlumesHeart:[7,'sulfuras'],theCavernsBelow:[seasonId==='kft'?5:4,'crystalCore']
+    openTheWaygate:[6,'timeWarp'],firePlumesHeart:[7,'sulfuras'],theCavernsBelow:[CWData.season.patch>=20457?5:4,'crystalCore']
   };
   function played(g,p,q,d,instance,u,row,t,price,listeners){
     X.played(g,p,q,d,u,t,row,price,listeners);
@@ -252,6 +257,7 @@ function periodRules(api){
   }
   function end(g,p,q,u){
     X.end(g,p,q,u);
+    K?.end(g,p,q,u);
     if(u.key==='theLichKing')get(g,p,pick(g,dk),u.key);
     if(u.key==='primalfinTotem')spawn(g,p,'fishRecruit',u.key);
     if(u.key==='despicableDreadlord')damageAll(g,turn(g,p,u.key),live(q),1);
@@ -275,6 +281,7 @@ function periodRules(api){
   }
   function hide(p,u){u.hidden=true;u.veil=p.id;}
   function take(g,p,q,group,c){
+    if(K?.take(g,p,q,group,c))return true;
     const source=group.key,key=c.key;
     if(c.adapt){
       const chosen=p.board.filter(v=>c.adapt.includes(v.id));
@@ -405,7 +412,7 @@ function periodRules(api){
       case 'lavaShock':hit(t,2);p.mana=Math.min(10,p.mana+p.locked);p.locked=p.nextLock=0;break;
       case 'echoOfMedivh':for(const v of live(p))gain(v.key);break;
       case 'tinkersSharpswordOil':if(p.gear)p.gear.atk+=3;if(p.played)random(g,live(p),v=>v.atk+=3);break;
-      case 'upgrade':if(p.gear){p.gear.atk++;p.gear.uses++;}else newGear('heavyAxe');break;
+      case 'upgrade':if(p.gear){p.gear.atk++;p.gear.uses++;if(p.gear.key==='kingsbane')p.gear.extraUses++;}else newGear('heavyAxe');break;
       case 'powerOverwhelming':improve(t,4,4);t.doomed=true;break;
       case 'twistingNether':for(const v of all(g))destroy(g,row,v);break;
       case 'drBoom':spawn(g,p,'boomBot',key,p.board.indexOf(u));call('boomBot');break;
@@ -478,7 +485,7 @@ function periodRules(api){
       case 'potionOfMadness':steal(g,row,p,q,t);t.borrowed=key;t.ready=true;t.hits=0;break;
       case 'krulTheUnshackled':if(singleton(p))for(const c of [...p.hand])if(tribe(c)==='DEMON')recruit(g,p,p.hand,c);break;
       case 'pintSizePotion':for(const v of live(q))temp(v,-Math.min(v.atk,3));break;
-      case 'bloodsailCultist':if(p.gear&&other.some(v=>tribe(v)==='PIRATE')){p.gear.atk++;p.gear.uses++;}break;
+      case 'bloodsailCultist':if(p.gear&&other.some(v=>tribe(v)==='PIRATE')){p.gear.atk++;p.gear.uses++;if(p.gear.key==='kingsbane')p.gear.extraUses++;}break;
       case 'curseOfRafaam':get(g,q,'rafaamCurse',key);break;
       case 'siphonSoul':destroy(g,row,t);restore(p,3);break;
       case 'razorpetalLasher':gain('razorpetal');break;
@@ -593,5 +600,5 @@ function periodRules(api){
       default:X.cast(g,p,q,key,t,u,mode,row,{hit,area,restore,call,gain,grant,show,newGear,other,choose,neighbours});
     }
   }
-  return {X,power,usePower,summoned,equip,broken,damaged,beforeAttack,combat,beforeSpell,played,fallen,death,start,end,expire,take,cast};
+  return {X,K,power,usePower,summoned,equip,broken,damaged,beforeAttack,combat,beforeSpell,played,fallen,death,start,end,expire,take,cast};
 }

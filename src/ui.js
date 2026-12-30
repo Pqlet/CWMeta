@@ -297,7 +297,7 @@
   function chooseSeason(){
     const artwork={classic:'auctioneer',naxx:'undertaker',gvg:'goblinBlastmage',brm:'warsongCommander',
       tgt:'grimPatron',loe:'mysteriousChallenger',og:'cthun',kara:'brave',gangs:'renoJackson',
-      ungoro:'archmageAntonidas',kft:'deadMansHand'};
+      ungoro:'archmageAntonidas',kft:'deadMansHand',kc:'carnivorousCube'};
     const total=Object.values(seasons).reduce((n,s)=>n+s.deckCount,0);
     openPanel('seasons','Choose a meta',`
       <p class="season-intro">${total} decks across ${Object.keys(seasons).length} eras. Both players use the same era.</p>
@@ -489,6 +489,14 @@
     all('effect-hydrologist','Hydrologist',pools.secretsFor(poolHero),'hydrologist',false,'Discover a Secret',true);
     all('effect-kabalChemist','Kabal Chemist',pools.potionSpells,'kabalChemist');
     all('effect-eliseTheTrailblazer','Un’Goro Pack',pools.fromPack,'eliseTheTrailblazer');
+    if(seasonId==='kc'){
+      for(const [k,n] of Object.entries({shriekingShroom:1,gravelsnoutKnight:1,hungryEttin:2,wanderingMonster:3}))
+        all('effect-'+k,cards[k].name,pools.minions.filter(d=>d.cost===n),k);
+      for(const [k,h] of Object.entries({rhokdelar:'hunter',shiftingScroll:'mage',lesserRubySpellstone:'mage',theRunespear:'shaman'}))
+        all('effect-'+k,cards[k].name,pools.classSpells(h),k,false,h==='mage'?'Mage spells':h==='hunter'?'Hunter spells':'Discover a Shaman spell');
+      all('effect-deckOfWonders',cards.deckOfWonders.name,pools.spells,'deckOfWonders');
+      all('effect-geosculptorYip',cards.geosculptorYip.name,pools.minions.filter(d=>d.cost<=10),'geosculptorYip',false,'Cost matches Armor, up to 10');
+    }
     all('effect-unstablePortal','Unstable Portal',pools.minions,'unstablePortal');
     all('effect-malkorok','Malkorok',pools.weapons,'malkorok');
     all('effect-shallowGravedigger','Shallow Gravedigger',pools.minions.filter(c=>c.deathrattle),'shallowGravedigger');
@@ -632,7 +640,7 @@
     return '';
   }
   function cardFace(key,price=cards[key].cost,baseStats=false,owner=g?.players[0],unit=null,createdBy=unit?.createdBy,instance=unit){
-    const c=cards[key],weapon=c.type==='Weapon';
+    const c=seasonId==='kc'&&instance?koboldFace(cards[key],instance):cards[key],weapon=c.type==='Weapon';
     const second=cards[instance?.beast];
     const rules=cardRules(c,baseStats?null:owner)+(second?' '+second.rules:''),value=CWData.plain(rules);
     const power=key==='cthun' && !baseStats?owner?.cthunPower:null;
@@ -1123,8 +1131,8 @@
     return p.hand.map((c,i)=>{
       const ready=moves.some(a=>a.type==='play' && a.id===c.id);
       const combo=ready&&R.comboActive(p,cards[c.key]);
-      const price=R.cost(p,c);
-      return `<button class="hand-card ${ready?'playable':''} ${combo?'combo-ready':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${cards[c.key].name}, ${price} mana. ${combo?'Combo active. ':''}${originText(c.createdBy)}${escapeText(CWData.plain(cardRules(cards[c.key],p)))}">${cardFace(c.key,price,false,p,null,c.createdBy,c)}</button>`;
+      const price=R.cost(p,c),face=seasonId==='kc'?koboldFace(cards[c.key],c):cards[c.key];
+      return `<button class="hand-card ${ready?'playable':''} ${combo?'combo-ready':''} ${selected?.id===c.id?'armed':''}" data-action="play" data-key="${c.key}" data-id="${c.id}" data-look="${c.key}" data-price="${price}" style="--place:${i-(p.hand.length-1)/2}" aria-label="${face.name}, ${price} mana. ${combo?'Combo active. ':''}${originText(c.createdBy)}${escapeText(CWData.plain(cardRules(face,p)))}">${cardFace(c.key,price,false,p,null,c.createdBy,c)}</button>`;
     }).join('')||'<span class="empty-hand">Your hand is empty</span>';
   }
   function attackPrompt(options,over){

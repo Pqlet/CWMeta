@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const assert=require('node:assert/strict');
 const url=process.argv[2]||pathToFileURL('CWMeta.html').href;
-const eras=['classic','naxx','gvg','brm','tgt','loe','og','gangs','ungoro','kft','kara'];
+const eras=['classic','naxx','gvg','brm','tgt','loe','og','gangs','ungoro','kft','kc','kara'];
 async function run(browser,mobile){
   const viewport=mobile?{width:390,height:844}:{width:1366,height:768};
   const page=await browser.newPage({viewport,offline:url.startsWith('file:'),hasTouch:mobile,isMobile:mobile});
@@ -52,11 +52,19 @@ async function run(browser,mobile){
       await act('pool');
       assert.equal(await page.locator('.gallery-card').count(),result.pool);
       await page.fill('#find-card','Open the Waygate');
-      assert.equal(await page.locator('.gallery-card:visible').count(),['ungoro','kft'].includes(id)?1:0);
+      assert.equal(await page.locator('.gallery-card:visible').count(),['ungoro','kft','kc'].includes(id)?1:0);
       const effects=page.locator('#pool-effect');
       if(id==='tgt'){
         await effects.selectOption('effect-unstablePortal');
         assert.equal(await page.locator('.gallery-card').count(),462);
+      }else if(id==='kc'){
+        for(const [key,n] of [['wanderingMonster',3],['hungryEttin',2]]){
+          const expected=await page.evaluate(n=>CWData.pools.minions.filter(c=>c.cost===n).length,n);
+          await effects.selectOption('effect-'+key);
+          assert.equal(await page.locator('.gallery-card').count(),expected);
+        }
+        await effects.selectOption('effect-deckOfWonders');
+        assert.equal(await page.locator('.gallery-card').count(),317);
       }else if(id==='kft'){
         await effects.selectOption('effect-stonehillDefender');
         await page.locator('#pool-hero').selectOption('paladin');

@@ -19,7 +19,8 @@ const manifests={
   kara:[15181,765,508,89,235,22,'1ce5d785e8abf54c5996db3286712ea095697f59e6f94ed9641a13f510362117'],
   gangs:[16214,897,607,109,265,25,'f7f2e07d3e31b6273491f923b2344f37807620051008e9df705fa3cc62a18650'],
   ungoro:[18336,818,539,91,247,23,'7b6c7134e0b663b520a5d2b49136d0adb383652d8043d4b1af3fce446492f47c'],
-  kft:[20457,953,630,105,278,27,'a36122efcd9fde5e735b8fb794d891a77283c7767c3b8b4cf87fe460bc535aaf']
+  kft:[20457,953,630,105,278,27,'a36122efcd9fde5e735b8fb794d891a77283c7767c3b8b4cf87fe460bc535aaf'],
+  kc:[22611,1088,714,119,317,39,'1e3c15164c809434a5fb2f040b3d8bc1378d02b77bb4824bc4c925ac10e646c0']
 };
 const games=Object.fromEntries(Object.keys(manifests).map(id=>[id,loadSeason(id)]));
 const keys=list=>list.map(c=>c.key).sort();
@@ -56,11 +57,11 @@ test('Full collectible ID manifests, excluding Quests from ordinary generation o
     assert.deepEqual(keys(p.available),keys(p.collectible.filter(c=>!c.quest)));
     assert.ok(p.spells.some(c=>c.type==='Trap'));
     assert.ok(p.spells.every(c=>!c.quest&&['Spell','Trap'].includes(c.type)));
-    assert.equal(p.available.filter(c=>c.type==='Hero').length,id==='kft'?9:0);
+    assert.equal(p.available.filter(c=>c.type==='Hero').length,['kc','kft'].includes(id)?9:0);
     for(const [n,pool] of Object.entries(p.portals))
       assert.deepEqual(keys(pool),keys(p.collectible.filter(c=>c.type==='Unit'&&c.cost===Number(n))));
   }
-  assert.equal(union.size,1324);
+  assert.equal(union.size,1459);
 });
 
 test('Tri-class membership, historical Discover weight and off-class exclusions',()=>{
