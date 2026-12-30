@@ -9,10 +9,14 @@ import {readRules} from '../tools/game-sources.mjs';
 
 export const revision='910f8386fb471ad8a4ac2ab7970b04575287d69b';
 // Keep the published tournament reproducible when more eras are added.
-const frozen=(await readRules({bot:true,source:name=>execFileSync('git',['show',revision+':src/'+name+'.js'],{
-  cwd:new URL('../',import.meta.url),encoding:'utf8',windowsHide:true,maxBuffer:5000000
-})})).join('\n');
-const loadSeason=new Function('CWSeasonOverride','"use strict";\n'+frozen+'\nreturn {data:CWData,rules:CWRules,bot:CWBot,history:deckHistory,seasons};');
+export async function loadSnapshot(commit,kobolds=false){
+  const frozen=(await readRules({bot:true,kobolds,source:name=>execFileSync('git',['show',commit+':src/'+name+'.js'],{
+    cwd:new URL('../',import.meta.url),encoding:'utf8',windowsHide:true,maxBuffer:5000000
+  })})).join('\n');
+  const load=new Function('CWSeasonOverride','"use strict";\n'+frozen+'\nreturn {data:CWData,rules:CWRules,bot:CWBot,history:deckHistory,seasons};');
+  return {frozen,load};
+}
+const {frozen,load:loadSeason}=await loadSnapshot(revision);
 export const limit=240;
 const cache=new Map();
 export function game(era){

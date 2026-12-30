@@ -97,7 +97,7 @@ footer{font-size:13px;color:var(--muted);margin:16px 0 0}
 <body>
 <main>
 <div class="mast"><a class="brand" href="https://pqlet.github.io/CWMeta/">CW<span>Meta</span></a><a href="https://pqlet.github.io/CWMeta/">Open game ↗</a></div>
-<header><div><h1>Super meta</h1><p>Bot vs. bot · June 2014 – September 2017</p></div><div class="metrics" id="metrics"></div></header>
+<header><div><h1>Super meta</h1><p id="period">Bot vs. bot · June 2014 – September 2017</p></div><div class="metrics" id="metrics"></div></header>
 <nav aria-label="Competition">
 <div class="tabs"><button data-mode="world">All eras</button><button data-mode="leaders">Top 8</button><button data-mode="native">By era</button></div>
 <select id="era" aria-label="Show a single era"></select>
@@ -133,7 +133,8 @@ footer{font-size:13px;color:var(--muted);margin:16px 0 0}
 /* CALCULATOR */
 const $=id=>document.getElementById(id);
 const data=JSON.parse($('series').textContent);
-const {decks,dates}=data;
+const dates={...data.dates};
+if(data.december)dates.kc={short:'Kobolds',label:'December 2017'};
 const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pct=n=>(100*n).toFixed(1)+'%';
 const fmt=n=>n.toLocaleString('en-US');
@@ -143,9 +144,7 @@ const params=new URLSearchParams(location.search);
 const known=Object.hasOwn(dates,params.get('scope'));
 let scope=known?params.get('scope'):params.get('scope')==='leaders'?'leaders':'world',table,selected;
 $('era').innerHTML='<option value="" disabled>Choose an era</option>'+Object.entries(dates).map(([id,e])=>'<option value="'+id+'">'+e.short+' · '+e.label+'</option>').join('');
-let lastEra=known?scope:'kara';
-$('version').href='https://github.com/Pqlet/CWMeta/tree/'+data.revision+'/src';
-$('foot').textContent=fmt(data.results.reduce((n,s)=>n+s.length,0)+data.finals.reduce((n,r)=>n+r[2].length,0))+' distinct games · Bot revision '+data.revision.slice(0,7);
+let lastEra=known?scope:data.december?'kc':'kara';
 const label=r=>r.player+' · '+dates[r.era].short;
 const outcome=r=>'<td class="record">'+record(r)+'</td><td class="split">'+pct(2*r.firstWins/r.games)+'</td><td class="split">'+pct(2*r.secondWins/r.games)+'</td><td class="rate '+(r.rate>.5?'positive':r.rate<.5?'negative':'')+'" style="--pct:'+100*r.rate+'%">'+pct(r.rate)+'</td>';
 const desc=r=>'<b>'+text(r.name)+'</b><small>'+text(label(r))+'</small>';
@@ -192,6 +191,11 @@ function select(r,scroll){
 }
 function change(mode,id){
   scope=mode;
+  const extra=mode==='kc',recordSet=extra?data.december:data;
+  $('period').textContent='Bot vs. bot · '+(extra?'Kobolds & Catacombs · December 2017':'June 2014 – September 2017');
+  $('version').href='https://github.com/Pqlet/CWMeta/tree/'+recordSet.revision+'/src';
+  const games=recordSet.results.reduce((n,s)=>n+s.length,0)+(recordSet.finals||[]).reduce((n,r)=>n+r[2].length,0);
+  $('foot').textContent=fmt(games)+' distinct games · Bot revision '+recordSet.revision.slice(0,7);
   table=league(data,scope);
   const {sorted,total}=table;
   const all=mode==='world',final=mode==='leaders',native=!all&&!final;
@@ -205,6 +209,12 @@ function change(mode,id){
   $('context').textContent=all?'Each deck faced all 229 others, '+n+' games per pair. Use Top 8 for longer head-to-head series.':
     final?'The eight highest-ranked lists played '+n+' new games per pair. This table uses only those games.':
     dates[mode].short+' · '+dates[mode].label+' · '+n+' games per pair using that era’s rules.';
+  if(extra)$('context').textContent='Separate December round robin. Each pair played '+n+' games. The new lists use existing bot profiles.';
+  if(all&&data.december){
+    const link=document.createElement('a');
+    link.href='?scope=kc';link.textContent='December 2017 results ↗';
+    $('context').append(' ',link);
+  }
   $('find').value='';$('rival').value='';$('by').value='deck';
   $('hero').innerHTML='<option value="">All classes</option>'+[...new Set(sorted.map(r=>r.hero))].sort().map(h=>'<option value="'+h+'">'+cap(h)+'</option>').join('');
   showRanking();select(selected,false);

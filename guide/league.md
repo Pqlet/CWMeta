@@ -1,10 +1,14 @@
 # Super meta
 
-[All 230 decks](https://pqlet.github.io/CWMeta/meta.html) · [Top eight](https://pqlet.github.io/CWMeta/meta.html?scope=leaders) · [Frozen Throne](https://pqlet.github.io/CWMeta/meta.html?scope=kft) · [Mill Warrior](https://pqlet.github.io/CWMeta/meta.html?scope=world&deck=kft19796)
+[December 2017](https://pqlet.github.io/CWMeta/meta.html?scope=kc) · [All 230 earlier decks](https://pqlet.github.io/CWMeta/meta.html) · [Top eight](https://pqlet.github.io/CWMeta/meta.html?scope=leaders) · [Frozen Throne](https://pqlet.github.io/CWMeta/meta.html?scope=kft) · [Mill Warrior](https://pqlet.github.io/CWMeta/meta.html?scope=world&deck=kft19796)
 
 Select a deck to see its opponents. Use **By class** or **By era** to combine small samples. **First** and **Second** show the selected deck’s win rates with and without the first move. The CSV buttons export the full competition even when a search is active. The [report file](../docs/meta.html) also works offline.
 
-## What the rankings mean
+## December 2017
+
+This separate round robin covers the 20 [Kobolds lists](seasons.md). Each pair plays 40 games, with 20 starts per deck. Each deck plays 760 games. [posesi](https://pqlet.github.io/CWMeta/meta.html?scope=kc&deck=kc25131) and [Sjow](https://pqlet.github.io/CWMeta/meta.html?scope=kc&deck=kc25071) have separate Cubelock rows. The bots use the existing profiles from [revision 699efa3](https://github.com/Pqlet/CWMeta/tree/699efa3ba556b42029d746b5f959e4f5f25be7f2/src). Deck indices start at 230 to keep these 7,600 deals separate from the earlier tournament. These results have no effect on the earlier standings or final.
+
+## June 2014 through September 2017
 
 | View | Opponents | Games per pair |
 |---|---|---:|
@@ -32,10 +36,11 @@ Use Node 24 and a Git checkout with the full history. The simulator loads revisi
 node simulation/league.mjs 4
 node simulation/league.mjs 2 --cross
 node simulation/report.mjs 100
+node simulation/kobolds.mjs
 node --test tests/league.test.mjs
 node tests/league.cjs
 ```
 
 The last check needs Playwright and Chrome. To refresh the page from the saved games alone, run `node simulation/report.mjs --rebuild`.
 
-The page contains the raw outcomes in `script#series`. Pairs follow catalogue order, starting with the first deck against every later deck, then the second against every later deck, and so on. Each letter is a win, loss or draw for the earlier deck. That deck starts the even-numbered games, counting from zero. The [deal function](../simulation/league.mjs) derives the shuffle seed from both indices and the game number. Final series store both indices and start at game 200. Tests check the schedule, the totals and deterministic replays.
+The December results are in the separate `december` property. The page contains the raw outcomes in `script#series`. Pairs follow catalogue order, starting with the first deck against every later deck, then the second against every later deck, and so on. Each letter is a win, loss or draw for the earlier deck. That deck starts the even-numbered games, counting from zero. The [deal function](../simulation/league.mjs) derives the shuffle seed from both indices and the game number. Final series store both indices and start at game 200. Tests check the schedule, the totals and deterministic replays.

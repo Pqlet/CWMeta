@@ -4,6 +4,22 @@ import {catalog,eras,crossPairs,localPairs,deal,game,exhibition,play,pool,limit,
 import {league} from '../simulation/stats.mjs';
 import {readReport,validate,pairsForFinal,finalStart} from '../simulation/report.mjs';
 const decks=catalog(),native=localPairs(decks),mixed=crossPairs(decks);
+
+test('December has 190 balanced pairings with its own card pool and repeatable results',async()=>{
+  const {check,replay}=await import('../simulation/kobolds.mjs');
+  const data=await readReport();
+  check(data.december);
+  const {sorted,total}=league(data,'kc');
+  assert.equal(sorted.length,20);
+  assert.equal(total.games,7600);
+  assert.equal(total.firstWins+total.secondWins+total.draws,total.games);
+  assert.ok(sorted.every(r=>r.games===760&&r.matchups.length===19&&r.matchups.every(v=>v.games===40)));
+  assert.equal(sorted.filter(r=>r.name.endsWith('Cubelock')).length,2);
+  assert.equal(league(data).sorted.length,230);
+  for(const [k,n] of [[0,0],[0,3],[8,21],[70,38],[97,22],[189,39]])
+    assert.equal(replay(k,n),data.december.results[k][n]);
+});
+
 test('The schedule covers every unordered pair once, alternates the Coin and uses distinct seeds',()=>{
   assert.equal(eras.length,11);
   assert.equal(decks.length,230);

@@ -1,6 +1,7 @@
 // Shared by the Node report builder, tests and offline report. The compact
 // strings record real games from the lower-indexed deck's point of view.
 export function league(data,scope='world'){
+  if(scope==='kc'&&data.december)return league(data.december);
   const {decks,results,worldGames,finals}=data;
   const final=scope==='leaders';
   const empty=()=>({games:0,wins:0,losses:0,draws:0,firstWins:0,secondWins:0});
